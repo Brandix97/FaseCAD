@@ -131,6 +131,8 @@ QDomElement TerminalData::toXml(QDomDocument &xml_document) const
 
 	if (!m_potential.isEmpty())
 		xml_element.setAttribute("potential", m_potential);
+	if (!m_connector.isEmpty())
+		xml_element.setAttribute("connector", m_connector);
 
 	// Save master label override settings
 	if (m_use_master_label) {
@@ -211,6 +213,7 @@ bool TerminalData::fromXml (const QDomElement &xml_element)
 	}
 
 	m_potential = xml_element.attribute("potential");
+	m_connector = xml_element.attribute("connector").trimmed();
 
 	// Read master label override settings
 	m_use_master_label = (xml_element.attribute("use_master_label") == QLatin1String("true"));

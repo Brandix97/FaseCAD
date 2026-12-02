@@ -45,6 +45,7 @@ class PartTerminal : public CustomElementGraphicPart
 	Q_PROPERTY(bool use_master_label READ useMasterLabel WRITE setUseMasterLabel)
 	Q_PROPERTY(int master_label_index READ masterLabelIndex WRITE setMasterLabelIndex)
 	Q_PROPERTY(QString potential READ potential WRITE setPotential)
+	Q_PROPERTY(QString connector READ connector WRITE setConnector)
 
 	public:
 		// constructors, destructor
@@ -58,6 +59,7 @@ class PartTerminal : public CustomElementGraphicPart
 		void nameChanged();
 		void terminalTypeChanged();
 		void potentialChanged();
+		void connectorChanged();
 		void showNameChanged();
 		void labelPosChanged();
 		void labelFontChanged();
@@ -103,6 +105,9 @@ class PartTerminal : public CustomElementGraphicPart
                 void nextOrientation();
                 void previousOrientation();
 
+
+		QString connector() const { return d->m_connector; }
+		void setConnector(const QString &connector);
 
 		QString terminalName() const { return d -> m_name; }
 		void setTerminalName(const QString& name);

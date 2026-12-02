@@ -22,6 +22,7 @@
 #include "editor/graphicspart/partrectangle.h"
 #include "editor/graphicspart/parttext.h"
 #include "editor/graphicspart/partdynamictextfield.h"
+#include "editor/graphicspart/partterminal.h"
 
 #include <QtTest>
 #include <QUndoStack>
@@ -110,6 +111,46 @@ private slots:
 		QCOMPARE(plain.defaultTextColor(), QColor(Qt::blue));
 		stack.undo();
 		QVERIFY(!target.frame());
+	}
+
+		/// A terminal gives another one how it shows its name: shown,
+		/// font, colour, frame, turned, aligned and where; not its name
+	void aTerminalGivesHowItShowsItsName()
+	{
+		PartTerminal source(nullptr);
+		source.setTerminalName(QStringLiteral("A1"));
+		source.setShowName(true);
+		QFont font = source.labelFont();
+		font.setPointSize(11);
+		source.setLabelFont(font);
+		source.setLabelColor(Qt::red);
+		source.setLabelFrame(true);
+		source.setLabelRotation(90);
+		source.setLabelPos(QPointF(4, -6));
+		source.setLabelHAlignment(Qt::AlignRight);
+		source.setLabelVAlignment(Qt::AlignBottom);
+		source.setOrientation(Qet::West);
+		PartTerminal target(nullptr);
+		target.setTerminalName(QStringLiteral("A2"));
+
+		QUndoStack stack;
+		QUndoCommand *command = ElementFormatPattern::applyCommand(
+					{&target}, ElementFormatPattern::take(&source));
+		QVERIFY(command);
+		stack.push(command);
+		QVERIFY(target.showName());
+		QCOMPARE(target.labelFont().pointSize(), 11);
+		QCOMPARE(target.labelColor(), QColor(Qt::red));
+		QVERIFY(target.labelFrame());
+		QCOMPARE(target.labelRotation(), 90.0);
+		QCOMPARE(target.labelPos(), QPointF(4, -6));
+		QCOMPARE(target.labelHAlignment(), Qt::Alignment(Qt::AlignRight));
+		QCOMPARE(target.labelVAlignment(), Qt::Alignment(Qt::AlignBottom));
+		QCOMPARE(target.orientation(), Qet::West);
+		QCOMPARE(target.labelRect().size(), source.labelRect().size());
+		QCOMPARE(target.terminalName(), QStringLiteral("A2"));
+		stack.undo();
+		QVERIFY(!target.showName());
 	}
 
 	void nothingToChangeIsNoCommand()

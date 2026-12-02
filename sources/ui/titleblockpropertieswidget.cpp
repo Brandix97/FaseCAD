@@ -16,6 +16,15 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "titleblockpropertieswidget.h"
+#include "../qetproject.h"
+#include <QVBoxLayout>
+#include <QTableWidget>
+#include <QMessageBox>
+#include <QLocale>
+#include <QLabel>
+#include <QHeaderView>
+#include <QDialogButtonBox>
+#include <QDialog>
 
 #include "../qetapp.h"
 #include "../qeticons.h"
@@ -385,6 +394,16 @@ void TitleBlockPropertiesWidget::initDialog(
 	m_dcw = new DiagramContextWidget();
 	ui -> m_tab2_vlayout -> addWidget(m_dcw);
 
+		//The title in the other languages of the project, from an icon in
+		//it, as the parts manager does (Brandon, 2026-11-29)
+	m_project = project;
+	if (project) {
+		QAction *translate = ui->m_title_le->addAction(QIcon(QStringLiteral(":/ico/translate.svg")),
+													   QLineEdit::TrailingPosition);
+		translate->setToolTip(tr("The title in other languages"));
+		connect(translate, &QAction::triggered, this, &TitleBlockPropertiesWidget::editTitleTranslations);
+	}
+
 	setTitleBlockTemplatesVisible(false);
 	ui -> m_current_date_rb -> setVisible(current_date);
 
@@ -608,4 +627,65 @@ void TitleBlockPropertiesWidget::on_m_edit_autofolionum_pb_clicked()
 	{
 		//still to implement: load current auto folio num settings
 	}
+}
+
+/**
+	@brief TitleBlockPropertiesWidget::editTitleTranslations
+	The title of the folio in each language of its project (Project
+	languages), kept with the other texts of the project: the folio shows
+	it in the language shown
+*/
+void TitleBlockPropertiesWidget::editTitleTranslations()
+{
+	if (!m_project) {
+		return;
+	}
+	const QString title = ui->m_title_le->text().trimmed();
+	if (title.isEmpty()) {
+		QMessageBox::information(this, tr("The title in other languages"),
+								 tr("Write the title first: its translations are kept with it."));
+		return;
+	}
+	ProjectLanguages languages = m_project->languages();
+	QStringList codes = languages.languages();
+	codes.removeAll(languages.sourceLanguage());
+	if (codes.isEmpty()) {
+		QMessageBox::information(this, tr("The title in other languages"),
+								 tr("This project has no other language yet: add them in "
+									"Project > Project languages."));
+		return;
+	}
+	QDialog dialog(this);
+	dialog.setWindowTitle(tr("The title in other languages"));
+	auto *layout = new QVBoxLayout(&dialog);
+	auto *source = new QLabel(tr("Title: %1").arg(title.toHtmlEscaped()), &dialog);
+	layout->addWidget(source);
+	auto *table = new QTableWidget(int(codes.size()), 2, &dialog);
+	table->setHorizontalHeaderLabels({tr("Language"), tr("Title")});
+	table->verticalHeader()->hide();
+	table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
+	for (int row = 0 ; row < codes.size() ; ++row) {
+		const QString code = codes.at(row);
+		QString name = QLocale(code).nativeLanguageName();
+		if (name.isEmpty()) name = code;
+		auto *language = new QTableWidgetItem(name);
+		language->setFlags(Qt::ItemIsEnabled);
+		table->setItem(row, 0, language);
+		table->setItem(row, 1, new QTableWidgetItem(languages.translation(title, code)));
+	}
+	table->resizeColumnToContents(0);
+	layout->addWidget(table, 1);
+	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+	connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+	connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+	layout->addWidget(buttons);
+	dialog.resize(520, 320);
+	if (dialog.exec() != QDialog::Accepted) {
+		return;
+	}
+	languages.addPhrase(title);
+	for (int row = 0 ; row < codes.size() ; ++row) {
+		languages.setTranslation(title, codes.at(row), table->item(row, 1)->text().trimmed());
+	}
+	m_project->setLanguages(languages);
 }

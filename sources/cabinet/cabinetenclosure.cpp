@@ -370,8 +370,20 @@ QVector3D faceUp(const QVector3D &normal)
 	return up.normalized();
 }
 
-QMatrix4x4 mountedPlacement(const Mounted &mounted, const CabinetStep::Model &device)
+QMatrix4x4 mountedPlacement(const Mounted &mounted, const CabinetStep::Model &device,
+							const StepPose &pose)
 {
+		//The box of the model with the axes set for its part
+	QVector3D device_min = device.min, device_max = device.max;
+	if (pose.set)
+	{
+		const QVector3D a = pose.turn.map(device.min), b = pose.turn.map(device.max);
+		for (int axis = 0 ; axis < 3 ; ++axis) {
+			device_min[axis] = qMin(a[axis], b[axis]);
+			device_max[axis] = qMax(a[axis], b[axis]);
+		}
+	}
+
 		//The side of the model looking out, and its top
 	static const QVector3D outs[6] = {{0, 0, 1}, {0, 0, -1}, {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}};
 	static const QVector3D tops[6] = {{0, 1, 0}, {0, 1, 0}, {0, 1, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1}};
@@ -397,15 +409,17 @@ QMatrix4x4 mountedPlacement(const Mounted &mounted, const CabinetStep::Model &de
 	const QMatrix4x4 rotation = turn * to * from.transposed();
 
 		//Its back, in the middle of it, on the point of the face
-	QVector3D back = (device.min + device.max) / 2;
+	QVector3D back = (device_min + device_max) / 2;
 	for (int axis = 0 ; axis < 3 ; ++axis)
 	{
-		if (out[axis] > 0.5f) back[axis] = device.min[axis];
-		if (out[axis] < -0.5f) back[axis] = device.max[axis];
+		if (out[axis] > 0.5f) back[axis] = device_min[axis];
+		if (out[axis] < -0.5f) back[axis] = device_max[axis];
 	}
 	QMatrix4x4 move;
 	move.translate(mounted.at - n * float(mounted.sink) - rotation.map(back));
-	return move * rotation;
+	if (!pose.set) return move * rotation;
+	move.translate(rotation.map(pose.move));
+	return move * rotation * pose.turn;
 }
 
 bool isHidden(const CabinetStep::Model &model, int index, const QStringList &hidden)

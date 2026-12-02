@@ -23,6 +23,7 @@
 
 #include <QApplication>
 #include <QComboBox>
+#include <QAction>
 #include <QLabel>
 #include <QLineEdit>
 #include <QTabWidget>
@@ -137,7 +138,16 @@ private slots:
 		QStringList titles;
 		for (int index = 0; index < tabs->count(); ++index) titles << tabs->tabText(index);
 		QVERIFY2(!titles.contains(QStringLiteral("Accessories")), qPrintable(titles.join(QStringLiteral(", "))));
-		QVERIFY(titles.contains(QStringLiteral("Translations")));
+			//No tab of their own (2026-11-29): an icon in the textual
+			//description and in the model opens them
+		QVERIFY(!titles.contains(QStringLiteral("Translations")));
+		int translate_icons = 0;
+		for (QLineEdit *edit : manager()->findChildren<QLineEdit *>()) {
+			for (QAction *action : edit->actions()) {
+				if (action->toolTip().contains(QStringLiteral("other languages"))) ++translate_icons;
+			}
+		}
+		QCOMPARE(translate_icons, 2);
 		const int cable_tab = titles.indexOf(QStringLiteral("Cable"));
 		QVERIFY(cable_tab >= 0);
 

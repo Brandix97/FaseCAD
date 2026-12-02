@@ -208,12 +208,11 @@ void ConductorTextItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
 		QPointF intended_pos = event ->scenePos() + m_mouse_to_origin_movement;
 
 		if (parent_conductor_) {
-			if (parent_conductor_->nearShape().contains(intended_pos)) {
-				event->modifiers() == Qt::ControlModifier ? setPos(intended_pos) : setPos(Diagram::snapToTextGrid(intended_pos));
-				parent_conductor_ -> setHighlighted(Conductor::Normal);
-			} else {
-				parent_conductor_ -> setHighlighted(Conductor::Alert);
-			}
+				//Along the wire, always beside it
+			if (event->modifiers() != Qt::ControlModifier)
+				intended_pos = Diagram::snapToTextGrid(intended_pos);
+			setPos(parent_conductor_->textBesideWire(intended_pos));
+			parent_conductor_ -> setHighlighted(Conductor::Normal);
 		}
 		
 	}

@@ -324,7 +324,7 @@ QMatrix4x4 Cabinet3dView::mountedWorld(int solid, bool *ok) const
 	CabinetStep::Model model;
 	if (!CabinetStep::cached(m_solids.at(solid).step, &model) || !model.ok) return QMatrix4x4();
 	if (ok) *ok = true;
-	return frameOf(each) * CabinetEnclosure::mountedPlacement(each, model);
+	return frameOf(each) * CabinetEnclosure::mountedPlacement(each, model, m_solids.at(solid).pose);
 }
 
 void Cabinet3dView::setPlacing(bool placing)
@@ -626,7 +626,7 @@ void Cabinet3dView::build()
 				++m_with_model;
 				QVector3D min, max;
 				appendPlaced(m_opaque, model.vertices, 0, int(model.vertices.size() / CabinetStep::vertex_size),
-							 frame * CabinetEnclosure::mountedPlacement(each, model), min, max);
+							 frame * CabinetEnclosure::mountedPlacement(each, model, solid.pose), min, max);
 				m_boxes[i] = qMakePair(min, max);
 			} else {
 				const QVector3D at = frame.map(each.at);

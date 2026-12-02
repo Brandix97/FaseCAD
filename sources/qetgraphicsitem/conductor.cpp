@@ -43,6 +43,9 @@
 
 #include <cmath>
 #include <QPointer>
+
+#include <algorithm>
+#include <limits>
 #include <QTimer>
 
 namespace {
@@ -255,6 +258,15 @@ void Conductor::segmentsToPath()
 
 	if (segments == nullptr)
 		setPath(path);
+
+		//A name moved by hand and standing beside the wire goes along with it
+	if (m_text_item && m_text_item->wasMovedByUser() && m_text_anchor.segment < 0
+			&& diagram() && diagram()->isLoaded())
+	{
+		qreal away = 0;
+		const TextAnchor anchor = textAnchor(m_text_item->pos(), &away);
+		if (away < 8) m_text_anchor = anchor;
+	}
 
 		//Start the path
 	path.moveTo(segments -> firstPoint());
@@ -1468,7 +1480,7 @@ QDomElement Conductor::toXml(QDomDocument &dom_document,
 		}
 		dom_element.setAttribute("element1_name", terminal1->parentElement()->englishName());
 		dom_element.setAttribute("terminal1", terminal1->uuid().toString());
-		dom_element.setAttribute("terminalname1", terminal1->name());
+		dom_element.setAttribute("terminalname1", terminal1->fullName());
 	}
 
 	if (terminal2->uuid().isNull()
@@ -1485,7 +1497,7 @@ QDomElement Conductor::toXml(QDomDocument &dom_document,
 		}
 		dom_element.setAttribute("element2_name", terminal2->parentElement()->englishName());
 		dom_element.setAttribute("terminal2", terminal2->uuid().toString());
-		dom_element.setAttribute("terminalname2", terminal2->name());
+		dom_element.setAttribute("terminalname2", terminal2->fullName());
 	}
 	dom_element.setAttribute("freezeLabel", m_freeze_label? "true" : "false");
 	if (m_automatic)
@@ -1805,6 +1817,116 @@ QPointF Conductor::posForText(Qt::Orientations &flag)
 }
 
 /**
+	@brief Conductor::pointsOf
+	@return the points of @p path, in the conductor's axes
+*/
+QList<QPointF> Conductor::pointsOf(const QPainterPath &path)
+{
+	QList<QPointF> points;
+	for (int i = 0 ; i < path.elementCount() ; ++i) {
+		const QPointF point = path.elementAt(i);
+		if (points.isEmpty() || points.last() != point) points << point;
+	}
+	return points;
+}
+
+/**
+	@brief Conductor::textPlace
+	@return the position of the text for its middle to be beside the point
+	@p on of @p segment, touching it, on the side @p side (1 is left of the
+	way the segment goes, -1 right)
+*/
+QPointF Conductor::textPlace(const QLineF &segment, const QPointF &on, qreal side) const
+{
+	const QRectF rect = m_text_item->mapRectToParent(m_text_item->boundingRect());
+	const QLineF unit = segment.unitVector();
+	const QPointF normal(unit.dy(), -unit.dx());
+	const qreal half = (qAbs(normal.x()) * rect.width() + qAbs(normal.y()) * rect.height()) / 2 + 1;
+	const QPointF middle = on + normal * side * half;
+	return m_text_item->pos() + middle - rect.center();
+}
+
+/**
+	@brief Conductor::textAnchor
+	@return where the text, were it at @p pos, is along the wire, and into
+	@p away how far it is from standing beside it
+*/
+Conductor::TextAnchor Conductor::textAnchor(const QPointF &pos, qreal *away) const
+{
+	TextAnchor best;
+	qreal best_away = std::numeric_limits<qreal>::max();
+	qreal before = 0, best_length = 0;
+	const QList<QPointF> points = pointsOf(m_path);
+	const QRectF rect = m_text_item->mapRectToParent(m_text_item->boundingRect());
+	const QPointF middle = rect.center() + pos - m_text_item->pos();
+	for (int i = 1 ; i < points.size() ; ++i)
+	{
+		const QLineF segment(points.at(i - 1), points.at(i));
+		const qreal length = segment.length();
+		const QPointF d(segment.dx() / length, segment.dy() / length);
+		const QPointF v = middle - segment.p1();
+		const qreal along = qBound(qreal(0), QPointF::dotProduct(v, d), length);
+		qreal side = QPointF::dotProduct(v, QPointF(d.y(), -d.x()));
+			//On the wire itself: above it, or left of it
+		if (qAbs(side) < 0.01) side = (d.x() > 0.01 || (qAbs(d.x()) <= 0.01 && d.y() < 0)) ? 1 : -1;
+		side = side > 0 ? 1 : -1;
+		const qreal here = QLineF(pos, textPlace(segment, segment.p1() + d * along, side)).length();
+		if (here < best_away) {
+			best_away = here;
+			best.segment = i - 1;
+			best.part = along / length;
+			best.side = side;
+			best_length = before + along;
+		}
+		before += length;
+	}
+	best.count = int(points.size()) - 1;
+	best.along = before > 0 ? best_length / before : 0;
+	if (away) *away = best_away;
+	return best;
+}
+
+/**
+	@brief Conductor::textAt
+	@return the position of the text beside the wire as it is now, at
+	@p anchor: on the same segment, or as far along the wire when it no
+	longer has the same segments
+*/
+QPointF Conductor::textAt(const TextAnchor &anchor) const
+{
+	const QList<QPointF> points = pointsOf(m_path);
+	if (points.size() < 2) return m_text_item->pos();
+	int index = anchor.segment;
+	qreal part = anchor.part;
+	if (anchor.count != points.size() - 1)
+	{
+		qreal total = 0;
+		for (int i = 1 ; i < points.size() ; ++i)
+			total += QLineF(points.at(i - 1), points.at(i)).length();
+		qreal left = total * anchor.along;
+		for (index = 0 ; index < points.size() - 2 ; ++index) {
+			const qreal length = QLineF(points.at(index), points.at(index + 1)).length();
+			if (left <= length) break;
+			left -= length;
+		}
+		part = qMin(qreal(1), left / QLineF(points.at(index), points.at(index + 1)).length());
+	}
+	const QLineF segment(points.at(index), points.at(index + 1));
+	return textPlace(segment, segment.pointAt(part), anchor.side);
+}
+
+/**
+	@brief Conductor::textBesideWire
+	@return the position nearest to @p pos where the text stands beside the
+	wire, touching it (Brandon, 2026-12-02)
+*/
+QPointF Conductor::textBesideWire(const QPointF &pos) const
+{
+	const TextAnchor anchor = textAnchor(pos);
+	return anchor.segment < 0 ? pos : textAt(anchor);
+}
+
+/**
 	@brief Conductor::updateTextVisibility
 	Show the text of this conductor if its properties ask for it and wire
 	numbers are not hidden (View > Show). A core of a cable shows none: the
@@ -1856,6 +1978,8 @@ bool Conductor::hidesPlaceholder() const
 void Conductor::calculateTextItemPosition()
 {
 	updateDefinitionMark();
+	const TextAnchor anchor = m_text_anchor;
+	m_text_anchor = TextAnchor();
 	if (!m_text_item || !diagram() || m_properties.type != ConductorProperties::Multi)
 		return;
 
@@ -1885,6 +2009,10 @@ void Conductor::calculateTextItemPosition()
 		//position
 	if (m_text_item -> wasMovedByUser())
 	{
+		if (anchor.segment >= 0) {
+			m_text_item->setPos(textAt(anchor));
+			return;
+		}
 			//Text field was moved by user:
 			//we check if text field is yet  near the conductor
 		QPointF text_item_pos = m_text_item -> pos();

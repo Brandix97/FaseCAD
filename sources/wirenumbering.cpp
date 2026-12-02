@@ -79,7 +79,7 @@ namespace
 			return QString();
 		}
 		const QString label = terminal->parentElement()->actualLabel();
-		const QString name = terminal->name();
+		const QString name = terminal->fullName();
 		return name.isEmpty() ? label : label + QLatin1Char(':') + name;
 	}
 

@@ -833,6 +833,7 @@ int PartsDatabase::copyFrom(const PartsDatabase &source, QString *error,
 					? linkFile(id, file.kind, file.linked_path, nullptr)
 					: addFile(id, file.kind, file.file_name, source.fileContent(file.id), error);
 			if (written <= 0 && !file.isLinked()) return -1;
+			if (written > 0) setStepPose(written, source.stepPose(file.id));
 		}
 	}
 		//The accessories once every part has its id here
@@ -906,6 +907,7 @@ bool PartsDatabase::createSchema(QString *error)
 			//the database. A database that cannot be written goes on
 			//without it
 		QSqlQuery(m_db).exec(sql(categoryTable()));
+		QSqlQuery(m_db).exec(sql(poseTable()));
 		return true;
 	}
 	if (version > 0) {
@@ -982,7 +984,7 @@ bool PartsDatabase::createSchema(QString *error)
 		QStringLiteral("CREATE INDEX part_file_part ON part_file(part_id)")
 	};
 	return runStatements(statements + functionTables() + symbolTables()
-						 + QStringList{categoryTable()}
+						 + QStringList{categoryTable(), poseTable()}
 						 + QStringList{QStringLiteral(
 							"INSERT INTO meta (key, value) "
 							"VALUES ('schema_version', '%1')").arg(schemaVersion())},
@@ -1048,7 +1050,7 @@ bool PartsDatabase::upgradeSchema(int version, QString *error)
 				   << QStringLiteral("ALTER TABLE part ADD COLUMN "
 									 "translations TEXT NOT NULL DEFAULT ''");
 	}
-	statements << categoryTable()
+	statements << categoryTable() << poseTable()
 			   << QStringLiteral("UPDATE meta SET value = '%1' "
 								 "WHERE key = 'schema_version'")
 				  .arg(schemaVersion());
@@ -1135,6 +1137,49 @@ QString PartsDatabase::categoryTable()
 	return QStringLiteral("CREATE TABLE IF NOT EXISTS part_category ("
 						  "name TEXT PRIMARY KEY COLLATE NOCASE, "
 						  "icon BLOB)");
+}
+
+/**
+	@brief PartsDatabase::poseTable
+	@return the statement creating the table of how the 3D models stand in
+	the cabinet (Brandon, 2026-12-02), when it is not there
+*/
+QString PartsDatabase::poseTable()
+{
+	return QStringLiteral("CREATE TABLE IF NOT EXISTS part_step_pose ("
+						  "file_id INTEGER NOT NULL "
+						  "REFERENCES part_file(id) ON DELETE CASCADE, "
+						  "pose TEXT NOT NULL)");
+}
+
+QString PartsDatabase::stepPose(qint64 file_id) const
+{
+	QSqlQuery query(m_db);
+	query.prepare(sql(QStringLiteral("SELECT pose FROM part_step_pose WHERE file_id = ?")));
+	query.addBindValue(file_id);
+	return query.exec() && query.next() ? query.value(0).toString() : QString();
+}
+
+/**
+	@brief PartsDatabase::setStepPose
+	Keep @p pose for the 3D model @p file_id, none when empty
+*/
+bool PartsDatabase::setStepPose(qint64 file_id, const QString &pose, QString *error)
+{
+	if (stepPose(file_id) == pose) return true;
+	QSqlQuery query(m_db);
+	query.prepare(sql(QStringLiteral("DELETE FROM part_step_pose WHERE file_id = ?")));
+	query.addBindValue(file_id);
+	bool ok = query.exec();
+	if (ok && !pose.isEmpty())
+	{
+		query.prepare(sql(QStringLiteral("INSERT INTO part_step_pose (file_id, pose) VALUES (?, ?)")));
+		query.addBindValue(file_id);
+		query.addBindValue(pose);
+		ok = query.exec();
+	}
+	if (!ok) report(error, query.lastError().text());
+	return ok;
 }
 
 /**

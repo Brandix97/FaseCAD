@@ -84,7 +84,16 @@ void TerminalEditor::updateForm()
 	ui->m_orientation_cb->setCurrentIndex(ui->m_orientation_cb->findData(m_part->property("orientation")));
 	ui->m_name_le->setText(m_part->terminalName());
 	ui->m_type_cb->setCurrentIndex(ui->m_type_cb->findData(m_part->terminalType()));
-	ui->m_potential_le->setText(m_part->potential());
+	ui->m_connector_le->setText(m_part->connector());
+		//A value of an older symbol, not a number of the list, is kept
+	const QString potential = m_part->potential();
+	ui->m_potential_cb->clear();
+	ui->m_potential_cb->addItem(tr("None", "potential of a terminal"), QString());
+	for (int i = 1 ; i <= 32 ; ++i)
+		ui->m_potential_cb->addItem(QString::number(i), QString::number(i));
+	if (ui->m_potential_cb->findData(potential) < 0)
+		ui->m_potential_cb->addItem(potential, potential);
+	ui->m_potential_cb->setCurrentIndex(ui->m_potential_cb->findData(potential));
 
 	ui->m_show_name_cb->setChecked(m_part->showName());
 	ui->m_label_x_dsb->setValue(m_part->labelPos().x());
@@ -264,6 +273,23 @@ void TerminalEditor::nameEdited()
 	m_locked=false;
 }
 
+void TerminalEditor::connectorEdited()
+{
+	if (m_locked) {
+		return;
+	}
+
+	m_locked = true;
+	const QString connector = ui->m_connector_le->text().trimmed();
+	if (m_part->connector() != connector)
+	{
+		auto undo = new QPropertyUndoCommand(m_part, "connector", m_part->property("connector"), connector);
+		undo->setText(tr("Change the connector of a terminal"));
+		undoStack().push(undo);
+	}
+	m_locked = false;
+}
+
 void TerminalEditor::potentialEdited()
 {
 	if (m_locked) {
@@ -271,7 +297,7 @@ void TerminalEditor::potentialEdited()
 	}
 
 	m_locked = true;
-	QString potential_(ui->m_potential_le->text());
+	QString potential_(ui->m_potential_cb->currentData().toString());
 
 	if (m_part->potential() != potential_)
 	{
@@ -478,7 +504,9 @@ void TerminalEditor::activeConnections(bool active)
 										this, &TerminalEditor::labelAlignClicked);
 		m_editor_connections << connect(ui->m_label_frame_cb, &QCheckBox::toggled,
 										this, &TerminalEditor::labelFrameEdited);
-		m_editor_connections << connect(ui->m_potential_le, &QLineEdit::editingFinished,
+		m_editor_connections << connect(ui->m_connector_le, &QLineEdit::editingFinished,
+								this, &TerminalEditor::connectorEdited);
+		m_editor_connections << connect(ui->m_potential_cb, QOverload<int>::of(&QComboBox::activated),
 								this, &TerminalEditor::potentialEdited);
 		m_editor_connections << connect(ui->m_use_master_label_cb, &QCheckBox::toggled,
 										this, &TerminalEditor::useMasterLabelEdited);
@@ -509,6 +537,7 @@ void TerminalEditor::activeChangeConnections(bool active)
 		m_change_connections << connect(m_part, &PartTerminal::labelVAlignmentChanged, this, &TerminalEditor::updateForm);
 		m_change_connections << connect(m_part, &PartTerminal::labelFrameChanged, this, &TerminalEditor::updateForm);
 		m_change_connections << connect(m_part, &PartTerminal::labelColorChanged, this, &TerminalEditor::updateForm);
+		m_change_connections << connect(m_part, &PartTerminal::connectorChanged, this, &TerminalEditor::updateForm);
 		m_change_connections << connect(m_part, &PartTerminal::potentialChanged, this, &TerminalEditor::updateForm);
 		m_change_connections << connect(m_part, &PartTerminal::useMasterLabelChanged, this, &TerminalEditor::updateForm);
 		m_change_connections << connect(m_part, &PartTerminal::masterLabelIndexChanged, this, &TerminalEditor::updateForm);

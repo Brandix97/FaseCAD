@@ -63,10 +63,20 @@ void PartPolygon::paint(QPainter *painter, const QStyleOptionGraphicsItem *optio
 {
 	Q_UNUSED(widget)
 
+		//Smaller than half a pixel on the screen: nothing to see, and a
+		//DXF drawing has thousands of them (Brandon, 2026-11-29)
+	const qreal lod = options ? options -> levelOfDetailFromTransform(painter->worldTransform()) : 1.0;
+	if (!isSelected() && !m_hovered) {
+		const QRectF bounds = m_polygon.boundingRect();
+		if (qMax(bounds.width(), bounds.height()) * lod < 0.5) {
+			return;
+		}
+	}
+
 	applyStylesToQPainter(*painter);
 
 	QPen t = painter -> pen();
-	t.setCosmetic(options && options -> levelOfDetailFromTransform(painter->worldTransform()) < 1.0);
+	t.setCosmetic(lod < 1.0);
 	if (isSelected()) t.setColor(Qt::red);
 	painter -> setPen(t);
 

@@ -239,6 +239,10 @@ class Element : public QetGraphicsItem
 		};
 		ReloadPictureResult reloadPicture(bool adopt_frame = false);
 		virtual void setHighlighted(bool);
+			/// While unlocked, a drag of one of its texts moves the text
+			/// alone; not saved (Brandon, 2026-12-02)
+		bool areTextsUnlocked() const {return m_texts_unlocked;}
+		void setTextsUnlocked(bool unlocked);
 		void showAsJumpTarget();
 		bool isShownAsJumpTarget() const { return m_jump_highlight > 0; }
 		Element *jumpTarget() const;
@@ -455,6 +459,7 @@ class Element : public QetGraphicsItem
 			/// texts out to write them moves them, which is no change
 		mutable bool m_writing_texts = false;
 		bool m_must_highlight = false;
+		bool m_texts_unlocked = false;
 		int m_jump_highlight = 0;  ///< pending jump-target highlights, see showAsJumpTarget()
 		bool m_jump_cursor = false;
 		QSize   dimensions;

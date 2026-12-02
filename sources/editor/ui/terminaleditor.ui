@@ -86,13 +86,27 @@
     </widget>
    </item>
    <item row="4" column="1">
-    <widget class="QLineEdit" name="m_potential_le">
+    <widget class="QComboBox" name="m_potential_cb">
      <property name="toolTip">
-      <string>No effect unless "Function separation" is checked (all terminals of the block then stay connected). When it is checked, terminals sharing the same value stay connected to each other and the others are isolated.</string>
+      <string>Terminals of the symbol with the same number are joined: their wires share one value. In a terminal block with "Function separation" off, all of its terminals stay joined.</string>
      </property>
     </widget>
    </item>
-   <item row="6" column="0" colspan="2">
+   <item row="6" column="0">
+    <widget class="QLabel" name="label_connector">
+     <property name="text">
+      <string>Connector:</string>
+     </property>
+    </widget>
+   </item>
+   <item row="6" column="1">
+    <widget class="QLineEdit" name="m_connector_le">
+     <property name="toolTip">
+      <string>The connector of the device this terminal is a pin of, such as X1: the pins 1 of two connectors are then X1:1 and X2:1 in lists and references. It is no terminal strip.</string>
+     </property>
+    </widget>
+   </item>
+   <item row="7" column="0" colspan="2">
     <widget class="QGroupBox" name="m_label_gb">
      <property name="title">
       <string>Terminal name</string>
@@ -228,7 +242,7 @@
      </layout>
     </widget>
    </item>
-   <item row="7" column="0" colspan="2">
+   <item row="8" column="0" colspan="2">
     <widget class="QGroupBox" name="m_master_label_gb">
      <property name="title">
       <string>Master’s label</string>

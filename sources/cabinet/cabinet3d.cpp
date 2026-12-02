@@ -117,6 +117,7 @@ namespace
 						solid.step = m_database->fileContent(file.id);
 						if (solid.step.isEmpty()) continue;
 						solid.step_name = file.file_name;
+						solid.pose = StepPose::fromString(m_database->stepPose(file.id));
 						break;
 					}
 					return part->depth.value_or(0);
@@ -244,14 +245,15 @@ QList<Solid> solidsOf(Diagram *cabinet, bool with_parts)
 			solid.color = QColor(226, 226, 220);
 			solid.part = QStringLiteral("%1 %2").arg(each.manufacturer, each.order_number).trimmed();
 			solid.mounted = i;
-			if (with_parts) solid.step = stepOfPart(each.manufacturer, each.order_number, &solid.step_name);
+			if (with_parts) solid.step = stepOfPart(each.manufacturer, each.order_number, &solid.step_name, &solid.pose);
 			solids << solid;
 		}
 	}
 	return solids;
 }
 
-QByteArray stepOfPart(const QString &manufacturer, const QString &order_number, QString *file_name)
+QByteArray stepOfPart(const QString &manufacturer, const QString &order_number, QString *file_name,
+					  StepPose *pose)
 {
 	if (!PartsDatabase::isEnabled()) return QByteArray();
 	PartsDatabase database;
@@ -264,6 +266,7 @@ QByteArray stepOfPart(const QString &manufacturer, const QString &order_number, 
 		const QByteArray content = database.fileContent(file.id);
 		if (content.isEmpty()) continue;
 		if (file_name) *file_name = file.file_name;
+		if (pose) *pose = StepPose::fromString(database.stepPose(file.id));
 		return content;
 	}
 	return QByteArray();
@@ -314,6 +317,7 @@ QList<Unplaced> unplacedOf(Diagram *cabinet, const QList<QUuid> &mounted)
 					device.order_number = link.order_number;
 					device.step = database.fileContent(file.id);
 					device.step_name = file.file_name;
+					device.pose = StepPose::fromString(database.stepPose(file.id));
 					if (device.step.isEmpty()) continue;
 					result << device;
 					found = true;

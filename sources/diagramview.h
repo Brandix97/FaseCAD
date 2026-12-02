@@ -53,6 +53,7 @@ class DiagramView : public PaletteGraphicsView
 		~DiagramView() override;
 
 	private:
+		QList<Element *> elementsWithTexts() const;
 		DiagramView(const DiagramView &);
 	
 		// attributes
@@ -63,6 +64,7 @@ class DiagramView : public PaletteGraphicsView
 		QAction			 *m_multi_paste = nullptr;
 		QAction          *m_create_template = nullptr;
 		QAction          *m_generate_cabinet_thumbnail = nullptr;
+		QAction          *m_unlock_texts = nullptr;
 		QMenu            *m_folio_report_menu = nullptr;
 		QPoint            m_paste_here_pos;
 		QPoint            m_press_pos;

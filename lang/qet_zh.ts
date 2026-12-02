@@ -4488,6 +4488,16 @@ Hold Shift and drag to move this text on its own</source>
         <source>Place</source>
         <translation type="unfinished">放置</translation>
     </message>
+    <message>
+        <source>Unlock the texts</source>
+        <comment>context menu action</comment>
+        <translation type="unfinished">解锁文本</translation>
+    </message>
+    <message>
+        <source>Lock the texts</source>
+        <comment>context menu action</comment>
+        <translation type="unfinished">锁定文本</translation>
+    </message>
 </context>
 <context>
     <name>DialogWaiting</name>
@@ -13702,6 +13712,16 @@ Give them another numbering first.</source>
         <comment>device cross references</comment>
         <translation type="unfinished">在符号下方</translation>
     </message>
+    <message>
+        <source>Name the terminals with their connector (X1:1)</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished">用连接器命名端子 (X1:1)</translation>
+    </message>
+    <message>
+        <source>In the wire and cable lists, the references and the summary sheets, a terminal of a connector is X1:1; unchecked, it is 1. The drawing does not change.</source>
+        <comment>tooltip</comment>
+        <translation type="unfinished">在导线和电缆清单、参考以及汇总页中,连接器的端子为 X1:1;不勾选则为 1。图形不变。</translation>
+    </message>
 </context>
 <context>
     <name>ProjectPrintWindow</name>
@@ -18707,6 +18727,34 @@ the conditions are not valid</source>
     <message>
         <source>Draws a dashed frame around each text to see where it is; the frames are not saved</source>
         <translation type="unfinished">在每个文本周围绘制虚线框以查看其位置；框线不会保存</translation>
+    </message>
+    <message>
+        <source>Connector of the terminals</source>
+        <translation type="unfinished">端子的连接器</translation>
+    </message>
+    <message>
+        <source>Connector:</source>
+        <translation type="unfinished">连接器:</translation>
+    </message>
+    <message>
+        <source>Change the connector of the terminals</source>
+        <translation type="unfinished">更改端子的连接器</translation>
+    </message>
+    <message>
+        <source>Terminals repeated in a connector</source>
+        <translation type="unfinished">连接器中重复的端子</translation>
+    </message>
+    <message>
+        <source>&lt;br&gt;Several terminals of one connector have the same name: %1.</source>
+        <translation type="unfinished">&lt;br&gt;同一连接器的多个端子名称相同:%1。</translation>
+    </message>
+    <message>
+        <source>Connector of the terminals...</source>
+        <translation type="unfinished">端子的连接器...</translation>
+    </message>
+    <message>
+        <source>Give the selected terminals one connector</source>
+        <translation type="unfinished">为所选端子设置同一个连接器</translation>
     </message>
 </context>
 <context>
@@ -27129,6 +27177,27 @@ The other fields are not used.</source>
         <source>Learning from the master</source>
         <translation>沿用主标签</translation>
     </message>
+    <message>
+        <source>None</source>
+        <comment>potential of a terminal</comment>
+        <translation type="unfinished">无</translation>
+    </message>
+    <message>
+        <source>Change the connector of a terminal</source>
+        <translation type="unfinished">更改端子的连接器</translation>
+    </message>
+    <message>
+        <source>Terminals of the symbol with the same number are joined: their wires share one value. In a terminal block with "Function separation" off, all of its terminals stay joined.</source>
+        <translation type="unfinished">符号中编号相同的端子相连:它们的导线共用一个值。在未启用“功能分离”的接线端子中,所有端子保持相连。</translation>
+    </message>
+    <message>
+        <source>Connector:</source>
+        <translation type="unfinished">连接器:</translation>
+    </message>
+    <message>
+        <source>The connector of the device this terminal is a pin of, such as X1: the pins 1 of two connectors are then X1:1 and X2:1 in lists and references. It is no terminal strip.</source>
+        <translation type="unfinished">此端子所属的设备连接器,例如 X1:两个连接器的 1 号针脚在清单和参考中分别为 X1:1 和 X2:1。它不是端子排。</translation>
+    </message>
 </context>
 <context>
     <name>TerminalNumberingDialog</name>
@@ -28561,6 +28630,30 @@ The following variables can be used:
         <location filename="../sources/ui/titleblockpropertieswidget.cpp" line="605"/>
         <source>Create an auto sheet numbering</source>
         <translation>创建图页自动编号</translation>
+    </message>
+    <message>
+        <source>The title in other languages</source>
+        <translation type="unfinished">其他语言的标题</translation>
+    </message>
+    <message>
+        <source>Write the title first: its translations are kept with it.</source>
+        <translation type="unfinished">请先填写标题:其译文与标题一起保存。</translation>
+    </message>
+    <message>
+        <source>This project has no other language yet: add them in Project &gt; Project languages.</source>
+        <translation type="unfinished">此项目尚无其他语言:请在“项目 &gt; 项目语言”中添加。</translation>
+    </message>
+    <message>
+        <source>Title: %1</source>
+        <translation type="unfinished">标题:%1</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation type="unfinished">标题</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">语言</translation>
     </message>
 </context>
 <context>
@@ -33914,6 +34007,22 @@ Replace it with the part of the file?</source>
         <source>Remove this file from the part?</source>
         <translation type="unfinished">从零件中移除此文件吗？</translation>
     </message>
+    <message>
+        <source>%1 in other languages</source>
+        <translation type="unfinished">%1(其他语言)</translation>
+    </message>
+    <message>
+        <source>In Project languages, Collect texts of the project fills them in, so the folios are shown, printed and exported in each language.</source>
+        <translation type="unfinished">在项目语言中,“收集项目文本”会填入这些内容,使图纸以每种语言显示、打印和导出。</translation>
+    </message>
+    <message>
+        <source>3D axes...</source>
+        <translation type="unfinished">3D 轴...</translation>
+    </message>
+    <message>
+        <source>Turn the 3D model and set its axes, for it to stand right in the cabinet.</source>
+        <translation type="unfinished">旋转 3D 模型并设置其坐标轴,使其在机柜中正确放置。</translation>
+    </message>
 </context>
 <context>
     <name>PartsServerDialog</name>
@@ -35100,6 +35209,22 @@ Replace it with the part of the file?</source>
         <source>It replaces the plugin installed with this id.</source>
         <translation type="unfinished">它将替换以此 id 安装的插件。</translation>
     </message>
+    <message>
+        <source>Version</source>
+        <translation type="unfinished">版本</translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation type="unfinished">作者</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished">移除</translation>
+    </message>
+    <message>
+        <source>Reload</source>
+        <translation type="unfinished">重新加载</translation>
+    </message>
 </context>
 <context>
     <name>PluginManifest</name>
@@ -35243,6 +35368,85 @@ Replace it with the part of the file?</source>
         <translation type="unfinished">
             <numerusform>%n 个端子：%1</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>StepAxesDialog</name>
+    <message>
+        <source>Axes of the 3D model</source>
+        <translation type="unfinished">3D 模型的轴</translation>
+    </message>
+    <message>
+        <source>Axes of the model</source>
+        <translation type="unfinished">模型的轴</translation>
+    </message>
+    <message>
+        <source>To the right (red):</source>
+        <translation type="unfinished">向右(红色):</translation>
+    </message>
+    <message>
+        <source>Up (green):</source>
+        <translation type="unfinished">向上(绿色):</translation>
+    </message>
+    <message>
+        <source>Out of the plate (blue):</source>
+        <translation type="unfinished">离开安装板(蓝色):</translation>
+    </message>
+    <message>
+        <source>Around the red axis</source>
+        <translation type="unfinished">绕红轴</translation>
+    </message>
+    <message>
+        <source>Around the green axis</source>
+        <translation type="unfinished">绕绿轴</translation>
+    </message>
+    <message>
+        <source>Around the blue axis</source>
+        <translation type="unfinished">绕蓝轴</translation>
+    </message>
+    <message>
+        <source>Origin</source>
+        <translation type="unfinished">原点</translation>
+    </message>
+    <message>
+        <source>How far the model is moved from where it would stand: in the middle of the part's drawing, its back on the plate.</source>
+        <translation type="unfinished">模型相对其默认位置的移动量:默认位于部件图形中央,背面贴在安装板上。</translation>
+    </message>
+    <message>
+        <source>To the right:</source>
+        <translation type="unfinished">向右:</translation>
+    </message>
+    <message>
+        <source>Up:</source>
+        <translation type="unfinished">向上:</translation>
+    </message>
+    <message>
+        <source>Out of the plate:</source>
+        <translation type="unfinished">离开安装板:</translation>
+    </message>
+    <message>
+        <source>Forget these axes: the model is turned the way its size best matches the part.</source>
+        <translation type="unfinished">忘记这些轴:模型按尺寸与部件最匹配的方式旋转。</translation>
+    </message>
+    <message>
+        <source>This 3D model cannot be read.</source>
+        <translation type="unfinished">无法读取此 3D 模型。</translation>
+    </message>
+    <message>
+        <source>Set by hand.</source>
+        <translation type="unfinished">手动设置。</translation>
+    </message>
+    <message>
+        <source>Automatic: turned by its size.</source>
+        <translation type="unfinished">自动:按尺寸旋转。</translation>
+    </message>
+    <message>
+        <source>Turn 90°</source>
+        <translation type="unfinished">旋转 90°</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished">自动</translation>
     </message>
 </context>
 </TS>

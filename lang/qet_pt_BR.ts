@@ -4527,6 +4527,16 @@ Hold Shift and drag to move this text on its own</source>
         <source>Place</source>
         <translation type="unfinished">Colocar</translation>
     </message>
+    <message>
+        <source>Unlock the texts</source>
+        <comment>context menu action</comment>
+        <translation type="unfinished">Soltar os textos</translation>
+    </message>
+    <message>
+        <source>Lock the texts</source>
+        <comment>context menu action</comment>
+        <translation type="unfinished">Bloquear os textos</translation>
+    </message>
 </context>
 <context>
     <name>DialogWaiting</name>
@@ -13777,6 +13787,16 @@ Dê a elas outra numeração primeiro.</numerusform>
         <comment>device cross references</comment>
         <translation type="unfinished">Abaixo do símbolo</translation>
     </message>
+    <message>
+        <source>Name the terminals with their connector (X1:1)</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished">Nomear os terminais com o seu conector (X1:1)</translation>
+    </message>
+    <message>
+        <source>In the wire and cable lists, the references and the summary sheets, a terminal of a connector is X1:1; unchecked, it is 1. The drawing does not change.</source>
+        <comment>tooltip</comment>
+        <translation type="unfinished">Nas listas de fios e cabos, nas referências e nas folhas de resumo, um terminal de um conector é X1:1; sem marcar, é 1. O desenho não muda.</translation>
+    </message>
 </context>
 <context>
     <name>ProjectPrintWindow</name>
@@ -18807,6 +18827,34 @@ as condições não são válidas</translation>
     <message>
         <source>Draws a dashed frame around each text to see where it is; the frames are not saved</source>
         <translation type="unfinished">Desenha uma moldura tracejada em volta de cada texto para ver onde ele está; as molduras não são salvas</translation>
+    </message>
+    <message>
+        <source>Connector of the terminals</source>
+        <translation type="unfinished">Conector dos terminais</translation>
+    </message>
+    <message>
+        <source>Connector:</source>
+        <translation type="unfinished">Conector:</translation>
+    </message>
+    <message>
+        <source>Change the connector of the terminals</source>
+        <translation type="unfinished">Mudar o conector dos terminais</translation>
+    </message>
+    <message>
+        <source>Terminals repeated in a connector</source>
+        <translation type="unfinished">Terminais repetidos em um conector</translation>
+    </message>
+    <message>
+        <source>&lt;br&gt;Several terminals of one connector have the same name: %1.</source>
+        <translation type="unfinished">&lt;br&gt;Vários terminais de um conector têm o mesmo nome: %1.</translation>
+    </message>
+    <message>
+        <source>Connector of the terminals...</source>
+        <translation type="unfinished">Conector dos terminais...</translation>
+    </message>
+    <message>
+        <source>Give the selected terminals one connector</source>
+        <translation type="unfinished">Dar aos terminais selecionados um mesmo conector</translation>
     </message>
 </context>
 <context>
@@ -27267,6 +27315,27 @@ Os outros campos não são usados.</translation>
         <source>Learning from the master</source>
         <translation>Herdar do mestre</translation>
     </message>
+    <message>
+        <source>None</source>
+        <comment>potential of a terminal</comment>
+        <translation type="unfinished">Nenhum</translation>
+    </message>
+    <message>
+        <source>Change the connector of a terminal</source>
+        <translation type="unfinished">Mudar o conector de um terminal</translation>
+    </message>
+    <message>
+        <source>Terminals of the symbol with the same number are joined: their wires share one value. In a terminal block with "Function separation" off, all of its terminals stay joined.</source>
+        <translation type="unfinished">Os terminais do símbolo com o mesmo número estão unidos: os seus fios compartilham um valor. Em um borne sem «Separação de função», todos os seus terminais continuam unidos.</translation>
+    </message>
+    <message>
+        <source>Connector:</source>
+        <translation type="unfinished">Conector:</translation>
+    </message>
+    <message>
+        <source>The connector of the device this terminal is a pin of, such as X1: the pins 1 of two connectors are then X1:1 and X2:1 in lists and references. It is no terminal strip.</source>
+        <translation type="unfinished">O conector do aparelho de que este terminal é um pino, como X1: os pinos 1 de dois conectores são então X1:1 e X2:1 nas listas e referências. Não é uma régua de bornes.</translation>
+    </message>
 </context>
 <context>
     <name>TerminalNumberingDialog</name>
@@ -28703,6 +28772,30 @@ associar o nome &quot;variável_personalizada&quot; e o valor &quot;1745&quot; v
         <location filename="../sources/ui/titleblockpropertieswidget.cpp" line="489"/>
         <source>Default template</source>
         <translation>Modelo padrão</translation>
+    </message>
+    <message>
+        <source>The title in other languages</source>
+        <translation type="unfinished">O título em outros idiomas</translation>
+    </message>
+    <message>
+        <source>Write the title first: its translations are kept with it.</source>
+        <translation type="unfinished">Escreva primeiro o título: as suas traduções são guardadas com ele.</translation>
+    </message>
+    <message>
+        <source>This project has no other language yet: add them in Project &gt; Project languages.</source>
+        <translation type="unfinished">Este projeto ainda não tem outro idioma: adicione-as em Projeto &gt; Idiomas do projeto.</translation>
+    </message>
+    <message>
+        <source>Title: %1</source>
+        <translation type="unfinished">Título: %1</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation type="unfinished">Título</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">Idioma</translation>
     </message>
 </context>
 <context>
@@ -33424,6 +33517,22 @@ Substituí-lo pelo artigo do ficheiro?</translation>
         <source>Remove this file from the part?</source>
         <translation type="unfinished">Remover este ficheiro do artigo?</translation>
     </message>
+    <message>
+        <source>%1 in other languages</source>
+        <translation type="unfinished">%1 em outros idiomas</translation>
+    </message>
+    <message>
+        <source>In Project languages, Collect texts of the project fills them in, so the folios are shown, printed and exported in each language.</source>
+        <translation type="unfinished">Em Idiomas do projeto, Recolher os textos do projeto preenche-os, para que as folhas sejam mostradas, impressas e exportadas em cada idioma.</translation>
+    </message>
+    <message>
+        <source>3D axes...</source>
+        <translation type="unfinished">Eixos 3D...</translation>
+    </message>
+    <message>
+        <source>Turn the 3D model and set its axes, for it to stand right in the cabinet.</source>
+        <translation type="unfinished">Girar o modelo 3D e definir os seus eixos, para ficar bem colocado no painel.</translation>
+    </message>
 </context>
 <context>
     <name>PartsServerDialog</name>
@@ -35286,6 +35395,22 @@ estrutura</translation>
         <source>It replaces the plugin installed with this id.</source>
         <translation type="unfinished">Ele substitui o plugin instalado com este id.</translation>
     </message>
+    <message>
+        <source>Version</source>
+        <translation type="unfinished">Versão</translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation type="unfinished">Autor</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished">Remover</translation>
+    </message>
+    <message>
+        <source>Reload</source>
+        <translation type="unfinished">Recarregar</translation>
+    </message>
 </context>
 <context>
     <name>PluginManifest</name>
@@ -35431,6 +35556,85 @@ estrutura</translation>
             <numerusform>%n borne: %1</numerusform>
             <numerusform>%n bornes: %1</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>StepAxesDialog</name>
+    <message>
+        <source>Axes of the 3D model</source>
+        <translation type="unfinished">Eixos do modelo 3D</translation>
+    </message>
+    <message>
+        <source>Axes of the model</source>
+        <translation type="unfinished">Eixos do modelo</translation>
+    </message>
+    <message>
+        <source>To the right (red):</source>
+        <translation type="unfinished">Para a direita (vermelho):</translation>
+    </message>
+    <message>
+        <source>Up (green):</source>
+        <translation type="unfinished">Para cima (verde):</translation>
+    </message>
+    <message>
+        <source>Out of the plate (blue):</source>
+        <translation type="unfinished">Para fora da placa (azul):</translation>
+    </message>
+    <message>
+        <source>Around the red axis</source>
+        <translation type="unfinished">Ao redor do eixo vermelho</translation>
+    </message>
+    <message>
+        <source>Around the green axis</source>
+        <translation type="unfinished">Ao redor do eixo verde</translation>
+    </message>
+    <message>
+        <source>Around the blue axis</source>
+        <translation type="unfinished">Ao redor do eixo azul</translation>
+    </message>
+    <message>
+        <source>Origin</source>
+        <translation type="unfinished">Origem</translation>
+    </message>
+    <message>
+        <source>How far the model is moved from where it would stand: in the middle of the part's drawing, its back on the plate.</source>
+        <translation type="unfinished">Quanto o modelo é movido do seu lugar: no meio do desenho do artigo, com a parte de trás na placa.</translation>
+    </message>
+    <message>
+        <source>To the right:</source>
+        <translation type="unfinished">Para a direita:</translation>
+    </message>
+    <message>
+        <source>Up:</source>
+        <translation type="unfinished">Para cima:</translation>
+    </message>
+    <message>
+        <source>Out of the plate:</source>
+        <translation type="unfinished">Para fora da placa:</translation>
+    </message>
+    <message>
+        <source>Forget these axes: the model is turned the way its size best matches the part.</source>
+        <translation type="unfinished">Esquecer estes eixos: o modelo é girado da forma em que o seu tamanho melhor corresponde ao artigo.</translation>
+    </message>
+    <message>
+        <source>This 3D model cannot be read.</source>
+        <translation type="unfinished">Este modelo 3D não pode ser lido.</translation>
+    </message>
+    <message>
+        <source>Set by hand.</source>
+        <translation type="unfinished">Definido à mão.</translation>
+    </message>
+    <message>
+        <source>Automatic: turned by its size.</source>
+        <translation type="unfinished">Automático: girado pelo seu tamanho.</translation>
+    </message>
+    <message>
+        <source>Turn 90°</source>
+        <translation type="unfinished">Girar 90°</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished">Automático</translation>
     </message>
 </context>
 </TS>

@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "conductorcreator.h"
+#include "../QPropertyUndoCommand/qpropertyundocommand.h"
 
 #include "../conductorautonumerotation.h"
 #include "../dataBase/projectdatabase.h"
@@ -31,6 +32,7 @@
 #include "qgraphicsitem.h"
 
 #include <QPolygonF>
+#include <algorithm>
 
 /**
 	@brief ConductorCreator::ConductorCreator
@@ -71,6 +73,22 @@ ConductorCreator::ConductorCreator(Diagram *d, QList<Terminal *> terminals_list)
 		}
 		
 		c_list.append(cond);
+	}
+	if (!c_list.isEmpty() && ConductorAutoNumerotation::hasValue(m_properties))
+	{
+		const QSet<Conductor *> joined = c_list.first()->relatedPotentialConductors();
+		for (Conductor *c : joined)
+		{
+			if (c_list.contains(c) || ConductorAutoNumerotation::hasValue(c->properties()))
+				continue;
+			ConductorProperties filled = c->properties();
+			filled.text = m_properties.text;
+			filled.m_formula = m_properties.m_formula;
+			QVariant old_value, new_value;
+			old_value.setValue(c->properties());
+			new_value.setValue(filled);
+			d->undoStack().push(new QPropertyUndoCommand(c, "properties", old_value, new_value));
+		}
 	}
 	d->undoStack().endMacro();
 	
@@ -177,6 +195,9 @@ QList<ConductorProperties> ConductorCreator::distinctProperties(const QList<Cond
 			list.append(properties);
 		}
 	}
+		//A potential without a value takes that of the others
+	if (std::any_of(list.cbegin(), list.cend(), ConductorAutoNumerotation::hasValue))
+		list.removeIf([](const ConductorProperties &p) {return !ConductorAutoNumerotation::hasValue(p);});
 	return list;
 }
 

@@ -552,7 +552,8 @@ QMatrix4x4 orientation(const QVector3D &size, const QVector3D &target)
 
 QMatrix4x4 placement(const Model &model, const Cabinet3d::Solid &solid)
 {
-	const QMatrix4x4 turn = orientation(model.max - model.min, solid.size());
+	const QMatrix4x4 turn = solid.pose.set ? solid.pose.turn
+										   : orientation(model.max - model.min, solid.size());
 	QVector3D min, max;
 	turned(turn, model.min, model.max, min, max);
 		//In the middle of the drawing, its back on what it stands on
@@ -561,6 +562,7 @@ QMatrix4x4 placement(const Model &model, const Cabinet3d::Solid &solid)
 	move.translate(center.x() - (min.x() + max.x()) / 2,
 				   center.y() - (min.y() + max.y()) / 2,
 				   solid.min.z() - min.z());
+	if (solid.pose.set) move.translate(solid.pose.move);
 	return move * turn;
 }
 

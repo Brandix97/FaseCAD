@@ -38,6 +38,7 @@
 #include "autoNum/elementautonumschemecommand.h"
 #include "diagram.h"
 #include "cabinet/cabinetrouting.h"
+#include "qetgraphicsitem/crossrefitem.h"
 #include "qetgraphicsitem/element.h"
 #include "factory/elementpicturefactory.h"
 #include "devicexrefs.h"
@@ -2543,6 +2544,46 @@ void QETProject::setDeviceXRefs(const DeviceXRefSettings &settings)
 }
 
 /**
+	@brief QETProject::setConnectorNames
+	Set whether lists, references and summary sheets name a terminal with
+	its connector ("X1:1") or without it ("1"); they follow at once
+*/
+void QETProject::setConnectorNames(bool names)
+{
+	if (names == m_connector_names) {
+		return;
+	}
+	m_connector_names = names;
+	storeSettings();
+	buildFolios(diagrams());
+	for (Diagram *folio : builtFolios())
+	{
+		const QList<Element *> elements = folio->elements();
+		for (Element *element : elements)
+		{
+			const QList<Terminal *> terminals = element->terminals();
+			if (dataBase() && std::any_of(terminals.cbegin(), terminals.cend(),
+					[](const Terminal *t) {return !t->connector().isEmpty();}))
+				dataBase()->renameTerminals(element);
+		}
+		for (QGraphicsItem *item : folio->items())
+			if (auto *xref = qgraphicsitem_cast<CrossRefItem *>(item))
+				xref->updateLabel();
+	}
+}
+
+/**
+	@brief QETProject::readConnectorNames
+	@return setConnectorNames() of the project read from @p project, true
+	in one saved without it
+*/
+bool QETProject::readConnectorNames(const QDomElement &project)
+{
+	return project.firstChildElement(QStringLiteral("terminal_connectors"))
+			.attribute(QStringLiteral("full_names")) != QLatin1String("false");
+}
+
+/**
 	@brief QETProject::uprightSymbolTexts
 	@return true if the texts drawn in a symbol stay horizontal, and read
 	normally, when the symbol is turned or mirrored on a folio, instead of
@@ -4896,6 +4937,7 @@ void QETProject::readWireHopsXml(QDomDocument &xml_project)
 void QETProject::readDeviceXRefsXml(QDomDocument &xml_project)
 {
 	m_device_xrefs = DeviceXRefSettings::fromXml(xml_project.documentElement());
+	m_connector_names = readConnectorNames(xml_project.documentElement());
 }
 
 /**
@@ -4905,6 +4947,11 @@ void QETProject::readDeviceXRefsXml(QDomDocument &xml_project)
 void QETProject::writeDeviceXRefsXml(QDomElement &xml_element)
 {
 	m_device_xrefs.toXml(xml_element);
+	if (!m_connector_names) {
+		QDomElement e = xml_element.ownerDocument().createElement(QStringLiteral("terminal_connectors"));
+		e.setAttribute(QStringLiteral("full_names"), QStringLiteral("false"));
+		xml_element.appendChild(e);
+	}
 }
 
 /**
@@ -5394,6 +5441,8 @@ void QETProject::setLanguages(const ProjectLanguages &languages)
 	m_languages = languages;
 	storeSettings();
 	setModified(true);
+		//The title blocks show the titles in the language shown
+	updateDiagramsFolioData();
 	for (Diagram *diagram : folios()) {
 		diagram->update();
 	}

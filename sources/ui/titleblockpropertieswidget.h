@@ -24,6 +24,7 @@
 #include "../titleblockproperties.h"
 #include "diagramcontextwidget.h"
 
+#include <QPointer>
 #include <QWidget>
 
 class NumerotationContext;
@@ -94,6 +95,7 @@ class TitleBlockPropertiesWidget : public QWidget
 		void changeCurrentTitleBlockTemplate(int);
 		void on_m_date_now_pb_clicked();
 		void on_m_edit_autofolionum_pb_clicked();
+		void editTitleTranslations();
 
 	signals:
 		void set_auto_page_num() const;
@@ -107,6 +109,8 @@ class TitleBlockPropertiesWidget : public QWidget
 		QStringList m_context_keys;
 		QAction *m_tbt_edit, *m_tbt_duplicate;
 		QMenu *m_tbt_menu;
+			/// The project of the folio: the translations of its title
+		QPointer<QETProject> m_project;
 		QList <TitleBlockTemplatesCollection *> m_tbt_collection_list;
 		QList <QET::QetCollection> m_map_index_to_collection_type;
 		QList <QString> keys_2;

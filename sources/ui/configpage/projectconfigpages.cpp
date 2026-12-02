@@ -203,6 +203,11 @@ void ProjectMainConfigPage::applyProjectConf()
 		modified_project = true;
 	}
 
+	if (m_project -> connectorNames() != connector_names_cb_ -> isChecked()) {
+		m_project -> setConnectorNames(connector_names_cb_ -> isChecked());
+		modified_project = true;
+	}
+
 	DeviceXRefSettings device_xrefs;
 	device_xrefs.enabled = device_xrefs_cb_ -> isChecked();
 	device_xrefs.secondary = DeviceXRefSettings::Secondary(device_xrefs_secondary_cb_ -> currentData().toInt());
@@ -297,6 +302,12 @@ void ProjectMainConfigPage::initWidgets()
 									 "step at a time, to where it is free. It keeps that path as one moved by "
 									 "hand. Conductors already drawn are not changed.",
 									 "tooltip"));
+
+		//Connectors of the terminals (Brandon, 2026-12-02)
+	connector_names_cb_ = new QCheckBox(tr("Name the terminals with their connector (X1:1)", "checkbox label"));
+	connector_names_cb_ -> setToolTip(tr("In the wire and cable lists, the references and the summary sheets, a terminal "
+										 "of a connector is X1:1; unchecked, it is 1. The drawing does not change.",
+										 "tooltip"));
 
 		//Texts of turned symbols kept horizontal
 	upright_symbol_texts_cb_ = new QCheckBox(tr("Keep the texts of rotated elements horizontal",
@@ -434,6 +445,7 @@ void ProjectMainConfigPage::initLayout()
 	main_layout0 -> addWidget(wires_apart_cb_);
 	main_layout0 -> addSpacing(10);
 
+	main_layout0 -> addWidget(connector_names_cb_);
 	main_layout0 -> addWidget(upright_symbol_texts_cb_);
 	main_layout0 -> addSpacing(10);
 
@@ -498,6 +510,7 @@ void ProjectMainConfigPage::readValuesFromProject()
 	const int wire_hops_index = wire_hops_cb_ -> findData(WireHops::toString(m_project -> wireHops()));
 	wire_hops_cb_ -> setCurrentIndex(qMax(0, wire_hops_index));
 	wires_apart_cb_ -> setChecked(m_project -> wiresApart());
+	connector_names_cb_ -> setChecked(m_project -> connectorNames());
 	upright_symbol_texts_cb_ -> setChecked(m_project -> uprightSymbolTexts());
 	chained_reports_cb_ -> setChecked(m_project -> chainedReports());
 	{
@@ -572,6 +585,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	usage_reset_pb_ -> setDisabled(is_read_only);
 	wire_hops_cb_ -> setDisabled(is_read_only);
 	wires_apart_cb_ -> setDisabled(is_read_only);
+	connector_names_cb_ -> setDisabled(is_read_only);
 	upright_symbol_texts_cb_ -> setDisabled(is_read_only);
 	chained_reports_cb_ -> setDisabled(is_read_only);
 	device_xrefs_cb_ -> setDisabled(is_read_only);

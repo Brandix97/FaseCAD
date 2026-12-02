@@ -117,6 +117,14 @@ class TerminalData : public PropertiesInterface
 		QString m_potential;
 
 		/**
+			@brief m_connector
+			The connector this terminal is a pin of ("X1"), empty for none:
+			tells apart the terminals of one name of a device with several
+			connectors. No terminal strip (Brandon, 2026-12-02).
+		*/
+		QString m_connector;
+
+		/**
 			@brief m_pos
 			Position of the terminal. The second point is calculated
 			from this position and the orientation

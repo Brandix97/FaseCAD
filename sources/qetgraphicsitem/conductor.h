@@ -110,6 +110,7 @@ class Conductor : public QGraphicsObject
 		qreal length() const;
 		ConductorSegment *middleSegment();
 		QPointF posForText(Qt::Orientations &flag);
+		QPointF textBesideWire(const QPointF &pos) const;
 		void refreshText();
 		void setPath(const QPainterPath &path);
 		QPainterPath path() const;
@@ -308,6 +309,14 @@ class Conductor : public QGraphicsObject
 		static QBrush conductor_brush;
 		static bool pen_and_brush_initialized;
 		QPainterPath m_path;
+			/// Where a text standing beside the wire is along it, kept while
+			/// the wire changes: segment of count, part of it, side
+		struct TextAnchor {int segment = -1; int count = 0; qreal part = 0; qreal along = 0; qreal side = 1;};
+		TextAnchor m_text_anchor;
+		static QList<QPointF> pointsOf(const QPainterPath &path);
+		QPointF textPlace(const QLineF &segment, const QPointF &on, qreal side) const;
+		TextAnchor textAnchor(const QPointF &pos, qreal *away = nullptr) const;
+		QPointF textAt(const TextAnchor &anchor) const;
 	
 	private:
 		void segmentsToPath();

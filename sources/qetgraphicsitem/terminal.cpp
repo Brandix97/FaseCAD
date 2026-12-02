@@ -1064,6 +1064,29 @@ QString Terminal::name() const
 }
 
 /**
+	@brief Terminal::qualifiedName
+	@return the name with the connector before it, "X1:1"
+*/
+QString Terminal::qualifiedName() const
+{
+	const QString own = name();
+	return d->m_connector.isEmpty() || own.isEmpty()
+			? own : d->m_connector + QLatin1Char(':') + own;
+}
+
+/**
+	@brief Terminal::fullName
+	@return the name lists and references give: qualifiedName(), or name()
+	when the project leaves the connectors out
+*/
+QString Terminal::fullName() const
+{
+	const Diagram *folio = diagram();
+	const QETProject *project = folio ? folio->project() : nullptr;
+	return project && !project->connectorNames() ? name() : qualifiedName();
+}
+
+/**
 	@brief Terminal::prepareNameChange
 	The name of this terminal is about to change: the area it is drawn
 	in (boundingRect()) follows the name.
@@ -1134,6 +1157,15 @@ TerminalData::Type Terminal::terminalType() const
 }
 
 /**
+	@brief Terminal::connector
+	@return the connector this terminal is a pin of, empty for none
+*/
+QString Terminal::connector() const
+{
+	return d->m_connector;
+}
+
+/**
 	@brief Terminal::potential
 	@return this terminal's own potential-group identifier (@see
 	TerminalData::m_potential).
@@ -1190,6 +1222,7 @@ static bool hasTerminalPotentials(const Element *element)
 	parent element of terminal.
 	For folio report, return the terminal of linked other report.
 	For Terminal element, return the other terminal of terminal element.
+	For another element, the terminals sharing its potential number.
 	@param terminal : to start search
 	@param all_diagram :if true return all related terminal,
 	false return only terminal in the same diagram of t
@@ -1275,6 +1308,17 @@ QList<Terminal *> relatedPotentialTerminal (
 		QList <Terminal *> terminals = terminal->parentElement()->terminals();
 		terminals.removeAll(const_cast<Terminal *>(terminal));
 		return terminals;
+	}
+	// The terminals of any other symbol are joined by the potential number
+	// they share (element editor, Brandon, 2026-12-02)
+	else if (!terminal->potential().isEmpty())
+	{
+		QList<Terminal *> same_potential;
+		for (Terminal *t : terminal->parentElement()->terminals()) {
+			if (t != terminal && t->potential() == terminal->potential())
+				same_potential << t;
+		}
+		return same_potential;
 	}
 
 	return QList<Terminal *>();

@@ -4576,6 +4576,16 @@ Hold Shift and drag to move this text on its own</source>
         <source>Place</source>
         <translation type="unfinished">Umieść</translation>
     </message>
+    <message>
+        <source>Unlock the texts</source>
+        <comment>context menu action</comment>
+        <translation type="unfinished">Odblokuj teksty</translation>
+    </message>
+    <message>
+        <source>Lock the texts</source>
+        <comment>context menu action</comment>
+        <translation type="unfinished">Zablokuj teksty</translation>
+    </message>
 </context>
 <context>
     <name>DialogWaiting</name>
@@ -13892,6 +13902,16 @@ Najpierw nadaj im inną numerację.</numerusform>
         <comment>device cross references</comment>
         <translation type="unfinished">Pod symbolem</translation>
     </message>
+    <message>
+        <source>Name the terminals with their connector (X1:1)</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished">Nazywaj zaciski razem z ich złączem (X1:1)</translation>
+    </message>
+    <message>
+        <source>In the wire and cable lists, the references and the summary sheets, a terminal of a connector is X1:1; unchecked, it is 1. The drawing does not change.</source>
+        <comment>tooltip</comment>
+        <translation type="unfinished">Na listach przewodów i kabli, w odsyłaczach i na arkuszach zbiorczych zacisk złącza to X1:1; bez zaznaczenia to 1. Rysunek się nie zmienia.</translation>
+    </message>
 </context>
 <context>
     <name>ProjectPrintWindow</name>
@@ -18965,6 +18985,34 @@ wymagane warunki nie zostały spełnione</translation>
     <message>
         <source>Draws a dashed frame around each text to see where it is; the frames are not saved</source>
         <translation type="unfinished">Rysuje przerywaną ramkę wokół każdego tekstu, aby widzieć, gdzie jest; ramki nie są zapisywane</translation>
+    </message>
+    <message>
+        <source>Connector of the terminals</source>
+        <translation type="unfinished">Złącze zacisków</translation>
+    </message>
+    <message>
+        <source>Connector:</source>
+        <translation type="unfinished">Złącze:</translation>
+    </message>
+    <message>
+        <source>Change the connector of the terminals</source>
+        <translation type="unfinished">Zmień złącze zacisków</translation>
+    </message>
+    <message>
+        <source>Terminals repeated in a connector</source>
+        <translation type="unfinished">Powtórzone zaciski w złączu</translation>
+    </message>
+    <message>
+        <source>&lt;br&gt;Several terminals of one connector have the same name: %1.</source>
+        <translation type="unfinished">&lt;br&gt;Kilka zacisków jednego złącza ma tę samą nazwę: %1.</translation>
+    </message>
+    <message>
+        <source>Connector of the terminals...</source>
+        <translation type="unfinished">Złącze zacisków...</translation>
+    </message>
+    <message>
+        <source>Give the selected terminals one connector</source>
+        <translation type="unfinished">Nadaj zaznaczonym zaciskom jedno złącze</translation>
     </message>
 </context>
 <context>
@@ -27505,6 +27553,27 @@ Pozostałe pola nie są używane.</translation>
         <source>Learning from the master</source>
         <translation>Pobierz z elementu głównego</translation>
     </message>
+    <message>
+        <source>None</source>
+        <comment>potential of a terminal</comment>
+        <translation type="unfinished">Brak</translation>
+    </message>
+    <message>
+        <source>Change the connector of a terminal</source>
+        <translation type="unfinished">Zmień złącze zacisku</translation>
+    </message>
+    <message>
+        <source>Terminals of the symbol with the same number are joined: their wires share one value. In a terminal block with "Function separation" off, all of its terminals stay joined.</source>
+        <translation type="unfinished">Zaciski symbolu o tym samym numerze są połączone: ich przewody mają wspólną wartość. W złączce bez „Rozdzielenia funkcji” wszystkie jej zaciski pozostają połączone.</translation>
+    </message>
+    <message>
+        <source>Connector:</source>
+        <translation type="unfinished">Złącze:</translation>
+    </message>
+    <message>
+        <source>The connector of the device this terminal is a pin of, such as X1: the pins 1 of two connectors are then X1:1 and X2:1 in lists and references. It is no terminal strip.</source>
+        <translation type="unfinished">Złącze aparatu, do którego należy ten zacisk, np. X1: piny 1 dwóch złączy to wtedy X1:1 i X2:1 na listach i w odsyłaczach. To nie jest listwa zaciskowa.</translation>
+    </message>
 </context>
 <context>
     <name>TerminalNumberingDialog</name>
@@ -28950,6 +29019,30 @@ Można używać następujących zmiennych:
         <source>You may define here your own name/value associations so the title block takes them into account. E.g. associating the name &quot;volta&quot; with the value &quot;1745&quot; will replace %{volta} by 1745 within the title block.</source>
         <translation>Tutaj możesz zdefiniować własne skojarzenia nazy/wartości dla twojej tabliczki rysunkowej. Przykład:
 skojarzenie nazwy &quot;volta&quot; i wartości &quot;1745&quot; spowoduje zastąpienie nazwy %{volta} przez wartość 1745 w tabliczce rysunkowej.</translation>
+    </message>
+    <message>
+        <source>The title in other languages</source>
+        <translation type="unfinished">Tytuł w innych językach</translation>
+    </message>
+    <message>
+        <source>Write the title first: its translations are kept with it.</source>
+        <translation type="unfinished">Najpierw wpisz tytuł: jego tłumaczenia są przechowywane razem z nim.</translation>
+    </message>
+    <message>
+        <source>This project has no other language yet: add them in Project &gt; Project languages.</source>
+        <translation type="unfinished">Ten projekt nie ma jeszcze innego języka: dodaj je w Projekt &gt; Języki projektu.</translation>
+    </message>
+    <message>
+        <source>Title: %1</source>
+        <translation type="unfinished">Tytuł: %1</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation type="unfinished">Tytuł</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">Język</translation>
     </message>
 </context>
 <context>
@@ -33706,6 +33799,22 @@ Zastąpić ją częścią z pliku?</translation>
         <source>Remove this file from the part?</source>
         <translation type="unfinished">Usunąć ten plik z części?</translation>
     </message>
+    <message>
+        <source>%1 in other languages</source>
+        <translation type="unfinished">%1 w innych językach</translation>
+    </message>
+    <message>
+        <source>In Project languages, Collect texts of the project fills them in, so the folios are shown, printed and exported in each language.</source>
+        <translation type="unfinished">W Językach projektu polecenie Zbierz teksty projektu je wypełnia, aby arkusze były pokazywane, drukowane i eksportowane w każdym języku.</translation>
+    </message>
+    <message>
+        <source>3D axes...</source>
+        <translation type="unfinished">Osie 3D...</translation>
+    </message>
+    <message>
+        <source>Turn the 3D model and set its axes, for it to stand right in the cabinet.</source>
+        <translation type="unfinished">Obróć model 3D i ustaw jego osie, aby stał właściwie w szafie.</translation>
+    </message>
 </context>
 <context>
     <name>PartsServerDialog</name>
@@ -35577,6 +35686,22 @@ struktury</translation>
         <source>It replaces the plugin installed with this id.</source>
         <translation type="unfinished">Zastępuje wtyczkę zainstalowaną z tym id.</translation>
     </message>
+    <message>
+        <source>Version</source>
+        <translation type="unfinished">Wersja</translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation type="unfinished">Autor</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished">Usuń</translation>
+    </message>
+    <message>
+        <source>Reload</source>
+        <translation type="unfinished">Wczytaj ponownie</translation>
+    </message>
 </context>
 <context>
     <name>PluginManifest</name>
@@ -35724,6 +35849,85 @@ struktury</translation>
             <numerusform>%n zaciski: %1</numerusform>
             <numerusform>%n zacisków: %1</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>StepAxesDialog</name>
+    <message>
+        <source>Axes of the 3D model</source>
+        <translation type="unfinished">Osie modelu 3D</translation>
+    </message>
+    <message>
+        <source>Axes of the model</source>
+        <translation type="unfinished">Osie modelu</translation>
+    </message>
+    <message>
+        <source>To the right (red):</source>
+        <translation type="unfinished">W prawo (czerwona):</translation>
+    </message>
+    <message>
+        <source>Up (green):</source>
+        <translation type="unfinished">W górę (zielona):</translation>
+    </message>
+    <message>
+        <source>Out of the plate (blue):</source>
+        <translation type="unfinished">Od płyty (niebieska):</translation>
+    </message>
+    <message>
+        <source>Around the red axis</source>
+        <translation type="unfinished">Wokół osi czerwonej</translation>
+    </message>
+    <message>
+        <source>Around the green axis</source>
+        <translation type="unfinished">Wokół osi zielonej</translation>
+    </message>
+    <message>
+        <source>Around the blue axis</source>
+        <translation type="unfinished">Wokół osi niebieskiej</translation>
+    </message>
+    <message>
+        <source>Origin</source>
+        <translation type="unfinished">Początek</translation>
+    </message>
+    <message>
+        <source>How far the model is moved from where it would stand: in the middle of the part's drawing, its back on the plate.</source>
+        <translation type="unfinished">O ile model jest przesunięty ze swojego miejsca: na środku rysunku artykułu, tyłem na płycie.</translation>
+    </message>
+    <message>
+        <source>To the right:</source>
+        <translation type="unfinished">W prawo:</translation>
+    </message>
+    <message>
+        <source>Up:</source>
+        <translation type="unfinished">W górę:</translation>
+    </message>
+    <message>
+        <source>Out of the plate:</source>
+        <translation type="unfinished">Od płyty:</translation>
+    </message>
+    <message>
+        <source>Forget these axes: the model is turned the way its size best matches the part.</source>
+        <translation type="unfinished">Zapomnij te osie: model jest obracany tak, jak jego rozmiar najlepiej pasuje do artykułu.</translation>
+    </message>
+    <message>
+        <source>This 3D model cannot be read.</source>
+        <translation type="unfinished">Nie można odczytać tego modelu 3D.</translation>
+    </message>
+    <message>
+        <source>Set by hand.</source>
+        <translation type="unfinished">Ustawione ręcznie.</translation>
+    </message>
+    <message>
+        <source>Automatic: turned by its size.</source>
+        <translation type="unfinished">Automatycznie: obrócony według rozmiaru.</translation>
+    </message>
+    <message>
+        <source>Turn 90°</source>
+        <translation type="unfinished">Obróć o 90°</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished">Automatycznie</translation>
     </message>
 </context>
 </TS>

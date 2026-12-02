@@ -129,8 +129,8 @@ void PartTerminal::paint(
 		if (d->m_label_rotation != 0.0) {
 			painter->translate(label_pos);
 			painter->rotate(d->m_label_rotation);
-			text_rect = QRectF(-text_size.width()/2.0, -text_size.height()/2.0,
-							   text_size.width(), text_size.height());
+				//As the schematic draws it (Terminal::paint())
+			text_rect = compute_rect().translated(-label_pos);
 			if (d->m_label_frame) {
 				painter->drawRect(text_rect.adjusted(-1, -1, 1, 1));
 			}
@@ -235,7 +235,9 @@ QRectF PartTerminal::labelRect() const
 	else if (d->m_label_valignment & Qt::AlignVCenter) dy = -text_size.height() / 2.0;
 	else if (d->m_label_valignment & Qt::AlignBottom) dy = -text_size.height();
 
-	return QRectF(label_pos + QPointF(dx, dy), text_size).adjusted(-3, -3, 3, 3);
+	const QRectF rect(QPointF(dx, dy), text_size);
+	return QTransform().translate(label_pos.x(), label_pos.y())
+			.rotate(d->m_label_rotation).mapRect(rect).adjusted(-3, -3, 3, 3);
 }
 
 
@@ -479,6 +481,13 @@ void PartTerminal::setMasterLabelIndex(int index)
 	d->m_master_label_index = index;
 	update();
 	emit masterLabelIndexChanged();
+}
+
+void PartTerminal::setConnector(const QString &connector)
+{
+	if (d->m_connector == connector) return;
+	d->m_connector = connector;
+	emit connectorChanged();
 }
 
 void PartTerminal::setPotential(const QString &potential)

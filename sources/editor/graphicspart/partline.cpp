@@ -76,6 +76,16 @@ void PartLine::paint(QPainter *painter, const QStyleOptionGraphicsItem *options,
 	Q_UNUSED(widget)
 	if (isUseless()) return;
 
+		//Smaller than half a pixel on the screen: nothing to see, and a
+		//DXF drawing has thousands of them (Brandon, 2026-11-29)
+	if (options && !isSelected() && !m_hovered && !first_end && !second_end) {
+		const qreal lod = options -> levelOfDetailFromTransform(painter->worldTransform());
+		const QRectF bounds = QRectF(m_line.p1(), m_line.p2()).normalized();
+		if (qMax(bounds.width(), bounds.height()) * lod < 0.5) {
+			return;
+		}
+	}
+
 	painter->save();
 	applyStylesToQPainter(*painter);
 	QPen t = painter -> pen();

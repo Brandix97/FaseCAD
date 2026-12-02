@@ -59,6 +59,32 @@ private slots:
 	{
 		QCOMPARE(qRound(297 * DxfImport::realSize), 1123);
 	}
+
+		/// Loose segments meeting two by two become one polyline; where
+		/// three meet nothing is joined; a chain back to its start closes
+	void segmentsAreChained()
+	{
+		using Piece = DxfImport::Piece;
+		auto segment = [](QPointF a, QPointF b) { Piece p; p.points = QPolygonF{a, b}; return p; };
+			//A zigzag drawn as three segments, the middle one backwards
+		QList<Piece> zigzag{segment({0, 0}, {10, 0}), segment({20, 10}, {10, 0}), segment({20, 10}, {30, 0})};
+		QList<Piece> joined = DxfImport::chained(zigzag);
+		QCOMPARE(joined.size(), 1);
+		QCOMPARE(joined.first().points, (QPolygonF{{0, 0}, {10, 0}, {20, 10}, {30, 0}}));
+		QVERIFY(!joined.first().closed);
+
+			//Three meeting at one point: a T, left in three
+		QList<Piece> tee{segment({0, 0}, {10, 0}), segment({10, 0}, {20, 0}), segment({10, 0}, {10, 10})};
+		QCOMPARE(DxfImport::chained(tee).size(), 3);
+
+			//A square of four segments: one closed polygon of four points
+		QList<Piece> square{segment({0, 0}, {10, 0}), segment({10, 0}, {10, 10}),
+							segment({10, 10}, {0, 10}), segment({0, 10}, {0, 0})};
+		joined = DxfImport::chained(square);
+		QCOMPARE(joined.size(), 1);
+		QVERIFY(joined.first().closed);
+		QCOMPARE(joined.first().points.size(), 4);
+	}
 };
 
 QTEST_MAIN(TestDxfImport)

@@ -235,6 +235,7 @@ class PartsManagerDialog : public QDialog
 			/// Shown only for a part of the category Cables
 		QWidget *m_cable_tab = nullptr;
 		QWidget *buildTranslationsTab();
+		void editTranslations(int column, const QString &label);
 		void showCableTab();
 		QTableWidget *m_functions_table = nullptr;
 		QTableWidget *m_connections_table = nullptr;
@@ -244,6 +245,8 @@ class PartsManagerDialog : public QDialog
 		QLabel *m_files_hint = nullptr;
 		QLabel *m_preview_label = nullptr;
 		QList<QPushButton *> m_file_buttons;
+		QPushButton *m_axes_pb = nullptr;
+		void editStepAxes();
 		QPushButton *m_save_file_pb = nullptr;
 		QPushButton *m_remove_file_pb = nullptr;
 		QPushButton *m_save_pb = nullptr;

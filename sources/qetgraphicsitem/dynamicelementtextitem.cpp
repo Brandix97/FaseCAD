@@ -977,7 +977,8 @@ void DynamicElementTextItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
 		//movement of parent element -- the other way round when
 		//dragMovesTextAlone() is on
 	const bool shift = event->modifiers() & Qt::ShiftModifier;
-	if(shift != dragMovesTextAlone() || !m_parent_element)
+	if(shift != dragMovesTextAlone() || !m_parent_element
+			|| m_parent_element->areTextsUnlocked())
 	{
 		m_move_parent = false;
 		DiagramTextItem::mousePressEvent(event);
@@ -1116,6 +1117,16 @@ void DynamicElementTextItem::paint(QPainter *painter, const QStyleOptionGraphics
 {
 	if (m_jump_highlight)
 		painter->fillRect(boundingRect(), QColor(69, 137, 255, 90));
+
+		//Unlocked: its frame, on screen only
+	if (widget && m_parent_element && m_parent_element->areTextsUnlocked())
+	{
+		painter->save();
+		painter->setPen(QPen(QColor(69, 137, 255), 0, Qt::DashLine));
+		painter->setBrush(Qt::NoBrush);
+		painter->drawRect(boundingRect());
+		painter->restore();
+	}
 
 		//An image of a part, as it is
 	if (showsImage()) {

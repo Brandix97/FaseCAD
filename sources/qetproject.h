@@ -354,6 +354,10 @@ class QETProject : public QObject
 			/// The cross references between the parts of a device
 			/// (DeviceXRefs, Brandon 2026-11-28)
 		DeviceXRefSettings deviceXRefs() const {return m_device_xrefs;}
+			/// Lists and references name a terminal with its connector
+		bool connectorNames() const {return m_connector_names;}
+		void setConnectorNames(bool names);
+		static bool readConnectorNames(const QDomElement &project);
 		void setDeviceXRefs(const DeviceXRefSettings &settings);
 		bool uprightSymbolTexts() const;
 		void setUprightSymbolTexts(bool upright);
@@ -685,6 +689,7 @@ class QETProject : public QObject
 		WireHops::Mode m_wire_hops = WireHops::Mode::None;
 		bool m_wires_apart = false;
 		DeviceXRefSettings m_device_xrefs;
+		bool m_connector_names = true;
 		ProjectOrigin::Mode m_origin = ProjectOrigin::Mode::TopLeft;
 			/// Texts drawn in a turned symbol stay horizontal (on for a new
 			/// project, off for one saved without it), see uprightSymbolTexts()

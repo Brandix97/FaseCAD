@@ -115,6 +115,7 @@ class QETElementEditor : public QMainWindow
 		void scaleElement();
 		void copyFormat();
 		void applyFormat();
+		void setConnector();
 
 	private:
 		bool canClose();
@@ -152,7 +153,8 @@ class QETElementEditor : public QMainWindow
 			*m_tape_measure_action = nullptr,
 			*m_clear_measure_action = nullptr,
 			*m_copy_format_action = nullptr,
-			*m_apply_format_action = nullptr;
+			*m_apply_format_action = nullptr,
+			*m_set_connector_action = nullptr;
 
 
 			/// Hash associating primitive names with their matching edition widget

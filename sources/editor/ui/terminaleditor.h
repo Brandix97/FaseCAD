@@ -58,6 +58,7 @@ class TerminalEditor : public ElementItemEditor
 		void orientationEdited();
 		void nameEdited();
 		void typeEdited();
+		void connectorEdited();
 		void potentialEdited();
 		void showNameEdited();
 		void labelPosEdited();

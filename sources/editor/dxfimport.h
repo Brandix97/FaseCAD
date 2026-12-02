@@ -42,6 +42,9 @@ namespace DxfImport
 		/// The pieces of @p drawing (millimetres, as DxfReader gives it)
 		/// at @p pixels_per_mm, centred on the hotspot (0, 0)
 	QList<Piece> pieces(const QPainterPath &drawing, double pixels_per_mm);
+		/// @p pieces with the open ones joined end to end where exactly
+		/// two meet: the same lines in fewer pieces
+	QList<Piece> chained(const QList<Piece> &pieces);
 }
 
 #endif // DXFIMPORT_H

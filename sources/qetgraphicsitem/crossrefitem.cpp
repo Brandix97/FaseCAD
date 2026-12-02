@@ -851,10 +851,10 @@ void CrossRefItem::setUpCrossBoundingRect(QPainter &painter)
 				QString no_name, nc_name, common_name;
 				for (Terminal *t : elmt->terminals()) {
 					if (!t) continue;
-					if (!t->name().isEmpty()) {
-						if      (t->terminalType() == TerminalData::No)     no_name     = t->name();
-						else if (t->terminalType() == TerminalData::Nc)     nc_name     = t->name();
-						else if (t->terminalType() == TerminalData::Common) common_name = t->name();
+					if (!t->fullName().isEmpty()) {
+						if      (t->terminalType() == TerminalData::No)     no_name     = t->fullName();
+						else if (t->terminalType() == TerminalData::Nc)     nc_name     = t->fullName();
+						else if (t->terminalType() == TerminalData::Common) common_name = t->fullName();
 					}
 				}
 				// NO column: show NO+Common pair; NC column: show NC+Common pair
@@ -866,14 +866,14 @@ void CrossRefItem::setUpCrossBoundingRect(QPainter &painter)
 				// Fallback: first 2 named terminals
 				for (Terminal *t : elmt->terminals()) {
 					if (!t) continue;
-					const QString tn = t->name();
+					const QString tn = t->fullName();
 					if (!tn.isEmpty()) { tnames << tn; if (tnames.size() >= 2) break; }
 				}
 			}
 		} else {
 			for (Terminal *t : elmt->terminals()) {
 				if (!t) continue;
-				const QString tn = t->name();
+				const QString tn = t->fullName();
 				if (!tn.isEmpty()) {
 					tnames << tn;
 					if (!is_power && tnames.size() >= 2) break;
@@ -1207,7 +1207,7 @@ QRectF CrossRefItem::drawContact(QPainter &painter, int flags, Element *elmt, in
 	if (elmt) {
 		for (Terminal *t : elmt->terminals()) {
 			if (!t) continue;
-			const QString tname = t->name();
+			const QString tname = t->fullName();
 			if (!tname.isEmpty())
 				terminal_names << tname;
 		}
@@ -1263,10 +1263,10 @@ QRectF CrossRefItem::drawContact(QPainter &painter, int flags, Element *elmt, in
 		QString no_name, nc_name, common_name;
 		for (Terminal *t : elmt->terminals()) {
 			if (!t) continue;
-			if (!t->name().isEmpty()) {
-				if      (t->terminalType() == TerminalData::No)     no_name     = t->name();
-				else if (t->terminalType() == TerminalData::Nc)     nc_name     = t->name();
-				else if (t->terminalType() == TerminalData::Common) common_name = t->name();
+			if (!t->fullName().isEmpty()) {
+				if      (t->terminalType() == TerminalData::No)     no_name     = t->fullName();
+				else if (t->terminalType() == TerminalData::Nc)     nc_name     = t->fullName();
+				else if (t->terminalType() == TerminalData::Common) common_name = t->fullName();
 			}
 		}
 		// drawText expects: [0]=NC, [1]=NO, [2]=Common
@@ -1616,23 +1616,23 @@ void CrossRefItem::fillCrossRef(QPainter &painter)
 				QString no_name, common_name;
 				for (Terminal *t : elmt->terminals()) {
 					if (!t) continue;
-					if (!t->name().isEmpty()) {
-						if      (t->terminalType() == TerminalData::No)     no_name     = t->name();
-						else if (t->terminalType() == TerminalData::Common) common_name = t->name();
+					if (!t->fullName().isEmpty()) {
+						if      (t->terminalType() == TerminalData::No)     no_name     = t->fullName();
+						else if (t->terminalType() == TerminalData::Common) common_name = t->fullName();
 					}
 				}
 				tnames << no_name << common_name;
 			} else {
 				for (Terminal *t : elmt->terminals()) {
 					if (!t) continue;
-					const QString tn = t->name();
+					const QString tn = t->fullName();
 					if (!tn.isEmpty()) { tnames << tn; if (tnames.size() >= 2) break; }
 				}
 			}
 		} else {
 			for (Terminal *t : elmt->terminals()) {
 				if (!t) continue;
-				const QString tn = t->name();
+				const QString tn = t->fullName();
 				if (!tn.isEmpty()) {
 					tnames << tn;
 					if (!is_power_no && tnames.size() >= 2) break;
@@ -1696,23 +1696,23 @@ void CrossRefItem::fillCrossRef(QPainter &painter)
 				QString nc_name, common_name;
 				for (Terminal *t : elmt->terminals()) {
 					if (!t) continue;
-					if (!t->name().isEmpty()) {
-						if      (t->terminalType() == TerminalData::Nc)     nc_name     = t->name();
-						else if (t->terminalType() == TerminalData::Common) common_name = t->name();
+					if (!t->fullName().isEmpty()) {
+						if      (t->terminalType() == TerminalData::Nc)     nc_name     = t->fullName();
+						else if (t->terminalType() == TerminalData::Common) common_name = t->fullName();
 					}
 				}
 				tnames_nc << nc_name << common_name;
 			} else {
 				for (Terminal *t : elmt->terminals()) {
 					if (!t) continue;
-					const QString tn = t->name();
+					const QString tn = t->fullName();
 					if (!tn.isEmpty()) { tnames_nc << tn; if (tnames_nc.size() >= 2) break; }
 				}
 			}
 		} else {
 			for (Terminal *t : elmt->terminals()) {
 				if (!t) continue;
-				const QString tn = t->name();
+				const QString tn = t->fullName();
 				if (!tn.isEmpty()) {
 					tnames_nc << tn;
 					if (!is_power_nc && tnames_nc.size() >= 2) break;

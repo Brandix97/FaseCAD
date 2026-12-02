@@ -2495,3 +2495,35 @@ offer to add one at the end; one commit with the 2026-11-17 change.
   saved); a generated summary symbol can be saved at once.
 - CLI image/PDF/DXF export refreshes references before drawing.
 - 112 new strings in the 13 languages (unfinished).
+
+## 1.4 (2026-12-02)
+
+- Parts manager: no Translations tab, a translate icon in the description
+  and the model; the same icon in Title of the sheet properties (the title
+  block shows the title in the project's language).
+- Element editor: a DXF is added in one command, its loose segments joined
+  (DxfImport::chained); over 300 parts they are drawn cached.
+- Apply format between terminals copies how the name is shown and the
+  orientation; the editor draws a turned terminal name as the schematic
+  does. tst_elementformat.
+- Terminals of one name are no error any more (a warning within one
+  connector).
+- Potential of a terminal: a list 1-32. In any symbol the terminals of one
+  number are joined (relatedPotentialTerminal()); in a terminal block only
+  with the function separation on, as before. Wires with a value give it
+  to those without (ConductorAutoNumerotation::hasValue(),
+  ConductorCreator); asked only when two values differ.
+  tst_terminalpotential.
+- TerminalData::m_connector (attribute connector): Terminal::name() on the
+  drawing, fullName() ("X1:1") in lists, references and summary sheets;
+  project setting <terminal_connectors full_names="false"/> leaves it out
+  (written only when off).
+- Unlock the texts (context menu of a symbol, Diagram::unlockTexts()): its
+  texts are dragged alone until something else is selected. Not saved.
+- The name of a wire is dragged along its wire only and follows it
+  (Conductor::textBesideWire(), m_text_anchor); a far one of an older
+  project stays until dragged.
+- StepPose (cabinet/steppose.h): axes and origin of a part's STEP set in
+  StepAxesDialog, kept in the table part_step_pose of the parts database
+  (made when missing, no new schema version), in a .faspart too.
+- 49 new strings in the 13 languages (unfinished).

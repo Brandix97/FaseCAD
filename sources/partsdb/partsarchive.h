@@ -61,6 +61,8 @@ namespace PartsArchive
 		PartFileKind kind = PartFileKind::Image;
 		QString name;
 		QByteArray content;
+			/// A 3D model: how it stands in the cabinet (StepPose)
+		QString pose = QString();
 	};
 		/// Everything a .faspart holds
 	struct Content {

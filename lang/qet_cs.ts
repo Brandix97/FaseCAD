@@ -4562,6 +4562,16 @@ Hold Shift and drag to move this text on its own</source>
         <source>Place</source>
         <translation type="unfinished">Umístit</translation>
     </message>
+    <message>
+        <source>Unlock the texts</source>
+        <comment>context menu action</comment>
+        <translation type="unfinished">Uvolnit texty</translation>
+    </message>
+    <message>
+        <source>Lock the texts</source>
+        <comment>context menu action</comment>
+        <translation type="unfinished">Zamknout texty</translation>
+    </message>
 </context>
 <context>
     <name>DialogWaiting</name>
@@ -13820,6 +13830,16 @@ Nejprve jim dejte jiné číslování.</numerusform>
         <comment>device cross references</comment>
         <translation type="unfinished">Pod symbolem</translation>
     </message>
+    <message>
+        <source>Name the terminals with their connector (X1:1)</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished">Pojmenovat svorky s jejich konektorem (X1:1)</translation>
+    </message>
+    <message>
+        <source>In the wire and cable lists, the references and the summary sheets, a terminal of a connector is X1:1; unchecked, it is 1. The drawing does not change.</source>
+        <comment>tooltip</comment>
+        <translation type="unfinished">V seznamech vodičů a kabelů, v odkazech a na souhrnných listech je svorka konektoru X1:1; bez zaškrtnutí je 1. Výkres se nemění.</translation>
+    </message>
 </context>
 <context>
     <name>ProjectPrintWindow</name>
@@ -18875,6 +18895,34 @@ podmínky nejsou platné</translation>
     <message>
         <source>Draws a dashed frame around each text to see where it is; the frames are not saved</source>
         <translation type="unfinished">Kreslí čárkovaný rámeček kolem každého textu, abyste viděli, kde je; rámečky se neukládají</translation>
+    </message>
+    <message>
+        <source>Connector of the terminals</source>
+        <translation type="unfinished">Konektor svorek</translation>
+    </message>
+    <message>
+        <source>Connector:</source>
+        <translation type="unfinished">Konektor:</translation>
+    </message>
+    <message>
+        <source>Change the connector of the terminals</source>
+        <translation type="unfinished">Změnit konektor svorek</translation>
+    </message>
+    <message>
+        <source>Terminals repeated in a connector</source>
+        <translation type="unfinished">Opakované svorky v konektoru</translation>
+    </message>
+    <message>
+        <source>&lt;br&gt;Several terminals of one connector have the same name: %1.</source>
+        <translation type="unfinished">&lt;br&gt;Několik svorek jednoho konektoru má stejný název: %1.</translation>
+    </message>
+    <message>
+        <source>Connector of the terminals...</source>
+        <translation type="unfinished">Konektor svorek...</translation>
+    </message>
+    <message>
+        <source>Give the selected terminals one connector</source>
+        <translation type="unfinished">Dát vybraným svorkám jeden konektor</translation>
     </message>
 </context>
 <context>
@@ -27364,6 +27412,27 @@ Ostatní pole se nepoužívají.</translation>
         <source>Learning from the master</source>
         <translation>Převzít od nadřízeného</translation>
     </message>
+    <message>
+        <source>None</source>
+        <comment>potential of a terminal</comment>
+        <translation type="unfinished">Žádný</translation>
+    </message>
+    <message>
+        <source>Change the connector of a terminal</source>
+        <translation type="unfinished">Změnit konektor svorky</translation>
+    </message>
+    <message>
+        <source>Terminals of the symbol with the same number are joined: their wires share one value. In a terminal block with "Function separation" off, all of its terminals stay joined.</source>
+        <translation type="unfinished">Svorky symbolu se stejným číslem jsou spojené: jejich vodiče sdílejí jednu hodnotu. Ve svorkovnici bez „Oddělení funkcí“ zůstávají všechny její svorky spojené.</translation>
+    </message>
+    <message>
+        <source>Connector:</source>
+        <translation type="unfinished">Konektor:</translation>
+    </message>
+    <message>
+        <source>The connector of the device this terminal is a pin of, such as X1: the pins 1 of two connectors are then X1:1 and X2:1 in lists and references. It is no terminal strip.</source>
+        <translation type="unfinished">Konektor přístroje, ke kterému tato svorka patří, například X1: piny 1 dvou konektorů jsou pak v seznamech a odkazech X1:1 a X2:1. Není to svorkovnice.</translation>
+    </message>
 </context>
 <context>
     <name>TerminalNumberingDialog</name>
@@ -28801,6 +28870,30 @@ Používají se následující proměnné:
         <source>You may define here your own name/value associations so the title block takes them into account. E.g. associating the name &quot;volta&quot; with the value &quot;1745&quot; will replace %{volta} by 1745 within the title block.</source>
         <translation>Zde můžete stanovit vaše vlastní přiřazení pro název/hodnota, takže s nimi bude záhlaví výkresu počítat. Příklad:
 Přiřazení názvu &quot;volta&quot; a hodnoty &quot;1745&quot; v záhlaví výkresu nahradí %{volta} číslicí 1745.</translation>
+    </message>
+    <message>
+        <source>The title in other languages</source>
+        <translation type="unfinished">Název v jiných jazycích</translation>
+    </message>
+    <message>
+        <source>Write the title first: its translations are kept with it.</source>
+        <translation type="unfinished">Nejprve napište název: jeho překlady se ukládají s ním.</translation>
+    </message>
+    <message>
+        <source>This project has no other language yet: add them in Project &gt; Project languages.</source>
+        <translation type="unfinished">Tento projekt zatím nemá jiný jazyk: přidejte je v Projekt &gt; Jazyky projektu.</translation>
+    </message>
+    <message>
+        <source>Title: %1</source>
+        <translation type="unfinished">Název: %1</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation type="unfinished">Název</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">Jazyk</translation>
     </message>
 </context>
 <context>
@@ -33555,6 +33648,22 @@ Nahradit ho dílem ze souboru?</translation>
         <source>Remove this file from the part?</source>
         <translation type="unfinished">Odebrat tento soubor z dílu?</translation>
     </message>
+    <message>
+        <source>%1 in other languages</source>
+        <translation type="unfinished">%1 v jiných jazycích</translation>
+    </message>
+    <message>
+        <source>In Project languages, Collect texts of the project fills them in, so the folios are shown, printed and exported in each language.</source>
+        <translation type="unfinished">V Jazycích projektu je příkaz Sebrat texty projektu vyplní, aby se listy zobrazovaly, tiskly a exportovaly v každém jazyce.</translation>
+    </message>
+    <message>
+        <source>3D axes...</source>
+        <translation type="unfinished">Osy 3D...</translation>
+    </message>
+    <message>
+        <source>Turn the 3D model and set its axes, for it to stand right in the cabinet.</source>
+        <translation type="unfinished">Otočit 3D model a nastavit jeho osy, aby v rozvaděči stál správně.</translation>
+    </message>
 </context>
 <context>
     <name>PartsServerDialog</name>
@@ -35425,6 +35534,22 @@ struktury</translation>
         <source>It replaces the plugin installed with this id.</source>
         <translation type="unfinished">Nahrazuje plugin nainstalovaný s tímto id.</translation>
     </message>
+    <message>
+        <source>Version</source>
+        <translation type="unfinished">Verze</translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation type="unfinished">Autor</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished">Odebrat</translation>
+    </message>
+    <message>
+        <source>Reload</source>
+        <translation type="unfinished">Znovu načíst</translation>
+    </message>
 </context>
 <context>
     <name>PluginManifest</name>
@@ -35572,6 +35697,85 @@ struktury</translation>
             <numerusform>%n svorky: %1</numerusform>
             <numerusform>%n svorek: %1</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>StepAxesDialog</name>
+    <message>
+        <source>Axes of the 3D model</source>
+        <translation type="unfinished">Osy 3D modelu</translation>
+    </message>
+    <message>
+        <source>Axes of the model</source>
+        <translation type="unfinished">Osy modelu</translation>
+    </message>
+    <message>
+        <source>To the right (red):</source>
+        <translation type="unfinished">Doprava (červená):</translation>
+    </message>
+    <message>
+        <source>Up (green):</source>
+        <translation type="unfinished">Nahoru (zelená):</translation>
+    </message>
+    <message>
+        <source>Out of the plate (blue):</source>
+        <translation type="unfinished">Od desky (modrá):</translation>
+    </message>
+    <message>
+        <source>Around the red axis</source>
+        <translation type="unfinished">Kolem červené osy</translation>
+    </message>
+    <message>
+        <source>Around the green axis</source>
+        <translation type="unfinished">Kolem zelené osy</translation>
+    </message>
+    <message>
+        <source>Around the blue axis</source>
+        <translation type="unfinished">Kolem modré osy</translation>
+    </message>
+    <message>
+        <source>Origin</source>
+        <translation type="unfinished">Počátek</translation>
+    </message>
+    <message>
+        <source>How far the model is moved from where it would stand: in the middle of the part's drawing, its back on the plate.</source>
+        <translation type="unfinished">O kolik je model posunut ze svého místa: uprostřed výkresu artiklu, zadní stranou na desce.</translation>
+    </message>
+    <message>
+        <source>To the right:</source>
+        <translation type="unfinished">Doprava:</translation>
+    </message>
+    <message>
+        <source>Up:</source>
+        <translation type="unfinished">Nahoru:</translation>
+    </message>
+    <message>
+        <source>Out of the plate:</source>
+        <translation type="unfinished">Od desky:</translation>
+    </message>
+    <message>
+        <source>Forget these axes: the model is turned the way its size best matches the part.</source>
+        <translation type="unfinished">Zapomenout tyto osy: model se otočí tak, jak jeho velikost nejlépe odpovídá artiklu.</translation>
+    </message>
+    <message>
+        <source>This 3D model cannot be read.</source>
+        <translation type="unfinished">Tento 3D model nelze přečíst.</translation>
+    </message>
+    <message>
+        <source>Set by hand.</source>
+        <translation type="unfinished">Nastaveno ručně.</translation>
+    </message>
+    <message>
+        <source>Automatic: turned by its size.</source>
+        <translation type="unfinished">Automaticky: otočeno podle velikosti.</translation>
+    </message>
+    <message>
+        <source>Turn 90°</source>
+        <translation type="unfinished">Otočit o 90°</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished">Automaticky</translation>
     </message>
 </context>
 </TS>

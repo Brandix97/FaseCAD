@@ -874,6 +874,9 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/partsdb/partsdbsymbols.h
   ${QET_DIR}/sources/cabinet/cabinetstep.cpp
   ${QET_DIR}/sources/cabinet/cabinetstep.h
+  ${QET_DIR}/sources/cabinet/steppose.h
+  ${QET_DIR}/sources/partsdb/stepaxesdialog.cpp
+  ${QET_DIR}/sources/partsdb/stepaxesdialog.h
   ${QET_DIR}/sources/cabinet/cabinetrouting.h
   ${QET_DIR}/sources/partsdb/partfielddialog.cpp
   ${QET_DIR}/sources/ui/dockautohide.cpp

@@ -531,7 +531,7 @@ QString terminalText(Terminal *terminal)
 	if (text.isEmpty()) {
 		text = element->actualLabel();
 	}
-	const QString name = terminal->name();
+	const QString name = terminal->fullName();
 	if (!name.isEmpty()) {
 		text += QLatin1Char(':') + name;
 	}

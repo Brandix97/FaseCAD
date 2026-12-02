@@ -260,6 +260,31 @@ private slots:
 	void aModelIsTurnedToItsDrawing()
 	{
 			//A model lying on its side: 90 wide, 45 high, 70 deep
+		{
+				//Axes set by hand win over the size
+			StepPose pose;
+			pose.set = true;
+			pose.setAxes(2, -1);
+			pose.move = QVector3D(1, 2, 3);
+			QCOMPARE(StepPose::fromString(pose.toString()), pose);
+			QVERIFY(!StepPose::fromString(QStringLiteral("1 -1 0 0 0")).set);
+			StepPose turned = pose;
+			for (int i = 0 ; i < 4 ; ++i) turned.quarterTurn(1, false);
+			QCOMPARE(turned, pose);
+			CabinetStep::Model model;
+			model.ok = true;
+			model.max = QVector3D(90, 45, 70);
+			Cabinet3d::Solid device;
+			device.max = QVector3D(90, 45, 70);
+			device.pose = pose;
+			const QMatrix4x4 place = CabinetStep::placement(model, device);
+			const QVector3D a = place.map(model.min), b = place.map(model.max);
+			QCOMPARE(qAbs(a.x() - b.x()), 45.0f);
+			QCOMPARE(qAbs(a.y() - b.y()), 90.0f);
+			QCOMPARE((a.x() + b.x()) / 2, 46.0f);
+			QCOMPARE((a.y() + b.y()) / 2, 24.5f);
+			QCOMPARE(qMin(a.z(), b.z()), 3.0f);
+		}
 		const QMatrix4x4 turn = CabinetStep::orientation(QVector3D(90, 45, 70), QVector3D(45, 90, 0));
 		const QVector3D corner = turn.map(QVector3D(90, 45, 70));
 		QCOMPARE(qRound(qAbs(corner.x())), 45);

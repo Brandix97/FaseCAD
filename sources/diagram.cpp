@@ -245,6 +245,7 @@ Diagram::Diagram(QETProject *project) :
 	connect(&border_and_titleblock,
 		&BorderTitleBlock::borderChanged,
 		this, &Diagram::adjustSceneRect);
+	connect(this, &QGraphicsScene::selectionChanged, this, &Diagram::lockTextsOfOthers);
 	connect(this, &Diagram::diagramActivated,
 		this, &Diagram::loadElmtFolioSeq);
 	connect(this, &Diagram::diagramActivated,
@@ -4493,4 +4494,51 @@ void Diagram::updateProjectGuides(const QList<GuideProperties> &guides) {
 		m_guides_list.append(g);
 	}
 	update();
+}
+
+/**
+	@brief Diagram::unlockTexts
+	Let the texts of @p elements be dragged alone, until something else is
+	selected (Brandon, 2026-12-02)
+*/
+void Diagram::unlockTexts(const QList<Element *> &elements)
+{
+	lockTexts();
+	for (Element *element : elements) {
+		element->setTextsUnlocked(true);
+		m_unlocked_elements << element;
+	}
+}
+
+/**
+	@brief Diagram::lockTexts
+	A drag of a text moves its element again, the texts stay where they are
+*/
+void Diagram::lockTexts()
+{
+	for (const QPointer<Element> &element : std::as_const(m_unlocked_elements))
+		if (element) element->setTextsUnlocked(false);
+	m_unlocked_elements.clear();
+}
+
+/**
+	@brief Diagram::lockTextsOfOthers
+	Lock the texts once anything but the unlocked elements and their texts
+	is selected
+*/
+void Diagram::lockTextsOfOthers()
+{
+	if (m_unlocked_elements.isEmpty()) return;
+	const QList<QGraphicsItem *> selection = selectedItems();
+	for (QGraphicsItem *item : selection)
+	{
+		bool of_unlocked = false;
+		for (QGraphicsItem *i = item ; i && !of_unlocked ; i = i->parentItem())
+			for (const QPointer<Element> &element : std::as_const(m_unlocked_elements))
+				of_unlocked = of_unlocked || (element && element.data() == i);
+		if (!of_unlocked) {
+			lockTexts();
+			return;
+		}
+	}
 }

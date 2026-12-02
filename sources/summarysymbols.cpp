@@ -45,6 +45,8 @@ struct Target
 {
 	DeviceXRefs::Part place;
 	bool is_main = false;
+		/// Its name without its connector
+	QString plain;
 };
 
 QString key(const QString &label, const QString &pin)
@@ -75,8 +77,9 @@ QStringList terminalNames(QETProject *project, const QString &definition,
 	for (QDomElement e = description.firstChildElement(QStringLiteral("terminal")) ; !e.isNull() ;
 		 e = e.nextSiblingElement(QStringLiteral("terminal"))) {
 		const QString name = e.attribute(QStringLiteral("name")).trimmed();
+		const QString connector = e.attribute(QStringLiteral("connector")).trimmed();
 		if (!name.isEmpty()) {
-			names << name;
+			names << (connector.isEmpty() ? name : connector + QLatin1Char(':') + name);
 		}
 	}
 	cache.insert(definition, names);
@@ -117,8 +120,13 @@ QHash<QString, Target> targets(QETProject *project)
 		target.place.folio_label = query.value(5).toString().trimmed();
 		target.place.cell = query.value(6).toString().trimmed();
 		for (const QString &pin : terminalNames(project, query.value(1).toString(), names_of)) {
+				//By its connector and name; by its name alone, the first
+			target.plain = pin.section(QLatin1Char(':'), -1);
 			if (!result.contains(key(label, pin))) {
 				result.insert(key(label, pin), target);
+			}
+			if (target.plain != pin && !result.contains(key(label, target.plain))) {
+				result.insert(key(label, target.plain), target);
 			}
 		}
 			//The device itself: its main part first, else its first symbol
@@ -233,7 +241,8 @@ void SummarySymbols::refresh(QETProject *project)
 				QRectF at = target->sceneBoundingRect();
 				for (Terminal *terminal : target->terminals()) {
 					if (!pin.trimmed().isEmpty()
-						&& terminal->name().trimmed().compare(pin.trimmed(), Qt::CaseInsensitive) == 0) {
+						&& (terminal->qualifiedName().trimmed().compare(pin.trimmed(), Qt::CaseInsensitive) == 0
+							|| terminal->name().trimmed().compare(pin.trimmed(), Qt::CaseInsensitive) == 0)) {
 						const QPointF point = terminal->dockConductor();
 						at = QRectF(point - QPointF(1, 1), QSizeF(2, 2));
 						if (target->diagram()) {
@@ -268,16 +277,23 @@ void SummarySymbols::refresh(QETProject *project)
 				return pa.x() < pb.x();
 			});
 			for (int i = 0 ; i < terminals.size() ; ++i) {
-				const QString name = terminals.at(i)->name();
+				const QString name = terminals.at(i)->qualifiedName();
 				if (name.trimmed().isEmpty()) {
 					continue;
 				}
-				values.insert(QETInformation::summaryInfoKey(QETInformation::ELMT_SUMMARY_PIN, i + 1), name);
+					//Without its connector when the project says so
+				QString shown = name;
+				if (!project->connectorNames()) {
+					const auto target = all.constFind(key(label, name));
+					if (!terminals.at(i)->connector().isEmpty()) shown = terminals.at(i)->name();
+					else if (target != all.constEnd() && !target->plain.isEmpty()) shown = target->plain;
+				}
+				values.insert(QETInformation::summaryInfoKey(QETInformation::ELMT_SUMMARY_PIN, i + 1), shown);
 				show(values, label, name,
 					 QETInformation::summaryInfoKey(QETInformation::ELMT_SUMMARY_REFERENCE, i + 1),
 					 QETInformation::summaryInfoKey(QETInformation::ELMT_SUMMARY_FUNCTION, i + 1));
 					//And by its name, wherever it stands
-				values.insert(QETInformation::summaryInfoKeyFor(QETInformation::ELMT_SUMMARY_PIN, name), name);
+				values.insert(QETInformation::summaryInfoKeyFor(QETInformation::ELMT_SUMMARY_PIN, name), shown);
 				values.insert(QETInformation::summaryInfoKeyFor(QETInformation::ELMT_SUMMARY_REFERENCE, name),
 							  values.value(QETInformation::summaryInfoKey(QETInformation::ELMT_SUMMARY_REFERENCE, i + 1)));
 				values.insert(QETInformation::summaryInfoKeyFor(QETInformation::ELMT_SUMMARY_FUNCTION, name),

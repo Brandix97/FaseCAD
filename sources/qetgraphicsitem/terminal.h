@@ -80,11 +80,14 @@ class Terminal : public QGraphicsObject
 		QUuid     derivedUuid         () const;
 		void      setPlaceRank        (int rank);
 		QString   name                () const;
+		QString   fullName            () const;
+		QString   qualifiedName       () const;
 		QString   symbolName          () const;
 		QString   baseName            () const;
 		void      prepareNameChange   ();
 		TerminalData::Type terminalType() const;
 		QString potential() const;
+		QString connector() const;
 		bool useMasterLabel() const { return d->m_use_master_label; }
 		void setUseMasterLabel(bool use);
 		int masterLabelIndex() const { return d->m_master_label_index; }

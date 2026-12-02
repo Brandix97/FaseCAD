@@ -38,6 +38,7 @@
 #include "graphicspart/partplctable.h"
 #include "graphicspart/partterminal.h"
 #include "graphicspart/parttext.h"
+#include <QPixmapCache>
 #include <QSettings>
 #include "ui/qetelementeditor.h"
 #include "ui/elementpropertieseditorwidget.h"
@@ -367,6 +368,28 @@ void ElementScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
 	\~ @param p : The QPainter to use for drawing
 	\~French Le QPainter a utiliser pour dessiner
 */
+void ElementScene::updatePartCaching()
+{
+	QList<QGraphicsItem *> parts;
+	const QList<QGraphicsItem *> all = items();
+	for (QGraphicsItem *item : all) {
+		if (dynamic_cast<CustomElementGraphicPart *>(item)) {
+			parts << item;
+		}
+	}
+	const QGraphicsItem::CacheMode mode = parts.size() > 300
+			? QGraphicsItem::DeviceCoordinateCache : QGraphicsItem::NoCache;
+	if (mode == QGraphicsItem::DeviceCoordinateCache && QPixmapCache::cacheLimit() < 128 * 1024) {
+			//The pictures of a big drawing must fit, or each is drawn again
+		QPixmapCache::setCacheLimit(128 * 1024);
+	}
+	for (QGraphicsItem *part : std::as_const(parts)) {
+		if (part->cacheMode() != mode) {
+			part->setCacheMode(mode);
+		}
+	}
+}
+
 void ElementScene::setTextFramesVisible(bool visible)
 {
 	if (visible == m_text_frames_visible) {
@@ -838,6 +861,7 @@ void ElementScene::addItems(QVector<QGraphicsItem *> items)
 	for (const auto &item : items) {
 		addItem(item);
 	}
+	updatePartCaching();
 
 	emit partsAdded();
 }
@@ -860,6 +884,7 @@ void ElementScene::removeItems(QVector<QGraphicsItem *> items)
 		removeItem(item);
 	}
 	blockSignals(false);
+	updatePartCaching();
 
 	if (previous_selected_count != selectedItems().size()) {
 		emit selectionChanged();
@@ -1367,6 +1392,7 @@ ElementContent ElementScene::addContent(const ElementContent &content)
 	foreach(QGraphicsItem *part, content) {
 		addPrimitive(part);
 	}
+	updatePartCaching();
 	return(content);
 }
 
@@ -1404,6 +1430,7 @@ ElementContent ElementScene::addContentAtPos(
 		part -> setPos(part -> pos() + offset);
 		addPrimitive(part);
 	}
+	updatePartCaching();
 	return(content);
 }
 

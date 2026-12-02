@@ -1233,7 +1233,13 @@ void BorderTitleBlock::updateDiagramContextForTitleBlock(
 	context.addValue(
 		"date",
 		QLocale::system().toString(tb.date, QLocale::ShortFormat));
-	context.addValue("title",       tb.title);
+		//The title in the language shown, when the project has it
+		//(Project languages, Brandon 2026-11-29)
+	QString title = tb.title;
+	if (m_owner_folio && m_owner_folio->project()) {
+		title = m_owner_folio->project()->languages().translate(title);
+	}
+	context.addValue("title",       title);
 	context.addValue("filename",    tb.filename);
 	context.addValue("plant",     tb.plant);
 	context.addValue("locmach",     tb.locmach);

@@ -19,6 +19,7 @@
 #include "partcategories.h"
 #include "partsdbsymbols.h"
 #include "partthumbnails.h"
+#include "stepaxesdialog.h"
 
 #include <QAction>
 #include <QApplication>
@@ -391,7 +392,9 @@ void PartsManagerDialog::buildUi()
 	m_tabs->addTab(buildGeneralTab(), tr("General"));
 	m_tabs->addTab(buildMountingTab(), tr("Mounting"));
 	m_tabs->addTab(buildTechnicalTab(), tr("Technical data"));
-	m_tabs->addTab(buildTranslationsTab(), tr("Translations"));
+		//No tab of their own (Brandon, 2026-11-29): the table keeps them,
+		//edited from the icon of each field that has translations
+	buildTranslationsTab()->hide();
 		//The functions and the connection points are not shown (Brandon,
 		//2026-11-27: the parts manager kept simple); their tables stay,
 		//hidden, so a part saved again keeps what it had
@@ -483,6 +486,16 @@ QWidget *PartsManagerDialog::buildGeneralTab()
 		auto *edit = new QLineEdit(widget);
 		layout->addRow(field.label, edit);
 		m_text_edits.append({field.member, edit});
+			//A field with translations: an icon in it opens them
+		if (field.member == &Part::description || field.member == &Part::model) {
+			const int column = field.member == &Part::description ? 1 : 2;
+			const QString label = field.label;
+			QAction *translate = edit->addAction(QIcon(QStringLiteral(":/ico/translate.svg")),
+												 QLineEdit::TrailingPosition);
+			translate->setToolTip(tr("%1 in other languages").arg(label));
+			connect(translate, &QAction::triggered, this,
+					[this, column, label]() {editTranslations(column, label);});
+		}
 		connect(edit, &QLineEdit::textEdited,
 				this, [this]() {setModified(true);});
 		if (field.member == &Part::current) {
@@ -600,7 +613,7 @@ QWidget *PartsManagerDialog::buildMountingTab()
 */
 QWidget *PartsManagerDialog::buildTranslationsTab()
 {
-	auto *widget = new QWidget();
+	auto *widget = new QWidget(this);
 	auto *layout = new QVBoxLayout(widget);
 	auto *hint = new QLabel(tr("The textual description and the model in other languages. In "
 							   "Project languages, Collect texts of the project fills them in, "
@@ -631,6 +644,52 @@ QWidget *PartsManagerDialog::buildTranslationsTab()
 	});
 	layout->addWidget(m_translations_table, 1);
 	return widget;
+}
+
+/**
+	@brief PartsManagerDialog::editTranslations
+	The translations of the field in the column @p column of the table
+	(1 the textual description, 2 the model), one row per language, in a
+	window of their own (Brandon, 2026-11-29)
+*/
+void PartsManagerDialog::editTranslations(int column, const QString &label)
+{
+	QDialog dialog(this);
+	dialog.setWindowTitle(tr("%1 in other languages").arg(label));
+	auto *layout = new QVBoxLayout(&dialog);
+	auto *hint = new QLabel(tr("In Project languages, Collect texts of the project fills them in, "
+							   "so the folios are shown, printed and exported in each language."),
+							&dialog);
+	hint->setWordWrap(true);
+	layout->addWidget(hint);
+	const int rows = m_translations_table->rowCount();
+	auto *table = new QTableWidget(rows, 2, &dialog);
+	table->setHorizontalHeaderLabels({tr("Language"), label});
+	table->verticalHeader()->hide();
+	table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
+	for (int row = 0; row < rows; ++row) {
+		auto *language = new QTableWidgetItem(m_translations_table->item(row, 0)->text());
+		language->setFlags(Qt::ItemIsEnabled);
+		table->setItem(row, 0, language);
+		table->setItem(row, 1, new QTableWidgetItem(m_translations_table->item(row, column)->text()));
+	}
+	table->resizeColumnToContents(0);
+	layout->addWidget(table, 1);
+	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+	connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+	connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+	layout->addWidget(buttons);
+	dialog.resize(560, 360);
+	if (dialog.exec() != QDialog::Accepted) {
+		return;
+	}
+	for (int row = 0; row < rows; ++row) {
+		const QString text = table->item(row, 1)->text().trimmed();
+		if (m_translations_table->item(row, column)->text() != text) {
+				//itemChanged marks the part changed
+			m_translations_table->item(row, column)->setText(text);
+		}
+	}
 }
 
 /**
@@ -1278,13 +1337,18 @@ QWidget *PartsManagerDialog::buildFilesTab()
 						   " copy. The file must stay where it is and be"
 						   " reachable from every computer using this"
 						   " database."));
+	m_axes_pb = new QPushButton(tr("3D axes..."), widget);
+	m_axes_pb->setObjectName(QStringLiteral("step_axes"));
+	m_axes_pb->setToolTip(tr("Turn the 3D model and set its axes, for it to"
+							 " stand right in the cabinet."));
+	connect(m_axes_pb, &QPushButton::clicked, this, &PartsManagerDialog::editStepAxes);
 	m_save_file_pb = new QPushButton(tr("Save as..."), widget);
 	m_remove_file_pb = new QPushButton(tr("Remove"), widget);
 	for (QPushButton *button : {add_image_pb, add_dxf_pb, add_step_pb}) {
 		add_buttons->addWidget(button);
 	}
 	add_buttons->addStretch();
-	for (QPushButton *button : {link_pb, m_save_file_pb, m_remove_file_pb}) {
+	for (QPushButton *button : {link_pb, m_axes_pb, m_save_file_pb, m_remove_file_pb}) {
 		buttons->addWidget(button);
 	}
 	buttons->addStretch();
@@ -2461,6 +2525,7 @@ void PartsManagerDialog::reloadFiles()
 			auto *item = new QListWidgetItem(text, m_files_list);
 			item->setData(id_role, file.id);
 			item->setData(id_role + 1, file.kind == PartFileKind::Image);
+			item->setData(id_role + 2, file.kind == PartFileKind::Step);
 		}
 	}
 		//The image is shown at once
@@ -2476,6 +2541,8 @@ void PartsManagerDialog::reloadFiles()
 void PartsManagerDialog::fileSelectionChanged()
 {
 	QListWidgetItem *item = m_files_list->currentItem();
+	m_axes_pb->setEnabled(item && item->data(id_role + 2).toBool()
+						  && CabinetStep::available());
 	m_save_file_pb->setEnabled(item);
 	m_remove_file_pb->setEnabled(item);
 	m_preview_label->clear();
@@ -2493,6 +2560,38 @@ void PartsManagerDialog::fileSelectionChanged()
 		m_preview_label->setText(error.isEmpty()
 								 ? tr("This image cannot be shown.")
 								 : error);
+	}
+}
+
+/**
+	@brief PartsManagerDialog::editStepAxes
+	Set how the selected 3D model stands in the cabinet; kept at once, as
+	the files are
+*/
+void PartsManagerDialog::editStepAxes()
+{
+	QListWidgetItem *item = m_files_list->currentItem();
+	if (!item || !item->data(id_role + 2).toBool()) {
+		return;
+	}
+	const qint64 file_id = item->data(id_role).toLongLong();
+	QString error;
+	const QByteArray step = m_db.fileContent(file_id, &error);
+	if (step.isEmpty()) {
+		QMessageBox::warning(this, windowTitle(), error);
+		return;
+	}
+	const QVector3D size(float(m_current.width.value_or(0)),
+						 float(m_current.height.value_or(0)),
+						 float(m_current.depth.value_or(0)));
+	QApplication::setOverrideCursor(Qt::WaitCursor);
+	StepAxesDialog dialog(step, size, StepPose::fromString(m_db.stepPose(file_id)), this);
+	QApplication::restoreOverrideCursor();
+	if (dialog.exec() != QDialog::Accepted) {
+		return;
+	}
+	if (!m_db.setStepPose(file_id, dialog.pose().toString(), &error)) {
+		QMessageBox::warning(this, windowTitle(), error);
 	}
 }
 

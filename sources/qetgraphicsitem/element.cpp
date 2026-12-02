@@ -3929,3 +3929,17 @@ void Element::drawPlcTable(QPainter *painter)
 		}
 	}
 }
+
+/**
+	@brief Element::setTextsUnlocked
+	@param unlocked : true for a drag of a text of this element to move the
+	text alone. @see Diagram::unlockTexts()
+*/
+void Element::setTextsUnlocked(bool unlocked)
+{
+	if (m_texts_unlocked == unlocked) return;
+	m_texts_unlocked = unlocked;
+	for (QGraphicsItem *child : childItems())
+		child->update();
+	update();
+}

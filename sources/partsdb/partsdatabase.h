@@ -416,6 +416,10 @@ class PartsDatabase
 							   const QString &path, QString *error = nullptr);
 		qint64 linkFile(qint64 part_id, PartFileKind kind,
 						const QString &path, QString *error = nullptr);
+			/// How the 3D model @p file_id stands in the cabinet (StepPose),
+			/// empty for the automatic way
+		QString stepPose(qint64 file_id) const;
+		bool setStepPose(qint64 file_id, const QString &pose, QString *error = nullptr);
 		bool removeFile(qint64 file_id, QString *error = nullptr);
 		QList<PartFile> files(qint64 part_id) const;
 			/// The file @p file_id, an id of 0 when there is none
@@ -435,6 +439,7 @@ class PartsDatabase
 		static QStringList functionTables();
 		static QStringList symbolTables();
 		static QString categoryTable();
+		static QString poseTable();
 		bool runStatements(const QStringList &statements, QString *error);
 		bool writeDetails(const Part &part, QString *error);
 		void readDetails(Part *part) const;

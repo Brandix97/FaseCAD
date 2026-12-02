@@ -4572,6 +4572,16 @@ Hold Shift and drag to move this text on its own</source>
         <source>Place</source>
         <translation type="unfinished">Разместить</translation>
     </message>
+    <message>
+        <source>Unlock the texts</source>
+        <comment>context menu action</comment>
+        <translation type="unfinished">Освободить тексты</translation>
+    </message>
+    <message>
+        <source>Lock the texts</source>
+        <comment>context menu action</comment>
+        <translation type="unfinished">Закрепить тексты</translation>
+    </message>
 </context>
 <context>
     <name>DialogWaiting</name>
@@ -13877,6 +13887,16 @@ Give them another numbering first.</source>
         <comment>device cross references</comment>
         <translation type="unfinished">Под символом</translation>
     </message>
+    <message>
+        <source>Name the terminals with their connector (X1:1)</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished">Называть выводы с их разъёмом (X1:1)</translation>
+    </message>
+    <message>
+        <source>In the wire and cable lists, the references and the summary sheets, a terminal of a connector is X1:1; unchecked, it is 1. The drawing does not change.</source>
+        <comment>tooltip</comment>
+        <translation type="unfinished">В списках проводов и кабелей, ссылках и сводных листах вывод разъёма — X1:1; без отметки — 1. Чертёж не меняется.</translation>
+    </message>
 </context>
 <context>
     <name>ProjectPrintWindow</name>
@@ -18972,6 +18992,34 @@ the conditions are not valid</source>
     <message>
         <source>Draws a dashed frame around each text to see where it is; the frames are not saved</source>
         <translation type="unfinished">Рисует пунктирную рамку вокруг каждого текста, чтобы видеть, где он; рамки не сохраняются</translation>
+    </message>
+    <message>
+        <source>Connector of the terminals</source>
+        <translation type="unfinished">Разъём выводов</translation>
+    </message>
+    <message>
+        <source>Connector:</source>
+        <translation type="unfinished">Разъём:</translation>
+    </message>
+    <message>
+        <source>Change the connector of the terminals</source>
+        <translation type="unfinished">Изменить разъём выводов</translation>
+    </message>
+    <message>
+        <source>Terminals repeated in a connector</source>
+        <translation type="unfinished">Повторяющиеся выводы в разъёме</translation>
+    </message>
+    <message>
+        <source>&lt;br&gt;Several terminals of one connector have the same name: %1.</source>
+        <translation type="unfinished">&lt;br&gt;Несколько выводов одного разъёма имеют одинаковое имя: %1.</translation>
+    </message>
+    <message>
+        <source>Connector of the terminals...</source>
+        <translation type="unfinished">Разъём выводов...</translation>
+    </message>
+    <message>
+        <source>Give the selected terminals one connector</source>
+        <translation type="unfinished">Задать выбранным выводам один разъём</translation>
     </message>
 </context>
 <context>
@@ -27479,6 +27527,27 @@ The other fields are not used.</source>
         <source>Learning from the master</source>
         <translation>Брать у главного элемента</translation>
     </message>
+    <message>
+        <source>None</source>
+        <comment>potential of a terminal</comment>
+        <translation type="unfinished">Нет</translation>
+    </message>
+    <message>
+        <source>Change the connector of a terminal</source>
+        <translation type="unfinished">Изменить разъём вывода</translation>
+    </message>
+    <message>
+        <source>Terminals of the symbol with the same number are joined: their wires share one value. In a terminal block with "Function separation" off, all of its terminals stay joined.</source>
+        <translation type="unfinished">Выводы символа с одинаковым номером соединены: их провода имеют одно значение. В клемме без «Разделения функций» все её выводы остаются соединёнными.</translation>
+    </message>
+    <message>
+        <source>Connector:</source>
+        <translation type="unfinished">Разъём:</translation>
+    </message>
+    <message>
+        <source>The connector of the device this terminal is a pin of, such as X1: the pins 1 of two connectors are then X1:1 and X2:1 in lists and references. It is no terminal strip.</source>
+        <translation type="unfinished">Разъём устройства, к которому относится этот вывод, например X1: контакты 1 двух разъёмов в списках и ссылках будут X1:1 и X2:1. Это не клеммник.</translation>
+    </message>
 </context>
 <context>
     <name>TerminalNumberingDialog</name>
@@ -28919,6 +28988,30 @@ The following variables can be used:
         <source>You may define here your own name/value associations so the title block takes them into account. E.g. associating the name &quot;volta&quot; with the value &quot;1745&quot; will replace %{volta} by 1745 within the title block.</source>
         <translation>Вы можете задать здесь свои собственные сочетания имени/значения для использования в штампе. Например:
 имя &quot;volta&quot; со значением &quot;1745&quot; будет заменять строку %{volta} числом 1745 внутри штампа.</translation>
+    </message>
+    <message>
+        <source>The title in other languages</source>
+        <translation type="unfinished">Заголовок на других языках</translation>
+    </message>
+    <message>
+        <source>Write the title first: its translations are kept with it.</source>
+        <translation type="unfinished">Сначала напишите заголовок: его переводы хранятся вместе с ним.</translation>
+    </message>
+    <message>
+        <source>This project has no other language yet: add them in Project &gt; Project languages.</source>
+        <translation type="unfinished">В этом проекте пока нет другого языка: добавьте их в Проект &gt; Языки проекта.</translation>
+    </message>
+    <message>
+        <source>Title: %1</source>
+        <translation type="unfinished">Заголовок: %1</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation type="unfinished">Заголовок</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">Язык</translation>
     </message>
 </context>
 <context>
@@ -33673,6 +33766,22 @@ Replace it with the part of the file?</source>
         <source>Remove this file from the part?</source>
         <translation type="unfinished">Удалить этот файл из детали?</translation>
     </message>
+    <message>
+        <source>%1 in other languages</source>
+        <translation type="unfinished">%1 на других языках</translation>
+    </message>
+    <message>
+        <source>In Project languages, Collect texts of the project fills them in, so the folios are shown, printed and exported in each language.</source>
+        <translation type="unfinished">В языках проекта команда «Собрать тексты проекта» заполняет их, чтобы листы показывались, печатались и экспортировались на каждом языке.</translation>
+    </message>
+    <message>
+        <source>3D axes...</source>
+        <translation type="unfinished">Оси 3D...</translation>
+    </message>
+    <message>
+        <source>Turn the 3D model and set its axes, for it to stand right in the cabinet.</source>
+        <translation type="unfinished">Повернуть 3D-модель и задать её оси, чтобы она правильно стояла в шкафу.</translation>
+    </message>
 </context>
 <context>
     <name>PartsServerDialog</name>
@@ -35544,6 +35653,22 @@ box</source>
         <source>It replaces the plugin installed with this id.</source>
         <translation type="unfinished">Он заменяет плагин, установленный с этим id.</translation>
     </message>
+    <message>
+        <source>Version</source>
+        <translation type="unfinished">Версия</translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation type="unfinished">Автор</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished">Удалить</translation>
+    </message>
+    <message>
+        <source>Reload</source>
+        <translation type="unfinished">Перезагрузить</translation>
+    </message>
 </context>
 <context>
     <name>PluginManifest</name>
@@ -35691,6 +35816,85 @@ box</source>
             <numerusform>%n клеммы: %1</numerusform>
             <numerusform>%n клемм: %1</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>StepAxesDialog</name>
+    <message>
+        <source>Axes of the 3D model</source>
+        <translation type="unfinished">Оси 3D-модели</translation>
+    </message>
+    <message>
+        <source>Axes of the model</source>
+        <translation type="unfinished">Оси модели</translation>
+    </message>
+    <message>
+        <source>To the right (red):</source>
+        <translation type="unfinished">Вправо (красная):</translation>
+    </message>
+    <message>
+        <source>Up (green):</source>
+        <translation type="unfinished">Вверх (зелёная):</translation>
+    </message>
+    <message>
+        <source>Out of the plate (blue):</source>
+        <translation type="unfinished">От панели (синяя):</translation>
+    </message>
+    <message>
+        <source>Around the red axis</source>
+        <translation type="unfinished">Вокруг красной оси</translation>
+    </message>
+    <message>
+        <source>Around the green axis</source>
+        <translation type="unfinished">Вокруг зелёной оси</translation>
+    </message>
+    <message>
+        <source>Around the blue axis</source>
+        <translation type="unfinished">Вокруг синей оси</translation>
+    </message>
+    <message>
+        <source>Origin</source>
+        <translation type="unfinished">Начало координат</translation>
+    </message>
+    <message>
+        <source>How far the model is moved from where it would stand: in the middle of the part's drawing, its back on the plate.</source>
+        <translation type="unfinished">Насколько модель сдвинута от своего места: посередине чертежа изделия, задней стороной на панели.</translation>
+    </message>
+    <message>
+        <source>To the right:</source>
+        <translation type="unfinished">Вправо:</translation>
+    </message>
+    <message>
+        <source>Up:</source>
+        <translation type="unfinished">Вверх:</translation>
+    </message>
+    <message>
+        <source>Out of the plate:</source>
+        <translation type="unfinished">От панели:</translation>
+    </message>
+    <message>
+        <source>Forget these axes: the model is turned the way its size best matches the part.</source>
+        <translation type="unfinished">Забыть эти оси: модель поворачивается так, как её размер лучше подходит изделию.</translation>
+    </message>
+    <message>
+        <source>This 3D model cannot be read.</source>
+        <translation type="unfinished">Эту 3D-модель не удаётся прочитать.</translation>
+    </message>
+    <message>
+        <source>Set by hand.</source>
+        <translation type="unfinished">Задано вручную.</translation>
+    </message>
+    <message>
+        <source>Automatic: turned by its size.</source>
+        <translation type="unfinished">Автоматически: повёрнута по размеру.</translation>
+    </message>
+    <message>
+        <source>Turn 90°</source>
+        <translation type="unfinished">Повернуть на 90°</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished">Автоматически</translation>
     </message>
 </context>
 </TS>

@@ -33,6 +33,9 @@ class AddPartCommand : public QUndoCommand
 {
 	public:
 		AddPartCommand(const QString &text, QPointer<ElementScene> scene, QGraphicsItem *part, QUndoCommand *parent = nullptr);
+			/// Many parts at once, in this order (a DXF drawing imported):
+			/// the scene is told once, not once a part (Brandon, 2026-11-29)
+		AddPartCommand(const QString &text, QPointer<ElementScene> scene, const QVector<QGraphicsItem *> &parts, QUndoCommand *parent = nullptr);
 		~AddPartCommand() override;
 
 	private:

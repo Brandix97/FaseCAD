@@ -4496,6 +4496,16 @@ Bu metni tek başına taşımak için Shift tuşunu basılı tutup sürükleyin<
         <source>Place</source>
         <translation type="unfinished">Yerleştir</translation>
     </message>
+    <message>
+        <source>Unlock the texts</source>
+        <comment>context menu action</comment>
+        <translation type="unfinished">Metinleri serbest bırak</translation>
+    </message>
+    <message>
+        <source>Lock the texts</source>
+        <comment>context menu action</comment>
+        <translation type="unfinished">Metinleri kilitle</translation>
+    </message>
 </context>
 <context>
     <name>DialogWaiting</name>
@@ -13724,6 +13734,16 @@ Give them another numbering first.</source>
         <comment>device cross references</comment>
         <translation type="unfinished">Sembolün altında</translation>
     </message>
+    <message>
+        <source>Name the terminals with their connector (X1:1)</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished">Terminalleri konnektörleriyle adlandır (X1:1)</translation>
+    </message>
+    <message>
+        <source>In the wire and cable lists, the references and the summary sheets, a terminal of a connector is X1:1; unchecked, it is 1. The drawing does not change.</source>
+        <comment>tooltip</comment>
+        <translation type="unfinished">Tel ve kablo listelerinde, referanslarda ve özet sayfalarında bir konnektörün terminali X1:1 olur; işaretli değilse 1 olur. Çizim değişmez.</translation>
+    </message>
 </context>
 <context>
     <name>ProjectPrintWindow</name>
@@ -18714,6 +18734,34 @@ the conditions are not valid</source>
     <message>
         <source>Draws a dashed frame around each text to see where it is; the frames are not saved</source>
         <translation type="unfinished">Her metnin yerini görmek için çevresine kesik çizgili bir çerçeve çizer; çerçeveler kaydedilmez</translation>
+    </message>
+    <message>
+        <source>Connector of the terminals</source>
+        <translation type="unfinished">Terminallerin konnektörü</translation>
+    </message>
+    <message>
+        <source>Connector:</source>
+        <translation type="unfinished">Konnektör:</translation>
+    </message>
+    <message>
+        <source>Change the connector of the terminals</source>
+        <translation type="unfinished">Terminallerin konnektörünü değiştir</translation>
+    </message>
+    <message>
+        <source>Terminals repeated in a connector</source>
+        <translation type="unfinished">Bir konnektörde tekrarlanan terminaller</translation>
+    </message>
+    <message>
+        <source>&lt;br&gt;Several terminals of one connector have the same name: %1.</source>
+        <translation type="unfinished">&lt;br&gt;Bir konnektörün birkaç terminali aynı ada sahip: %1.</translation>
+    </message>
+    <message>
+        <source>Connector of the terminals...</source>
+        <translation type="unfinished">Terminallerin konnektörü...</translation>
+    </message>
+    <message>
+        <source>Give the selected terminals one connector</source>
+        <translation type="unfinished">Seçili terminallere tek bir konnektör ver</translation>
     </message>
 </context>
 <context>
@@ -27143,6 +27191,27 @@ Diğer alanlar kullanılmaz.</translation>
         <source>Learning from the master</source>
         <translation>Ana öğeden öğren</translation>
     </message>
+    <message>
+        <source>None</source>
+        <comment>potential of a terminal</comment>
+        <translation type="unfinished">Yok</translation>
+    </message>
+    <message>
+        <source>Change the connector of a terminal</source>
+        <translation type="unfinished">Bir terminalin konnektörünü değiştir</translation>
+    </message>
+    <message>
+        <source>Terminals of the symbol with the same number are joined: their wires share one value. In a terminal block with "Function separation" off, all of its terminals stay joined.</source>
+        <translation type="unfinished">Sembolün aynı numaralı terminalleri birleşiktir: telleri tek bir değeri paylaşır. "İşlev ayrımı" kapalı bir klemenste tüm terminaller birleşik kalır.</translation>
+    </message>
+    <message>
+        <source>Connector:</source>
+        <translation type="unfinished">Konnektör:</translation>
+    </message>
+    <message>
+        <source>The connector of the device this terminal is a pin of, such as X1: the pins 1 of two connectors are then X1:1 and X2:1 in lists and references. It is no terminal strip.</source>
+        <translation type="unfinished">Bu terminalin ait olduğu cihaz konnektörü, örneğin X1: iki konnektörün 1 numaralı pinleri listelerde ve referanslarda X1:1 ve X2:1 olur. Bir klemens grubu değildir.</translation>
+    </message>
 </context>
 <context>
     <name>TerminalNumberingDialog</name>
@@ -28576,6 +28645,30 @@ Aşağıdaki değişkenler kullanılabilir:
         <location filename="../sources/ui/titleblockpropertieswidget.cpp" line="489"/>
         <source>Default template</source>
         <translation>Varsayılan şablon</translation>
+    </message>
+    <message>
+        <source>The title in other languages</source>
+        <translation type="unfinished">Başlık diğer dillerde</translation>
+    </message>
+    <message>
+        <source>Write the title first: its translations are kept with it.</source>
+        <translation type="unfinished">Önce başlığı yazın: çevirileri onunla birlikte saklanır.</translation>
+    </message>
+    <message>
+        <source>This project has no other language yet: add them in Project &gt; Project languages.</source>
+        <translation type="unfinished">Bu projenin henüz başka dili yok: Proje &gt; Proje dilleri bölümünden ekleyin.</translation>
+    </message>
+    <message>
+        <source>Title: %1</source>
+        <translation type="unfinished">Başlık: %1</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation type="unfinished">Başlık</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">Dil</translation>
     </message>
 </context>
 <context>
@@ -33929,6 +34022,22 @@ Dosyadaki parçayla değiştirilsin mi?</translation>
         <source>Remove this file from the part?</source>
         <translation type="unfinished">Bu dosya parçadan kaldırılsın mı?</translation>
     </message>
+    <message>
+        <source>%1 in other languages</source>
+        <translation type="unfinished">%1 diğer dillerde</translation>
+    </message>
+    <message>
+        <source>In Project languages, Collect texts of the project fills them in, so the folios are shown, printed and exported in each language.</source>
+        <translation type="unfinished">Proje dillerinde, Projenin metinlerini topla bunları doldurur; böylece sayfalar her dilde gösterilir, yazdırılır ve dışa aktarılır.</translation>
+    </message>
+    <message>
+        <source>3D axes...</source>
+        <translation type="unfinished">3D eksenleri...</translation>
+    </message>
+    <message>
+        <source>Turn the 3D model and set its axes, for it to stand right in the cabinet.</source>
+        <translation type="unfinished">Panoda doğru dursun diye 3D modeli döndürür ve eksenlerini ayarlar.</translation>
+    </message>
 </context>
 <context>
     <name>PartsServerDialog</name>
@@ -35115,6 +35224,22 @@ Dosyadaki parçayla değiştirilsin mi?</translation>
         <source>It replaces the plugin installed with this id.</source>
         <translation type="unfinished">Bu kimlikle kurulu plugini değiştirir.</translation>
     </message>
+    <message>
+        <source>Version</source>
+        <translation type="unfinished">Sürüm</translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation type="unfinished">Yazar</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished">Kaldır</translation>
+    </message>
+    <message>
+        <source>Reload</source>
+        <translation type="unfinished">Yeniden yükle</translation>
+    </message>
 </context>
 <context>
     <name>PluginManifest</name>
@@ -35258,6 +35383,85 @@ Dosyadaki parçayla değiştirilsin mi?</translation>
         <translation type="unfinished">
             <numerusform>%n klemens: %1</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>StepAxesDialog</name>
+    <message>
+        <source>Axes of the 3D model</source>
+        <translation type="unfinished">3D modelin eksenleri</translation>
+    </message>
+    <message>
+        <source>Axes of the model</source>
+        <translation type="unfinished">Modelin eksenleri</translation>
+    </message>
+    <message>
+        <source>To the right (red):</source>
+        <translation type="unfinished">Sağa doğru (kırmızı):</translation>
+    </message>
+    <message>
+        <source>Up (green):</source>
+        <translation type="unfinished">Yukarı (yeşil):</translation>
+    </message>
+    <message>
+        <source>Out of the plate (blue):</source>
+        <translation type="unfinished">Plakadan dışarı (mavi):</translation>
+    </message>
+    <message>
+        <source>Around the red axis</source>
+        <translation type="unfinished">Kırmızı eksen etrafında</translation>
+    </message>
+    <message>
+        <source>Around the green axis</source>
+        <translation type="unfinished">Yeşil eksen etrafında</translation>
+    </message>
+    <message>
+        <source>Around the blue axis</source>
+        <translation type="unfinished">Mavi eksen etrafında</translation>
+    </message>
+    <message>
+        <source>Origin</source>
+        <translation type="unfinished">Başlangıç noktası</translation>
+    </message>
+    <message>
+        <source>How far the model is moved from where it would stand: in the middle of the part's drawing, its back on the plate.</source>
+        <translation type="unfinished">Modelin duracağı yerden ne kadar kaydırıldığı: parça çiziminin ortası, arkası plakada.</translation>
+    </message>
+    <message>
+        <source>To the right:</source>
+        <translation type="unfinished">Sağa doğru:</translation>
+    </message>
+    <message>
+        <source>Up:</source>
+        <translation type="unfinished">Yukarı:</translation>
+    </message>
+    <message>
+        <source>Out of the plate:</source>
+        <translation type="unfinished">Plakadan dışarı:</translation>
+    </message>
+    <message>
+        <source>Forget these axes: the model is turned the way its size best matches the part.</source>
+        <translation type="unfinished">Bu eksenleri unut: model, boyutu parçaya en iyi uyacak şekilde döndürülür.</translation>
+    </message>
+    <message>
+        <source>This 3D model cannot be read.</source>
+        <translation type="unfinished">Bu 3D model okunamıyor.</translation>
+    </message>
+    <message>
+        <source>Set by hand.</source>
+        <translation type="unfinished">Elle ayarlandı.</translation>
+    </message>
+    <message>
+        <source>Automatic: turned by its size.</source>
+        <translation type="unfinished">Otomatik: boyutuna göre döndürüldü.</translation>
+    </message>
+    <message>
+        <source>Turn 90°</source>
+        <translation type="unfinished">90° döndür</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished">Otomatik</translation>
     </message>
 </context>
 </TS>

@@ -168,6 +168,16 @@ DiagramView::DiagramView(Diagram *diagram, QWidget *parent) :
 	connect(m_create_template, &QAction::triggered, this, &DiagramView::createTemplateFromSelection);
 
 		//Setup the action to generate cabinet placement thumbnails (discussion #602)
+	m_unlock_texts = new QAction(tr("Unlock the texts", "context menu action"), this);
+	connect(m_unlock_texts, &QAction::triggered, this, [this]() {
+		const QList<Element *> elements = elementsWithTexts();
+		if (std::any_of(elements.cbegin(), elements.cend(),
+				[](const Element *e) {return e->areTextsUnlocked();}))
+			m_diagram->lockTexts();
+		else
+			m_diagram->unlockTexts(elements);
+	});
+
 	m_generate_cabinet_thumbnail = new QAction(tr("Make a cabinet thumbnail", "context menu action"), this);
 	connect(m_generate_cabinet_thumbnail, &QAction::triggered, this, &DiagramView::generateCabinetThumbnails);
 
@@ -3078,6 +3088,13 @@ QList<QAction *> DiagramView::contextMenuActions() const
 					return element && hasCabinetInfo(element->elementInformations());
 				}));
 			list << m_generate_cabinet_thumbnail;
+			const QList<Element *> with_texts = elementsWithTexts();
+			const bool unlocked = std::any_of(with_texts.cbegin(), with_texts.cend(),
+					[](const Element *e) {return e->areTextsUnlocked();});
+			m_unlock_texts->setText(unlocked ? tr("Lock the texts", "context menu action")
+											 : tr("Unlock the texts", "context menu action"));
+			m_unlock_texts->setEnabled(!with_texts.isEmpty() && !m_diagram->isReadOnly());
+			list << m_unlock_texts;
 			list << qde->m_conductor_reset;
 			list << m_separators.at(1);
 			list << qde->m_selection_actions_group.actions();
@@ -3105,6 +3122,27 @@ QList<QAction *> DiagramView::contextMenuActions() const
 	}
 
 	return list;
+}
+
+/**
+	@brief DiagramView::elementsWithTexts
+	@return the selected elements, and the elements of the selected texts,
+	which have texts
+*/
+QList<Element *> DiagramView::elementsWithTexts() const
+{
+	QList<Element *> elements;
+	const QList<QGraphicsItem *> selection = m_diagram->selectedItems();
+	for (QGraphicsItem *item : selection)
+	{
+		Element *element = nullptr;
+		for (QGraphicsItem *i = item ; i && !element ; i = i->parentItem())
+			element = dynamic_cast<Element *>(i);
+		if (element && !elements.contains(element)
+				&& (!element->dynamicTextItems().isEmpty() || !element->textGroups().isEmpty()))
+			elements << element;
+	}
+	return elements;
 }
 
 /**

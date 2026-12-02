@@ -1095,6 +1095,7 @@ struct DocumentTerminal
 {
 	QString uuid;
 	QString name;
+	QString connector;
 	bool master_label = false;
 	QVariant index;
 };
@@ -1390,6 +1391,7 @@ bool projectDataBase::populateFromDocument(const QDomDocument &document, QString
 					DocumentTerminal terminal;
 					terminal.uuid = terminal_uuid.toString();
 					terminal.name = t.attribute(QStringLiteral("name"));
+					terminal.connector = t.attribute(QStringLiteral("connector")).trimmed();
 					terminal.master_label = t.attribute(QStringLiteral("use_master_label")) == QLatin1String("true");
 					const int place = parsed.indexOf(t);
 					if (place >= 0) {
@@ -1665,13 +1667,18 @@ bool projectDataBase::populateFromDocument(const QDomDocument &document, QString
 	}
 	m_holds_links = true;
 
+		//As Terminal::fullName() gives them
+	const bool connector_names = QETProject::readConnectorNames(document.documentElement());
 	for (const DocumentConductor &conductor : std::as_const(conductors))
 	{
 		for (const auto &end : {std::make_pair(conductor.element1, conductor.terminal1),
 								std::make_pair(conductor.element2, conductor.terminal2)}) {
 			const DocumentElement &owner = elements.at(element_index.value(end.first));
 			const DocumentTerminal &terminal = owner.terminals.value(QUuid(end.second));
-			insertTerminal(end.second, end.first, terminal.name, terminal.index);
+			insertTerminal(end.second, end.first,
+						   connector_names && !terminal.connector.isEmpty() && !terminal.name.isEmpty()
+						   ? terminal.connector + QLatin1Char(':') + terminal.name : terminal.name,
+						   terminal.index);
 		}
 		m_insert_conductor_query.bindValue(QStringLiteral(":uuid"), conductor.uuid);
 		m_insert_conductor_query.bindValue(QStringLiteral(":diagram_uuid"), conductor.diagram_uuid);
@@ -8165,7 +8172,7 @@ void projectDataBase::insertTerminal(Terminal *terminal)
 	}
 	insertTerminal(terminal->stableUuid().toString(),
 				   terminal->parentElement()->uuid().toString(),
-				   terminal->name(),
+				   terminal->fullName(),
 				   terminalIndexes(points).value(terminals.indexOf(terminal)));
 }
 
@@ -8193,7 +8200,7 @@ void projectDataBase::renameTerminals(Element *element)
 			continue;
 		}
 		done.insert(uuid);
-		query.bindValue(QStringLiteral(":name"), terminal->name());
+		query.bindValue(QStringLiteral(":name"), terminal->fullName());
 		query.bindValue(QStringLiteral(":uuid"), uuid);
 		query.bindValue(QStringLiteral(":element"), element_uuid);
 		if (!query.exec()) {

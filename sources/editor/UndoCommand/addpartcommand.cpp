@@ -37,13 +37,29 @@ AddPartCommand::AddPartCommand(const QString &text,
 	m_scene->qgiManager().manage(part);
 }
 
+AddPartCommand::AddPartCommand(const QString &text,
+							   QPointer<ElementScene> scene,
+							   const QVector<QGraphicsItem *> &parts,
+							   QUndoCommand *parent) :
+	QUndoCommand{parent},
+	m_scene{scene},
+	m_part{parts}
+{
+	setText(text);
+	for (QGraphicsItem *part : parts) {
+		m_scene->qgiManager().manage(part);
+	}
+}
+
 /**
  * @brief AddPartCommand::~AddPartCommand
  */
 AddPartCommand::~AddPartCommand()
 {
 	if (m_scene) {
-		m_scene->qgiManager().release(m_part.first());
+		for (QGraphicsItem *part : std::as_const(m_part)) {
+			m_scene->qgiManager().release(part);
+		}
 	}
 }
 
@@ -66,15 +82,24 @@ void AddPartCommand::redo()
 		return;
 	}
 
-	if (m_first_redo)
+	if (m_first_redo && !m_part.isEmpty())
 	{
-		auto part_{m_part.first()};
-		if (!part_->zValue())
-		{
-			// the added part has no specific zValue already defined, we put it
-			// above existing items (but still under terminals)
-			const auto existing_items = m_scene->zItems(ElementScene::SortByZValue | ElementScene::SelectedOrNot);
-			const auto z_{existing_items.count() ? existing_items.last()->zValue() + 1 : 1};
+			// the added parts with no specific zValue already defined go
+			// above existing items (but still under terminals), one above the
+			// other in their order: the items sorted once, not once a part
+		qreal z_ = 0;
+		bool z_known = false;
+		for (QGraphicsItem *part_ : std::as_const(m_part)) {
+			if (part_->zValue()) {
+				continue;
+			}
+			if (!z_known) {
+				const auto existing_items = m_scene->zItems(ElementScene::SortByZValue | ElementScene::SelectedOrNot);
+				z_ = existing_items.count() ? existing_items.last()->zValue() + 1 : 1;
+				z_known = true;
+			} else {
+				z_ += 1;
+			}
 			part_->setZValue(z_);
 		}
 		m_scene->clearSelection();

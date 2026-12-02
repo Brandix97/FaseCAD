@@ -42,6 +42,7 @@ class ConductorAutoNumerotation
 		//methods
 		void        numerate       ();
 		void        applyText      (const QString&);
+		static bool hasValue(const ConductorProperties &properties);
 		static void newProperties(Diagram *diagram,
 					  ConductorProperties &cp,
 					  autonum::sequentialNumbers &seq);

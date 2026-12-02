@@ -114,10 +114,14 @@ class tst_partsarchive : public QObject
 			QVERIFY(source.addFile(id, PartFileKind::Dxf, QStringLiteral("cpu.dxf"),
 								   "0\nEOF\n", &error));
 
+				//How a 3D model stands travels with it
+			const qint64 model = source.addFile(id, PartFileKind::Step, QStringLiteral("cpu.stp"), "ISO", &error);
+			QVERIFY(source.setStepPose(model, QStringLiteral("2 -1 0 5 0"), &error));
+
 			const auto content = PartsArchive::contentOf(source, id, &readSymbol, &error);
 			QVERIFY2(content, qPrintable(error));
 			QCOMPARE(content->accessories.size(), 1);
-			QCOMPARE(content->files.size(), 2);
+			QCOMPARE(content->files.size(), 3);
 			QCOMPARE(content->symbols.size(), 2);
 
 			const QString path = m_dir.filePath(PartsArchive::fileNameFor(content->part));
@@ -153,14 +157,15 @@ class tst_partsarchive : public QObject
 								  QStringLiteral("custom://imported_parts/ACME/cpu_inputs.elmt")}));
 			QCOMPARE(written.first(),
 					 QStringLiteral("<definition>custom://plc/cpu_power.elmt</definition>"));
-			QCOMPARE(target.files(stored).size(), 2);
+			QCOMPARE(target.files(stored).size(), 3);
+			QCOMPARE(target.stepPose(target.files(stored).last().id), QStringLiteral("2 -1 0 5 0"));
 
 				//Again over the same part: replaced, its files too
 			PartsArchive::Content again = *read;
 			again.part.description = QStringLiteral("Compact PLC, new description");
 			QCOMPARE(PartsArchive::store(target, again, stored, writer, &error), stored);
 			QCOMPARE(target.part(stored)->description, again.part.description);
-			QCOMPARE(target.files(stored).size(), 2);
+			QCOMPARE(target.files(stored).size(), 3);
 			QCOMPARE(target.parts().size(), 2);
 		}
 

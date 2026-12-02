@@ -749,28 +749,6 @@ target_link_libraries(tst_partsdatabase PRIVATE Qt::Test Qt::Sql Qt::Gui)
 
 # The parts manager window: functions and connection points of a part shown,
 # added row by row with the next number, and saved.
-add_executable(
-  tst_partsmanager
-  tst_partsmanager.cpp
-  ${QET_DIR}/sources/partsdb/partcategories.cpp
-  ${QET_DIR}/sources/partsdb/partcategories.h
-  ${QET_DIR}/sources/partsdb/partthumbnails.cpp
-  ${QET_DIR}/sources/partsdb/partthumbnails.h
-  ${QET_DIR}/sources/partsdb/partsmanagerdialog.cpp
-  ${QET_DIR}/sources/partsdb/partsmanagerdialog.h
-  ${QET_DIR}/sources/partsdb/partsarchive.cpp
-  ${QET_DIR}/sources/partsdb/partsarchive.h
-  ${QET_DIR}/sources/partsdb/partsdbsymbols.cpp
-  ${QET_DIR}/sources/partsdb/partsdbsymbols.h
-  ${QET_DIR}/sources/partsdb/partsdatabase.cpp
-  ${QET_DIR}/sources/partsdb/partsdatabase.h
-  ${QET_DIR}/sources/container/qetzip.cpp
-  ${QET_DIR}/sources/container/miniz/miniz.c)
-add_test(NAME tst_partsmanager COMMAND tst_partsmanager)
-set_tests_properties(tst_partsmanager PROPERTIES
-  ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-target_include_directories(tst_partsmanager PRIVATE ${QET_DIR}/sources)
-target_link_libraries(tst_partsmanager PRIVATE Qt::Test Qt::Sql Qt::Widgets Qt::Xml)
 
 # A part written to a .faspart and read back, on another database: every
 # field, its accessories, files and symbols; a newer or foreign file refused.
@@ -2539,6 +2517,7 @@ qet_add_app_test(tst_titleblockdesign tst_titleblockdesign.cpp)
 # a device on its rail, a model turned to fit its drawing, the cabinet
 # written as STEP and read back.
 qet_add_app_test(tst_cabinet3d tst_cabinet3d.cpp)
+qet_add_app_test(tst_partsmanager tst_partsmanager.cpp)
 
 # A symbol file kept in the parts database for a part: its location, put in
 # the collection once where a symbol of the collection is needed, and in

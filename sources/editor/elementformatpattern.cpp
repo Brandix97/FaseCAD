@@ -30,7 +30,13 @@ namespace
 	const char *const kFormatProperties[] = {
 		"line_style", "line_weight", "filling", "color", "antialias",
 		"font", "frame",
-		"label_font", "label_color", "label_frame"
+		"label_font", "label_color", "label_frame",
+			//How a terminal shows its name: shown or not, turned, aligned
+			//and where, as the terminal copied (Brandon, 2026-11-29)
+		"show_name", "label_rotation", "label_halignment", "label_valignment",
+		"label_pos",
+			//The way it looks: the name is placed from it (2026-12-02)
+		"orientation"
 	};
 
 	QVariantHash &copiedPattern()

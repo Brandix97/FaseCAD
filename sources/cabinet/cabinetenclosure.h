@@ -132,7 +132,8 @@ namespace CabinetEnclosure
 
 		/// Where the model @p device of @p mounted goes, in the axes it is
 		/// placed in (those of the enclosure's model, or of the cabinet)
-	QMatrix4x4 mountedPlacement(const Mounted &mounted, const CabinetStep::Model &device);
+	QMatrix4x4 mountedPlacement(const Mounted &mounted, const CabinetStep::Model &device,
+								const StepPose &pose = StepPose());
 		/// The top of a face looking towards @p normal: up when it can be,
 		/// else towards the back
 	QVector3D faceUp(const QVector3D &normal);

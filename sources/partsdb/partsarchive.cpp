@@ -141,7 +141,7 @@ std::optional<PartsArchive::Content> PartsArchive::contentOf(
 		if (!file_error.isEmpty()) {
 			continue;
 		}
-		content.files.append({file.kind, file.file_name, data});
+		content.files.append({file.kind, file.file_name, data, database.stepPose(file.id)});
 	}
 
 	for (const QString &symbol : part->symbols) {
@@ -183,10 +183,13 @@ bool PartsArchive::write(const QString &path, const Content &content,
 	for (const File &file : content.files) {
 		const QString entry = QStringLiteral("files/%1-%2")
 				.arg(++index).arg(safeName(file.name));
-		files.append(QJsonObject{
+		QJsonObject object{
 			{QStringLiteral("kind"), kindId(file.kind)},
 			{QStringLiteral("name"), file.name},
-			{QStringLiteral("entry"), entry}});
+			{QStringLiteral("entry"), entry}};
+		if (!file.pose.isEmpty())
+			object.insert(QStringLiteral("pose"), file.pose);
+		files.append(object);
 			//A picture is compressed already
 		entries.append({entry, file.content, file.kind != PartFileKind::Image});
 	}
@@ -256,7 +259,8 @@ std::optional<PartsArchive::Content> PartsArchive::read(const QString &path,
 		const QString entry = file.value(QStringLiteral("entry")).toString();
 		if (kind && data.contains(entry)) {
 			content.files.append({*kind, file.value(QStringLiteral("name")).toString(),
-								  data.value(entry)});
+								  data.value(entry),
+								  file.value(QStringLiteral("pose")).toString()});
 		}
 	}
 
@@ -321,9 +325,11 @@ qint64 PartsArchive::store(PartsDatabase &database, const Content &content,
 	}
 
 	for (const File &file : content.files) {
-		if (!database.addFile(id, file.kind, file.name, file.content, error)) {
+		const qint64 written = database.addFile(id, file.kind, file.name, file.content, error);
+		if (!written) {
 			return 0;
 		}
+		database.setStepPose(written, file.pose);
 	}
 	return id;
 }

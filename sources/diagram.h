@@ -130,6 +130,7 @@ class Diagram : public QGraphicsScene
 	private:
 		QGraphicsLineItem *conductor_setter_;
 		ElementsMover     m_elements_mover;
+		QList<QPointer<Element>> m_unlocked_elements;
 		ElementTextsMover m_element_texts_mover;
 		QGIManager        *qgi_manager_;
 		QETProject        *m_project;
@@ -391,6 +392,11 @@ class Diagram : public QGraphicsScene
 		bool canRotateSelection() const;
 		ElementsMover &elementsMover();
 		ElementTextsMover &elementTextsMover();
+			/// Let the texts of @p elements be dragged alone, until
+			/// something else is selected
+		void unlockTexts(const QList<Element *> &elements);
+		void lockTexts();
+		void lockTextsOfOthers();
 		bool usesElement(const ElementsLocation &);
 		bool usesTitleBlockTemplate(const QString &);
 		

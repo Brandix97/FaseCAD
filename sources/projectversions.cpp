@@ -45,7 +45,7 @@ namespace {
 
 	QString nameOf(const Terminal *terminal)
 	{
-		const QString name = terminal->name().trimmed();
+		const QString name = terminal->fullName().trimmed();
 		return name.isEmpty() ? QStringLiteral("?") : name;
 	}
 

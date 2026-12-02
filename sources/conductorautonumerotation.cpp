@@ -25,6 +25,7 @@
 #include "qetdiagrameditor.h"
 #include "ui/potentialselectordialog.h"
 #include "undocommand/setautonumcontextcommand.h"
+#include <algorithm>
 
 /**
 	@brief ConductorAutoNumerotation::ConductorAutoNumerotation
@@ -172,6 +173,17 @@ void ConductorAutoNumerotation::newProperties(
 }
 
 /**
+	@brief ConductorAutoNumerotation::hasValue
+	@return true if @p properties name the potential: a text which is not
+	the placeholder "_"
+*/
+bool ConductorAutoNumerotation::hasValue(const ConductorProperties &properties)
+{
+	const QString text = properties.text.trimmed();
+	return !text.isEmpty() && text != QLatin1String("_");
+}
+
+/**
 	@brief ConductorAutoNumerotation::numeratePotential
 	Numerate a conductor on an existing potential
 */
@@ -183,6 +195,49 @@ void ConductorAutoNumerotation::numeratePotential()
 	{
 		if (conductor->properties() != cp)
 			properties_equal = false;
+	}
+
+		//The wires which name the potential give their value to the ones
+		//which do not; it is asked only when two values differ
+		//(Brandon, 2026-12-02)
+	QList<Conductor *> with_value, without_value;
+	for (Conductor *conductor : std::as_const(conductor_list))
+		(hasValue(conductor->properties()) ? with_value : without_value) << conductor;
+	if (!with_value.isEmpty() && !without_value.isEmpty())
+	{
+		Conductor *source = with_value.first();
+		const ConductorProperties value = source->properties();
+		const bool one_value = std::all_of(
+					with_value.cbegin(), with_value.cend(), [&value](const Conductor *c) {
+			return c->properties().text == value.text
+				&& c->properties().m_formula == value.m_formula;
+		});
+		if (one_value)
+		{
+			QList<ConductorProperties> given;
+			for (const Conductor *c : std::as_const(with_value))
+				given << c->properties();
+			ConductorProperties own = m_conductor->properties();
+			own.applyForEqualAttributes(given);
+			m_conductor->setProperties(own);
+			m_conductor->replaceSequenceNum(source->sequenceNum());
+
+			QUndoCommand *undo = m_parent_undo ? m_parent_undo : new QUndoCommand(
+					QObject::tr("Edit the properties of several conductors", "undo caption"));
+			for (Conductor *c : std::as_const(without_value))
+			{
+				ConductorProperties filled = c->properties();
+				filled.text = value.text;
+				filled.m_formula = value.m_formula;
+				QVariant old_value, new_value;
+				old_value.setValue(c->properties());
+				new_value.setValue(filled);
+				new QPropertyUndoCommand(c, "properties", old_value, new_value, undo);
+			}
+			if (!m_parent_undo)
+				m_diagram->undoStack().push(undo);
+			return;
+		}
 	}
 	// Every properties of the potential is equal,
 	// so we apply it to m_conductor

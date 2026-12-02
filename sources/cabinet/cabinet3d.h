@@ -18,6 +18,8 @@
 #ifndef CABINET3D_H
 #define CABINET3D_H
 
+#include "steppose.h"
+
 #include <QByteArray>
 #include <QColor>
 #include <QList>
@@ -77,6 +79,7 @@ namespace Cabinet3d
 		QString part;
 		QByteArray step;
 		QString step_name;
+		StepPose pose;
 			/// A plate: the enclosure it stands in, as JSON
 			/// (CabinetEnclosure), and the STEP of that enclosure, or why
 			/// there is none
@@ -114,6 +117,7 @@ namespace Cabinet3d
 	*/
 	struct Unplaced
 	{
+		StepPose pose;
 		QUuid symbol;
 		QString label;
 		QString description;
@@ -129,7 +133,7 @@ namespace Cabinet3d
 		/// The STEP model of a part of the parts database, empty when it
 		/// has none; its file name into @p file_name
 	QByteArray stepOfPart(const QString &manufacturer, const QString &order_number,
-						  QString *file_name = nullptr);
+						  QString *file_name = nullptr, StepPose *pose = nullptr);
 		/// A STEP model of a box of @p size mm (width, height, depth), for
 		/// a device without one: empty without OpenCASCADE
 	QByteArray boxStep(const QVector3D &size);

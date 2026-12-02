@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../../QPropertyUndoCommand/qpropertyundocommand.h"
 #include "qetelementeditor.h"
 #include "ui_qetelementeditor.h"
 #include "../elementscene.h"
@@ -58,6 +59,7 @@
 #include "scaleelementdialog.h"
 #include "../../toolbarsettings.h"
 
+#include <QInputDialog>
 #include <QSettings>
 #include <QActionGroup>
 #include <QFileDialog>
@@ -151,6 +153,7 @@ void QETElementEditor::contextMenu(QPoint p, QList<QAction *> actions)
 	menu.addAction(ui->m_copy_action);
 	menu.addAction(m_copy_format_action);
 	menu.addAction(m_apply_format_action);
+	menu.addAction(m_set_connector_action);
 	menu.addSeparator();
 	menu.addAction((ui->m_mirror_action));
 	menu.addAction((ui->m_flip_action));
@@ -875,37 +878,31 @@ bool QETElementEditor::checkElement()
 		}
 	}
 
-	// Check terminal names: repeated names are an error, missing names a warning
+	// Check terminal names: missing names are a warning
 	if (QSettings().value(TerminalNameCheck::settings_key, true).toBool())
 	{
-		QList<PartTerminal *> terminals;
 		QStringList names;
 		for (auto qgi : m_elmt_scene -> items()) {
 			if (auto terminal = qgraphicsitem_cast<PartTerminal *>(qgi)) {
-				terminals << terminal;
 				names << terminal -> terminalName();
 			}
 		}
 
-		const auto repeated = TerminalNameCheck::repeatedNames(names);
-		if (!repeated.isEmpty())
-		{
-			errors << qMakePair (tr("Duplicate terminal names"),
-								 tr("<br><b>Error</b>:<br>Several terminals have the same name: "
-								 "%1.<br><b>Solution</b>:<br>Give each terminal a unique name, for "
-								 "example N.1 and N.2. The terminals concerned are selected.")
-								 .arg(TerminalNameCheck::describe(repeated).toHtmlEscaped()));
-
-			m_elmt_scene -> clearSelection();
-			for (auto terminal : terminals) {
-				for (const auto &entry : repeated) {
-					if (terminal -> terminalName().trimmed() == entry.first) {
-						terminal -> setSelected(true);
-					}
-				}
+			//Several terminals may share a name, but hardly within one
+			//connector (Brandon, 2026-12-02)
+		QStringList pins;
+		for (auto qgi : m_elmt_scene -> items()) {
+			auto terminal = qgraphicsitem_cast<PartTerminal *>(qgi);
+			if (terminal && !terminal->connector().isEmpty() && !terminal->terminalName().trimmed().isEmpty()) {
+				pins << terminal->connector() + QLatin1Char(':') + terminal->terminalName().trimmed();
 			}
 		}
-
+		const auto repeated = TerminalNameCheck::repeatedNames(pins);
+		if (!repeated.isEmpty()) {
+			warnings << qMakePair (tr("Terminals repeated in a connector"),
+								   tr("<br>Several terminals of one connector have the same name: %1.")
+								   .arg(TerminalNameCheck::describe(repeated).toHtmlEscaped()));
+		}
 		const int unnamed = TerminalNameCheck::unnamedCount(names);
 		if (unnamed &&
 			!(m_elmt_scene->elementData().m_type & ElementData::AllReport) &&
@@ -1332,6 +1329,11 @@ void QETElementEditor::setupActions()
 	connect(m_apply_format_action, &QAction::triggered, this, &QETElementEditor::applyFormat);
 	ui->m_edit_menu->insertAction(ui->m_delete_action, m_copy_format_action);
 	ui->m_edit_menu->insertAction(ui->m_delete_action, m_apply_format_action);
+
+	m_set_connector_action = new QAction(tr("Connector of the terminals..."), this);
+	m_set_connector_action->setStatusTip(tr("Give the selected terminals one connector"));
+	connect(m_set_connector_action, &QAction::triggered, this, &QETElementEditor::setConnector);
+	ui->m_edit_menu->insertAction(ui->m_delete_action, m_set_connector_action);
 	ui->m_edit_menu->insertSeparator(ui->m_delete_action);
 	ui->m_undo_toolbar->addSeparator();
 	ui->m_undo_toolbar->addAction(m_copy_format_action);
@@ -1423,6 +1425,30 @@ void QETElementEditor::applyFormat()
 }
 
 /**
+	@brief QETElementEditor::setConnector
+	Gives the selected terminals one connector, in one undo step
+*/
+void QETElementEditor::setConnector()
+{
+	QList<PartTerminal *> terminals;
+	for (QGraphicsItem *item : m_elmt_scene->selectedItems())
+		if (auto terminal = qgraphicsitem_cast<PartTerminal *>(item))
+			terminals << terminal;
+	if (m_read_only || terminals.isEmpty()) return;
+	bool ok = false;
+	const QString connector = QInputDialog::getText(
+				this, tr("Connector of the terminals"), tr("Connector:"),
+				QLineEdit::Normal, terminals.first()->connector(), &ok).trimmed();
+	if (!ok) return;
+	auto *command = new QUndoCommand(tr("Change the connector of the terminals"));
+	for (PartTerminal *terminal : std::as_const(terminals))
+		if (terminal->connector() != connector)
+			new QPropertyUndoCommand(terminal, "connector", terminal->connector(), connector, command);
+	if (command->childCount()) m_elmt_scene->undoStack().push(command);
+	else delete command;
+}
+
+/**
  * @brief QETElementEditor::updateAction
  * Update actions
  */
@@ -1468,6 +1494,7 @@ void QETElementEditor::updateAction()
 	if (m_copy_format_action) {
 		m_copy_format_action->setEnabled(!adding_part
 			&& m_elmt_scene->selectedItems().count() == 1);
+		m_set_connector_action->setEnabled(!m_read_only && items_selected);
 		m_apply_format_action->setEnabled(items_selected
 			&& ElementFormatPattern::hasCopied());
 	}
@@ -2041,6 +2068,10 @@ void QETElementEditor::on_m_import_dxf_triggered()
 	const QList<DxfImport::Piece> pieces = DxfImport::pieces(read.path, scale->value());
 	if (pieces.isEmpty()) return;
 	auto *command = new QUndoCommand(tr("Import a DXF drawing"));
+		//All the pieces in one command: the list of parts is filled once
+		//(a DXF of 5000 pieces took 7 s to add one by one, 2026-11-29)
+	QVector<QGraphicsItem *> items;
+	items.reserve(pieces.size());
 	for (const DxfImport::Piece &piece : pieces) {
 		QGraphicsItem *item = nullptr;
 		if (piece.points.size() == 2 && !piece.closed) {
@@ -2053,8 +2084,9 @@ void QETElementEditor::on_m_import_dxf_triggered()
 			polygon->setClosed(piece.closed);
 			item = polygon;
 		}
-		new AddPartCommand(tr("Import a DXF drawing"), m_elmt_scene, item, command);
+		items << item;
 	}
+	new AddPartCommand(tr("Import a DXF drawing"), m_elmt_scene, items, command);
 	m_elmt_scene->undoStack().push(command);
 
 	QString message = tr("DXF: %n pieces drawn", "", pieces.size());
