@@ -32085,6 +32085,10 @@ estrutura</translation>
         <source>The STEP file cannot be read: the STEP library failed on it.</source>
         <translation type="unfinished">O ficheiro STEP não pode ser lido: a biblioteca STEP falhou com ele.</translation>
     </message>
+    <message>
+        <source>The details are in %1</source>
+        <translation type="unfinished">Os detalhes estão em %1</translation>
+    </message>
 </context>
 <context>
     <name>CabinetThermal</name>

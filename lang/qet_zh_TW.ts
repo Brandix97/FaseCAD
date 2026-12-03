@@ -31254,6 +31254,10 @@ The following variables can be used:
         <source>The STEP file cannot be read: the STEP library failed on it.</source>
         <translation type="unfinished">無法讀取 STEP 檔案:STEP 庫處理該檔案時出錯。</translation>
     </message>
+    <message>
+        <source>The details are in %1</source>
+        <translation type="unfinished">詳細資訊位於 %1</translation>
+    </message>
 </context>
 <context>
     <name>CabinetThermal</name>

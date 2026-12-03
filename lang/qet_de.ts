@@ -32141,6 +32141,10 @@ kasten</translation>
         <source>The STEP file cannot be read: the STEP library failed on it.</source>
         <translation type="unfinished">Die STEP-Datei kann nicht gelesen werden: Die STEP-Bibliothek ist daran gescheitert.</translation>
     </message>
+    <message>
+        <source>The details are in %1</source>
+        <translation type="unfinished">Die Einzelheiten stehen in %1</translation>
+    </message>
 </context>
 <context>
     <name>CabinetThermal</name>

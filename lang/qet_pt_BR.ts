@@ -31413,6 +31413,10 @@ associar o nome &quot;variável_personalizada&quot; e o valor &quot;1745&quot; v
         <source>The STEP file cannot be read: the STEP library failed on it.</source>
         <translation type="unfinished">O arquivo STEP não pode ser lido: a biblioteca STEP falhou com ele.</translation>
     </message>
+    <message>
+        <source>The details are in %1</source>
+        <translation type="unfinished">Os detalhes estão em %1</translation>
+    </message>
 </context>
 <context>
     <name>CabinetThermal</name>

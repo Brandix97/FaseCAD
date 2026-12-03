@@ -18,7 +18,12 @@
 #include "cabinetstep.h"
 
 #include <exception>
+#include <QDateTime>
+#include <QElapsedTimer>
 #include <QProcess>
+#include <QProcessEnvironment>
+#include <QSysInfo>
+#include <QThread>
 #include <QTemporaryDir>
 #include <QTextStream>
 #include <QFileInfo>
@@ -52,6 +57,9 @@
 #include <Poly_Triangulation.hxx>
 #include <STEPCAFControl_Reader.hxx>
 #include <STEPCAFControl_Writer.hxx>
+#include <DE_ShapeFixParameters.hxx>
+#include <ShapeProcess.hxx>
+#include <Standard_Version.hxx>
 #include <STEPControl_Reader.hxx>
 #include <TDF_LabelSequence.hxx>
 #include <TDataStd_Name.hxx>
@@ -82,6 +90,26 @@ namespace
 	QString tr(const char *text)
 	{
 		return QCoreApplication::translate("CabinetStep", text);
+	}
+
+	/// Where what happens when a model is read is written: what the
+	/// program that asks says, else none (a test)
+	QString &logSetting()
+	{
+		static QString path = qEnvironmentVariable("QET_STEP_LOG");
+		return path;
+	}
+
+	/// One line of it, on the disk at once: the last one says where a
+	/// program that fell down was
+	void note(const QString &text)
+	{
+		if (logSetting().isEmpty()) return;
+		QFile file(logSetting());
+		if (!file.open(QIODevice::WriteOnly | QIODevice::Append)) return;
+		file.write((QDateTime::currentDateTime().toString(Qt::ISODateWithMs)
+					+ QStringLiteral(" [%1] ").arg(QCoreApplication::applicationPid())
+					+ text + QLatin1Char('\n')).toUtf8());
 	}
 
 	/// The 24 turns of a box onto itself, the one leaving it as it is first
@@ -148,6 +176,21 @@ namespace
 		return result;
 	}
 
+		/// How much of the repair of the shapes @p reader does. The way the
+		/// shells of the solids look is worked out with Extrema_ExtCC, which
+		/// falls down on some computers: not for @p effort 1; nothing at all
+		/// is repaired for 2. Once the file is read: reading it forgets this
+	void setRepair(STEPCAFControl_Reader &reader, int effort)
+	{
+		if (effort == 1) {
+			DE_ShapeFixParameters parameters;
+			parameters.FixShellOrientationMode = DE_ShapeFixParameters::FixMode::NotFix;
+			reader.SetShapeFixParameters(parameters);
+		} else if (effort > 1) {
+			reader.SetShapeProcessFlags(ShapeProcess::OperationsFlags());
+		}
+	}
+
 	/**
 		The model of the STEP file @p step, with its parts, their names and
 		their colours, as a component of @p parent placed by @p place and
@@ -162,6 +205,7 @@ namespace
 		reader.SetNameMode(true);
 		reader.SetLayerMode(true);
 		if (reader.ReadStream("model.stp", stream) != IFSelect_RetDone) return false;
+		setRepair(reader, 1);
 		Handle(XCAFApp_Application) application = XCAFApp_Application::GetApplication();
 		Handle(TDocStd_Document) source;
 		application->NewDocument("MDTV-XCAF", source);
@@ -198,7 +242,7 @@ namespace
 	/// @p place, in the colours of @p face_colors or @p color
 	void mesh(const TopoDS_Shape &shape, const gp_Trsf &place, const Quantity_ColorRGBA &color,
 			  const NCollection_DataMap<TopoDS_Shape, Quantity_ColorRGBA, TopTools_ShapeMapHasher> &face_colors,
-			  Model &model, bool careful)
+			  Model &model, int effort)
 	{
 		Bnd_Box box;
 		BRepBndLib::Add(shape, box);
@@ -207,7 +251,7 @@ namespace
 		box.Get(x0, y0, z0, x1, y1, z1);
 		const double diagonal = std::sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)
 										  + (z1 - z0) * (z1 - z0));
-		BRepMesh_IncrementalMesh meshing(shape, qBound(0.05, diagonal / 300.0, 2.0), false, 0.5, !careful);
+		BRepMesh_IncrementalMesh meshing(shape, qBound(0.05, diagonal / 300.0, 2.0), false, 0.5, effort == 0);
 		for (TopExp_Explorer explore(shape, TopAbs_FACE) ; explore.More() ; explore.Next())
 		{
 			const TopoDS_Face face = TopoDS::Face(explore.Current());
@@ -261,7 +305,7 @@ namespace
 		}
 	}
 
-	Model readModelUnsafe(const QByteArray &step, bool careful)
+	Model readModelUnsafe(const QByteArray &step, int effort)
 	{
 			//One file at a time: OpenCASCADE's application is shared
 		static QMutex reading;
@@ -272,6 +316,7 @@ namespace
 		STEPCAFControl_Reader reader;
 		reader.SetColorMode(true);
 		reader.SetNameMode(true);
+		note(QStringLiteral("  reading the text of the file"));
 		if (reader.ReadStream("model.stp", stream) != IFSelect_RetDone) {
 			model.error = tr("The STEP file cannot be read.");
 			return model;
@@ -279,12 +324,15 @@ namespace
 		Handle(XCAFApp_Application) application = XCAFApp_Application::GetApplication();
 		Handle(TDocStd_Document) document;
 		application->NewDocument("MDTV-XCAF", document);
+		setRepair(reader, effort);
+		note(QStringLiteral("  making the shapes"));
 		if (!reader.Transfer(document)) {
 			model.error = tr("The STEP file holds no shape.");
 			application->Close(document);
 			return model;
 		}
 
+		note(QStringLiteral("  shapes made"));
 		const Quantity_ColorRGBA grey(Quantity_Color(0.72, 0.72, 0.70, Quantity_TOC_sRGB));
 		QVector<int> open;	//The node of each depth above the current one
 		for (XCAFPrs_DocumentExplorer explorer(document, XCAFPrs_DocumentExplorerFlags_None);
@@ -326,10 +374,13 @@ namespace
 						face_colors.Bind(face.Current(), it.Value().GetColorSurfRGBA());
 				}
 			}
-			mesh(shape, current.Location.Transformation(), color, face_colors, model, careful);
+			note(QStringLiteral("  drawing %1 (%2)").arg(node.name, node.id));
+			mesh(shape, current.Location.Transformation(), color, face_colors, model, effort);
 		}
 		application->Close(document);
 
+		note(QStringLiteral("  drawn: %1 nodes, %2 triangles").arg(model.nodes.size())
+			 .arg(model.vertices.size() / vertex_size / 3));
 			//What each node holds: up to the next one as high as it
 		const int total = int(model.vertices.size() / vertex_size);
 		for (int i = 0 ; i < model.nodes.size() ; ++i)
@@ -355,10 +406,10 @@ namespace
 		return model;
 	}
 
-	Model readModel(const QByteArray &step, bool careful = false)
+	Model readModel(const QByteArray &step, int effort = 0)
 	{
 		try {
-			return readModelUnsafe(step, careful);
+			return readModelUnsafe(step, effort);
 		} catch (const Standard_Failure &failure) {
 			Model model;
 			model.error = tr("The STEP file cannot be read: %1")
@@ -549,33 +600,61 @@ Model read(const QByteArray &step)
 		model = readModel(step);
 		saveToDisk(key, model);
 	} else {
-			//By a program of its own; again with one thread when the first
-			//fell down or says nothing
+			//By a program of its own; when it falls down, again repairing
+			//less of the model and with one thread, then nothing of it
 		QTemporaryDir folder;
 		const QString source = folder.filePath(QStringLiteral("model.stp"));
 		QFile file(source);
 		if (folder.isValid() && file.open(QIODevice::WriteOnly)
 				&& file.write(step) == step.size()) {
 			file.close();
-			QDir().mkpath(cacheFolder());
-			for (int careful = 0 ; careful < 2 && !model.ok ; ++careful)
+			const bool folder_made = QDir().mkpath(cacheFolder());
+			note(QStringLiteral("STEP %1, %2 bytes; %3 %4, Windows kernel %5, %6 threads, OpenCASCADE %7; cache %8 (%9)")
+				 .arg(QString::fromLatin1(key.toHex())).arg(step.size())
+				 .arg(QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture(), QSysInfo::kernelVersion())
+				 .arg(QThread::idealThreadCount()).arg(QStringLiteral(OCC_VERSION_COMPLETE), cacheFolder(),
+					  folder_made ? QStringLiteral("there") : QStringLiteral("cannot be made")));
+			note(QStringLiteral("processor %1").arg(qEnvironmentVariable("PROCESSOR_IDENTIFIER")));
+			const QString fall = logSetting() + QStringLiteral(".crash");
+			for (int effort = 0 ; effort < 3 && !model.ok ; ++effort)
 			{
 				QProcess reader;
 				reader.setProgram(readerSetting());
 				QStringList arguments{QStringLiteral("--read-step"), source, cacheFile(key)};
-				if (careful) arguments << QStringLiteral("careful");
+				if (effort) arguments << QString::number(effort);
 				reader.setArguments(arguments);
 				reader.setStandardOutputFile(QProcess::nullDevice());
+				if (!logSetting().isEmpty()) {
+					QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+					environment.insert(QStringLiteral("QET_STEP_LOG"), logSetting());
+					reader.setProcessEnvironment(environment);
+					QFile::remove(fall);
+				}
+				note(QStringLiteral("attempt %1: %2").arg(effort + 1).arg(readerSetting()));
+				QElapsedTimer clock;
+				clock.start();
 				reader.start();
-				if (!reader.waitForStarted()) break;
+				if (!reader.waitForStarted()) {
+					note(QStringLiteral("attempt %1: not started: %2").arg(effort + 1).arg(reader.errorString()));
+					model.error = tr("The STEP file cannot be read: %1").arg(reader.errorString());
+					break;
+				}
 				reader.waitForFinished(-1);
+				const QByteArray complaint = reader.readAllStandardError().trimmed();
+				note(QStringLiteral("attempt %1: %2, code 0x%3, %4 ms%5").arg(effort + 1)
+					 .arg(reader.exitStatus() == QProcess::CrashExit ? QStringLiteral("FELL DOWN") : QStringLiteral("ended"))
+					 .arg(quint32(reader.exitCode()), 8, 16, QLatin1Char('0')).arg(clock.elapsed())
+					 .arg(complaint.isEmpty() ? QString() : QStringLiteral(": ") + QString::fromUtf8(complaint)));
+				QFile fallen(fall);
+				if (!logSetting().isEmpty() && fallen.open(QIODevice::ReadOnly))
+					note(QString::fromUtf8(fallen.readAll()));
 				if (reader.exitStatus() == QProcess::CrashExit) {
 					model.error = tr("The STEP file cannot be read: the STEP library failed on it.");
 					continue;
 				}
 				if (!loadFromDisk(key, model)) {
 					model.ok = false;
-					const QString said = QString::fromUtf8(reader.readAllStandardError()).trimmed();
+					const QString said = QString::fromUtf8(complaint);
 					model.error = reader.exitCode() > 1 || said.isEmpty()
 							? tr("The STEP file cannot be read: the STEP library failed on it.")
 							: said.section(QLatin1Char('\n'), -1);
@@ -583,7 +662,12 @@ Model read(const QByteArray &step)
 					if (reader.exitCode() == 1) break;
 				}
 			}
+			note(model.ok ? QStringLiteral("read") : QStringLiteral("NOT READ: ") + model.error);
+			if (!model.ok && !logSetting().isEmpty())
+				model.error += QLatin1Char('\n') + tr("The details are in %1")
+						.arg(QDir::toNativeSeparators(logSetting()));
 		} else {
+			note(QStringLiteral("no folder for the model: ") + folder.errorString());
 			model = readModel(step);
 			saveToDisk(key, model);
 		}
@@ -600,14 +684,27 @@ Model read(const QByteArray &step)
 void setReader(const QString &program)
 {
 	readerSetting() = program;
+		//A log of the models read, kept small
+	const QString folder = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+	if (program.isEmpty() || !QDir().mkpath(folder)) return;
+	logSetting() = folder + QStringLiteral("/step-read.log");
+	if (QFileInfo(logSetting()).size() > 2000000) {
+		QFile::remove(logSetting() + QStringLiteral(".old"));
+		QFile::rename(logSetting(), logSetting() + QStringLiteral(".old"));
+	}
 }
 
-bool readToFile(const QString &path, const QString &mesh, bool careful)
+bool readToFile(const QString &path, const QString &mesh, int effort)
 {
 #ifdef QET_HAS_OPENCASCADE
 	QFile file(path);
 	if (!file.open(QIODevice::ReadOnly)) return false;
-	const Model model = readModel(file.readAll(), careful);
+		//The tests have the first attempts fall down
+	if (effort < qEnvironmentVariableIntValue("QET_STEP_FALL")) {
+		note(QStringLiteral("  falling down, as asked"));
+		*static_cast<volatile int *>(nullptr) = 0;
+	}
+	const Model model = readModel(file.readAll(), effort);
 	if (!model.ok) {
 		QTextStream(stderr) << model.error << "\n";
 		return false;
@@ -619,7 +716,7 @@ bool readToFile(const QString &path, const QString &mesh, bool careful)
 #else
 	Q_UNUSED(path)
 	Q_UNUSED(mesh)
-	Q_UNUSED(careful)
+	Q_UNUSED(effort)
 	return false;
 #endif
 }

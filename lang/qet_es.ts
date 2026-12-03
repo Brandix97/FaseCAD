@@ -34321,6 +34321,10 @@ Replace it with the part of the file?</source>
         <source>The STEP file cannot be read: the STEP library failed on it.</source>
         <translation type="unfinished">No se puede leer el archivo STEP: la librería STEP ha fallado con él.</translation>
     </message>
+    <message>
+        <source>The details are in %1</source>
+        <translation type="unfinished">Los detalles están en %1</translation>
+    </message>
 </context>
 <context>
     <name>CabinetEnclosure</name>

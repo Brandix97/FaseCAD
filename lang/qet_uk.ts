@@ -31591,6 +31591,10 @@ The following variables can be used:
         <source>The STEP file cannot be read: the STEP library failed on it.</source>
         <translation type="unfinished">Файл STEP не вдається прочитати: бібліотека STEP дала збій.</translation>
     </message>
+    <message>
+        <source>The details are in %1</source>
+        <translation type="unfinished">Подробиці у файлі %1</translation>
+    </message>
 </context>
 <context>
     <name>CabinetThermal</name>

@@ -31677,6 +31677,10 @@ skojarzenie nazwy &quot;volta&quot; i wartości &quot;1745&quot; spowoduje zast�
         <source>The STEP file cannot be read: the STEP library failed on it.</source>
         <translation type="unfinished">Nie można odczytać pliku STEP: biblioteka STEP zawiodła.</translation>
     </message>
+    <message>
+        <source>The details are in %1</source>
+        <translation type="unfinished">Szczegóły są w %1</translation>
+    </message>
 </context>
 <context>
     <name>CabinetThermal</name>

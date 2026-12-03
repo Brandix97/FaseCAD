@@ -86,8 +86,9 @@ namespace CabinetStep
 		/// one read() reads by itself.
 	void setReader(const QString &program);
 		/// What that program does: read the STEP file @p path and write
-		/// its model to @p mesh; one thread only with @p careful
-	bool readToFile(const QString &path, const QString &mesh, bool careful);
+		/// its model to @p mesh; with @p effort 1 and 2 one thread only,
+		/// less of its shapes repaired, then nothing
+	bool readToFile(const QString &path, const QString &mesh, int effort = 0);
 		/// Whether @p step is read already, in memory or on disk: read()
 		/// then gives it at once. Its model into @p model.
 	bool cached(const QByteArray &step, Model *model = nullptr);

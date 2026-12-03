@@ -31921,6 +31921,10 @@ box</source>
         <source>The STEP file cannot be read: the STEP library failed on it.</source>
         <translation type="unfinished">无法读取 STEP 文件:STEP 库处理该文件时出错。</translation>
     </message>
+    <message>
+        <source>The details are in %1</source>
+        <translation type="unfinished">详细信息位于 %1</translation>
+    </message>
 </context>
 <context>
     <name>CabinetThermal</name>

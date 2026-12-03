@@ -35,6 +35,7 @@
 #include "qetproject.h"
 
 #include <QGraphicsSceneMouseEvent>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 
 /// A cabinet is a device with plates, and its wires are measured from one
@@ -211,6 +212,36 @@ class tst_cabinetplates : public QObject
 			QCOMPARE(item->properties().plate_label, QStringLiteral("-U7 · Left side"));
 			folio->undoStack().undo();
 			QCOMPARE(item->properties().plate_label, QStringLiteral("-U1 · Left side"));
+		}
+
+		/// QET_FASECAD_EXE=<fasecad.exe> QET_STEP_SAMPLE=<file.stp>: a
+		/// program that falls down twice reads it the third time; the log
+		/// says what happened
+		void aFallIsLogged()
+		{
+			const QString exe = qEnvironmentVariable("QET_FASECAD_EXE");
+			QFile sample(qEnvironmentVariable("QET_STEP_SAMPLE"));
+			if (exe.isEmpty() || !sample.open(QIODevice::ReadOnly)) QSKIP("not asked");
+			const QByteArray step = sample.readAll();
+			QTemporaryDir cache;
+			CabinetStep::setCacheFolder(cache.path());
+			CabinetStep::setReader(exe);
+			QFile log(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+					  + QStringLiteral("/step-read.log"));
+			qputenv("QET_STEP_FALL", "2");
+			QVERIFY(CabinetStep::read(step).ok);
+			qputenv("QET_STEP_FALL", "3");
+			const CabinetStep::Model none = CabinetStep::read(step + " ");
+			qunsetenv("QET_STEP_FALL");
+			CabinetStep::setReader(QString());
+			CabinetStep::setCacheFolder(QString());
+			QVERIFY(!none.ok);
+			qDebug().noquote() << none.error;
+			QVERIFY(log.open(QIODevice::ReadOnly));
+			const QByteArray text = log.readAll();
+			qDebug().noquote() << text.left(200000);
+			QVERIFY(text.count("FELL DOWN") >= 5);
+			QVERIFY(text.contains("backtrace"));
 		}
 
 		void aWireGoesToTheDoor()

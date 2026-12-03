@@ -2557,3 +2557,15 @@ offer to add one at the end; one commit with the 2026-11-17 change.
 - All the new strings in the 13 languages (unfinished).
 - Known: tst_lazyfolios fails (editing a folio builds them all: slower on
   large projects, nothing lost; the cause is not known yet).
+
+## 1.5.1 (2026-12-03)
+
+- STEP: on some computers OpenCASCADE falls down repairing the solids
+  (ShapeFix_Solid > Extrema_ExtCC). read() tries three times: as always,
+  without FixShellOrientationMode, with nothing repaired (less detail).
+  Set AFTER ReadStream(): reading the file forgets it. An exported cabinet
+  is made without it too.
+- step-read.log (in AppDataLocation): each attempt, how far it got, and
+  where it fell down (CrashHandler in --read-step, QET_STEP_LOG).
+  QET_STEP_FALL=<n> has the first n attempts fall down, for the tests.
+- Reported working on the computer (Windows 11) where 1.5 failed.

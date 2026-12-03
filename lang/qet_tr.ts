@@ -31936,6 +31936,10 @@ kutusu</translation>
         <source>The STEP file cannot be read: the STEP library failed on it.</source>
         <translation type="unfinished">STEP dosyası okunamıyor: STEP kütüphanesi bu dosyada hata verdi.</translation>
     </message>
+    <message>
+        <source>The details are in %1</source>
+        <translation type="unfinished">Ayrıntılar şurada: %1</translation>
+    </message>
 </context>
 <context>
     <name>CabinetThermal</name>

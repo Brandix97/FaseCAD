@@ -31526,6 +31526,10 @@ Přiřazení názvu &quot;volta&quot; a hodnoty &quot;1745&quot; v záhlaví vý
         <source>The STEP file cannot be read: the STEP library failed on it.</source>
         <translation type="unfinished">Soubor STEP nelze přečíst: knihovna STEP na něm selhala.</translation>
     </message>
+    <message>
+        <source>The details are in %1</source>
+        <translation type="unfinished">Podrobnosti jsou v %1</translation>
+    </message>
 </context>
 <context>
     <name>CabinetThermal</name>

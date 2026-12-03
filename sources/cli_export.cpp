@@ -15,6 +15,8 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "logging/crashhandler.h"
+#include "logging/logring.h"
 #include "cabinet/cabinetstep.h"
 #include "ElementsCollection/elementscatalog.h"
 #include "cli_export.h"
@@ -1297,10 +1299,14 @@ int run(const QStringList &args)
 	// which makes the STEP library fail takes this one down only
 	if (format == "readstep") {
 		if (rest.size() < 2) {
-			err << "Usage: fasecad --read-step <model.stp> <output.mesh> [careful]\n";
+			err << "Usage: fasecad --read-step <model.stp> <output.mesh> [1|2]\n";
 			return 2;
 		}
-		return CabinetStep::readToFile(rest.at(0), rest.at(1), rest.size() > 2) ? 0 : 1;
+			//Where it fell down, for the log of the program that asks
+		const QString log = qEnvironmentVariable("QET_STEP_LOG");
+		static LogRing ring;
+		if (!log.isEmpty()) CrashHandler::install(&ring, log + QStringLiteral(".crash"));
+		return CabinetStep::readToFile(rest.at(0), rest.at(1), rest.value(2).toInt()) ? 0 : 1;
 	}
 
 	// --recover reads what it can of a damaged .qetz, which a project
