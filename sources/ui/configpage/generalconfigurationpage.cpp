@@ -342,7 +342,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 				QString::number(font.pointSize()) + " (" +
 				font.styleName() + ")";
 		ui->m_dyn_text_font_pb->setText(fontInfos);
-	} else { ui->m_dyn_text_font_pb->setText("Liberation Sans 9 (Regular)"); }
+	} else { ui->m_dyn_text_font_pb->setText(fontButtonLabel(QETApp::dynamicTextsItemFont())); }
 
 		//Independent text item
 	ui->m_indi_text_rotation_sb->setValue(settings.value("diagrameditor/independent_text_rotation",0).toInt());
@@ -355,7 +355,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 							QString::number(font.pointSize()) + " (" +
 							font.styleName() + ")";
 		ui->m_indi_text_font_pb->setText(fontInfos);
-	} else { ui->m_indi_text_font_pb->setText("Liberation Sans 9 (Regular)"); }
+	} else { ui->m_indi_text_font_pb->setText(fontButtonLabel(QETApp::indiTextsItemFont())); }
 
 		//Cable texts: what every cable writes along its own line when
 		//it has not been given a font of its own.

@@ -14349,6 +14349,18 @@ Saving over it would lose their changes.</source>
         <comment>filetypes allowed when saving a project file</comment>
         <translation type="unfinished">Проект QElectroTech, один файл базы данных (*%1)</translation>
     </message>
+    <message>
+        <source>Close this sheet</source>
+        <translation type="unfinished">Закрыть этот лист</translation>
+    </message>
+    <message>
+        <source>Close the other sheets</source>
+        <translation type="unfinished">Закрыть другие листы</translation>
+    </message>
+    <message>
+        <source>Open every sheet</source>
+        <translation type="unfinished">Открыть все листы</translation>
+    </message>
 </context>
 <context>
     <name>PropertiesEditorDockWidget</name>
@@ -17995,6 +18007,23 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <source>Plugins</source>
         <translation type="unfinished">Плагины</translation>
+    </message>
+    <message>
+        <source>Unlock or lock the texts</source>
+        <translation type="unfinished">Освободить или закрепить тексты</translation>
+    </message>
+    <message>
+        <source>Let the texts of the selected symbols be dragged alone, until something else is selected</source>
+        <comment>status bar tip</comment>
+        <translation type="unfinished">Тексты выбранных символов можно перетаскивать отдельно, пока не выбрано что-то другое</translation>
+    </message>
+    <message>
+        <source>Routing sheet of a cabinet sheet…</source>
+        <translation type="unfinished">Лист трассировки листа шкафа…</translation>
+    </message>
+    <message>
+        <source>Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts</source>
+        <translation type="unfinished">Добавляет после листа шкафа лист, прокладывающий провода его монтажных панелей по каналам</translation>
     </message>
 </context>
 <context>
@@ -30967,6 +30996,46 @@ The following variables can be used:
         <source>Written: %1</source>
         <translation type="unfinished">Записано: %1</translation>
     </message>
+    <message>
+        <source>Use as the mounting plate, on this face</source>
+        <translation type="unfinished">Использовать как монтажную панель этой стороной</translation>
+    </message>
+    <message>
+        <source>Mount on the other face of its plate</source>
+        <translation type="unfinished">Монтировать на другой стороне панели</translation>
+    </message>
+    <message>
+        <source>Mount on the other face</source>
+        <translation type="unfinished">Монтировать на другой стороне</translation>
+    </message>
+    <message>
+        <source>No longer a mounting plate</source>
+        <translation type="unfinished">Больше не монтажная панель</translation>
+    </message>
+    <message>
+        <source>Use as another mounting plate, on this face</source>
+        <translation type="unfinished">Использовать как ещё одну монтажную панель этой стороной</translation>
+    </message>
+    <message>
+        <source>A new plate on the sheet</source>
+        <translation type="unfinished">Новая панель на листе</translation>
+    </message>
+    <message>
+        <source>The plate of the sheet: %1</source>
+        <translation type="unfinished">Панель листа: %1</translation>
+    </message>
+    <message>
+        <source>Use %1 as another mounting plate</source>
+        <translation type="unfinished">Использовать %1 как ещё одну монтажную панель</translation>
+    </message>
+    <message>
+        <source>It opens (a door)</source>
+        <translation type="unfinished">Открывается (дверь)</translation>
+    </message>
+    <message>
+        <source>Change the doors</source>
+        <translation type="unfinished">Изменить двери</translation>
+    </message>
 </context>
 <context>
     <name>CabinetDevices</name>
@@ -31376,6 +31445,88 @@ The following variables can be used:
         <source>Change the way of a wire</source>
         <translation type="unfinished">Изменить путь провода</translation>
     </message>
+    <message>
+        <source>Cable passage here</source>
+        <translation type="unfinished">Проход кабеля здесь</translation>
+    </message>
+    <message>
+        <source>Remove this cable passage</source>
+        <translation type="unfinished">Удалить этот проход кабеля</translation>
+    </message>
+    <message>
+        <source>Change the cable passages</source>
+        <translation type="unfinished">Изменить проходы кабеля</translation>
+    </message>
+    <message>
+        <source>Plate %1</source>
+        <comment>a mounting plate with no name</comment>
+        <translation type="unfinished">Панель %1</translation>
+    </message>
+    <message>
+        <source>Sheet %1</source>
+        <comment>a cabinet sheet to route</comment>
+        <translation type="unfinished">Лист %1</translation>
+    </message>
+    <message>
+        <source>Cabinet sheet to route:</source>
+        <translation type="unfinished">Лист шкафа для трассировки:</translation>
+    </message>
+    <message>
+        <source>Put a mounting plate on this cabinet sheet first: a routing sheet shows the ways of the wires on its plates.</source>
+        <translation type="unfinished">Сначала поместите монтажную панель на этот лист шкафа: лист трассировки показывает пути проводов на его панелях.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) routed.</source>
+        <translation type="unfinished">
+            <numerusform>Проложен %n провод.</numerusform>
+            <numerusform>Проложено %n провода.</numerusform>
+            <numerusform>Проложено %n проводов.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) going to another plate: an arrow says which.</source>
+        <translation type="unfinished">
+            <numerusform>%n провод идёт к другой панели: стрелка показывает к какой.</numerusform>
+            <numerusform>%n провода идут к другой панели: стрелка показывает к какой.</numerusform>
+            <numerusform>%n проводов идут к другой панели: стрелка показывает к какой.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) between plates of no common cabinet: the distance between the plates is not counted.</source>
+        <translation type="unfinished">
+            <numerusform>%n провод между панелями без общего шкафа: расстояние между панелями не учтено.</numerusform>
+            <numerusform>%n провода между панелями без общего шкафа: расстояние между панелями не учтено.</numerusform>
+            <numerusform>%n проводов между панелями без общего шкафа: расстояние между панелями не учтено.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n plate(s) joined to their cabinet by their size.</source>
+        <translation type="unfinished">
+            <numerusform>%n панель отнесена к своему шкафу по размеру.</numerusform>
+            <numerusform>%n панели отнесены к своему шкафу по размеру.</numerusform>
+            <numerusform>%n панелей отнесено к своему шкафу по размеру.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) left out: one of their ends has no drawing on this sheet.</source>
+        <translation type="unfinished">
+            <numerusform>%n провод пропущен: у одного конца нет чертежа на этом листе.</numerusform>
+            <numerusform>%n провода пропущены: у одного конца нет чертежа на этом листе.</numerusform>
+            <numerusform>%n проводов пропущено: у одного конца нет чертежа на этом листе.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Change the text of the arrow...</source>
+        <translation type="unfinished">Изменить текст стрелки...</translation>
+    </message>
+    <message>
+        <source>Text of the arrow</source>
+        <translation type="unfinished">Текст стрелки</translation>
+    </message>
+    <message>
+        <source>Text:</source>
+        <translation type="unfinished">Текст:</translation>
+    </message>
 </context>
 <context>
     <name>CabinetRouting::Route</name>
@@ -31390,6 +31541,10 @@ The following variables can be used:
     <message>
         <source>no duct: straight line</source>
         <translation type="unfinished">нет канала: прямая линия</translation>
+    </message>
+    <message>
+        <source>to another plane: %1</source>
+        <translation type="unfinished">на другую плоскость: %1</translation>
     </message>
 </context>
 <context>
@@ -31480,6 +31635,14 @@ The following variables can be used:
     <message>
         <source>FaseCAD was built without OpenCASCADE: it cannot write STEP files.</source>
         <translation type="unfinished">FaseCAD собран без OpenCASCADE: он не может записывать файлы STEP.</translation>
+    </message>
+    <message>
+        <source>The STEP file cannot be read: %1</source>
+        <translation type="unfinished">Файл STEP не удаётся прочитать: %1</translation>
+    </message>
+    <message>
+        <source>The STEP file cannot be read: the STEP library failed on it.</source>
+        <translation type="unfinished">Файл STEP не удаётся прочитать: библиотека STEP дала сбой.</translation>
     </message>
 </context>
 <context>
@@ -31979,6 +32142,78 @@ The following variables can be used:
         <source>Open a sheet of this project to place the symbol on.</source>
         <translation type="unfinished">Откройте лист этого проекта, чтобы разместить символ.</translation>
     </message>
+    <message>
+        <source>Cabinet</source>
+        <translation type="unfinished">Шкаф</translation>
+    </message>
+    <message>
+        <source>Double-click to place this mounting plate on the sheet</source>
+        <translation type="unfinished">Двойной щелчок, чтобы разместить эту монтажную панель на листе</translation>
+    </message>
+    <message>
+        <source>Place a mounting plate</source>
+        <translation type="unfinished">Разместить монтажную панель</translation>
+    </message>
+    <message>
+        <source>Open a cabinet sheet of this project to place the mounting plate on.</source>
+        <translation type="unfinished">Откройте лист шкафа этого проекта, чтобы разместить монтажную панель.</translation>
+    </message>
+    <message>
+        <source>Show in 3D</source>
+        <translation type="unfinished">Показать в 3D</translation>
+    </message>
+    <message>
+        <source>Wire left for the doors...</source>
+        <translation type="unfinished">Запас провода для дверей...</translation>
+    </message>
+    <message>
+        <source>Rename the cabinet</source>
+        <translation type="unfinished">Переименовать шкаф</translation>
+    </message>
+    <message>
+        <source>%1 is already a device of this project.</source>
+        <translation type="unfinished">%1 уже является устройством этого проекта.</translation>
+    </message>
+    <message>
+        <source>Wire left for the doors</source>
+        <translation type="unfinished">Запас провода для дверей</translation>
+    </message>
+    <message>
+        <source>Millimetres added to a wire which goes to a door:</source>
+        <translation type="unfinished">Миллиметры, добавляемые к проводу, идущему к двери:</translation>
+    </message>
+    <message>
+        <source>Change the wire left for the doors</source>
+        <translation type="unfinished">Изменить запас провода для дверей</translation>
+    </message>
+    <message>
+        <source>Mounting plate</source>
+        <translation type="unfinished">Монтажная панель</translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation type="unfinished">Переименовать...</translation>
+    </message>
+    <message>
+        <source>Label:</source>
+        <translation type="unfinished">Обозначение:</translation>
+    </message>
+    <message>
+        <source>It is the plate selected on the sheet</source>
+        <translation type="unfinished">Это панель, выбранная на листе</translation>
+    </message>
+    <message>
+        <source>Select the mounting plate on the sheet first</source>
+        <translation type="unfinished">Сначала выберите монтажную панель на листе</translation>
+    </message>
+    <message>
+        <source>Rename the mounting plate</source>
+        <translation type="unfinished">Переименовать монтажную панель</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation type="unfinished">Название:</translation>
+    </message>
 </context>
 <context>
     <name>DiagramEventAddCabinetItem</name>
@@ -32407,6 +32642,26 @@ The following variables can be used:
     <message>
         <source>The file %1 is not an image.</source>
         <translation type="unfinished">Файл %1 не является изображением.</translation>
+    </message>
+    <message>
+        <source>Translate...</source>
+        <translation type="unfinished">Перевести...</translation>
+    </message>
+    <message>
+        <source>The name of the category in other languages</source>
+        <translation type="unfinished">Название категории на других языках</translation>
+    </message>
+    <message>
+        <source>%1 in other languages</source>
+        <translation type="unfinished">%1 на других языках</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">Язык</translation>
+    </message>
+    <message>
+        <source>Category</source>
+        <translation type="unfinished">Категория</translation>
     </message>
 </context>
 <context>
@@ -33781,6 +34036,18 @@ Replace it with the part of the file?</source>
     <message>
         <source>Turn the 3D model and set its axes, for it to stand right in the cabinet.</source>
         <translation type="unfinished">Повернуть 3D-модель и задать её оси, чтобы она правильно стояла в шкафу.</translation>
+    </message>
+    <message>
+        <source>Mounting plate...</source>
+        <translation type="unfinished">Монтажные панели...</translation>
+    </message>
+    <message>
+        <source>Say which part of the 3D model of an enclosure is its mounting plate: it is not asked in the cabinet any more.</source>
+        <translation type="unfinished">Указать, какие части 3D-модели шкафа являются монтажными панелями: в шкафу больше не спрашивается.</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished">Просмотр</translation>
     </message>
 </context>
 <context>
@@ -35895,6 +36162,278 @@ box</source>
     <message>
         <source>Automatic</source>
         <translation type="unfinished">Автоматически</translation>
+    </message>
+</context>
+<context>
+    <name>PartPreview</name>
+    <message>
+        <source>Double click: larger</source>
+        <translation type="unfinished">Двойной щелчок: крупнее</translation>
+    </message>
+    <message>
+        <source>No image</source>
+        <translation type="unfinished">Нет изображения</translation>
+    </message>
+    <message>
+        <source>No DXF</source>
+        <translation type="unfinished">Нет DXF</translation>
+    </message>
+    <message>
+        <source>No 3D model</source>
+        <translation type="unfinished">Нет 3D-модели</translation>
+    </message>
+    <message>
+        <source>No symbol</source>
+        <translation type="unfinished">Нет символа</translation>
+    </message>
+    <message>
+        <source>This DXF cannot be shown.</source>
+        <translation type="unfinished">Этот DXF не удаётся показать.</translation>
+    </message>
+    <message>
+        <source>This 3D model cannot be shown.</source>
+        <translation type="unfinished">Эту 3D-модель не удаётся показать.</translation>
+    </message>
+    <message>
+        <source>Left button: turn. Double click: larger</source>
+        <translation type="unfinished">Левая кнопка: поворот. Двойной щелчок: крупнее</translation>
+    </message>
+    <message>
+        <source>Reading the 3D model...</source>
+        <translation type="unfinished">Чтение 3D-модели...</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation type="unfinished">Изображение</translation>
+    </message>
+    <message>
+        <source>Symbol</source>
+        <translation type="unfinished">Символ</translation>
+    </message>
+    <message>
+        <source>This image cannot be shown.</source>
+        <translation type="unfinished">Это изображение не удаётся показать.</translation>
+    </message>
+</context>
+<context>
+    <name>PartsDefaults</name>
+    <message>
+        <source>Signal conditioners</source>
+        <translation type="unfinished">Преобразователи сигналов</translation>
+    </message>
+    <message>
+        <source>Signal towers</source>
+        <translation type="unfinished">Сигнальные колонны</translation>
+    </message>
+    <message>
+        <source>Wire ducts and DIN rails</source>
+        <translation type="unfinished">Кабель-каналы и DIN-рейки</translation>
+    </message>
+    <message>
+        <source>Climate control</source>
+        <translation type="unfinished">Климат-контроль</translation>
+    </message>
+    <message>
+        <source>Connectors</source>
+        <translation type="unfinished">Разъёмы</translation>
+    </message>
+    <message>
+        <source>Contactors</source>
+        <translation type="unfinished">Контакторы</translation>
+    </message>
+    <message>
+        <source>Residual current devices</source>
+        <translation type="unfinished">Устройства защитного отключения</translation>
+    </message>
+    <message>
+        <source>Busbars and distribution</source>
+        <translation type="unfinished">Шины и распределение</translation>
+    </message>
+    <message>
+        <source>Enclosures and accessories</source>
+        <translation type="unfinished">Шкафы и принадлежности</translation>
+    </message>
+    <message>
+        <source>Power supplies</source>
+        <translation type="unfinished">Источники питания</translation>
+    </message>
+    <message>
+        <source>Fuses and fuse holders</source>
+        <translation type="unfinished">Предохранители и держатели</translation>
+    </message>
+    <message>
+        <source>Motor protection switches</source>
+        <translation type="unfinished">Автоматы защиты двигателя</translation>
+    </message>
+    <message>
+        <source>HMI and panels</source>
+        <translation type="unfinished">HMI и панели</translation>
+    </message>
+    <message>
+        <source>Lighting and sockets</source>
+        <translation type="unfinished">Освещение и розетки</translation>
+    </message>
+    <message>
+        <source>Circuit breakers</source>
+        <translation type="unfinished">Автоматические выключатели</translation>
+    </message>
+    <message>
+        <source>Wiring material</source>
+        <translation type="unfinished">Материалы для монтажа</translation>
+    </message>
+    <message>
+        <source>Motors</source>
+        <translation type="unfinished">Двигатели</translation>
+    </message>
+    <message>
+        <source>Others</source>
+        <translation type="unfinished">Прочее</translation>
+    </message>
+    <message>
+        <source>Push buttons and pilot lights</source>
+        <translation type="unfinished">Кнопки и сигнальные лампы</translation>
+    </message>
+    <message>
+        <source>Industrial networks</source>
+        <translation type="unfinished">Промышленные сети</translation>
+    </message>
+    <message>
+        <source>Relays</source>
+        <translation type="unfinished">Реле</translation>
+    </message>
+    <message>
+        <source>Disconnectors</source>
+        <translation type="unfinished">Разъединители</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation type="unfinished">Датчики</translation>
+    </message>
+    <message>
+        <source>Drives and starters</source>
+        <translation type="unfinished">Приводы и пускатели</translation>
+    </message>
+    <message>
+        <source>Example enclosure, 1000 x 1000 x 300 mm, mounting plate 900 x 900 mm</source>
+        <translation type="unfinished">Пример шкафа, 1000 x 1000 x 300 мм, монтажная панель 900 x 900 мм</translation>
+    </message>
+    <message>
+        <source>Terminal blocks</source>
+        <translation type="unfinished">Клеммы</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation type="unfinished">Инструменты</translation>
+    </message>
+    <message>
+        <source>Hydraulics</source>
+        <translation type="unfinished">Гидравлика</translation>
+    </message>
+    <message>
+        <source>Pneumatics</source>
+        <translation type="unfinished">Пневматика</translation>
+    </message>
+    <message>
+        <source>PLC</source>
+        <translation type="unfinished">ПЛК</translation>
+    </message>
+    <message>
+        <source>Cables</source>
+        <translation type="unfinished">Кабели</translation>
+    </message>
+</context>
+<context>
+    <name>StepPlateDialog</name>
+    <message>
+        <source>Mounting plates of the enclosure</source>
+        <translation type="unfinished">Монтажные панели шкафа</translation>
+    </message>
+    <message>
+        <source>Part (unticked: hidden)</source>
+        <translation type="unfinished">Часть (без отметки: скрыта)</translation>
+    </message>
+    <message>
+        <source>Add as a mounting plate</source>
+        <translation type="unfinished">Добавить как монтажную панель</translation>
+    </message>
+    <message>
+        <source>Mounting face</source>
+        <translation type="unfinished">Сторона монтажа</translation>
+    </message>
+    <message>
+        <source>Click a part in 3D or in the list. A door in front: hide it. The face you click is the one the devices stand on.</source>
+        <translation type="unfinished">Щёлкните часть в 3D или в списке. Дверь спереди скройте. Устройства стоят на стороне, по которой вы щёлкнули.</translation>
+    </message>
+    <message>
+        <source>%1 holds no shape: it cannot be a mounting plate.</source>
+        <translation type="unfinished">%1 не содержит формы: это не может быть монтажной панелью.</translation>
+    </message>
+    <message>
+        <source>The face of the plate the devices stand on</source>
+        <translation type="unfinished">Сторона панели, на которой стоят устройства</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation type="unfinished">Скрыть</translation>
+    </message>
+    <message>
+        <source>Show everything</source>
+        <translation type="unfinished">Показать всё</translation>
+    </message>
+    <message>
+        <source>Mounting plate</source>
+        <translation type="unfinished">Монтажная панель</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished">Размер</translation>
+    </message>
+    <message>
+        <source>This 3D model cannot be read.</source>
+        <translation type="unfinished">Эту 3D-модель не удаётся прочитать.</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished">Показать</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished">Автоматически</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished">Удалить</translation>
+    </message>
+    <message>
+        <source>It opens</source>
+        <translation type="unfinished">Открывается</translation>
+    </message>
+    <message>
+        <source>It opens (a door)</source>
+        <translation type="unfinished">Открывается (дверь)</translation>
+    </message>
+    <message>
+        <source>%1 opens: a door.</source>
+        <translation type="unfinished">%1 открывается: дверь.</translation>
+    </message>
+    <message>
+        <source>%1 does not open.</source>
+        <translation type="unfinished">%1 не открывается.</translation>
+    </message>
+    <message>
+        <source>A door: a wire going to it is left longer for it to open</source>
+        <translation type="unfinished">Дверь: провод к ней оставляют длиннее, чтобы она открывалась</translation>
+    </message>
+    <message>
+        <source>Name (click to change it)</source>
+        <translation type="unfinished">Название (щёлкните, чтобы изменить)</translation>
+    </message>
+</context>
+<context>
+    <name>CabinetPlates</name>
+    <message>
+        <source>Place a mounting plate</source>
+        <translation type="unfinished">Разместить монтажную панель</translation>
     </message>
 </context>
 </TS>

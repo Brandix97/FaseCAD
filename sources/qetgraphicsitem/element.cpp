@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../partsdb/parttexts.h"
 #include "element.h"
 
 #include "../bridge/bridgemanager.h"
@@ -1087,6 +1088,20 @@ DynamicElementTextItem *Element::parseDynamicText(
 	dom.setTagName(DynamicElementTextItem::xmlTagName());
 	deti->fromXml(dom);
 	deti->m_uuid = QUuid::createUuid();
+		//The data of a part in a symbol saved before its position was that
+		//of an empty text (2026-12-03): it is the position of the name of
+		//the data, as the editor showed it
+	const QDomElement part = dom.firstChildElement(QStringLiteral("part_info"));
+	QString part_id;
+	if (!part.isNull() && part.attribute(QStringLiteral("anchored")) != QLatin1String("true")
+			&& dom.firstChildElement(QStringLiteral("text")).text().isEmpty()
+			&& PartTexts::decode(part.attribute(QStringLiteral("reference")), nullptr, nullptr, &part_id)
+			&& !PartTexts::isImage(part_id))
+	{
+		deti->setPos(deti->pos() + PartTexts::emptiedShift(
+				QStringLiteral("[%1]").arg(PartTexts::fieldName(part_id)),
+				deti->font(), deti->alignment(), deti->rotation()));
+	}
 	this->addDynamicTextItem(deti);
 	return deti;
 }

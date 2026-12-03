@@ -78,6 +78,12 @@ class CabinetItem : public QetGraphicsItem
 				/// A mounting plate: the enclosure it stands in, in 3D,
 				/// and what is hidden there (CabinetEnclosure, as JSON)
 			QString enclosure;
+				/// A mounting plate: where wires leave it for another one,
+				/// mm from its top left corner (Brandon, 2026-12-03)
+			QVector<QPointF> passages;
+				/// Another plate of a cabinet: what is written on it (the
+				/// first one says it through its enclosure)
+			QString plate_label;
 
 			bool operator==(const Properties &other) const;
 			bool operator!=(const Properties &other) const {return !(*this == other);}

@@ -16,6 +16,7 @@
 		along with QElectroTech. If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "elementscatalog.h"
 #include "fileelementcollectionitem.h"
 
 #include "../qetapp.h"
@@ -178,29 +179,17 @@ QString FileElementCollectionItem::localName()
 			// blank.
 			QString display_name;
 			bool readable = false;
-			QString str(fileSystemPath() % "/qet_directory");
-			pugi::xml_document docu;
-				// QFile rather than pugi's load_file(), which fails on
-				// Windows once the full path reaches 260 characters.
-			QFile file(str);
-			const QByteArray data = file.open(QIODevice::ReadOnly)
-					? file.readAll() : QByteArray();
-			if (!data.isEmpty() && docu.load_buffer(data.constData(), data.size()))
+				// Deliberately no fallback argument: a non-empty one is
+				// returned *before* NamesList::name() reaches its "first
+				// available translation" step, so passing m_path here would
+				// replace a perfectly good name in some other language with
+				// the raw directory name.
+			const ElementsCatalog::Entry entry = ElementsCatalog::instance()
+					.entry(fileSystemPath() % "/qet_directory");
+			if (entry.ok)
 			{
-				if (QString(docu.document_element().name())
-					== "qet-directory")
-				{
-					readable = true;
-					NamesList nl;
-					nl.fromXml(docu.document_element());
-						// Deliberately no fallback argument: a non-empty one
-						// is returned *before* NamesList::name() reaches its
-						// "first available translation" step, so passing
-						// m_path here would replace a perfectly good name in
-						// some other language with the raw directory name.
-						// The fallback belongs after the chain, not inside it.
-					display_name = nl.name();
-				}
+				readable = true;
+				display_name = entry.names.name();
 			}
 			setText(display_name.isEmpty() ? m_path : display_name);
 
@@ -381,27 +370,27 @@ void FileElementCollectionItem::setUpData()
 		if (m_path.endsWith(".qetmak")) {
 			setData(localName());
 		} else {
-			// Parse standard element information for search
-			ElementsLocation loc(collectionPath());
-			DiagramContext context = loc.elementInformations();
+			// Its information for the search, from the catalog
+			const ElementsCatalog::Entry entry = ElementsCatalog::instance().entry(fileSystemPath());
+			if (text().isNull())
+				setText(entry.names.name(m_path));
 			QStringList search_list;
-			for (QString& key : context.keys())
-			{ search_list.append(context.value(key).toString()); }
-			search_list.append(localName(loc));
+			for (const auto &information : entry.informations)
+			{ search_list.append(information.second); }
+			search_list.append(text());
 			setData(search_list.join(" "));
 
 			// Tooltip: show what a truncated tree label can't - the full
-			// localized name and the descriptive element information.
-			// Reuses the location/context already parsed for the search
-			// index above; the collection path stays as the last line
-			// (it used to be the whole tooltip).
+			// localized name and the descriptive element information; the
+			// collection path stays as the last line (it used to be the
+			// whole tooltip).
 			QStringList tip;
-			tip << localName(loc);
+			tip << text();
 			for (const auto &key : { QStringLiteral("description"),
 									 QStringLiteral("manufacturer"),
 									 QStringLiteral("manufacturer_reference") })
 			{
-				const QString value = context.value(key).toString();
+				const QString value = entry.information(key);
 				if (!value.isEmpty())
 					tip << value;
 			}

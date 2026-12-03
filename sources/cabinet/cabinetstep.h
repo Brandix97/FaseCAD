@@ -80,6 +80,14 @@ namespace CabinetStep
 		/// The model of the STEP file @p step; read once, then kept, in
 		/// memory and in a folder of the computer (setCacheFolder())
 	Model read(const QByteArray &step);
+		/// The program read() has a model read by (FaseCAD itself, as
+		/// "--read-step <file> <mesh>"): a model which makes the STEP
+		/// library fail takes that program down, not this one. Without
+		/// one read() reads by itself.
+	void setReader(const QString &program);
+		/// What that program does: read the STEP file @p path and write
+		/// its model to @p mesh; one thread only with @p careful
+	bool readToFile(const QString &path, const QString &mesh, bool careful);
 		/// Whether @p step is read already, in memory or on disk: read()
 		/// then gives it at once. Its model into @p model.
 	bool cached(const QByteArray &step, Model *model = nullptr);

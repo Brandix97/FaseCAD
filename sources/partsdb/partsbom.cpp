@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../cabinet/cabinetplates.h"
 #include "partsbom.h"
 
 #include "partsdatabase.h"
@@ -224,6 +225,20 @@ QList<PartsBom::Device> PartsBom::devices(QETProject *project)
 			continue;
 		}
 		device.label = query.value(1).toString().trimmed();
+		result << device;
+	}
+		//The cabinets (Brandon, 2026-12-03)
+	for (const CabinetPlates::Cabinet &cabinet : CabinetPlates::cabinets(project))
+	{
+		if (cabinet.enclosure.source != CabinetEnclosure::Enclosure::Source::Parts
+				|| cabinet.enclosure.order_number.isEmpty()) continue;
+		PartsLinks::Link link;
+		link.manufacturer = cabinet.enclosure.manufacturer;
+		link.order_number = cabinet.enclosure.order_number;
+		link.units = 1;
+		Device device;
+		device.label = cabinet.enclosure.label;
+		device.information.addValue(PartsLinks::infoKey(), PartsLinks::encode({link}));
 		result << device;
 	}
 	return result;

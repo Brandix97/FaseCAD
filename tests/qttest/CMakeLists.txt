@@ -2518,6 +2518,10 @@ qet_add_app_test(tst_titleblockdesign tst_titleblockdesign.cpp)
 # written as STEP and read back.
 qet_add_app_test(tst_cabinet3d tst_cabinet3d.cpp)
 qet_add_app_test(tst_partsmanager tst_partsmanager.cpp)
+qet_add_app_test(tst_elementscatalog tst_elementscatalog.cpp)
+qet_add_app_test(tst_partsdefaults tst_partsdefaults.cpp)
+qet_add_app_test(tst_pasteddevices tst_pasteddevices.cpp)
+qet_add_app_test(tst_cabinetplates tst_cabinetplates.cpp)
 
 # A symbol file kept in the parts database for a part: its location, put in
 # the collection once where a symbol of the collection is needed, and in

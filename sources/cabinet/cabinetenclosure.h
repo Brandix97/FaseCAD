@@ -72,6 +72,24 @@ namespace CabinetEnclosure
 		bool operator==(const Mounted &other) const;
 	};
 
+	/**
+		Another mounting plate of the enclosure (Brandon, 2026-12-03): the
+		plate @p item of the sheet stands on the node @p node of the
+		model, on its face @p face, what is drawn on it with it. @p item
+		is null until the plate is on the sheet.
+	*/
+	struct OtherPlate
+	{
+		QUuid item;
+		QString node;
+		QString face;
+		int quarter_turns = 0;
+			/// What it is called and its size, mm, as its part says
+		QString name;
+		double width = 0;
+		double height = 0;
+	};
+
 	struct Enclosure
 	{
 		enum class Source { None, Parts, File, Manual };
@@ -90,6 +108,26 @@ namespace CabinetEnclosure
 			/// The node of the model that is the mounting plate (its id);
 			/// "plate" for a box made of measures
 		QString plate;
+			/// The face of that node things are mounted on, "+x", "-x",
+			/// "+y"... in the axes of the model; empty: the one looking at
+			/// the middle of the enclosure (Brandon, 2026-12-03)
+		QString plate_face;
+			/// The device the enclosure is (Brandon, 2026-12-03): "-U1"
+		QString label;
+			/// What its plate is called
+		QString plate_name;
+			/// The parts of it which open: doors, flaps
+		QStringList doors;
+			/// Wire left free for a door to open, mm
+		double door_margin = 300;
+			/// The door node @p node is or is on, empty for none
+		QString doorOf(const CabinetStep::Model &model, const QString &node) const;
+			/// The other mounting plates
+		QList<OtherPlate> others;
+			/// The plates in one text, as the parts database keeps them:
+			/// "node|face;node|face;door:node", the first one first
+		QString plateText() const;
+		void setPlateText(const QString &text);
 			/// Quarter turns of the enclosure about its plate
 		int quarter_turns = 0;
 			/// Hidden in 3D: "node:<id>" of the enclosure, "item:<uuid>"
@@ -119,6 +157,11 @@ namespace CabinetEnclosure
 		/// The STEP file of @p enclosure, from the parts database or the
 		/// disk; empty, saying why, when there is none
 	QByteArray stepOf(const Enclosure &enclosure, QString *error = nullptr);
+		/// The face looking along @p normal, as Enclosure::plate_face
+	QString faceName(const QVector3D &normal);
+		/// The mounting plate said in the parts manager for the part of
+		/// @p enclosure, empty when not said
+	QString plateOfPart(const Enclosure &enclosure);
 
 		/// Where @p model goes so that the front of its plate is the front
 		/// of @p plate, the folio's plate; @p ok false when it has no plate
@@ -127,6 +170,10 @@ namespace CabinetEnclosure
 		/// The width and height of the plate of @p model once placed, mm
 	QSizeF plateSize(const CabinetStep::Model &model, const Enclosure &enclosure,
 					 const Cabinet3d::Solid &plate);
+		/// Write the names and the sizes of the plates of @p enclosure
+	void describePlates(Enclosure &enclosure, const CabinetStep::Model &model);
+		/// This enclosure as if @p other were its plate
+	Enclosure asPlate(const Enclosure &enclosure, const OtherPlate &other);
 		/// Whether node @p index of @p model, or one holding it, is hidden
 	bool isHidden(const CabinetStep::Model &model, int index, const QStringList &hidden);
 

@@ -229,7 +229,7 @@ void PartsCollectionItem::reload()
 		if (!used) {
 			continue;
 		}
-		PartsCollectionItem *folder = newFolder(category.name, PartCategoryPath::leaf(category.name));
+		PartsCollectionItem *folder = newFolder(category.name, PartCategoryPath::leaf(database.categoryLabel(category.name)));
 		if (PartsCollectionItem *parent = folders.value(PartCategoryPath::parent(category.name).toLower())) {
 			parent->appendRow(folder);
 		} else {

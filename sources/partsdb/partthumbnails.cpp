@@ -95,7 +95,19 @@ QImage PartThumbnails::scaled(const QByteArray &data, int side)
 	if (!image.isNull() && (image.width() > side || image.height() > side)) {
 		image = image.scaled(side, side, Qt::KeepAspectRatio, Qt::SmoothTransformation);
 	}
-	return image;
+		//White under a transparent picture (Brandon, 2026-12-02)
+	return onWhite(image);
+}
+
+QImage PartThumbnails::onWhite(const QImage &image)
+{
+	if (image.isNull() || !image.hasAlphaChannel()) return image;
+	QImage white(image.size(), QImage::Format_RGB32);
+	white.setDevicePixelRatio(image.devicePixelRatio());
+	white.fill(Qt::white);
+	QPainter painter(&white);
+	painter.drawImage(0, 0, image);
+	return white;
 }
 
 QPixmap PartThumbnails::noPicture(const QColor &frame, const QColor &text)
@@ -146,7 +158,7 @@ void PartThumbnailReader::read(const QString &database, qint64 file_id)
 	}
 		//The same file of the same database, at the same size
 	const QByteArray key = QCryptographicHash::hash(
-				QStringLiteral("%1|%2|%3|%4|%5").arg(database).arg(file_id)
+				QStringLiteral("white|%1|%2|%3|%4|%5").arg(database).arg(file_id)
 				.arg(file.size).arg(file.file_name).arg(PartThumbnails::side()).toUtf8(),
 				QCryptographicHash::Sha1).toHex();
 	const QString folder = QStandardPaths::writableLocation(QStandardPaths::CacheLocation)

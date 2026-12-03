@@ -23,6 +23,8 @@
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/elementtextitemgroup.h"
 
+#include <QTextDocument>
+#include <QTransform>
 #include <QBuffer>
 #include <QHash>
 #include <QImage>
@@ -433,4 +435,21 @@ int PartTexts::refresh(const QList<Element *> &elements)
 		}
 	}
 	return changed;
+}
+
+QPointF PartTexts::emptiedShift(const QString &text, const QFont &font,
+								Qt::Alignment alignment, qreal rotation)
+{
+	QTextDocument document;
+	document.setDefaultFont(font);
+	document.setPlainText(text);
+	const QSizeF full = document.size();
+	document.clear();
+	const QSizeF empty = document.size();
+	QPointF shift;
+	if (alignment & Qt::AlignRight) shift.setX(full.width() - empty.width());
+	else if (alignment & Qt::AlignHCenter) shift.setX((full.width() - empty.width()) / 2);
+	if (alignment & Qt::AlignBottom) shift.setY(full.height() - empty.height());
+	else if (alignment & Qt::AlignVCenter) shift.setY((full.height() - empty.height()) / 2);
+	return QTransform().rotate(rotation).map(shift);
 }

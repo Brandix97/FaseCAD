@@ -44,6 +44,10 @@ namespace DeviceNaming
 	QString baseName(const Element *element, const QString &letter = QString());
 	QString nextLabel(const QString &base, const QSet<QString> &held);
 	void nameNewElement(Element *element, const QString &letter = QString());
+		/// Give the devices pasted, which still carry the label they were
+		/// copied with, the next label free: -K1 gives -K2; those of one
+		/// label keep one label
+	void renamePasted(const QList<Element *> &elements);
 	void nameNewElements(const QList<Element *> &elements,
 						 const QString &letter = QString());
 		/// The device letter of a part of the parts database, empty when

@@ -137,8 +137,14 @@ const QDomElement PartDynamicTextField::toXml(QDomDocument &dom_doc) const
 {
 	QDomElement root_element = dom_doc.createElement(xmlName());
 
-	qreal x   = (qRound(pos().x()  * 100.0) / 100.0);
-	qreal y   = (qRound(pos().y()  * 100.0) / 100.0);
+		//The data of a part is saved as the empty text it is on a sheet
+		//until it has a part: where that stands, its anchor kept. The
+		//editor shows the name of the data in its place.
+	QPointF saved = pos();
+	if (m_text_from == DynamicElementTextItem::PartInfo)
+		saved += PartTexts::emptiedShift(toPlainText(), font(), m_alignment, rotation());
+	qreal x   = (qRound(saved.x()  * 100.0) / 100.0);
+	qreal y   = (qRound(saved.y()  * 100.0) / 100.0);
 	qreal rot = (qRound(rotation() *  10.0) /  10.0);
 
 	root_element.setAttribute("x", QString::number(x));
@@ -183,6 +189,8 @@ const QDomElement PartDynamicTextField::toXml(QDomDocument &dom_doc) const
 		QDomElement dom_part = dom_doc.createElement(QStringLiteral("part_info"));
 		dom_part.setAttribute(QStringLiteral("reference"),
 							  PartTexts::mainPartReference(m_part_field));
+			//An older symbol has the position of the name of the data
+		dom_part.setAttribute(QStringLiteral("anchored"), QStringLiteral("true"));
 		root_element.appendChild(dom_part);
 	}
 
@@ -236,14 +244,14 @@ void PartDynamicTextField::fromXml(const QDomElement &dom_elmt) {
 	}
 	else if (dom_elmt.hasAttribute("font_size")) {
 		// to support font-size from old 'input'
-		setFont(QETApp::dynamicTextsItemFont(dom_elmt.attribute("font_size", QString::number(9)).toInt()));
+		setFont(QETApp::diagramTextsItemFont(dom_elmt.attribute("font_size", QString::number(9)).toInt()));
 	}
 	else {
 #if TODO_LIST
 #pragma message("@TODO remove in futur")
 #endif
 		//Keep compatibility TODO remove in futur
-		setFont(QETApp::dynamicTextsItemFont(9));
+		setFont(QETApp::diagramTextsItemFont(9));
 	}
 
 	m_uuid = QUuid(dom_elmt.attribute("uuid", QUuid::createUuid().toString()));
@@ -295,6 +303,8 @@ void PartDynamicTextField::fromXml(const QDomElement &dom_elmt) {
 		m_block_alignment = true;
 		setPlainText(partPlaceholder());
 		m_block_alignment = false;
+		if (dom_part.attribute(QStringLiteral("anchored")) == QLatin1String("true"))
+			setPos(pos() - PartTexts::emptiedShift(toPlainText(), font(), m_alignment, rotation()));
 	}
 
 		//Color

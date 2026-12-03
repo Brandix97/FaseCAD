@@ -59,6 +59,7 @@ class PartThumbnails : public QObject
 			/// file was no image
 		bool isRead(qint64 file_id) const;
 			/// What a part without image shows: "No Picture"
+		static QImage onWhite(const QImage &image);
 		static QPixmap noPicture(const QColor &frame, const QColor &text);
 			/// The image @p data made a picture no larger than @p side
 		static QImage scaled(const QByteArray &data, int side);

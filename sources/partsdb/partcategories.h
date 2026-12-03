@@ -24,6 +24,7 @@
 #include <QIcon>
 #include <QImage>
 #include <QList>
+#include <QMap>
 #include <QString>
 
 class PartsDatabase;
@@ -85,6 +86,7 @@ class PartCategoriesDialog : public QDialog
 		void renameCategory(const QString &name, const QString &new_name);
 		void removeCategory(const QString &name);
 		void setIcon(const QString &name, const QByteArray &icon);
+		void setTexts(const QString &name, const QMap<QString, QString> &texts);
 		QString current() const;
 
 	private:
@@ -93,6 +95,7 @@ class PartCategoriesDialog : public QDialog
 		void addSubcategory();
 		void rename();
 		void remove();
+		void translate();
 		void chooseBuiltin();
 		void chooseFile();
 		void follow(const QHash<QString, QString> &moved);

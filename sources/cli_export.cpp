@@ -15,6 +15,8 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "cabinet/cabinetstep.h"
+#include "ElementsCollection/elementscatalog.h"
 #include "cli_export.h"
 #include "devicexrefs.h"
 #include "projectlock.h"
@@ -92,6 +94,8 @@ const QHash<QString, QString> &exportFlags()
 		{"--export-links", "links"},
 		{"--info", "info"},
 		{"--check-elements", "check"},
+		{"--build-elements-catalog", "catalog"},
+		{"--read-step", "readstep"},
 		{"--resave", "resave"},
 		{"--recover", "recover"},
 		{"--history", "history"},
@@ -1270,6 +1274,33 @@ int run(const QStringList &args)
 			return 2;
 		}
 		return checkElements(rest.at(0));
+	}
+
+	// --build-elements-catalog writes what the collection panel shows of a
+	// collection, packaged beside it (ElementsCatalog)
+	if (format == "catalog") {
+		if (rest.size() < 2) {
+			err << "Usage: fasecad --build-elements-catalog "
+				   "<directory> <output.catalog>\n";
+			return 2;
+		}
+		int count = 0;
+		if (!ElementsCatalog::writePackaged(rest.at(0), rest.at(1), &count)) {
+			err << "Cannot write " << rest.at(1) << "\n";
+			return 1;
+		}
+		out << count << " files in the catalog\n";
+		return 0;
+	}
+
+	// --read-step reads a STEP model for the program that asks: a model
+	// which makes the STEP library fail takes this one down only
+	if (format == "readstep") {
+		if (rest.size() < 2) {
+			err << "Usage: fasecad --read-step <model.stp> <output.mesh> [careful]\n";
+			return 2;
+		}
+		return CabinetStep::readToFile(rest.at(0), rest.at(1), rest.size() > 2) ? 0 : 1;
 	}
 
 	// --recover reads what it can of a damaged .qetz, which a project

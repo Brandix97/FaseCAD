@@ -15,6 +15,8 @@
 	You should have received a copy of the GNU General Public License
 	along with FaseCAD.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "cabinetplates.h"
+#include "../undocommand/addgraphicsobjectcommand.h"
 #include "cabinet3dview.h"
 
 #include "../diagram.h"
@@ -24,6 +26,8 @@
 #include "cabinetcommands.h"
 #include "cabinetitem.h"
 
+#include <algorithm>
+#include <QCursor>
 #include <QApplication>
 #include <QCheckBox>
 #include <QDialogButtonBox>
@@ -294,6 +298,9 @@ bool Cabinet3dView::isShown(int solid) const
 {
 	if (solid < 0 || solid >= m_solids.size()) return false;
 	if (solid == m_enclosure_plate && m_enclosure_placed) return false;
+	if (m_other_plates.contains(solid)) return false;
+		//Of another sheet: only where its plate stands
+	if (m_solids.at(solid).elsewhere && !isFramed(solid)) return false;
 	if (m_hidden.contains(key(m_solids.at(solid)))) return false;
 	const int mounted = m_solids.at(solid).mounted;
 	if (mounted >= 0) {
@@ -311,6 +318,12 @@ bool Cabinet3dView::isShown(int solid) const
 QMatrix4x4 Cabinet3dView::frameOf(const CabinetEnclosure::Mounted &mounted) const
 {
 	return mounted.node.isEmpty() ? QMatrix4x4() : m_enclosure_place;
+}
+
+QMatrix4x4 Cabinet3dView::sheetFrame(int index) const
+{
+	const int frame = m_frame_of.value(index, -1);
+	return frame >= 0 && frame < m_frames.size() ? m_frames.at(frame) : QMatrix4x4();
 }
 
 QMatrix4x4 Cabinet3dView::mountedWorld(int solid, bool *ok) const
@@ -420,6 +433,9 @@ void Cabinet3dView::setSolids(const QList<Cabinet3d::Solid> &solids)
 	m_enclosure = Enclosure();
 	m_enclosure_model = CabinetStep::Model();
 	m_enclosure_placed = false;
+	m_frames.clear();
+	m_frame_of.clear();
+	m_other_plates.clear();
 	build();
 	m_dirty = true;
 	if (!m_fitted) {
@@ -438,12 +454,44 @@ void Cabinet3dView::setEnclosure(int plate, const Enclosure &enclosure, const Ca
 	m_enclosure_placed = false;
 	m_enclosure_place = QMatrix4x4();
 	m_node_boxes.clear();
+	m_frames.clear();
+	m_frame_of.clear();
+	m_other_plates.clear();
 	if (m_enclosure_model.ok) {
 		const Cabinet3d::Solid &solid = m_solids.at(m_enclosure_plate);
 		bool ok = false;
 		if (enclosure.placed())
 			m_enclosure_place = CabinetEnclosure::placement(m_enclosure_model, enclosure, solid, &ok);
 		m_enclosure_placed = ok;
+			//The other plates: what is drawn on each goes where it stands
+		for (const CabinetEnclosure::OtherPlate &other : enclosure.others)
+		{
+			if (!ok) break;
+			int index = -1;
+			for (int i = 0 ; i < m_solids.size() ; ++i)
+				if (m_solids.at(i).kind == Cabinet3d::Solid::Kind::Plate && !other.item.isNull()
+						&& m_solids.at(i).item == other.item) index = i;
+			if (index < 0 || index == m_enclosure_plate) continue;
+			bool placed = false;
+			const QMatrix4x4 own = CabinetEnclosure::placement(
+						m_enclosure_model, CabinetEnclosure::asPlate(enclosure, other),
+						m_solids.at(index), &placed);
+			if (!placed) continue;
+			const int frame = int(m_frames.size());
+			m_frames << m_enclosure_place * own.inverted();
+			m_other_plates.insert(index);
+			m_frame_of.insert(index, frame);
+			const Cabinet3d::Solid &sheet = m_solids.at(index);
+			for (int i = 0 ; i < m_solids.size() ; ++i)
+			{
+				const Cabinet3d::Solid &on = m_solids.at(i);
+				if (on.mounted >= 0 || on.kind == Cabinet3d::Solid::Kind::Plate) continue;
+				const QVector3D middle = on.center();
+				if (middle.x() >= sheet.min.x() && middle.x() <= sheet.max.x()
+						&& middle.y() >= sheet.min.y() && middle.y() <= sheet.max.y())
+					m_frame_of.insert(i, frame);
+			}
+		}
 		if (!ok) {
 				//Beside the plate, until its own plate is chosen
 			const CabinetStep::Model &model_ref = m_enclosure_model;
@@ -499,6 +547,7 @@ QList<CabinetSpace::Body> Cabinet3dView::bodies() const
 	for (int i = 0 ; i < m_solids.size() ; ++i)
 	{
 		const Cabinet3d::Solid &solid = m_solids.at(i);
+		if (solid.elsewhere && !isFramed(i)) continue;
 		CabinetSpace::Body body;
 		body.solid = i;
 		body.kind = solid.kind;
@@ -506,6 +555,26 @@ QList<CabinetSpace::Body> Cabinet3dView::bodies() const
 		body.clearance = solid.clearance;
 		body.min = solid.min;
 		body.max = solid.max;
+		const QMatrix4x4 sheet = sheetFrame(i);
+		if (isFramed(i)) {
+			placedBox(sheet, solid.min, solid.max, body.min, body.max);
+				//The free space asked, on the sides it has there
+			const struct {QVector3D way; float asked;} asked[6] = {
+				{{0, 1, 0}, solid.clearance.top}, {{0, -1, 0}, solid.clearance.bottom},
+				{{-1, 0, 0}, solid.clearance.left}, {{1, 0, 0}, solid.clearance.right},
+				{{0, 0, 1}, solid.clearance.front}, {{0, 0, -1}, solid.clearance.rear}};
+			body.clearance = Cabinet3d::Clearance();
+			for (const auto &each : asked)
+			{
+				const QVector3D way = sheet.mapVector(each.way);
+				if (way.y() > 0.5f) body.clearance.top = each.asked;
+				else if (way.y() < -0.5f) body.clearance.bottom = each.asked;
+				else if (way.x() < -0.5f) body.clearance.left = each.asked;
+				else if (way.x() > 0.5f) body.clearance.right = each.asked;
+				else if (way.z() > 0.5f) body.clearance.front = each.asked;
+				else if (way.z() < -0.5f) body.clearance.rear = each.asked;
+			}
+		}
 		CabinetStep::Model model;
 		if (solid.mounted >= 0) {
 			bool ok = false;
@@ -515,7 +584,7 @@ QList<CabinetSpace::Body> Cabinet3dView::bodies() const
 			body.mounted = true;
 		} else if (solid.kind == Cabinet3d::Solid::Kind::Device && !solid.step.isEmpty()
 				   && CabinetStep::cached(solid.step, &model) && model.ok) {
-			placedBox(CabinetStep::placement(model, solid), model.min, model.max, body.min, body.max);
+			placedBox(sheet * CabinetStep::placement(model, solid), model.min, model.max, body.min, body.max);
 		}
 		result << body;
 	}
@@ -615,7 +684,13 @@ void Cabinet3dView::build()
 	for (int i = 0 ; i < m_solids.size() ; ++i)
 	{
 		const Cabinet3d::Solid &solid = m_solids.at(i);
-		m_boxes << qMakePair(solid.min, solid.max);
+		const QMatrix4x4 sheet = sheetFrame(i);
+		{
+			QVector3D min = solid.min, max = solid.max;
+			if (isFramed(i)) placedBox(sheet, solid.min, solid.max, min, max);
+			else if (solid.elsewhere) min = max = QVector3D();
+			m_boxes << qMakePair(min, max);
+		}
 		if (solid.mounted >= 0) {
 				//On its face; a small box until its model is read
 			if (!isShown(i)) continue;
@@ -646,7 +721,7 @@ void Cabinet3dView::build()
 				if (!isShown(i)) continue;
 				QVector3D min, max;
 				appendPlaced(m_opaque, model.vertices, 0, int(model.vertices.size() / CabinetStep::vertex_size),
-							 CabinetStep::placement(model, solid), min, max);
+							 sheet * CabinetStep::placement(model, solid), min, max);
 				m_boxes[i] = qMakePair(min, max);
 				continue;
 			}
@@ -655,11 +730,15 @@ void Cabinet3dView::build()
 		if (solid.kind == Cabinet3d::Solid::Kind::Rail || solid.kind == Cabinet3d::Solid::Kind::Duct) {
 				//As they are: the profile of the rail, the slots of the duct
 			for (const Cabinet3d::Piece &piece : Cabinet3d::piecesOf(solid, m_duct_covers))
-				CabinetStep::appendBox(m_opaque, piece.min, piece.max, piece.color);
+			{
+				QVector3D min = piece.min, max = piece.max;
+				if (isFramed(i)) placedBox(sheet, piece.min, piece.max, min, max);
+				CabinetStep::appendBox(m_opaque, min, max, piece.color);
+			}
 			continue;
 		}
-		CabinetStep::appendBox(m_opaque, solid.min, solid.max, solid.color);
-		edges(m_edges, solid.min, solid.max, solid.color.darker(170));
+		CabinetStep::appendBox(m_opaque, m_boxes.at(i).first, m_boxes.at(i).second, solid.color);
+		edges(m_edges, m_boxes.at(i).first, m_boxes.at(i).second, solid.color.darker(170));
 	}
 
 		//The free spaces and the problems, seen through
@@ -1039,6 +1118,19 @@ Cabinet3dWindow::Cabinet3dWindow(Diagram *cabinet, QWidget *parent) :
 		if (!enclosure.hasModel()) return;
 		enclosure.quarter_turns = (enclosure.quarter_turns + 1) % 4;
 		changePlate(m_plate, enclosure.toString(), tr("Turn the enclosure"));
+	});
+	enclosure_menu->addAction(tr("Mount on the other face of its plate"), this, [this]() {
+		if (!m_plate || m_view->enclosurePlate() < 0) return;
+		Enclosure enclosure = Enclosure::fromString(m_plate->properties().enclosure);
+		const int node = m_view->enclosureModel().node(enclosure.plate);
+		if (!enclosure.hasModel() || enclosure.source == Enclosure::Source::Manual || node < 0) return;
+			//The face it has now, the one opposite
+		const QMatrix4x4 place = m_view->enclosurePlacement();
+		const QString now = CabinetEnclosure::faceName(
+					place.inverted().mapVector(QVector3D(0, 0, 1)));
+		enclosure.plate_face = (now.startsWith(QLatin1Char('-')) ? QStringLiteral("+") : QStringLiteral("-"))
+				+ now.mid(1);
+		changePlate(m_plate, enclosure.toString(), tr("Mount on the other face"));
 	});
 	enclosure_menu->addAction(tr("No enclosure"), this, [this]() {
 		if (!m_plate) return;
@@ -1829,12 +1921,27 @@ void Cabinet3dWindow::askForPlate()
 					   "the plate of the sheet takes its size. Esc: no."));
 }
 
+/**
+	@brief Cabinet3dWindow::faceUnderCursor
+	@return the face of the enclosure under the mouse, in the axes of its
+	model (CabinetEnclosure::faceName()), empty for none
+*/
+QString Cabinet3dWindow::faceUnderCursor() const
+{
+	QVector3D at, normal;
+	Pick pick;
+	if (!m_view->faceAt(m_view->mapFromGlobal(QCursor::pos()), at, normal, pick) || pick.node < 0)
+		return QString();
+	return CabinetEnclosure::faceName(m_view->enclosurePlacement().inverted().mapVector(normal));
+}
+
 void Cabinet3dWindow::showPick(const Pick &pick)
 {
 	if (m_choosing_plate && pick.node >= 0 && pick.node < m_view->enclosureModel().nodes.size()) {
 		const CabinetStep::Node &node = m_view->enclosureModel().nodes.at(pick.node);
 		m_choosing_plate = false;
-		if (usePlate(node.id, true) && m_plate) {
+			//The face clicked is the one things are mounted on
+		if (usePlate(node.id, true, faceUnderCursor()) && m_plate) {
 			const QSizeF size = m_plate->sizeMm();
 			m_info->setText(tr("The mounting plate is %1: %2 × %3 mm.")
 							.arg(node.name.toHtmlEscaped(),
@@ -1897,9 +2004,11 @@ void Cabinet3dWindow::showMenu(const Pick &pick, const QPoint &global)
 	const Enclosure enclosure = m_view->enclosure();
 	if (pick.node >= 0 && enclosure.source != Enclosure::Source::Manual && m_plate) {
 		const QString id = m_view->enclosureModel().nodes.at(pick.node).id;
-		menu.addAction(tr("Use as the mounting plate"), this, [this, id]() {
+		const QString face = faceUnderCursor();
+		menu.addAction(tr("Use as the mounting plate, on this face"), this, [this, id, face]() {
 			Enclosure taken = m_view->enclosure();
 			taken.plate = id;
+			taken.plate_face = face;
 			taken.quarter_turns = 0;
 			const int plate = m_view->enclosurePlate();
 			const QSizeF size = CabinetEnclosure::plateSize(m_view->enclosureModel(), taken,
@@ -1916,8 +2025,30 @@ void Cabinet3dWindow::showMenu(const Pick &pick, const QPoint &global)
 								 locale.toString(qRound(ours.x())), locale.toString(qRound(ours.y()))))
 						== QMessageBox::Yes;
 			}
-			usePlate(id, adjust);
+			usePlate(id, adjust, face);
 		});
+			//Another plate in the same enclosure (Brandon, 2026-12-03)
+		if (!enclosure.plate.isEmpty() && id != enclosure.plate) {
+			const bool taken = std::any_of(enclosure.others.cbegin(), enclosure.others.cend(),
+					[id](const CabinetEnclosure::OtherPlate &other) {return other.node == id;});
+			if (taken) {
+				menu.addAction(tr("No longer a mounting plate"), this, [this, id]() {removeOtherPlate(id);});
+			} else {
+				QMenu *another = menu.addMenu(tr("Use as another mounting plate, on this face"));
+				another->addAction(tr("A new plate on the sheet"), this, [this, id, face]() {
+					addOtherPlate(id, face, QUuid());
+				});
+				for (const Cabinet3d::Solid &solid : m_view->solids()) {
+					if (solid.kind != Cabinet3d::Solid::Kind::Plate || solid.item == m_plate->uuid()) continue;
+					const QUuid item = solid.item;
+					const bool used = std::any_of(enclosure.others.cbegin(), enclosure.others.cend(),
+							[item](const CabinetEnclosure::OtherPlate &other) {return other.item == item;});
+					if (!used)
+						another->addAction(tr("The plate of the sheet: %1").arg(solid.name), this,
+										   [this, id, face, item]() {addOtherPlate(id, face, item);});
+				}
+			}
+		}
 		menu.addSeparator();
 	}
 	if (pick.solid >= 0 && m_view->solids().at(pick.solid).mounted >= 0) {
@@ -1925,6 +2056,19 @@ void Cabinet3dWindow::showMenu(const Pick &pick, const QPoint &global)
 		menu.addAction(tr("Take it out of 3D"), this, [this, mounted]() {
 			changeMounted(mounted, [](CabinetEnclosure::Mounted &each) {each.symbol = QUuid();},
 						  tr("Take %1 out of 3D"));
+		});
+		menu.addSeparator();
+	}
+	if (pick.node >= 0 && m_plate && enclosure.hasModel()) {
+		const QString id = m_view->enclosureModel().nodes.at(pick.node).id;
+		QAction *opens = menu.addAction(tr("It opens (a door)"));
+		opens->setCheckable(true);
+		opens->setChecked(enclosure.doors.contains(id));
+		connect(opens, &QAction::triggered, this, [this, id](bool on) {
+			Enclosure changed = Enclosure::fromString(m_plate->properties().enclosure);
+			changed.doors.removeAll(id);
+			if (on) changed.doors << id;
+			changePlate(m_plate, changed.toString(), tr("Change the doors"));
 		});
 		menu.addSeparator();
 	}
@@ -1970,6 +2114,11 @@ bool Cabinet3dWindow::setEnclosure(const Enclosure &enclosure)
 	{
 		if (key.startsWith(QLatin1String("item:")) && !kept.hidden.contains(key)) kept.hidden << key;
 	}
+		//The same device, whatever its enclosure
+	const Enclosure before = Enclosure::fromString(m_plate->properties().enclosure);
+	if (kept.hasModel() && kept.label.isEmpty())
+		kept.label = !before.label.isEmpty() ? before.label
+				: m_cabinet ? CabinetPlates::nextLabel(m_cabinet->project()) : QString();
 	changePlate(m_plate, kept.toString(), tr("Change the enclosure"));
 	if (kept.hasModel() && kept.source != Enclosure::Source::Manual) {
 		m_info->setText(tr("Right click the mounting plate of the enclosure, in the navigator or "
@@ -1978,7 +2127,7 @@ bool Cabinet3dWindow::setEnclosure(const Enclosure &enclosure)
 	return true;
 }
 
-bool Cabinet3dWindow::usePlate(const QString &id, bool adjust)
+bool Cabinet3dWindow::usePlate(const QString &id, bool adjust, const QString &face)
 {
 	if (!m_plate || m_view->enclosurePlate() < 0) return false;
 	Enclosure enclosure = Enclosure::fromString(m_plate->properties().enclosure);
@@ -1987,6 +2136,7 @@ bool Cabinet3dWindow::usePlate(const QString &id, bool adjust)
 	const int node = model.node(id);
 	if (node < 0) return false;
 	enclosure.plate = id;
+	enclosure.plate_face = face;
 	enclosure.quarter_turns = 0;
 	const QString text = tr("Use %1 as the mounting plate").arg(model.nodes.at(node).name);
 	if (adjust) {
@@ -1997,6 +2147,93 @@ bool Cabinet3dWindow::usePlate(const QString &id, bool adjust)
 		changePlate(m_plate, enclosure.toString(), text);
 	}
 	return true;
+}
+
+/**
+	@brief Cabinet3dWindow::addOtherPlate
+	Take part @p id of the enclosure for another plate, its face @p face:
+	the plate @p item of the sheet, or a new one of its size, right of the
+	others. One step of undo.
+*/
+bool Cabinet3dWindow::addOtherPlate(const QString &id, const QString &face, const QUuid &item)
+{
+	if (!m_plate || !m_cabinet || m_view->enclosurePlate() < 0) return false;
+	Enclosure enclosure = Enclosure::fromString(m_plate->properties().enclosure);
+	const CabinetStep::Model model = m_view->enclosureModel();
+	if (!enclosure.hasModel() || enclosure.source == Enclosure::Source::Manual
+			|| enclosure.plate.isEmpty() || id == enclosure.plate || model.node(id) < 0) return false;
+	int known = -1;
+	for (int i = 0 ; i < enclosure.others.size() ; ++i)
+		if (enclosure.others.at(i).node == id) known = i;
+	if (known >= 0 && !enclosure.others.at(known).item.isNull() && item.isNull()) return false;
+	CabinetEnclosure::OtherPlate other = known >= 0 ? enclosure.others.at(known)
+													: CabinetEnclosure::OtherPlate();
+	other.node = id;
+	if (!face.isEmpty()) other.face = face;
+	other.item = item;
+	if (other.name.isEmpty()) other.name = model.nodes.at(model.node(id)).name;
+
+	const QString text = tr("Use %1 as another mounting plate").arg(model.nodes.at(model.node(id)).name);
+	const QSizeF size = CabinetEnclosure::plateSize(model, CabinetEnclosure::asPlate(enclosure, other),
+													Cabinet3d::Solid());
+	if (size.width() < 1 || size.height() < 1) return false;
+	other.width = size.width();
+	other.height = size.height();
+	m_cabinet->undoStack().beginMacro(text);
+	if (item.isNull())
+	{
+		CabinetItem::Properties properties;
+		properties.kind = CabinetItem::Kind::MountingPlate;
+		properties.length = size.width();
+		properties.width = size.height();
+		auto *plate = new CabinetItem(properties);
+		other.item = plate->uuid();
+			//Right of every plate, its top with theirs
+		QRectF taken;
+		for (QGraphicsItem *each : m_cabinet->items()) {
+			auto *part = qgraphicsitem_cast<CabinetItem *>(each);
+			if (part && part->kind() == CabinetItem::Kind::MountingPlate)
+				taken = taken.united(part->sceneRect());
+		}
+		m_cabinet->undoStack().push(new AddGraphicsObjectCommand(plate, m_cabinet, QPointF()));
+		const QPointF wanted(taken.right() + 50 * m_cabinet->pixelsPerMm(), m_plate->sceneRect().top());
+		plate->setPos(plate->pos() + wanted - plate->sceneRect().topLeft());
+		other.item = plate->uuid();
+	}
+	if (known >= 0) enclosure.others[known] = other;
+	else enclosure.others << other;
+	changePlate(m_plate, enclosure.toString(), text);
+	CabinetPlates::change(m_cabinet->project(), CabinetPlates::cabinetOf(m_cabinet->project(), m_plate->uuid()),
+						  enclosure, text);
+	m_cabinet->undoStack().endMacro();
+	reload();
+	return true;
+}
+
+void Cabinet3dWindow::removeOtherPlate(const QString &id)
+{
+	if (!m_plate) return;
+	Enclosure enclosure = Enclosure::fromString(m_plate->properties().enclosure);
+	for (int i = int(enclosure.others.size()) - 1 ; i >= 0 ; --i)
+		if (enclosure.others.at(i).node == id) enclosure.others.removeAt(i);
+	changePlate(m_plate, enclosure.toString(), tr("No longer a mounting plate"));
+}
+
+void Cabinet3dWindow::describePlates()
+{
+	if (!m_plate || !m_view->enclosureModel().ok) return;
+	Enclosure enclosure = Enclosure::fromString(m_plate->properties().enclosure);
+	CabinetEnclosure::describePlates(enclosure, m_view->enclosureModel());
+	changePlate(m_plate, enclosure.toString(), tr("Change the enclosure"));
+}
+
+void Cabinet3dWindow::drawOtherPlates()
+{
+	if (!m_plate) return;
+	const QList<CabinetEnclosure::OtherPlate> others =
+			Enclosure::fromString(m_plate->properties().enclosure).others;
+	for (const CabinetEnclosure::OtherPlate &other : others)
+		if (other.item.isNull()) addOtherPlate(other.node, other.face, QUuid());
 }
 
 void Cabinet3dWindow::chooseFromParts()
@@ -2027,7 +2264,10 @@ void Cabinet3dWindow::chooseFromParts()
 	enclosure.source = Enclosure::Source::Parts;
 	enclosure.manufacturer = part->manufacturer;
 	enclosure.order_number = part->order_number;
+	enclosure.setPlateText(CabinetEnclosure::plateOfPart(enclosure));
 	setEnclosure(enclosure);
+	waitForModels();
+	describePlates();
 }
 
 void Cabinet3dWindow::chooseFile()
@@ -2124,6 +2364,32 @@ bool Cabinet3dWindow::exportStep(const QString &path, QString *error) const
 	for (int i = 0 ; i < all.size() ; ++i)
 	{
 		if (!m_view->isShown(i)) continue;
+		if (all.at(i).mounted < 0 && m_view->isFramed(i)) {
+				//On another plate: where it stands
+			const Cabinet3d::Solid &solid = all.at(i);
+			const QMatrix4x4 sheet = m_view->sheetFrame(i);
+			CabinetStep::Model own;
+			if (solid.kind == Cabinet3d::Solid::Kind::Device && !solid.step.isEmpty()
+					&& CabinetStep::cached(solid.step, &own) && own.ok) {
+				models << CabinetStep::Placed{solid.step, sheet * CabinetStep::placement(own, solid),
+						solid.part.isEmpty() ? solid.name : QStringLiteral("%1 (%2)").arg(solid.name, solid.part)};
+				continue;
+			}
+			for (const Cabinet3d::Piece &piece : Cabinet3d::piecesOf(solid, true))
+			{
+				Cabinet3d::Solid box = solid;
+				box.kind = Cabinet3d::Solid::Kind::Device;
+				box.step.clear();
+				box.color = piece.color;
+				const QVector3D a = sheet.map(piece.min), b = sheet.map(piece.max);
+				for (int axis = 0 ; axis < 3 ; ++axis) {
+					box.min[axis] = qMin(a[axis], b[axis]);
+					box.max[axis] = qMax(a[axis], b[axis]);
+				}
+				solids << box;
+			}
+			continue;
+		}
 		if (all.at(i).mounted < 0) {
 			solids << all.at(i);
 			continue;

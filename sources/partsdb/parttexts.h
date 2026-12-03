@@ -18,6 +18,8 @@
 #ifndef PARTTEXTS_H
 #define PARTTEXTS_H
 
+#include <QFont>
+#include <QPointF>
 #include <QCoreApplication>
 #include <QList>
 #include <QString>
@@ -63,6 +65,10 @@ class PartTexts
 								 const QString &id);
 		static bool decode(const QString &reference, QString *manufacturer,
 						   QString *order_number, QString *id);
+		/// How far a text showing @p text moves when it becomes empty, its
+		/// point of alignment staying where it is
+		static QPointF emptiedShift(const QString &text, const QFont &font,
+						 Qt::Alignment alignment, qreal rotation);
 			/// The data @p id of the main part of the element, whichever it
 			/// is: what a text of a symbol drawn in the element editor
 			/// saves (no manufacturer and no order number)

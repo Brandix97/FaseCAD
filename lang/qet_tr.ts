@@ -14176,6 +14176,18 @@ Saving over it would lose their changes.</source>
         <comment>filetypes allowed when saving a project file</comment>
         <translation type="unfinished">QElectroTech projesi, tek veritabanı dosyası (*%1)</translation>
     </message>
+    <message>
+        <source>Close this sheet</source>
+        <translation type="unfinished">Bu sayfayı kapat</translation>
+    </message>
+    <message>
+        <source>Close the other sheets</source>
+        <translation type="unfinished">Diğer sayfaları kapat</translation>
+    </message>
+    <message>
+        <source>Open every sheet</source>
+        <translation type="unfinished">Tüm sayfaları aç</translation>
+    </message>
 </context>
 <context>
     <name>PropertiesEditorDockWidget</name>
@@ -17751,6 +17763,23 @@ Bundan bir betik yapmak için yapay zekâ asistanınıza sorun: aşağıdaki dü
     <message>
         <source>Plugins</source>
         <translation type="unfinished">Pluginler</translation>
+    </message>
+    <message>
+        <source>Unlock or lock the texts</source>
+        <translation type="unfinished">Metinleri serbest bırak veya kilitle</translation>
+    </message>
+    <message>
+        <source>Let the texts of the selected symbols be dragged alone, until something else is selected</source>
+        <comment>status bar tip</comment>
+        <translation type="unfinished">Başka bir şey seçilene kadar seçili sembollerin metinleri tek başına sürüklenebilir</translation>
+    </message>
+    <message>
+        <source>Routing sheet of a cabinet sheet…</source>
+        <translation type="unfinished">Bir pano sayfasının yönlendirme sayfası…</translation>
+    </message>
+    <message>
+        <source>Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts</source>
+        <translation type="unfinished">Bir pano sayfasından sonra, montaj plakalarının tellerini kanallardan yönlendiren bir sayfa ekler</translation>
     </message>
 </context>
 <context>
@@ -31281,6 +31310,46 @@ kutusu</translation>
         <source>Written: %1</source>
         <translation type="unfinished">Yazıldı: %1</translation>
     </message>
+    <message>
+        <source>Use as the mounting plate, on this face</source>
+        <translation type="unfinished">Bu yüzüyle montaj plakası olarak kullan</translation>
+    </message>
+    <message>
+        <source>Mount on the other face of its plate</source>
+        <translation type="unfinished">Plakasının diğer yüzüne monte et</translation>
+    </message>
+    <message>
+        <source>Mount on the other face</source>
+        <translation type="unfinished">Diğer yüze monte et</translation>
+    </message>
+    <message>
+        <source>No longer a mounting plate</source>
+        <translation type="unfinished">Artık montaj plakası değil</translation>
+    </message>
+    <message>
+        <source>Use as another mounting plate, on this face</source>
+        <translation type="unfinished">Bu yüzüyle başka bir montaj plakası olarak kullan</translation>
+    </message>
+    <message>
+        <source>A new plate on the sheet</source>
+        <translation type="unfinished">Sayfada yeni bir plaka</translation>
+    </message>
+    <message>
+        <source>The plate of the sheet: %1</source>
+        <translation type="unfinished">Sayfanın plakası: %1</translation>
+    </message>
+    <message>
+        <source>Use %1 as another mounting plate</source>
+        <translation type="unfinished">%1 parçasını başka bir montaj plakası olarak kullan</translation>
+    </message>
+    <message>
+        <source>It opens (a door)</source>
+        <translation type="unfinished">Açılır (kapı)</translation>
+    </message>
+    <message>
+        <source>Change the doors</source>
+        <translation type="unfinished">Kapıları değiştir</translation>
+    </message>
 </context>
 <context>
     <name>CabinetDevices</name>
@@ -31678,6 +31747,78 @@ kutusu</translation>
         <source>Change the way of a wire</source>
         <translation type="unfinished">Bir iletkenin yolunu değiştir</translation>
     </message>
+    <message>
+        <source>Cable passage here</source>
+        <translation type="unfinished">Buraya kablo geçişi</translation>
+    </message>
+    <message>
+        <source>Remove this cable passage</source>
+        <translation type="unfinished">Bu kablo geçişini kaldır</translation>
+    </message>
+    <message>
+        <source>Change the cable passages</source>
+        <translation type="unfinished">Kablo geçişlerini değiştir</translation>
+    </message>
+    <message>
+        <source>Plate %1</source>
+        <comment>a mounting plate with no name</comment>
+        <translation type="unfinished">Plaka %1</translation>
+    </message>
+    <message>
+        <source>Sheet %1</source>
+        <comment>a cabinet sheet to route</comment>
+        <translation type="unfinished">Sayfa %1</translation>
+    </message>
+    <message>
+        <source>Cabinet sheet to route:</source>
+        <translation type="unfinished">Yönlendirilecek pano sayfası:</translation>
+    </message>
+    <message>
+        <source>Put a mounting plate on this cabinet sheet first: a routing sheet shows the ways of the wires on its plates.</source>
+        <translation type="unfinished">Önce bu pano sayfasına bir montaj plakası koyun: yönlendirme sayfası tellerin plakalardaki yollarını gösterir.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) routed.</source>
+        <translation type="unfinished">
+            <numerusform>%n tel yönlendirildi.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) going to another plate: an arrow says which.</source>
+        <translation type="unfinished">
+            <numerusform>%n tel başka bir plakaya gidiyor: hangisi olduğunu bir ok söyler.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) between plates of no common cabinet: the distance between the plates is not counted.</source>
+        <translation type="unfinished">
+            <numerusform>%n tel ortak panosu olmayan plakalar arasında: plakalar arası mesafe sayılmaz.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n plate(s) joined to their cabinet by their size.</source>
+        <translation type="unfinished">
+            <numerusform>%n plaka ölçüsüne göre panosuna bağlandı.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) left out: one of their ends has no drawing on this sheet.</source>
+        <translation type="unfinished">
+            <numerusform>%n tel dışarıda kaldı: uçlarından birinin bu sayfada çizimi yok.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Change the text of the arrow...</source>
+        <translation type="unfinished">Okun metnini değiştir...</translation>
+    </message>
+    <message>
+        <source>Text of the arrow</source>
+        <translation type="unfinished">Okun metni</translation>
+    </message>
+    <message>
+        <source>Text:</source>
+        <translation type="unfinished">Metin:</translation>
+    </message>
 </context>
 <context>
     <name>CabinetRouting::Route</name>
@@ -31692,6 +31833,10 @@ kutusu</translation>
     <message>
         <source>no duct: straight line</source>
         <translation type="unfinished">kanal yok: düz çizgi</translation>
+    </message>
+    <message>
+        <source>to another plane: %1</source>
+        <translation type="unfinished">başka bir düzleme: %1</translation>
     </message>
 </context>
 <context>
@@ -31782,6 +31927,14 @@ kutusu</translation>
     <message>
         <source>FaseCAD was built without OpenCASCADE: it cannot write STEP files.</source>
         <translation type="unfinished">FaseCAD OpenCASCADE olmadan derlendi: STEP dosyalarını yazamaz.</translation>
+    </message>
+    <message>
+        <source>The STEP file cannot be read: %1</source>
+        <translation type="unfinished">STEP dosyası okunamıyor: %1</translation>
+    </message>
+    <message>
+        <source>The STEP file cannot be read: the STEP library failed on it.</source>
+        <translation type="unfinished">STEP dosyası okunamıyor: STEP kütüphanesi bu dosyada hata verdi.</translation>
     </message>
 </context>
 <context>
@@ -32257,6 +32410,78 @@ kutusu</translation>
         <source>Open a sheet of this project to place the symbol on.</source>
         <translation type="unfinished">Sembolü yerleştirmek için bu projenin bir sayfasını açın.</translation>
     </message>
+    <message>
+        <source>Cabinet</source>
+        <translation type="unfinished">Pano</translation>
+    </message>
+    <message>
+        <source>Double-click to place this mounting plate on the sheet</source>
+        <translation type="unfinished">Bu montaj plakasını sayfaya yerleştirmek için çift tıklayın</translation>
+    </message>
+    <message>
+        <source>Place a mounting plate</source>
+        <translation type="unfinished">Montaj plakası yerleştir</translation>
+    </message>
+    <message>
+        <source>Open a cabinet sheet of this project to place the mounting plate on.</source>
+        <translation type="unfinished">Montaj plakasını yerleştirmek için bu projenin bir pano sayfasını açın.</translation>
+    </message>
+    <message>
+        <source>Show in 3D</source>
+        <translation type="unfinished">3D olarak göster</translation>
+    </message>
+    <message>
+        <source>Wire left for the doors...</source>
+        <translation type="unfinished">Kapılar için kablo payı...</translation>
+    </message>
+    <message>
+        <source>Rename the cabinet</source>
+        <translation type="unfinished">Panoyu yeniden adlandır</translation>
+    </message>
+    <message>
+        <source>%1 is already a device of this project.</source>
+        <translation type="unfinished">%1 zaten bu projenin bir cihazı.</translation>
+    </message>
+    <message>
+        <source>Wire left for the doors</source>
+        <translation type="unfinished">Kapılar için kablo payı</translation>
+    </message>
+    <message>
+        <source>Millimetres added to a wire which goes to a door:</source>
+        <translation type="unfinished">Kapıya giden bir tele eklenen milimetre:</translation>
+    </message>
+    <message>
+        <source>Change the wire left for the doors</source>
+        <translation type="unfinished">Kapılar için kablo payını değiştir</translation>
+    </message>
+    <message>
+        <source>Mounting plate</source>
+        <translation type="unfinished">Montaj plakası</translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation type="unfinished">Yeniden adlandır...</translation>
+    </message>
+    <message>
+        <source>Label:</source>
+        <translation type="unfinished">Etiket:</translation>
+    </message>
+    <message>
+        <source>It is the plate selected on the sheet</source>
+        <translation type="unfinished">Sayfada seçili plaka budur</translation>
+    </message>
+    <message>
+        <source>Select the mounting plate on the sheet first</source>
+        <translation type="unfinished">Önce sayfadaki montaj plakasını seçin</translation>
+    </message>
+    <message>
+        <source>Rename the mounting plate</source>
+        <translation type="unfinished">Montaj plakasını yeniden adlandır</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation type="unfinished">Ad:</translation>
+    </message>
 </context>
 <context>
     <name>DiagramEventAddCabinetItem</name>
@@ -32677,6 +32902,26 @@ kutusu</translation>
     <message>
         <source>The file %1 is not an image.</source>
         <translation type="unfinished">%1 dosyası bir görüntü değil.</translation>
+    </message>
+    <message>
+        <source>Translate...</source>
+        <translation type="unfinished">Çevir...</translation>
+    </message>
+    <message>
+        <source>The name of the category in other languages</source>
+        <translation type="unfinished">Kategorinin diğer dillerdeki adı</translation>
+    </message>
+    <message>
+        <source>%1 in other languages</source>
+        <translation type="unfinished">%1 diğer dillerde</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">Dil</translation>
+    </message>
+    <message>
+        <source>Category</source>
+        <translation type="unfinished">Kategori</translation>
     </message>
 </context>
 <context>
@@ -34037,6 +34282,18 @@ Dosyadaki parçayla değiştirilsin mi?</translation>
     <message>
         <source>Turn the 3D model and set its axes, for it to stand right in the cabinet.</source>
         <translation type="unfinished">Panoda doğru dursun diye 3D modeli döndürür ve eksenlerini ayarlar.</translation>
+    </message>
+    <message>
+        <source>Mounting plate...</source>
+        <translation type="unfinished">Montaj plakaları...</translation>
+    </message>
+    <message>
+        <source>Say which part of the 3D model of an enclosure is its mounting plate: it is not asked in the cabinet any more.</source>
+        <translation type="unfinished">Bir panonun 3D modelinde hangi parçaların montaj plakası olduğunu belirtir: panoda artık sorulmaz.</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished">Önizleme</translation>
     </message>
 </context>
 <context>
@@ -35462,6 +35719,278 @@ Dosyadaki parçayla değiştirilsin mi?</translation>
     <message>
         <source>Automatic</source>
         <translation type="unfinished">Otomatik</translation>
+    </message>
+</context>
+<context>
+    <name>PartPreview</name>
+    <message>
+        <source>Double click: larger</source>
+        <translation type="unfinished">Çift tıklama: daha büyük</translation>
+    </message>
+    <message>
+        <source>No image</source>
+        <translation type="unfinished">Resim yok</translation>
+    </message>
+    <message>
+        <source>No DXF</source>
+        <translation type="unfinished">DXF yok</translation>
+    </message>
+    <message>
+        <source>No 3D model</source>
+        <translation type="unfinished">3D model yok</translation>
+    </message>
+    <message>
+        <source>No symbol</source>
+        <translation type="unfinished">Sembol yok</translation>
+    </message>
+    <message>
+        <source>This DXF cannot be shown.</source>
+        <translation type="unfinished">Bu DXF gösterilemiyor.</translation>
+    </message>
+    <message>
+        <source>This 3D model cannot be shown.</source>
+        <translation type="unfinished">Bu 3D model gösterilemiyor.</translation>
+    </message>
+    <message>
+        <source>Left button: turn. Double click: larger</source>
+        <translation type="unfinished">Sol düğme: döndür. Çift tıklama: daha büyük</translation>
+    </message>
+    <message>
+        <source>Reading the 3D model...</source>
+        <translation type="unfinished">3D model okunuyor...</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation type="unfinished">Resim</translation>
+    </message>
+    <message>
+        <source>Symbol</source>
+        <translation type="unfinished">Sembol</translation>
+    </message>
+    <message>
+        <source>This image cannot be shown.</source>
+        <translation type="unfinished">Bu resim gösterilemiyor.</translation>
+    </message>
+</context>
+<context>
+    <name>PartsDefaults</name>
+    <message>
+        <source>Signal conditioners</source>
+        <translation type="unfinished">Sinyal dönüştürücüler</translation>
+    </message>
+    <message>
+        <source>Signal towers</source>
+        <translation type="unfinished">İkaz kuleleri</translation>
+    </message>
+    <message>
+        <source>Wire ducts and DIN rails</source>
+        <translation type="unfinished">Kablo kanalları ve DIN rayları</translation>
+    </message>
+    <message>
+        <source>Climate control</source>
+        <translation type="unfinished">İklimlendirme</translation>
+    </message>
+    <message>
+        <source>Connectors</source>
+        <translation type="unfinished">Konnektörler</translation>
+    </message>
+    <message>
+        <source>Contactors</source>
+        <translation type="unfinished">Kontaktörler</translation>
+    </message>
+    <message>
+        <source>Residual current devices</source>
+        <translation type="unfinished">Kaçak akım cihazları</translation>
+    </message>
+    <message>
+        <source>Busbars and distribution</source>
+        <translation type="unfinished">Baralar ve dağıtım</translation>
+    </message>
+    <message>
+        <source>Enclosures and accessories</source>
+        <translation type="unfinished">Panolar ve aksesuarlar</translation>
+    </message>
+    <message>
+        <source>Power supplies</source>
+        <translation type="unfinished">Güç kaynakları</translation>
+    </message>
+    <message>
+        <source>Fuses and fuse holders</source>
+        <translation type="unfinished">Sigortalar ve sigorta yuvaları</translation>
+    </message>
+    <message>
+        <source>Motor protection switches</source>
+        <translation type="unfinished">Motor koruma şalterleri</translation>
+    </message>
+    <message>
+        <source>HMI and panels</source>
+        <translation type="unfinished">HMI ve paneller</translation>
+    </message>
+    <message>
+        <source>Lighting and sockets</source>
+        <translation type="unfinished">Aydınlatma ve prizler</translation>
+    </message>
+    <message>
+        <source>Circuit breakers</source>
+        <translation type="unfinished">Devre kesiciler</translation>
+    </message>
+    <message>
+        <source>Wiring material</source>
+        <translation type="unfinished">Kablolama malzemesi</translation>
+    </message>
+    <message>
+        <source>Motors</source>
+        <translation type="unfinished">Motorlar</translation>
+    </message>
+    <message>
+        <source>Others</source>
+        <translation type="unfinished">Diğerleri</translation>
+    </message>
+    <message>
+        <source>Push buttons and pilot lights</source>
+        <translation type="unfinished">Butonlar ve sinyal lambaları</translation>
+    </message>
+    <message>
+        <source>Industrial networks</source>
+        <translation type="unfinished">Endüstriyel ağlar</translation>
+    </message>
+    <message>
+        <source>Relays</source>
+        <translation type="unfinished">Röleler</translation>
+    </message>
+    <message>
+        <source>Disconnectors</source>
+        <translation type="unfinished">Ayırıcılar</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation type="unfinished">Sensörler</translation>
+    </message>
+    <message>
+        <source>Drives and starters</source>
+        <translation type="unfinished">Sürücüler ve yol vericiler</translation>
+    </message>
+    <message>
+        <source>Example enclosure, 1000 x 1000 x 300 mm, mounting plate 900 x 900 mm</source>
+        <translation type="unfinished">Örnek pano, 1000 x 1000 x 300 mm, montaj plakası 900 x 900 mm</translation>
+    </message>
+    <message>
+        <source>Terminal blocks</source>
+        <translation type="unfinished">Klemensler</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation type="unfinished">Aletler</translation>
+    </message>
+    <message>
+        <source>Hydraulics</source>
+        <translation type="unfinished">Hidrolik</translation>
+    </message>
+    <message>
+        <source>Pneumatics</source>
+        <translation type="unfinished">Pnömatik</translation>
+    </message>
+    <message>
+        <source>PLC</source>
+        <translation type="unfinished">PLC</translation>
+    </message>
+    <message>
+        <source>Cables</source>
+        <translation type="unfinished">Kablolar</translation>
+    </message>
+</context>
+<context>
+    <name>StepPlateDialog</name>
+    <message>
+        <source>Mounting plates of the enclosure</source>
+        <translation type="unfinished">Panonun montaj plakaları</translation>
+    </message>
+    <message>
+        <source>Part (unticked: hidden)</source>
+        <translation type="unfinished">Parça (işaretsiz: gizli)</translation>
+    </message>
+    <message>
+        <source>Add as a mounting plate</source>
+        <translation type="unfinished">Montaj plakası olarak ekle</translation>
+    </message>
+    <message>
+        <source>Mounting face</source>
+        <translation type="unfinished">Montaj yüzü</translation>
+    </message>
+    <message>
+        <source>Click a part in 3D or in the list. A door in front: hide it. The face you click is the one the devices stand on.</source>
+        <translation type="unfinished">3D görünümde veya listede bir parçaya tıklayın. Önde kapı varsa gizleyin. Cihazlar tıkladığınız yüzde durur.</translation>
+    </message>
+    <message>
+        <source>%1 holds no shape: it cannot be a mounting plate.</source>
+        <translation type="unfinished">%1 şekil içermiyor: montaj plakası olamaz.</translation>
+    </message>
+    <message>
+        <source>The face of the plate the devices stand on</source>
+        <translation type="unfinished">Cihazların durduğu plaka yüzü</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation type="unfinished">Gizle</translation>
+    </message>
+    <message>
+        <source>Show everything</source>
+        <translation type="unfinished">Tümünü göster</translation>
+    </message>
+    <message>
+        <source>Mounting plate</source>
+        <translation type="unfinished">Montaj plakası</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished">Boyut</translation>
+    </message>
+    <message>
+        <source>This 3D model cannot be read.</source>
+        <translation type="unfinished">Bu 3D model okunamıyor.</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished">Göster</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished">Otomatik</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished">Kaldır</translation>
+    </message>
+    <message>
+        <source>It opens</source>
+        <translation type="unfinished">Açılır</translation>
+    </message>
+    <message>
+        <source>It opens (a door)</source>
+        <translation type="unfinished">Açılır (kapı)</translation>
+    </message>
+    <message>
+        <source>%1 opens: a door.</source>
+        <translation type="unfinished">%1 açılır: bir kapı.</translation>
+    </message>
+    <message>
+        <source>%1 does not open.</source>
+        <translation type="unfinished">%1 açılmaz.</translation>
+    </message>
+    <message>
+        <source>A door: a wire going to it is left longer for it to open</source>
+        <translation type="unfinished">Kapı: açılabilmesi için oraya giden tel daha uzun bırakılır</translation>
+    </message>
+    <message>
+        <source>Name (click to change it)</source>
+        <translation type="unfinished">Ad (değiştirmek için tıklayın)</translation>
+    </message>
+</context>
+<context>
+    <name>CabinetPlates</name>
+    <message>
+        <source>Place a mounting plate</source>
+        <translation type="unfinished">Montaj plakası yerleştir</translation>
     </message>
 </context>
 </TS>

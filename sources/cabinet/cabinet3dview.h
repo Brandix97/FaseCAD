@@ -23,6 +23,7 @@
 #include "cabinetspace.h"
 #include "cabinetstep.h"
 
+#include <QSet>
 #include <QDialog>
 #include <QHash>
 #include <QIcon>
@@ -82,6 +83,11 @@ class Cabinet3dView : public QOpenGLWidget, protected QOpenGLFunctions
 		CabinetEnclosure::Enclosure enclosure() const {return m_enclosure;}
 		const CabinetStep::Model &enclosureModel() const {return m_enclosure_model;}
 		QMatrix4x4 enclosurePlacement() const {return m_enclosure_place;}
+			/// Where what is drawn on the sheet at solid @p index stands:
+			/// moved with the plate it is on when that is another plate of
+			/// the enclosure (CabinetEnclosure::OtherPlate)
+		QMatrix4x4 sheetFrame(int index) const;
+		bool isFramed(int index) const {return m_frame_of.value(index, -1) >= 0;}
 			/// Whether the enclosure's plate takes the folio's plate
 		bool enclosurePlaced() const {return m_enclosure_placed;}
 			/// "item:<uuid>" and "node:<id>" hidden
@@ -180,6 +186,10 @@ class Cabinet3dView : public QOpenGLWidget, protected QOpenGLFunctions
 		CabinetStep::Model m_enclosure_model;
 		QMatrix4x4 m_enclosure_place;
 		bool m_enclosure_placed = false;
+			/// The frames of the other plates, and the one of each solid
+		QList<QMatrix4x4> m_frames;
+		QHash<int, int> m_frame_of;
+		QSet<int> m_other_plates;
 			/// Vertices of m_opaque of each part of the enclosure drawn
 		QHash<int, QPair<int, int>> m_node_ranges;
 		QVector<QPair<QVector3D, QVector3D>> m_node_boxes;
@@ -233,12 +243,21 @@ class Cabinet3dWindow : public QDialog
 		bool setEnclosure(const CabinetEnclosure::Enclosure &enclosure);
 			/// Take node @p id of the enclosure for the mounting plate, the
 			/// folio's plate given its size when @p adjust
-		bool usePlate(const QString &id, bool adjust);
+		bool usePlate(const QString &id, bool adjust, const QString &face = QString());
 			/// Wait for a click on the part of the enclosure which is its
 			/// mounting plate: the plate of the sheet takes its size
 			/// (Brandon, 2026-11-25)
 		void askForPlate();
 		bool isAskingForPlate() const {return m_choosing_plate;}
+			/// Take part @p id of the enclosure for another plate of the
+			/// sheet: plate @p item, a new one beside the others when null
+		bool addOtherPlate(const QString &id, const QString &face, const QUuid &item);
+		void removeOtherPlate(const QString &id);
+			/// Draw on the sheet the other plates the part of the
+			/// enclosure has and the sheet has not
+		void drawOtherPlates();
+			/// Keep the names and the sizes of the plates of the enclosure
+		void describePlates();
 		void setHiddenKey(const QString &key, bool hidden);
 			/// Wait for the models read in the background
 		void waitForModels();
@@ -274,6 +293,8 @@ class Cabinet3dWindow : public QDialog
 		void applyEnclosure();
 		void fillNavigator();
 		void updateEyes();
+		QString faceUnderCursor() const;
+
 		void showPick(const Cabinet3dView::Pick &pick);
 		void showMenu(const Cabinet3dView::Pick &pick, const QPoint &global);
 		void navigatorClicked(QTreeWidgetItem *item, int column);

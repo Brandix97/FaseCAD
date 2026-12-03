@@ -15,6 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../cabinet/cabinetplates.h"
 #include "elementautonumschemecommand.h"
 
 #include "assignvariables.h"
@@ -532,6 +533,8 @@ QSet<QString> ElementAutoNumSchemeCommand::labelsHeldBesides(const QETProject *p
 			labels << symbol.label;
 		}
 	}
+		//The cabinets are devices too
+	labels.unite(CabinetPlates::labels(const_cast<QETProject *>(project)));
 	labels.remove(QString());
 	return labels;
 }

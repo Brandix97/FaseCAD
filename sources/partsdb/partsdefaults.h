@@ -1,0 +1,45 @@
+/*
+	Copyright 2026 The FaseCAD Team
+	This file is part of FaseCAD.
+
+	FaseCAD is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	FaseCAD is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with FaseCAD.  If not, see <http://www.gnu.org/licenses/>.
+*/
+#ifndef PARTSDEFAULTS_H
+#define PARTSDEFAULTS_H
+
+#include <QString>
+
+class PartsDatabase;
+
+/**
+	What every user has in the parts database from the start (Brandon,
+	2026-12-02): the categories with their icons, and an enclosure to try
+	the cabinet with. Added once: what the user removes stays removed.
+*/
+namespace PartsDefaults
+{
+		/// At the start of the program: the parts database put in use
+		/// unless the user has chosen, and filled
+	void atStart();
+		/// The categories @p database has not, in the language in use
+	void addCategories(PartsDatabase &database);
+		/// The names of those categories in the languages of FaseCAD, for
+		/// the categories with their icons; what is translated stays
+	void translateCategories(PartsDatabase &database, const QString &folder);
+		/// The enclosure of 1000 x 1000 x 300 mm with its plate; false
+		/// when its model cannot be made
+	bool addEnclosure(PartsDatabase &database);
+}
+
+#endif // PARTSDEFAULTS_H

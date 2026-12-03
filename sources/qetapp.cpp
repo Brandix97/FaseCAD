@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "partsdb/partsdefaults.h"
 #include "qetapp.h"
 
 #include "configdialog.h"
@@ -216,6 +217,7 @@ QETApp::QETApp() :
 		//Nor when another instance handed over a file meanwhile (a file
 		//opened twice while the first start is still busy).
 	QMetaObject::invokeMethod(this, [this, reopen]() {
+		PartsDefaults::atStart();
 		checkBackupFiles();
 		if (reopen && !m_files_received)
 			reopenLastProjects();
@@ -1614,11 +1616,28 @@ static QFont read_diagramTextsItemFont(qreal size)
 	@param size
 	@return dynamic text font with PointSizeF(size)
 */
+/**
+	The font of a new text when none was chosen in the settings: Century
+	Gothic (Brandon, 2026-12-03), the one of the drawing on a computer
+	without it
+*/
+static QFont newTextsFont()
+{
+	QFont font = QETApp::diagramTextsItemFont();
+	const QString family = QStringLiteral("Century Gothic");
+	if (!QSettings().contains(QStringLiteral("diagramitemfont"))
+			&& QFontDatabase::hasFamily(family)) {
+		font.setStyleName(QString());
+		font.setFamily(family);
+	}
+	return font;
+}
+
 static QFont read_dynamicTextsItemFont(qreal size)
 {
 	QSettings settings;
 	//Font to use
-	QFont font_ = QETApp::diagramTextsItemFont();
+	QFont font_ = newTextsFont();
 	if (settings.contains("diagrameditor/dynamic_text_font")) {
 		QETUtils::fontFromString(font_, settings.value(
 					 "diagrameditor/dynamic_text_font"
@@ -1642,7 +1661,7 @@ static QFont read_indiTextsItemFont(qreal size)
 {
 	QSettings settings;
 	//Font to use
-	QFont font_ = QETApp::diagramTextsItemFont();
+	QFont font_ = newTextsFont();
 	if (settings.contains("diagrameditor/independent_text_font")) {
 		QETUtils::fontFromString(font_, settings.value(
 					 "diagrameditor/independent_text_font"

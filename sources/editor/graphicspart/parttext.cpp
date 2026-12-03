@@ -37,7 +37,7 @@ PartText::PartText(QETElementEditor *editor, QGraphicsItem *parent) :
 {
 	document() -> setDocumentMargin(1.0);
 	setDefaultTextColor(Qt::black);
-	setFont(QETApp::diagramTextsFont());
+	setFont(QETApp::indiTextsItemFont());
 	real_font_size_ = font().pointSize();
 	setFlags(QGraphicsItem::ItemIsSelectable
 		 | QGraphicsItem::ItemSendsGeometryChanges

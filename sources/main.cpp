@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "cabinet/cabinetstep.h"
 #include "cli_export.h"
 #ifdef QET_HAS_SCRIPTING
 #include "scripting/qetscripting.h"
@@ -332,6 +333,7 @@ int main(int argc, char **argv)
 	// A first start on this computer opens on FaseCAD's own design
 	BrandMigration::applyFirstStartDefaults();
 
+	CabinetStep::setReader(QCoreApplication::applicationFilePath());
 	QETApp qetapp;
 	QETApp::instance()->installEventFilter(&qetapp);
 #ifdef Q_OS_MACOS

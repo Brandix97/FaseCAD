@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech. If not, see <http://www.gnu.org/licenses/>.
 */
+#include "elementscatalog.h"
 #include "elementscollectionwidget.h"
 #include "../properties/elementdata.h"
 
@@ -1125,9 +1126,11 @@ void ElementsCollectionWidget::loadingFinished()
 
 	m_progress_bar->hide();
 	m_tree_view->setEnabled(true);
+	ElementsCatalog::instance().save(ElementsCatalog::userPath());
 
 	if (m_loading_timer) {
-		qInfo()<<"Elements collection finished to be loaded in" << m_loading_timer->elapsed()/1000.0 << "seconds";
+		qInfo()<<"Elements collection finished to be loaded in" << m_loading_timer->elapsed()/1000.0 << "seconds,"
+			   << ElementsCatalog::instance().readCount() << "files read";
 		m_loading_timer.reset();
 	}
 	else {

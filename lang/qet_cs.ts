@@ -14274,6 +14274,18 @@ Přepsáním byste jeho změny ztratili.</translation>
         <comment>filetypes allowed when saving a project file</comment>
         <translation type="unfinished">Projekt QElectroTech, jeden databázový soubor (*%1)</translation>
     </message>
+    <message>
+        <source>Close this sheet</source>
+        <translation type="unfinished">Zavřít tento list</translation>
+    </message>
+    <message>
+        <source>Close the other sheets</source>
+        <translation type="unfinished">Zavřít ostatní listy</translation>
+    </message>
+    <message>
+        <source>Open every sheet</source>
+        <translation type="unfinished">Otevřít všechny listy</translation>
+    </message>
 </context>
 <context>
     <name>PropertiesEditorDockWidget</name>
@@ -17898,6 +17910,23 @@ Chcete-li z něj vytvořit skript, požádejte svého asistenta AI: tlačítko n
     <message>
         <source>Plugins</source>
         <translation type="unfinished">Pluginy</translation>
+    </message>
+    <message>
+        <source>Unlock or lock the texts</source>
+        <translation type="unfinished">Uvolnit nebo zamknout texty</translation>
+    </message>
+    <message>
+        <source>Let the texts of the selected symbols be dragged alone, until something else is selected</source>
+        <comment>status bar tip</comment>
+        <translation type="unfinished">Texty vybraných symbolů lze přetahovat samostatně, dokud se nevybere něco jiného</translation>
+    </message>
+    <message>
+        <source>Routing sheet of a cabinet sheet…</source>
+        <translation type="unfinished">List trasování listu rozvaděče…</translation>
+    </message>
+    <message>
+        <source>Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts</source>
+        <translation type="unfinished">Přidá za list rozvaděče list, který vede vodiče jeho montážních desek kanály</translation>
     </message>
 </context>
 <context>
@@ -30849,6 +30878,46 @@ Přiřazení názvu &quot;volta&quot; a hodnoty &quot;1745&quot; v záhlaví vý
         <source>Written: %1</source>
         <translation type="unfinished">Zapsáno: %1</translation>
     </message>
+    <message>
+        <source>Use as the mounting plate, on this face</source>
+        <translation type="unfinished">Použít jako montážní desku, touto stranou</translation>
+    </message>
+    <message>
+        <source>Mount on the other face of its plate</source>
+        <translation type="unfinished">Montovat na druhou stranu její desky</translation>
+    </message>
+    <message>
+        <source>Mount on the other face</source>
+        <translation type="unfinished">Montovat na druhou stranu</translation>
+    </message>
+    <message>
+        <source>No longer a mounting plate</source>
+        <translation type="unfinished">Už není montážní deska</translation>
+    </message>
+    <message>
+        <source>Use as another mounting plate, on this face</source>
+        <translation type="unfinished">Použít jako další montážní desku, touto stranou</translation>
+    </message>
+    <message>
+        <source>A new plate on the sheet</source>
+        <translation type="unfinished">Nová deska na listu</translation>
+    </message>
+    <message>
+        <source>The plate of the sheet: %1</source>
+        <translation type="unfinished">Deska listu: %1</translation>
+    </message>
+    <message>
+        <source>Use %1 as another mounting plate</source>
+        <translation type="unfinished">Použít %1 jako další montážní desku</translation>
+    </message>
+    <message>
+        <source>It opens (a door)</source>
+        <translation type="unfinished">Otevírá se (dveře)</translation>
+    </message>
+    <message>
+        <source>Change the doors</source>
+        <translation type="unfinished">Změnit dveře</translation>
+    </message>
 </context>
 <context>
     <name>CabinetDevices</name>
@@ -31258,6 +31327,88 @@ Přiřazení názvu &quot;volta&quot; a hodnoty &quot;1745&quot; v záhlaví vý
         <source>Change the way of a wire</source>
         <translation type="unfinished">Změnit cestu vodiče</translation>
     </message>
+    <message>
+        <source>Cable passage here</source>
+        <translation type="unfinished">Průchod kabelu zde</translation>
+    </message>
+    <message>
+        <source>Remove this cable passage</source>
+        <translation type="unfinished">Odebrat tento průchod kabelu</translation>
+    </message>
+    <message>
+        <source>Change the cable passages</source>
+        <translation type="unfinished">Změnit průchody kabelů</translation>
+    </message>
+    <message>
+        <source>Plate %1</source>
+        <comment>a mounting plate with no name</comment>
+        <translation type="unfinished">Deska %1</translation>
+    </message>
+    <message>
+        <source>Sheet %1</source>
+        <comment>a cabinet sheet to route</comment>
+        <translation type="unfinished">List %1</translation>
+    </message>
+    <message>
+        <source>Cabinet sheet to route:</source>
+        <translation type="unfinished">List rozvaděče k trasování:</translation>
+    </message>
+    <message>
+        <source>Put a mounting plate on this cabinet sheet first: a routing sheet shows the ways of the wires on its plates.</source>
+        <translation type="unfinished">Nejprve umístěte montážní desku na tento list rozvaděče: list trasování ukazuje cesty vodičů na jeho deskách.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) routed.</source>
+        <translation type="unfinished">
+            <numerusform>Veden %n vodič.</numerusform>
+            <numerusform>Vedeny %n vodiče.</numerusform>
+            <numerusform>Vedeno %n vodičů.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) going to another plate: an arrow says which.</source>
+        <translation type="unfinished">
+            <numerusform>%n vodič jde na jinou desku: šipka říká na kterou.</numerusform>
+            <numerusform>%n vodiče jdou na jinou desku: šipka říká na kterou.</numerusform>
+            <numerusform>%n vodičů jde na jinou desku: šipka říká na kterou.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) between plates of no common cabinet: the distance between the plates is not counted.</source>
+        <translation type="unfinished">
+            <numerusform>%n vodič mezi deskami bez společného rozvaděče: vzdálenost desek se nepočítá.</numerusform>
+            <numerusform>%n vodiče mezi deskami bez společného rozvaděče: vzdálenost desek se nepočítá.</numerusform>
+            <numerusform>%n vodičů mezi deskami bez společného rozvaděče: vzdálenost desek se nepočítá.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n plate(s) joined to their cabinet by their size.</source>
+        <translation type="unfinished">
+            <numerusform>%n deska přiřazena k rozvaděči podle rozměru.</numerusform>
+            <numerusform>%n desky přiřazeny k rozvaděči podle rozměru.</numerusform>
+            <numerusform>%n desek přiřazeno k rozvaděči podle rozměru.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) left out: one of their ends has no drawing on this sheet.</source>
+        <translation type="unfinished">
+            <numerusform>%n vodič vynechán: jeden konec nemá na tomto listu výkres.</numerusform>
+            <numerusform>%n vodiče vynechány: jeden konec nemá na tomto listu výkres.</numerusform>
+            <numerusform>%n vodičů vynecháno: jeden konec nemá na tomto listu výkres.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Change the text of the arrow...</source>
+        <translation type="unfinished">Změnit text šipky...</translation>
+    </message>
+    <message>
+        <source>Text of the arrow</source>
+        <translation type="unfinished">Text šipky</translation>
+    </message>
+    <message>
+        <source>Text:</source>
+        <translation type="unfinished">Text:</translation>
+    </message>
 </context>
 <context>
     <name>CabinetRouting::Route</name>
@@ -31272,6 +31423,10 @@ Přiřazení názvu &quot;volta&quot; a hodnoty &quot;1745&quot; v záhlaví vý
     <message>
         <source>no duct: straight line</source>
         <translation type="unfinished">bez žlabu: přímka</translation>
+    </message>
+    <message>
+        <source>to another plane: %1</source>
+        <translation type="unfinished">do jiné roviny: %1</translation>
     </message>
 </context>
 <context>
@@ -31362,6 +31517,14 @@ Přiřazení názvu &quot;volta&quot; a hodnoty &quot;1745&quot; v záhlaví vý
     <message>
         <source>FaseCAD was built without OpenCASCADE: it cannot write STEP files.</source>
         <translation type="unfinished">FaseCAD byl sestaven bez OpenCASCADE: neumí zapisovat soubory STEP.</translation>
+    </message>
+    <message>
+        <source>The STEP file cannot be read: %1</source>
+        <translation type="unfinished">Soubor STEP nelze přečíst: %1</translation>
+    </message>
+    <message>
+        <source>The STEP file cannot be read: the STEP library failed on it.</source>
+        <translation type="unfinished">Soubor STEP nelze přečíst: knihovna STEP na něm selhala.</translation>
     </message>
 </context>
 <context>
@@ -31861,6 +32024,78 @@ Přiřazení názvu &quot;volta&quot; a hodnoty &quot;1745&quot; v záhlaví vý
         <source>Open a sheet of this project to place the symbol on.</source>
         <translation type="unfinished">Otevřete list tohoto projektu, abyste na něj symbol umístili.</translation>
     </message>
+    <message>
+        <source>Cabinet</source>
+        <translation type="unfinished">Rozvaděč</translation>
+    </message>
+    <message>
+        <source>Double-click to place this mounting plate on the sheet</source>
+        <translation type="unfinished">Dvojklikem umístíte tuto montážní desku na list</translation>
+    </message>
+    <message>
+        <source>Place a mounting plate</source>
+        <translation type="unfinished">Umístit montážní desku</translation>
+    </message>
+    <message>
+        <source>Open a cabinet sheet of this project to place the mounting plate on.</source>
+        <translation type="unfinished">Otevřete list rozvaděče tohoto projektu, kam montážní desku umístíte.</translation>
+    </message>
+    <message>
+        <source>Show in 3D</source>
+        <translation type="unfinished">Zobrazit ve 3D</translation>
+    </message>
+    <message>
+        <source>Wire left for the doors...</source>
+        <translation type="unfinished">Rezerva vodiče pro dveře...</translation>
+    </message>
+    <message>
+        <source>Rename the cabinet</source>
+        <translation type="unfinished">Přejmenovat rozvaděč</translation>
+    </message>
+    <message>
+        <source>%1 is already a device of this project.</source>
+        <translation type="unfinished">%1 už je přístrojem tohoto projektu.</translation>
+    </message>
+    <message>
+        <source>Wire left for the doors</source>
+        <translation type="unfinished">Rezerva vodiče pro dveře</translation>
+    </message>
+    <message>
+        <source>Millimetres added to a wire which goes to a door:</source>
+        <translation type="unfinished">Milimetry přidané k vodiči, který vede ke dveřím:</translation>
+    </message>
+    <message>
+        <source>Change the wire left for the doors</source>
+        <translation type="unfinished">Změnit rezervu vodiče pro dveře</translation>
+    </message>
+    <message>
+        <source>Mounting plate</source>
+        <translation type="unfinished">Montážní deska</translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation type="unfinished">Přejmenovat...</translation>
+    </message>
+    <message>
+        <source>Label:</source>
+        <translation type="unfinished">Označení:</translation>
+    </message>
+    <message>
+        <source>It is the plate selected on the sheet</source>
+        <translation type="unfinished">Je to deska vybraná na listu</translation>
+    </message>
+    <message>
+        <source>Select the mounting plate on the sheet first</source>
+        <translation type="unfinished">Nejprve vyberte montážní desku na listu</translation>
+    </message>
+    <message>
+        <source>Rename the mounting plate</source>
+        <translation type="unfinished">Přejmenovat montážní desku</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation type="unfinished">Název:</translation>
+    </message>
 </context>
 <context>
     <name>DiagramEventAddCabinetItem</name>
@@ -32289,6 +32524,26 @@ Přiřazení názvu &quot;volta&quot; a hodnoty &quot;1745&quot; v záhlaví vý
     <message>
         <source>The file %1 is not an image.</source>
         <translation type="unfinished">Soubor %1 není obrázek.</translation>
+    </message>
+    <message>
+        <source>Translate...</source>
+        <translation type="unfinished">Přeložit...</translation>
+    </message>
+    <message>
+        <source>The name of the category in other languages</source>
+        <translation type="unfinished">Název kategorie v jiných jazycích</translation>
+    </message>
+    <message>
+        <source>%1 in other languages</source>
+        <translation type="unfinished">%1 v jiných jazycích</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">Jazyk</translation>
+    </message>
+    <message>
+        <source>Category</source>
+        <translation type="unfinished">Kategorie</translation>
     </message>
 </context>
 <context>
@@ -33663,6 +33918,18 @@ Nahradit ho dílem ze souboru?</translation>
     <message>
         <source>Turn the 3D model and set its axes, for it to stand right in the cabinet.</source>
         <translation type="unfinished">Otočit 3D model a nastavit jeho osy, aby v rozvaděči stál správně.</translation>
+    </message>
+    <message>
+        <source>Mounting plate...</source>
+        <translation type="unfinished">Montážní desky...</translation>
+    </message>
+    <message>
+        <source>Say which part of the 3D model of an enclosure is its mounting plate: it is not asked in the cabinet any more.</source>
+        <translation type="unfinished">Určit, které části 3D modelu rozvaděče jsou jeho montážní desky: v rozvaděči se už neptá.</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished">Náhled</translation>
     </message>
 </context>
 <context>
@@ -35776,6 +36043,278 @@ struktury</translation>
     <message>
         <source>Automatic</source>
         <translation type="unfinished">Automaticky</translation>
+    </message>
+</context>
+<context>
+    <name>PartPreview</name>
+    <message>
+        <source>Double click: larger</source>
+        <translation type="unfinished">Dvojklik: větší</translation>
+    </message>
+    <message>
+        <source>No image</source>
+        <translation type="unfinished">Žádný obrázek</translation>
+    </message>
+    <message>
+        <source>No DXF</source>
+        <translation type="unfinished">Žádné DXF</translation>
+    </message>
+    <message>
+        <source>No 3D model</source>
+        <translation type="unfinished">Žádný 3D model</translation>
+    </message>
+    <message>
+        <source>No symbol</source>
+        <translation type="unfinished">Žádný symbol</translation>
+    </message>
+    <message>
+        <source>This DXF cannot be shown.</source>
+        <translation type="unfinished">Toto DXF nelze zobrazit.</translation>
+    </message>
+    <message>
+        <source>This 3D model cannot be shown.</source>
+        <translation type="unfinished">Tento 3D model nelze zobrazit.</translation>
+    </message>
+    <message>
+        <source>Left button: turn. Double click: larger</source>
+        <translation type="unfinished">Levé tlačítko: otočit. Dvojklik: větší</translation>
+    </message>
+    <message>
+        <source>Reading the 3D model...</source>
+        <translation type="unfinished">Čtení 3D modelu...</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation type="unfinished">Obrázek</translation>
+    </message>
+    <message>
+        <source>Symbol</source>
+        <translation type="unfinished">Symbol</translation>
+    </message>
+    <message>
+        <source>This image cannot be shown.</source>
+        <translation type="unfinished">Tento obrázek nelze zobrazit.</translation>
+    </message>
+</context>
+<context>
+    <name>PartsDefaults</name>
+    <message>
+        <source>Signal conditioners</source>
+        <translation type="unfinished">Převodníky signálu</translation>
+    </message>
+    <message>
+        <source>Signal towers</source>
+        <translation type="unfinished">Signální majáky</translation>
+    </message>
+    <message>
+        <source>Wire ducts and DIN rails</source>
+        <translation type="unfinished">Kabelové kanály a DIN lišty</translation>
+    </message>
+    <message>
+        <source>Climate control</source>
+        <translation type="unfinished">Klimatizace</translation>
+    </message>
+    <message>
+        <source>Connectors</source>
+        <translation type="unfinished">Konektory</translation>
+    </message>
+    <message>
+        <source>Contactors</source>
+        <translation type="unfinished">Stykače</translation>
+    </message>
+    <message>
+        <source>Residual current devices</source>
+        <translation type="unfinished">Proudové chrániče</translation>
+    </message>
+    <message>
+        <source>Busbars and distribution</source>
+        <translation type="unfinished">Přípojnice a rozvod</translation>
+    </message>
+    <message>
+        <source>Enclosures and accessories</source>
+        <translation type="unfinished">Rozvaděče a příslušenství</translation>
+    </message>
+    <message>
+        <source>Power supplies</source>
+        <translation type="unfinished">Napájecí zdroje</translation>
+    </message>
+    <message>
+        <source>Fuses and fuse holders</source>
+        <translation type="unfinished">Pojistky a držáky</translation>
+    </message>
+    <message>
+        <source>Motor protection switches</source>
+        <translation type="unfinished">Motorové spouštěče</translation>
+    </message>
+    <message>
+        <source>HMI and panels</source>
+        <translation type="unfinished">HMI a panely</translation>
+    </message>
+    <message>
+        <source>Lighting and sockets</source>
+        <translation type="unfinished">Osvětlení a zásuvky</translation>
+    </message>
+    <message>
+        <source>Circuit breakers</source>
+        <translation type="unfinished">Jističe</translation>
+    </message>
+    <message>
+        <source>Wiring material</source>
+        <translation type="unfinished">Materiál pro zapojení</translation>
+    </message>
+    <message>
+        <source>Motors</source>
+        <translation type="unfinished">Motory</translation>
+    </message>
+    <message>
+        <source>Others</source>
+        <translation type="unfinished">Ostatní</translation>
+    </message>
+    <message>
+        <source>Push buttons and pilot lights</source>
+        <translation type="unfinished">Tlačítka a signálky</translation>
+    </message>
+    <message>
+        <source>Industrial networks</source>
+        <translation type="unfinished">Průmyslové sítě</translation>
+    </message>
+    <message>
+        <source>Relays</source>
+        <translation type="unfinished">Relé</translation>
+    </message>
+    <message>
+        <source>Disconnectors</source>
+        <translation type="unfinished">Odpojovače</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation type="unfinished">Snímače</translation>
+    </message>
+    <message>
+        <source>Drives and starters</source>
+        <translation type="unfinished">Měniče a startéry</translation>
+    </message>
+    <message>
+        <source>Example enclosure, 1000 x 1000 x 300 mm, mounting plate 900 x 900 mm</source>
+        <translation type="unfinished">Ukázkový rozvaděč, 1000 x 1000 x 300 mm, montážní deska 900 x 900 mm</translation>
+    </message>
+    <message>
+        <source>Terminal blocks</source>
+        <translation type="unfinished">Svorky</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation type="unfinished">Nástroje</translation>
+    </message>
+    <message>
+        <source>Hydraulics</source>
+        <translation type="unfinished">Hydraulika</translation>
+    </message>
+    <message>
+        <source>Pneumatics</source>
+        <translation type="unfinished">Pneumatika</translation>
+    </message>
+    <message>
+        <source>PLC</source>
+        <translation type="unfinished">PLC</translation>
+    </message>
+    <message>
+        <source>Cables</source>
+        <translation type="unfinished">Kabely</translation>
+    </message>
+</context>
+<context>
+    <name>StepPlateDialog</name>
+    <message>
+        <source>Mounting plates of the enclosure</source>
+        <translation type="unfinished">Montážní desky rozvaděče</translation>
+    </message>
+    <message>
+        <source>Part (unticked: hidden)</source>
+        <translation type="unfinished">Část (neoznačená: skrytá)</translation>
+    </message>
+    <message>
+        <source>Add as a mounting plate</source>
+        <translation type="unfinished">Přidat jako montážní desku</translation>
+    </message>
+    <message>
+        <source>Mounting face</source>
+        <translation type="unfinished">Montážní strana</translation>
+    </message>
+    <message>
+        <source>Click a part in 3D or in the list. A door in front: hide it. The face you click is the one the devices stand on.</source>
+        <translation type="unfinished">Klikněte na část ve 3D nebo v seznamu. Dveře vpředu skryjte. Přístroje stojí na straně, na kterou kliknete.</translation>
+    </message>
+    <message>
+        <source>%1 holds no shape: it cannot be a mounting plate.</source>
+        <translation type="unfinished">%1 neobsahuje žádný tvar: nemůže být montážní deskou.</translation>
+    </message>
+    <message>
+        <source>The face of the plate the devices stand on</source>
+        <translation type="unfinished">Strana desky, na které stojí přístroje</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation type="unfinished">Skrýt</translation>
+    </message>
+    <message>
+        <source>Show everything</source>
+        <translation type="unfinished">Zobrazit vše</translation>
+    </message>
+    <message>
+        <source>Mounting plate</source>
+        <translation type="unfinished">Montážní deska</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished">Velikost</translation>
+    </message>
+    <message>
+        <source>This 3D model cannot be read.</source>
+        <translation type="unfinished">Tento 3D model nelze přečíst.</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished">Zobrazit</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished">Automaticky</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished">Odebrat</translation>
+    </message>
+    <message>
+        <source>It opens</source>
+        <translation type="unfinished">Otevírá se</translation>
+    </message>
+    <message>
+        <source>It opens (a door)</source>
+        <translation type="unfinished">Otevírá se (dveře)</translation>
+    </message>
+    <message>
+        <source>%1 opens: a door.</source>
+        <translation type="unfinished">%1 se otevírá: dveře.</translation>
+    </message>
+    <message>
+        <source>%1 does not open.</source>
+        <translation type="unfinished">%1 se neotevírá.</translation>
+    </message>
+    <message>
+        <source>A door: a wire going to it is left longer for it to open</source>
+        <translation type="unfinished">Dveře: vodič k nim je ponechán delší, aby se daly otevřít</translation>
+    </message>
+    <message>
+        <source>Name (click to change it)</source>
+        <translation type="unfinished">Název (kliknutím změníte)</translation>
+    </message>
+</context>
+<context>
+    <name>CabinetPlates</name>
+    <message>
+        <source>Place a mounting plate</source>
+        <translation type="unfinished">Umístit montážní desku</translation>
     </message>
 </context>
 </TS>

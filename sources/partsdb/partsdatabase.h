@@ -19,6 +19,7 @@
 #define PARTSDATABASE_H
 
 #include <functional>
+#include <QMap>
 #include <QByteArray>
 #include <QHash>
 #include <QCoreApplication>
@@ -405,6 +406,17 @@ class PartsDatabase
 			/// changed into @p moved (old, new; empty for none)
 		bool removeCategory(const QString &name, QString *error = nullptr,
 							QHash<QString, QString> *moved = nullptr);
+			/// The name of the category @p path (its last one) in other
+			/// languages, by language: "de" -> "Schuetze" (Brandon,
+			/// 2026-12-03). The categories keep the name they have.
+		QMap<QString, QString> categoryTexts(const QString &path) const;
+		bool setCategoryTexts(const QString &path, const QMap<QString, QString> &texts,
+							  QString *error = nullptr);
+			/// @p path as it is shown: each of its names in the language
+			/// of the program, the name itself when it is not translated
+		QString categoryLabel(const QString &path) const;
+			/// The language categoryLabel() shows
+		static void setDisplayLanguage(const QString &language);
 		bool setCategoryIcon(const QString &name, const QByteArray &icon,
 							 QString *error = nullptr);
 
@@ -416,8 +428,14 @@ class PartsDatabase
 							   const QString &path, QString *error = nullptr);
 		qint64 linkFile(qint64 part_id, PartFileKind kind,
 						const QString &path, QString *error = nullptr);
+		QString metaValue(const QString &key) const;
+		bool setMetaValue(const QString &key, const QString &value);
 			/// How the 3D model @p file_id stands in the cabinet (StepPose),
 			/// empty for the automatic way
+			/// The part of the 3D model @p file_id which is its mounting
+			/// plate (CabinetStep::Node::id), empty when not said
+		QString stepPlate(qint64 file_id) const;
+		bool setStepPlate(qint64 file_id, const QString &node, QString *error = nullptr);
 		QString stepPose(qint64 file_id) const;
 		bool setStepPose(qint64 file_id, const QString &pose, QString *error = nullptr);
 		bool removeFile(qint64 file_id, QString *error = nullptr);
@@ -440,6 +458,14 @@ class PartsDatabase
 		static QStringList symbolTables();
 		static QString categoryTable();
 		static QString poseTable();
+		static QString plateTable();
+		static QString categoryTextTable();
+		mutable QHash<QString, QString> m_category_labels;
+		mutable QString m_category_labels_language;
+		mutable bool m_category_labels_read = false;
+		QString fileValue(const QString &table, const QString &column, qint64 file_id) const;
+		bool setFileValue(const QString &table, const QString &column, qint64 file_id,
+						  const QString &value, QString *error);
 		bool runStatements(const QStringList &statements, QString *error);
 		bool writeDetails(const Part &part, QString *error);
 		void readDetails(Part *part) const;

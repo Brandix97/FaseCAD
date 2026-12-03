@@ -14171,6 +14171,18 @@ Saving over it would lose their changes.</source>
         <comment>filetypes allowed when saving a project file</comment>
         <translation type="unfinished">QElectroTech 專案，單個資料庫檔案 (*%1)</translation>
     </message>
+    <message>
+        <source>Close this sheet</source>
+        <translation type="unfinished">關閉此頁</translation>
+    </message>
+    <message>
+        <source>Close the other sheets</source>
+        <translation type="unfinished">關閉其他頁</translation>
+    </message>
+    <message>
+        <source>Open every sheet</source>
+        <translation type="unfinished">開啟所有頁</translation>
+    </message>
 </context>
 <context>
     <name>PropertiesEditorDockWidget</name>
@@ -17745,6 +17757,23 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <source>Plugins</source>
         <translation type="unfinished">插件</translation>
+    </message>
+    <message>
+        <source>Unlock or lock the texts</source>
+        <translation type="unfinished">解鎖或鎖定文字</translation>
+    </message>
+    <message>
+        <source>Let the texts of the selected symbols be dragged alone, until something else is selected</source>
+        <comment>status bar tip</comment>
+        <translation type="unfinished">可單獨拖動所選符號的文字,直到選中其他內容</translation>
+    </message>
+    <message>
+        <source>Routing sheet of a cabinet sheet…</source>
+        <translation type="unfinished">機櫃圖紙的布線圖紙…</translation>
+    </message>
+    <message>
+        <source>Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts</source>
+        <translation type="unfinished">在機櫃圖紙之後添加一張圖紙,使其安裝板的導線沿線槽布線</translation>
     </message>
 </context>
 <context>
@@ -30599,6 +30628,46 @@ The following variables can be used:
         <source>Written: %1</source>
         <translation type="unfinished">已寫入：%1</translation>
     </message>
+    <message>
+        <source>Use as the mounting plate, on this face</source>
+        <translation type="unfinished">以此面用作安裝板</translation>
+    </message>
+    <message>
+        <source>Mount on the other face of its plate</source>
+        <translation type="unfinished">安裝在其安裝板的另一面</translation>
+    </message>
+    <message>
+        <source>Mount on the other face</source>
+        <translation type="unfinished">安裝在另一面</translation>
+    </message>
+    <message>
+        <source>No longer a mounting plate</source>
+        <translation type="unfinished">不再是安裝板</translation>
+    </message>
+    <message>
+        <source>Use as another mounting plate, on this face</source>
+        <translation type="unfinished">以此面用作另一塊安裝板</translation>
+    </message>
+    <message>
+        <source>A new plate on the sheet</source>
+        <translation type="unfinished">圖紙上的新安裝板</translation>
+    </message>
+    <message>
+        <source>The plate of the sheet: %1</source>
+        <translation type="unfinished">圖紙的安裝板:%1</translation>
+    </message>
+    <message>
+        <source>Use %1 as another mounting plate</source>
+        <translation type="unfinished">將 %1 用作另一塊安裝板</translation>
+    </message>
+    <message>
+        <source>It opens (a door)</source>
+        <translation type="unfinished">可開啟(門)</translation>
+    </message>
+    <message>
+        <source>Change the doors</source>
+        <translation type="unfinished">更改門</translation>
+    </message>
 </context>
 <context>
     <name>CabinetDevices</name>
@@ -30996,6 +31065,78 @@ The following variables can be used:
         <source>Change the way of a wire</source>
         <translation type="unfinished">更改導線的路徑</translation>
     </message>
+    <message>
+        <source>Cable passage here</source>
+        <translation type="unfinished">在此處設定電纜通道</translation>
+    </message>
+    <message>
+        <source>Remove this cable passage</source>
+        <translation type="unfinished">移除此電纜通道</translation>
+    </message>
+    <message>
+        <source>Change the cable passages</source>
+        <translation type="unfinished">更改電纜通道</translation>
+    </message>
+    <message>
+        <source>Plate %1</source>
+        <comment>a mounting plate with no name</comment>
+        <translation type="unfinished">安裝板 %1</translation>
+    </message>
+    <message>
+        <source>Sheet %1</source>
+        <comment>a cabinet sheet to route</comment>
+        <translation type="unfinished">圖紙 %1</translation>
+    </message>
+    <message>
+        <source>Cabinet sheet to route:</source>
+        <translation type="unfinished">要布線的機櫃圖紙:</translation>
+    </message>
+    <message>
+        <source>Put a mounting plate on this cabinet sheet first: a routing sheet shows the ways of the wires on its plates.</source>
+        <translation type="unfinished">請先在此機櫃圖紙上放置安裝板:布線圖紙顯示其安裝板上導線的路徑。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) routed.</source>
+        <translation type="unfinished">
+            <numerusform>已布線 %n 根導線。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) going to another plate: an arrow says which.</source>
+        <translation type="unfinished">
+            <numerusform>%n 根導線通往另一安裝板:箭頭指明是哪一塊。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) between plates of no common cabinet: the distance between the plates is not counted.</source>
+        <translation type="unfinished">
+            <numerusform>%n 根導線位於無共同機櫃的安裝板之間:不計安裝板之間的距離。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n plate(s) joined to their cabinet by their size.</source>
+        <translation type="unfinished">
+            <numerusform>%n 塊安裝板已按尺寸归入其機櫃。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) left out: one of their ends has no drawing on this sheet.</source>
+        <translation type="unfinished">
+            <numerusform>%n 根導線未布線:其一端在此圖紙上沒有圖形。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Change the text of the arrow...</source>
+        <translation type="unfinished">更改箭頭文字...</translation>
+    </message>
+    <message>
+        <source>Text of the arrow</source>
+        <translation type="unfinished">箭頭文字</translation>
+    </message>
+    <message>
+        <source>Text:</source>
+        <translation type="unfinished">文字:</translation>
+    </message>
 </context>
 <context>
     <name>CabinetRouting::Route</name>
@@ -31010,6 +31151,10 @@ The following variables can be used:
     <message>
         <source>no duct: straight line</source>
         <translation type="unfinished">無線槽：直線</translation>
+    </message>
+    <message>
+        <source>to another plane: %1</source>
+        <translation type="unfinished">到另一平面:%1</translation>
     </message>
 </context>
 <context>
@@ -31100,6 +31245,14 @@ The following variables can be used:
     <message>
         <source>FaseCAD was built without OpenCASCADE: it cannot write STEP files.</source>
         <translation type="unfinished">FaseCAD 構建時未包含 OpenCASCADE：無法寫入 STEP 檔案。</translation>
+    </message>
+    <message>
+        <source>The STEP file cannot be read: %1</source>
+        <translation type="unfinished">無法讀取 STEP 檔案:%1</translation>
+    </message>
+    <message>
+        <source>The STEP file cannot be read: the STEP library failed on it.</source>
+        <translation type="unfinished">無法讀取 STEP 檔案:STEP 庫處理該檔案時出錯。</translation>
     </message>
 </context>
 <context>
@@ -31575,6 +31728,78 @@ The following variables can be used:
         <source>Open a sheet of this project to place the symbol on.</source>
         <translation type="unfinished">請開啟此專案的一張圖紙以放置符號。</translation>
     </message>
+    <message>
+        <source>Cabinet</source>
+        <translation type="unfinished">機櫃</translation>
+    </message>
+    <message>
+        <source>Double-click to place this mounting plate on the sheet</source>
+        <translation type="unfinished">雙擊可將此安裝板放到圖紙上</translation>
+    </message>
+    <message>
+        <source>Place a mounting plate</source>
+        <translation type="unfinished">放置安裝板</translation>
+    </message>
+    <message>
+        <source>Open a cabinet sheet of this project to place the mounting plate on.</source>
+        <translation type="unfinished">請開啟本專案的機櫃圖紙以放置安裝板。</translation>
+    </message>
+    <message>
+        <source>Show in 3D</source>
+        <translation type="unfinished">以 3D 顯示</translation>
+    </message>
+    <message>
+        <source>Wire left for the doors...</source>
+        <translation type="unfinished">門的電纜餘量...</translation>
+    </message>
+    <message>
+        <source>Rename the cabinet</source>
+        <translation type="unfinished">重命名機櫃</translation>
+    </message>
+    <message>
+        <source>%1 is already a device of this project.</source>
+        <translation type="unfinished">%1 已是本專案的設備。</translation>
+    </message>
+    <message>
+        <source>Wire left for the doors</source>
+        <translation type="unfinished">門的電纜餘量</translation>
+    </message>
+    <message>
+        <source>Millimetres added to a wire which goes to a door:</source>
+        <translation type="unfinished">通往門的導線所增加的毫米數:</translation>
+    </message>
+    <message>
+        <source>Change the wire left for the doors</source>
+        <translation type="unfinished">更改門的電纜餘量</translation>
+    </message>
+    <message>
+        <source>Mounting plate</source>
+        <translation type="unfinished">安裝板</translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation type="unfinished">重命名...</translation>
+    </message>
+    <message>
+        <source>Label:</source>
+        <translation type="unfinished">標簽:</translation>
+    </message>
+    <message>
+        <source>It is the plate selected on the sheet</source>
+        <translation type="unfinished">就是圖紙上選中的安裝板</translation>
+    </message>
+    <message>
+        <source>Select the mounting plate on the sheet first</source>
+        <translation type="unfinished">請先在圖紙上選中安裝板</translation>
+    </message>
+    <message>
+        <source>Rename the mounting plate</source>
+        <translation type="unfinished">重命名安裝板</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation type="unfinished">名稱:</translation>
+    </message>
 </context>
 <context>
     <name>DiagramEventAddCabinetItem</name>
@@ -31995,6 +32220,26 @@ The following variables can be used:
     <message>
         <source>The file %1 is not an image.</source>
         <translation type="unfinished">檔案 %1 不是影像。</translation>
+    </message>
+    <message>
+        <source>Translate...</source>
+        <translation type="unfinished">翻譯...</translation>
+    </message>
+    <message>
+        <source>The name of the category in other languages</source>
+        <translation type="unfinished">類別在其他語言中的名稱</translation>
+    </message>
+    <message>
+        <source>%1 in other languages</source>
+        <translation type="unfinished">%1(其他語言)</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">語言</translation>
+    </message>
+    <message>
+        <source>Category</source>
+        <translation type="unfinished">類別</translation>
     </message>
 </context>
 <context>
@@ -33355,6 +33600,18 @@ Replace it with the part of the file?</source>
     <message>
         <source>Turn the 3D model and set its axes, for it to stand right in the cabinet.</source>
         <translation type="unfinished">旋轉 3D 模型并設定其坐標軸,使其在機櫃中正確放置。</translation>
+    </message>
+    <message>
+        <source>Mounting plate...</source>
+        <translation type="unfinished">安裝板...</translation>
+    </message>
+    <message>
+        <source>Say which part of the 3D model of an enclosure is its mounting plate: it is not asked in the cabinet any more.</source>
+        <translation type="unfinished">指定機櫃 3D 模型中哪些部分是安裝板:之後在機櫃中不再詢問。</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished">預覽</translation>
     </message>
 </context>
 <context>
@@ -35447,6 +35704,278 @@ box</source>
     <message>
         <source>Automatic</source>
         <translation type="unfinished">自動</translation>
+    </message>
+</context>
+<context>
+    <name>PartPreview</name>
+    <message>
+        <source>Double click: larger</source>
+        <translation type="unfinished">雙擊:放大</translation>
+    </message>
+    <message>
+        <source>No image</source>
+        <translation type="unfinished">無圖片</translation>
+    </message>
+    <message>
+        <source>No DXF</source>
+        <translation type="unfinished">無 DXF</translation>
+    </message>
+    <message>
+        <source>No 3D model</source>
+        <translation type="unfinished">無 3D 模型</translation>
+    </message>
+    <message>
+        <source>No symbol</source>
+        <translation type="unfinished">無符號</translation>
+    </message>
+    <message>
+        <source>This DXF cannot be shown.</source>
+        <translation type="unfinished">無法顯示此 DXF。</translation>
+    </message>
+    <message>
+        <source>This 3D model cannot be shown.</source>
+        <translation type="unfinished">無法顯示此 3D 模型。</translation>
+    </message>
+    <message>
+        <source>Left button: turn. Double click: larger</source>
+        <translation type="unfinished">左鍵:旋轉。雙擊:放大</translation>
+    </message>
+    <message>
+        <source>Reading the 3D model...</source>
+        <translation type="unfinished">正在讀取 3D 模型...</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation type="unfinished">圖片</translation>
+    </message>
+    <message>
+        <source>Symbol</source>
+        <translation type="unfinished">符號</translation>
+    </message>
+    <message>
+        <source>This image cannot be shown.</source>
+        <translation type="unfinished">無法顯示此圖片。</translation>
+    </message>
+</context>
+<context>
+    <name>PartsDefaults</name>
+    <message>
+        <source>Signal conditioners</source>
+        <translation type="unfinished">信號調理器</translation>
+    </message>
+    <message>
+        <source>Signal towers</source>
+        <translation type="unfinished">信號燈塔</translation>
+    </message>
+    <message>
+        <source>Wire ducts and DIN rails</source>
+        <translation type="unfinished">線槽和 DIN 導軌</translation>
+    </message>
+    <message>
+        <source>Climate control</source>
+        <translation type="unfinished">溫度控制</translation>
+    </message>
+    <message>
+        <source>Connectors</source>
+        <translation type="unfinished">連接器</translation>
+    </message>
+    <message>
+        <source>Contactors</source>
+        <translation type="unfinished">接觸器</translation>
+    </message>
+    <message>
+        <source>Residual current devices</source>
+        <translation type="unfinished">剩餘電流保護器</translation>
+    </message>
+    <message>
+        <source>Busbars and distribution</source>
+        <translation type="unfinished">母線和配電</translation>
+    </message>
+    <message>
+        <source>Enclosures and accessories</source>
+        <translation type="unfinished">機櫃和附件</translation>
+    </message>
+    <message>
+        <source>Power supplies</source>
+        <translation type="unfinished">電源</translation>
+    </message>
+    <message>
+        <source>Fuses and fuse holders</source>
+        <translation type="unfinished">熔斷器和熔斷器座</translation>
+    </message>
+    <message>
+        <source>Motor protection switches</source>
+        <translation type="unfinished">電機保護開關</translation>
+    </message>
+    <message>
+        <source>HMI and panels</source>
+        <translation type="unfinished">人機界面和面板</translation>
+    </message>
+    <message>
+        <source>Lighting and sockets</source>
+        <translation type="unfinished">照明和插座</translation>
+    </message>
+    <message>
+        <source>Circuit breakers</source>
+        <translation type="unfinished">斷路器</translation>
+    </message>
+    <message>
+        <source>Wiring material</source>
+        <translation type="unfinished">布線材料</translation>
+    </message>
+    <message>
+        <source>Motors</source>
+        <translation type="unfinished">電機</translation>
+    </message>
+    <message>
+        <source>Others</source>
+        <translation type="unfinished">其他</translation>
+    </message>
+    <message>
+        <source>Push buttons and pilot lights</source>
+        <translation type="unfinished">按鈕和指示燈</translation>
+    </message>
+    <message>
+        <source>Industrial networks</source>
+        <translation type="unfinished">工业網路</translation>
+    </message>
+    <message>
+        <source>Relays</source>
+        <translation type="unfinished">繼電器</translation>
+    </message>
+    <message>
+        <source>Disconnectors</source>
+        <translation type="unfinished">隔離開關</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation type="unfinished">傳感器</translation>
+    </message>
+    <message>
+        <source>Drives and starters</source>
+        <translation type="unfinished">變頻器和啟動器</translation>
+    </message>
+    <message>
+        <source>Example enclosure, 1000 x 1000 x 300 mm, mounting plate 900 x 900 mm</source>
+        <translation type="unfinished">示例機櫃,1000 x 1000 x 300 mm,安裝板 900 x 900 mm</translation>
+    </message>
+    <message>
+        <source>Terminal blocks</source>
+        <translation type="unfinished">接線端子</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation type="unfinished">工具</translation>
+    </message>
+    <message>
+        <source>Hydraulics</source>
+        <translation type="unfinished">液壓</translation>
+    </message>
+    <message>
+        <source>Pneumatics</source>
+        <translation type="unfinished">氣動</translation>
+    </message>
+    <message>
+        <source>PLC</source>
+        <translation type="unfinished">PLC</translation>
+    </message>
+    <message>
+        <source>Cables</source>
+        <translation type="unfinished">電纜</translation>
+    </message>
+</context>
+<context>
+    <name>StepPlateDialog</name>
+    <message>
+        <source>Mounting plates of the enclosure</source>
+        <translation type="unfinished">機櫃的安裝板</translation>
+    </message>
+    <message>
+        <source>Part (unticked: hidden)</source>
+        <translation type="unfinished">部件(未勾選:隱藏)</translation>
+    </message>
+    <message>
+        <source>Add as a mounting plate</source>
+        <translation type="unfinished">添加為安裝板</translation>
+    </message>
+    <message>
+        <source>Mounting face</source>
+        <translation type="unfinished">安裝面</translation>
+    </message>
+    <message>
+        <source>Click a part in 3D or in the list. A door in front: hide it. The face you click is the one the devices stand on.</source>
+        <translation type="unfinished">在 3D 或列表中單擊一個部件。前面有門時請將其隱藏。單擊的面即為安裝設備的面。</translation>
+    </message>
+    <message>
+        <source>%1 holds no shape: it cannot be a mounting plate.</source>
+        <translation type="unfinished">%1 沒有形狀:不能作為安裝板。</translation>
+    </message>
+    <message>
+        <source>The face of the plate the devices stand on</source>
+        <translation type="unfinished">安裝設備的板面</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation type="unfinished">隱藏</translation>
+    </message>
+    <message>
+        <source>Show everything</source>
+        <translation type="unfinished">全部顯示</translation>
+    </message>
+    <message>
+        <source>Mounting plate</source>
+        <translation type="unfinished">安裝板</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished">尺寸</translation>
+    </message>
+    <message>
+        <source>This 3D model cannot be read.</source>
+        <translation type="unfinished">無法讀取此 3D 模型。</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished">顯示</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished">自動</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished">移除</translation>
+    </message>
+    <message>
+        <source>It opens</source>
+        <translation type="unfinished">可開啟</translation>
+    </message>
+    <message>
+        <source>It opens (a door)</source>
+        <translation type="unfinished">可開啟(門)</translation>
+    </message>
+    <message>
+        <source>%1 opens: a door.</source>
+        <translation type="unfinished">%1 可開啟:是門。</translation>
+    </message>
+    <message>
+        <source>%1 does not open.</source>
+        <translation type="unfinished">%1 不可開啟。</translation>
+    </message>
+    <message>
+        <source>A door: a wire going to it is left longer for it to open</source>
+        <translation type="unfinished">門:通往門的導線會留長一些,以便開啟</translation>
+    </message>
+    <message>
+        <source>Name (click to change it)</source>
+        <translation type="unfinished">名稱(單擊可更改)</translation>
+    </message>
+</context>
+<context>
+    <name>CabinetPlates</name>
+    <message>
+        <source>Place a mounting plate</source>
+        <translation type="unfinished">放置安裝板</translation>
     </message>
 </context>
 </TS>

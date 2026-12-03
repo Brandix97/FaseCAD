@@ -179,7 +179,7 @@ void PartPickerDialog::refresh()
 		m_category->addItem(tr("All"), QString());
 		for (const PartCategory &each : m_db->categoryList()) {
 			if (m_db->partsInCategory(each.name, true) > 0)
-				m_category->addItem(PartCategoryIcons::icon(each.icon), each.name, each.name);
+				m_category->addItem(PartCategoryIcons::icon(each.icon), m_db->categoryLabel(each.name), each.name);
 		}
 		const int index = m_category->findData(category);
 		m_category->setCurrentIndex(index > 0 ? index : 0);
@@ -205,7 +205,7 @@ void PartPickerDialog::refresh()
 		m_table->insertRow(row);
 		const QStringList cells = {part.manufacturer, part.order_number,
 								   part.description, part.designation,
-								   part.category, part.internal_reference};
+								   m_db->categoryLabel(part.category), part.internal_reference};
 		for (int column = 0; column < cells.size(); ++column) {
 			auto *item = new QTableWidgetItem(cells.at(column));
 			item->setData(id_role, part.id);

@@ -14267,6 +14267,18 @@ Wenn Sie darüber speichern, gehen seine Änderungen verloren.</translation>
         <comment>filetypes allowed when saving a project file</comment>
         <translation type="unfinished">QElectroTech-Projekt, eine Datenbankdatei (*%1)</translation>
     </message>
+    <message>
+        <source>Close this sheet</source>
+        <translation type="unfinished">Dieses Blatt schließen</translation>
+    </message>
+    <message>
+        <source>Close the other sheets</source>
+        <translation type="unfinished">Die anderen Blätter schließen</translation>
+    </message>
+    <message>
+        <source>Open every sheet</source>
+        <translation type="unfinished">Alle Blätter öffnen</translation>
+    </message>
 </context>
 <context>
     <name>PropertiesEditorDockWidget</name>
@@ -17888,6 +17900,23 @@ Um daraus ein Skript zu machen, bitten Sie Ihren KI-Assistenten: Die Schaltfläc
     <message>
         <source>Plugins</source>
         <translation type="unfinished">Plugins</translation>
+    </message>
+    <message>
+        <source>Unlock or lock the texts</source>
+        <translation type="unfinished">Texte lösen oder sperren</translation>
+    </message>
+    <message>
+        <source>Let the texts of the selected symbols be dragged alone, until something else is selected</source>
+        <comment>status bar tip</comment>
+        <translation type="unfinished">Die Texte der ausgewählten Symbole lassen sich allein ziehen, bis etwas anderes ausgewählt wird</translation>
+    </message>
+    <message>
+        <source>Routing sheet of a cabinet sheet…</source>
+        <translation type="unfinished">Verlegeblatt eines Schaltschrankblatts…</translation>
+    </message>
+    <message>
+        <source>Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts</source>
+        <translation type="unfinished">Fügt nach einem Schaltschrankblatt ein Blatt ein, das die Drähte seiner Montageplatten durch ihre Kanäle verlegt</translation>
     </message>
 </context>
 <context>
@@ -31475,6 +31504,46 @@ kasten</translation>
         <source>Written: %1</source>
         <translation type="unfinished">Geschrieben: %1</translation>
     </message>
+    <message>
+        <source>Use as the mounting plate, on this face</source>
+        <translation type="unfinished">Als Montageplatte verwenden, auf dieser Seite</translation>
+    </message>
+    <message>
+        <source>Mount on the other face of its plate</source>
+        <translation type="unfinished">Auf der anderen Seite ihrer Platte montieren</translation>
+    </message>
+    <message>
+        <source>Mount on the other face</source>
+        <translation type="unfinished">Auf der anderen Seite montieren</translation>
+    </message>
+    <message>
+        <source>No longer a mounting plate</source>
+        <translation type="unfinished">Keine Montageplatte mehr</translation>
+    </message>
+    <message>
+        <source>Use as another mounting plate, on this face</source>
+        <translation type="unfinished">Als weitere Montageplatte verwenden, auf dieser Seite</translation>
+    </message>
+    <message>
+        <source>A new plate on the sheet</source>
+        <translation type="unfinished">Eine neue Platte auf dem Blatt</translation>
+    </message>
+    <message>
+        <source>The plate of the sheet: %1</source>
+        <translation type="unfinished">Die Platte des Blatts: %1</translation>
+    </message>
+    <message>
+        <source>Use %1 as another mounting plate</source>
+        <translation type="unfinished">%1 als weitere Montageplatte verwenden</translation>
+    </message>
+    <message>
+        <source>It opens (a door)</source>
+        <translation type="unfinished">Öffnet sich (eine Tür)</translation>
+    </message>
+    <message>
+        <source>Change the doors</source>
+        <translation type="unfinished">Türen ändern</translation>
+    </message>
 </context>
 <context>
     <name>CabinetDevices</name>
@@ -31878,6 +31947,83 @@ kasten</translation>
         <source>Change the way of a wire</source>
         <translation type="unfinished">Weg eines Leiters ändern</translation>
     </message>
+    <message>
+        <source>Cable passage here</source>
+        <translation type="unfinished">Kabeldurchgang hier</translation>
+    </message>
+    <message>
+        <source>Remove this cable passage</source>
+        <translation type="unfinished">Diesen Kabeldurchgang entfernen</translation>
+    </message>
+    <message>
+        <source>Change the cable passages</source>
+        <translation type="unfinished">Kabeldurchgänge ändern</translation>
+    </message>
+    <message>
+        <source>Plate %1</source>
+        <comment>a mounting plate with no name</comment>
+        <translation type="unfinished">Platte %1</translation>
+    </message>
+    <message>
+        <source>Sheet %1</source>
+        <comment>a cabinet sheet to route</comment>
+        <translation type="unfinished">Blatt %1</translation>
+    </message>
+    <message>
+        <source>Cabinet sheet to route:</source>
+        <translation type="unfinished">Schaltschrankblatt zum Verlegen:</translation>
+    </message>
+    <message>
+        <source>Put a mounting plate on this cabinet sheet first: a routing sheet shows the ways of the wires on its plates.</source>
+        <translation type="unfinished">Zuerst eine Montageplatte auf dieses Schaltschrankblatt setzen: Ein Verlegeblatt zeigt die Wege der Drähte auf seinen Platten.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) routed.</source>
+        <translation type="unfinished">
+            <numerusform>%n Draht verlegt.</numerusform>
+            <numerusform>%n Drähte verlegt.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) going to another plate: an arrow says which.</source>
+        <translation type="unfinished">
+            <numerusform>%n Draht geht zu einer anderen Platte: Ein Pfeil sagt, zu welcher.</numerusform>
+            <numerusform>%n Drähte gehen zu einer anderen Platte: Ein Pfeil sagt, zu welcher.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) between plates of no common cabinet: the distance between the plates is not counted.</source>
+        <translation type="unfinished">
+            <numerusform>%n Draht zwischen Platten ohne gemeinsamen Schaltschrank: Der Abstand der Platten zählt nicht mit.</numerusform>
+            <numerusform>%n Drähte zwischen Platten ohne gemeinsamen Schaltschrank: Der Abstand der Platten zählt nicht mit.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n plate(s) joined to their cabinet by their size.</source>
+        <translation type="unfinished">
+            <numerusform>%n Platte über ihre Größe ihrem Schaltschrank zugeordnet.</numerusform>
+            <numerusform>%n Platten über ihre Größe ihrem Schaltschrank zugeordnet.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n wire(s) left out: one of their ends has no drawing on this sheet.</source>
+        <translation type="unfinished">
+            <numerusform>%n Draht ausgelassen: Eines seiner Enden hat keine Zeichnung auf diesem Blatt.</numerusform>
+            <numerusform>%n Drähte ausgelassen: Eines ihrer Enden hat keine Zeichnung auf diesem Blatt.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Change the text of the arrow...</source>
+        <translation type="unfinished">Text des Pfeils ändern...</translation>
+    </message>
+    <message>
+        <source>Text of the arrow</source>
+        <translation type="unfinished">Text des Pfeils</translation>
+    </message>
+    <message>
+        <source>Text:</source>
+        <translation type="unfinished">Text:</translation>
+    </message>
 </context>
 <context>
     <name>CabinetRouting::Route</name>
@@ -31892,6 +32038,10 @@ kasten</translation>
     <message>
         <source>no duct: straight line</source>
         <translation type="unfinished">kein Kanal: gerade Linie</translation>
+    </message>
+    <message>
+        <source>to another plane: %1</source>
+        <translation type="unfinished">zu einer anderen Ebene: %1</translation>
     </message>
 </context>
 <context>
@@ -31982,6 +32132,14 @@ kasten</translation>
     <message>
         <source>FaseCAD was built without OpenCASCADE: it cannot write STEP files.</source>
         <translation type="unfinished">FaseCAD wurde ohne OpenCASCADE erstellt: es kann keine STEP-Dateien schreiben.</translation>
+    </message>
+    <message>
+        <source>The STEP file cannot be read: %1</source>
+        <translation type="unfinished">Die STEP-Datei kann nicht gelesen werden: %1</translation>
+    </message>
+    <message>
+        <source>The STEP file cannot be read: the STEP library failed on it.</source>
+        <translation type="unfinished">Die STEP-Datei kann nicht gelesen werden: Die STEP-Bibliothek ist daran gescheitert.</translation>
     </message>
 </context>
 <context>
@@ -32469,6 +32627,78 @@ kasten</translation>
         <source>Open a sheet of this project to place the symbol on.</source>
         <translation type="unfinished">Öffnen Sie ein Blatt dieses Projekts, um das Symbol darauf zu setzen.</translation>
     </message>
+    <message>
+        <source>Cabinet</source>
+        <translation type="unfinished">Schaltschrank</translation>
+    </message>
+    <message>
+        <source>Double-click to place this mounting plate on the sheet</source>
+        <translation type="unfinished">Doppelklick, um diese Montageplatte auf dem Blatt zu platzieren</translation>
+    </message>
+    <message>
+        <source>Place a mounting plate</source>
+        <translation type="unfinished">Eine Montageplatte platzieren</translation>
+    </message>
+    <message>
+        <source>Open a cabinet sheet of this project to place the mounting plate on.</source>
+        <translation type="unfinished">Ein Schaltschrankblatt dieses Projekts öffnen, um die Montageplatte zu platzieren.</translation>
+    </message>
+    <message>
+        <source>Show in 3D</source>
+        <translation type="unfinished">In 3D anzeigen</translation>
+    </message>
+    <message>
+        <source>Wire left for the doors...</source>
+        <translation type="unfinished">Kabelreserve für die Türen...</translation>
+    </message>
+    <message>
+        <source>Rename the cabinet</source>
+        <translation type="unfinished">Schaltschrank umbenennen</translation>
+    </message>
+    <message>
+        <source>%1 is already a device of this project.</source>
+        <translation type="unfinished">%1 ist bereits ein Gerät dieses Projekts.</translation>
+    </message>
+    <message>
+        <source>Wire left for the doors</source>
+        <translation type="unfinished">Kabelreserve für die Türen</translation>
+    </message>
+    <message>
+        <source>Millimetres added to a wire which goes to a door:</source>
+        <translation type="unfinished">Millimeter, die zu einem Draht zu einer Tür hinzukommen:</translation>
+    </message>
+    <message>
+        <source>Change the wire left for the doors</source>
+        <translation type="unfinished">Kabelreserve für die Türen ändern</translation>
+    </message>
+    <message>
+        <source>Mounting plate</source>
+        <translation type="unfinished">Montageplatte</translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation type="unfinished">Umbenennen...</translation>
+    </message>
+    <message>
+        <source>Label:</source>
+        <translation type="unfinished">Bezeichnung:</translation>
+    </message>
+    <message>
+        <source>It is the plate selected on the sheet</source>
+        <translation type="unfinished">Es ist die auf dem Blatt gewählte Platte</translation>
+    </message>
+    <message>
+        <source>Select the mounting plate on the sheet first</source>
+        <translation type="unfinished">Zuerst die Montageplatte auf dem Blatt wählen</translation>
+    </message>
+    <message>
+        <source>Rename the mounting plate</source>
+        <translation type="unfinished">Montageplatte umbenennen</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation type="unfinished">Name:</translation>
+    </message>
 </context>
 <context>
     <name>DiagramEventAddCabinetItem</name>
@@ -32893,6 +33123,26 @@ kasten</translation>
     <message>
         <source>The file %1 is not an image.</source>
         <translation type="unfinished">Die Datei %1 ist kein Bild.</translation>
+    </message>
+    <message>
+        <source>Translate...</source>
+        <translation type="unfinished">Übersetzen...</translation>
+    </message>
+    <message>
+        <source>The name of the category in other languages</source>
+        <translation type="unfinished">Der Name der Kategorie in anderen Sprachen</translation>
+    </message>
+    <message>
+        <source>%1 in other languages</source>
+        <translation type="unfinished">%1 in anderen Sprachen</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">Sprache</translation>
+    </message>
+    <message>
+        <source>Category</source>
+        <translation type="unfinished">Kategorie</translation>
     </message>
 </context>
 <context>
@@ -34260,6 +34510,18 @@ Durch den Artikel der Datei ersetzen?</translation>
     <message>
         <source>Turn the 3D model and set its axes, for it to stand right in the cabinet.</source>
         <translation type="unfinished">Das 3D-Modell drehen und seine Achsen festlegen, damit es richtig im Schaltschrank steht.</translation>
+    </message>
+    <message>
+        <source>Mounting plate...</source>
+        <translation type="unfinished">Montageplatten...</translation>
+    </message>
+    <message>
+        <source>Say which part of the 3D model of an enclosure is its mounting plate: it is not asked in the cabinet any more.</source>
+        <translation type="unfinished">Festlegen, welche Teile des 3D-Modells eines Gehäuses seine Montageplatten sind: Im Schaltschrank wird nicht mehr gefragt.</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished">Vorschau</translation>
     </message>
 </context>
 <context>
@@ -35696,6 +35958,278 @@ Durch den Artikel der Datei ersetzen?</translation>
     <message>
         <source>Automatic</source>
         <translation type="unfinished">Automatisch</translation>
+    </message>
+</context>
+<context>
+    <name>PartPreview</name>
+    <message>
+        <source>Double click: larger</source>
+        <translation type="unfinished">Doppelklick: größer</translation>
+    </message>
+    <message>
+        <source>No image</source>
+        <translation type="unfinished">Kein Bild</translation>
+    </message>
+    <message>
+        <source>No DXF</source>
+        <translation type="unfinished">Kein DXF</translation>
+    </message>
+    <message>
+        <source>No 3D model</source>
+        <translation type="unfinished">Kein 3D-Modell</translation>
+    </message>
+    <message>
+        <source>No symbol</source>
+        <translation type="unfinished">Kein Symbol</translation>
+    </message>
+    <message>
+        <source>This DXF cannot be shown.</source>
+        <translation type="unfinished">Dieses DXF kann nicht angezeigt werden.</translation>
+    </message>
+    <message>
+        <source>This 3D model cannot be shown.</source>
+        <translation type="unfinished">Dieses 3D-Modell kann nicht angezeigt werden.</translation>
+    </message>
+    <message>
+        <source>Left button: turn. Double click: larger</source>
+        <translation type="unfinished">Linke Taste: drehen. Doppelklick: größer</translation>
+    </message>
+    <message>
+        <source>Reading the 3D model...</source>
+        <translation type="unfinished">3D-Modell wird gelesen...</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation type="unfinished">Bild</translation>
+    </message>
+    <message>
+        <source>Symbol</source>
+        <translation type="unfinished">Symbol</translation>
+    </message>
+    <message>
+        <source>This image cannot be shown.</source>
+        <translation type="unfinished">Dieses Bild kann nicht angezeigt werden.</translation>
+    </message>
+</context>
+<context>
+    <name>PartsDefaults</name>
+    <message>
+        <source>Signal conditioners</source>
+        <translation type="unfinished">Signalwandler</translation>
+    </message>
+    <message>
+        <source>Signal towers</source>
+        <translation type="unfinished">Signalsäulen</translation>
+    </message>
+    <message>
+        <source>Wire ducts and DIN rails</source>
+        <translation type="unfinished">Kabelkanäle und Hutschienen</translation>
+    </message>
+    <message>
+        <source>Climate control</source>
+        <translation type="unfinished">Klimatisierung</translation>
+    </message>
+    <message>
+        <source>Connectors</source>
+        <translation type="unfinished">Steckverbinder</translation>
+    </message>
+    <message>
+        <source>Contactors</source>
+        <translation type="unfinished">Schütze</translation>
+    </message>
+    <message>
+        <source>Residual current devices</source>
+        <translation type="unfinished">Fehlerstromschutzschalter</translation>
+    </message>
+    <message>
+        <source>Busbars and distribution</source>
+        <translation type="unfinished">Sammelschienen und Verteilung</translation>
+    </message>
+    <message>
+        <source>Enclosures and accessories</source>
+        <translation type="unfinished">Gehäuse und Zubehör</translation>
+    </message>
+    <message>
+        <source>Power supplies</source>
+        <translation type="unfinished">Netzteile</translation>
+    </message>
+    <message>
+        <source>Fuses and fuse holders</source>
+        <translation type="unfinished">Sicherungen und Sicherungshalter</translation>
+    </message>
+    <message>
+        <source>Motor protection switches</source>
+        <translation type="unfinished">Motorschutzschalter</translation>
+    </message>
+    <message>
+        <source>HMI and panels</source>
+        <translation type="unfinished">HMI und Bedienfelder</translation>
+    </message>
+    <message>
+        <source>Lighting and sockets</source>
+        <translation type="unfinished">Beleuchtung und Steckdosen</translation>
+    </message>
+    <message>
+        <source>Circuit breakers</source>
+        <translation type="unfinished">Leitungsschutzschalter</translation>
+    </message>
+    <message>
+        <source>Wiring material</source>
+        <translation type="unfinished">Verdrahtungsmaterial</translation>
+    </message>
+    <message>
+        <source>Motors</source>
+        <translation type="unfinished">Motoren</translation>
+    </message>
+    <message>
+        <source>Others</source>
+        <translation type="unfinished">Sonstiges</translation>
+    </message>
+    <message>
+        <source>Push buttons and pilot lights</source>
+        <translation type="unfinished">Taster und Meldeleuchten</translation>
+    </message>
+    <message>
+        <source>Industrial networks</source>
+        <translation type="unfinished">Industrielle Netzwerke</translation>
+    </message>
+    <message>
+        <source>Relays</source>
+        <translation type="unfinished">Relais</translation>
+    </message>
+    <message>
+        <source>Disconnectors</source>
+        <translation type="unfinished">Trennschalter</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation type="unfinished">Sensoren</translation>
+    </message>
+    <message>
+        <source>Drives and starters</source>
+        <translation type="unfinished">Frequenzumrichter und Starter</translation>
+    </message>
+    <message>
+        <source>Example enclosure, 1000 x 1000 x 300 mm, mounting plate 900 x 900 mm</source>
+        <translation type="unfinished">Beispielgehäuse, 1000 x 1000 x 300 mm, Montageplatte 900 x 900 mm</translation>
+    </message>
+    <message>
+        <source>Terminal blocks</source>
+        <translation type="unfinished">Klemmen</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation type="unfinished">Werkzeuge</translation>
+    </message>
+    <message>
+        <source>Hydraulics</source>
+        <translation type="unfinished">Hydraulik</translation>
+    </message>
+    <message>
+        <source>Pneumatics</source>
+        <translation type="unfinished">Pneumatik</translation>
+    </message>
+    <message>
+        <source>PLC</source>
+        <translation type="unfinished">SPS</translation>
+    </message>
+    <message>
+        <source>Cables</source>
+        <translation type="unfinished">Kabel</translation>
+    </message>
+</context>
+<context>
+    <name>StepPlateDialog</name>
+    <message>
+        <source>Mounting plates of the enclosure</source>
+        <translation type="unfinished">Montageplatten des Gehäuses</translation>
+    </message>
+    <message>
+        <source>Part (unticked: hidden)</source>
+        <translation type="unfinished">Teil (nicht angehakt: ausgeblendet)</translation>
+    </message>
+    <message>
+        <source>Add as a mounting plate</source>
+        <translation type="unfinished">Als Montageplatte hinzufügen</translation>
+    </message>
+    <message>
+        <source>Mounting face</source>
+        <translation type="unfinished">Montageseite</translation>
+    </message>
+    <message>
+        <source>Click a part in 3D or in the list. A door in front: hide it. The face you click is the one the devices stand on.</source>
+        <translation type="unfinished">Ein Teil in 3D oder in der Liste anklicken. Eine Tür davor: ausblenden. Auf der angeklickten Seite stehen die Geräte.</translation>
+    </message>
+    <message>
+        <source>%1 holds no shape: it cannot be a mounting plate.</source>
+        <translation type="unfinished">%1 enthält keine Form: Es kann keine Montageplatte sein.</translation>
+    </message>
+    <message>
+        <source>The face of the plate the devices stand on</source>
+        <translation type="unfinished">Die Seite der Platte, auf der die Geräte stehen</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation type="unfinished">Ausblenden</translation>
+    </message>
+    <message>
+        <source>Show everything</source>
+        <translation type="unfinished">Alles anzeigen</translation>
+    </message>
+    <message>
+        <source>Mounting plate</source>
+        <translation type="unfinished">Montageplatte</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished">Größe</translation>
+    </message>
+    <message>
+        <source>This 3D model cannot be read.</source>
+        <translation type="unfinished">Dieses 3D-Modell kann nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished">Anzeigen</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished">Automatisch</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished">Entfernen</translation>
+    </message>
+    <message>
+        <source>It opens</source>
+        <translation type="unfinished">Öffnet sich</translation>
+    </message>
+    <message>
+        <source>It opens (a door)</source>
+        <translation type="unfinished">Öffnet sich (eine Tür)</translation>
+    </message>
+    <message>
+        <source>%1 opens: a door.</source>
+        <translation type="unfinished">%1 öffnet sich: eine Tür.</translation>
+    </message>
+    <message>
+        <source>%1 does not open.</source>
+        <translation type="unfinished">%1 öffnet sich nicht.</translation>
+    </message>
+    <message>
+        <source>A door: a wire going to it is left longer for it to open</source>
+        <translation type="unfinished">Eine Tür: Ein Draht dorthin bleibt länger, damit sie sich öffnen lässt</translation>
+    </message>
+    <message>
+        <source>Name (click to change it)</source>
+        <translation type="unfinished">Name (zum Ändern klicken)</translation>
+    </message>
+</context>
+<context>
+    <name>CabinetPlates</name>
+    <message>
+        <source>Place a mounting plate</source>
+        <translation type="unfinished">Eine Montageplatte platzieren</translation>
     </message>
 </context>
 </TS>

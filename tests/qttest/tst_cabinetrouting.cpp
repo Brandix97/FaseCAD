@@ -19,6 +19,7 @@
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
 #include "cabinet/cabinetitem.h"
+#include "cabinet/cabinetplates.h"
 #include "cabinet/cabinetrouting.h"
 #include "conductorproperties.h"
 #include "diagram.h"
@@ -33,6 +34,8 @@
 #include <QDomDocument>
 #include <QGraphicsSceneMouseEvent>
 #include <QFile>
+#include <QImage>
+#include <QPainter>
 #include <QTemporaryDir>
 #include <QUndoStack>
 
@@ -315,6 +318,109 @@ private slots:
 					routing, CabinetRouting::routesOf(routing).first());
 		QCOMPARE(reset.points, routes.first().points);
 		QVERIFY(!reset.manual);
+	}
+
+	/**
+		A wire to another plate of the sheet: a way on each, to its side,
+		with an arrow naming the other plate; each plate where it is on
+		the cabinet sheet (Brandon, 2026-12-03)
+	*/
+	void anArrowToTheOtherPlate()
+	{
+		QETProject project;
+		Diagram *cabinet = build(project);
+		QVERIFY(cabinet);
+		CabinetItem *other = part(cabinet, CabinetItem::Kind::MountingPlate, 300, 400, {800, 0});
+		CabinetItem *moved = nullptr;
+		for (QGraphicsItem *item : cabinet->items()) {
+			auto *each = qgraphicsitem_cast<CabinetItem *>(item);
+			if (each && each->properties().device_label == QLatin1String("-K2")) moved = each;
+		}
+		QVERIFY(moved);
+		moved->placeAt(QPointF(900, 100) * cabinet->pixelsPerMm());
+		Diagram *routing = CabinetRouting::addRoutingSheet(nullptr, cabinet);
+		QVERIFY(routing);
+		QVERIFY(routing->routingPlate().isNull());
+		CabinetRouting::Summary summary;
+		QList<CabinetRouting::Route> routes = CabinetRouting::calculate(routing, {}, true, &summary);
+		QCOMPARE(routes.size(), 2);
+		QCOMPARE(summary.routed, 1);
+		QCOMPARE(summary.crossing, 1);
+			//Up into the duct, to the nearer side
+		const QVector<QPointF> first{{122.5, 145}, {122.5, 20}, {0, 20}};
+		QCOMPARE(routes.at(0).points, first);
+		QCOMPARE(routes.at(0).arrow, QStringLiteral("Plate 2"));
+			//No duct there: straight to the nearest side
+		const QVector<QPointF> second{{922.5, 145}, {800, 145}};
+		QCOMPARE(routes.at(1).points, second);
+		QCOMPARE(routes.at(1).arrow, QStringLiteral("Plate 1"));
+		QCOMPARE(routes.at(0).length(), 247.5 + 122.5);
+		QCOMPARE(CabinetRouting::csv(routes).split(QLatin1Char('\n'), Qt::SkipEmptyParts).size(), 2);
+
+			//Its arrow dragged to another place of the side
+		CabinetRouting::setRoutes(routing, routes);
+		auto mouse = [routing](QEvent::Type type, const QPointF &mm) {
+			QGraphicsSceneMouseEvent event(type);
+			event.setScenePos(CabinetRouting::toScene(routing, mm));
+			event.setButton(type == QEvent::GraphicsSceneMouseMove ? Qt::NoButton : Qt::LeftButton);
+			event.setButtons(type == QEvent::GraphicsSceneMouseRelease ? Qt::NoButton : Qt::LeftButton);
+			QCoreApplication::sendEvent(routing, &event);
+		};
+		for (QGraphicsItem *item : routing->items())
+			if (auto *way = qgraphicsitem_cast<CableRouteItem *>(item))
+				if (way->route().key == routes.at(0).key) way->setSelected(true);
+		mouse(QEvent::GraphicsSceneMousePress, {0, 20});
+		mouse(QEvent::GraphicsSceneMouseMove, {5, 60});
+		mouse(QEvent::GraphicsSceneMouseRelease, {5, 60});
+		auto routeOf = [routing](const QString &key) {
+			for (const CabinetRouting::Route &each : CabinetRouting::routesOf(routing))
+				if (each.key == key) return each;
+			return CabinetRouting::Route();
+		};
+		const CabinetRouting::Route dragged = routeOf(routes.at(0).key);
+		QVERIFY(dragged.manual);
+		QCOMPARE(dragged.points.last(), QPointF(0, 60));
+		QCOMPARE(dragged.length(), routeOf(routes.at(1).key).length());
+
+			//Its plate moved, its way moves with it
+		other->placeAt(QPointF(850, 30) * cabinet->pixelsPerMm());
+		CabinetRouting::arrange(routing);
+		QCOMPARE(routeOf(routes.at(1).key).points.last(), QPointF(850, 175));
+
+			//Saved and read the same
+		QDomDocument document;
+		QDomElement root = document.createElement(QStringLiteral("diagram"));
+		root.appendChild(CabinetRouting::toXml(routing, document));
+		CabinetRouting::fromXml(routing, root);
+		QCOMPARE(routeOf(routes.at(0).key).points, dragged.points);
+		QCOMPARE(routeOf(routes.at(0).key).arrow, QStringLiteral("Plate 2"));
+	}
+
+	void aRealProject()
+	{
+		const QString path = qEnvironmentVariable("QET_ROUTING_SAMPLE");
+		if (path.isEmpty()) QSKIP("QET_ROUTING_SAMPLE not set");
+		QETProject project(path);
+		qDebug() << "joined" << CabinetPlates::takeBySize(&project);
+		Diagram *cabinet = nullptr;
+		for (Diagram *each : project.diagrams()) {
+			each->ensureLoaded();
+			if (each->isCabinetFolio() && !cabinet) cabinet = each;
+		}
+		QVERIFY(cabinet);
+		Diagram *routing = project.addNewRoutingDiagram(-1, cabinet, QUuid());
+		CabinetRouting::Summary summary;
+		const QList<CabinetRouting::Route> routes = CabinetRouting::calculate(routing, {}, false, &summary);
+		qDebug() << summary.routed << summary.crossing << summary.unmeasured << summary.off_plate << summary.straight;
+		for (const CabinetRouting::Route &route : routes)
+			qDebug() << route.from_label << route.to_label << route.points << route.arrow << route.length();
+		CabinetRouting::setRoutes(routing, routes);
+		QImage image(2400, 1600, QImage::Format_RGB32);
+		image.fill(Qt::white);
+		QPainter painter(&image);
+		routing->render(&painter, QRectF(), QRectF(0, 0, 1200, 800));
+		painter.end();
+		image.save(path + QStringLiteral(".png"));
 	}
 
 	void noPlateNoSheet()

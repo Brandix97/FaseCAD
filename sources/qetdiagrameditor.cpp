@@ -15,6 +15,8 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "cabinet/cabinetplates.h"
+#include "cabinet/cabinetenclosure.h"
 #include "qetdiagrameditor.h"
 #include "projectversions.h"
 #include "itemdescription.h"
@@ -705,6 +707,14 @@ void QETDiagramEditor::setUpActions()
 			this, &QETDiagramEditor::pasteElementInformations);
 
 	//Format painter actions
+	auto *unlock_texts = new QAction(tr("Unlock or lock the texts"), this);
+	unlock_texts->setStatusTip(tr("Let the texts of the selected symbols be dragged alone, until something else is selected", "status bar tip"));
+	ShortcutManager::instance().registerAction(unlock_texts, "diagrameditor.unlock_texts", tr("Diagram editors"), QKeySequence(Qt::CTRL | Qt::Key_B));
+	connect(unlock_texts, &QAction::triggered, this, [this]() {
+		if (DiagramView *view = currentDiagramView()) view->toggleTextsLock();
+	});
+	m_unlock_texts_action = unlock_texts;
+
 	m_copy_text_format  = new QAction(QET::Icons::CopyElementTextFormat,  tr("Copy text format"), this);
 	m_apply_text_format = new QAction(QET::Icons::ApplyElementTextFormat, tr("Apply text format"), this);
 
@@ -2213,8 +2223,8 @@ void QETDiagramEditor::setUpActions()
 	connect(m_cabinet_scale, &QAction::triggered, this, &QETDiagramEditor::changeCabinetScale);
 
 		//The routing of the wires on a plate (Brandon, 2026-11-19)
-	m_routing_sheet = new QAction(CabinetDialogs::routingIcon(Qt::black), tr("Routing sheet of a mounting plate…"), this);
-	m_routing_sheet->setStatusTip(tr("Adds after this cabinet sheet a sheet routing the wires of one of its mounting plates through its ducts"));
+	m_routing_sheet = new QAction(CabinetDialogs::routingIcon(Qt::black), tr("Routing sheet of a cabinet sheet…"), this);
+	m_routing_sheet->setStatusTip(tr("Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts"));
 	ShortcutManager::instance().registerAction(m_routing_sheet, "diagrameditor.routing_sheet", tr("Diagram editors"), QKeySequence());
 	connect(m_routing_sheet, &QAction::triggered, this, [this]() {
 		DiagramView *dv = currentDiagramView();
@@ -2619,6 +2629,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_edition -> addAction(m_cut);
 	menu_edition -> addAction(m_copy);
 	menu_edition -> addAction(m_paste);
+	menu_edition -> addAction(m_unlock_texts_action);
 	menu_edition -> addAction(m_copy_text_format);
 	menu_edition -> addAction(m_apply_text_format);
 	menu_edition -> addAction(m_place_texts);
@@ -4054,6 +4065,14 @@ void QETDiagramEditor::addCabinetItemTriggered(QAction *action)
 		properties.kind = CabinetItem::Kind::MountingPlate;
 		properties.length = size.width();
 		properties.width = size.height();
+			//An enclosure is a device, with a label of its own
+		if (!enclosure.isEmpty()) {
+			CabinetEnclosure::Enclosure device = CabinetEnclosure::Enclosure::fromString(enclosure);
+			if (device.hasModel()) {
+				device.label = CabinetPlates::nextLabel(d->project());
+				enclosure = device.toString();
+			}
+		}
 		properties.enclosure = enclosure;
 	} else {
 		return;
@@ -4061,10 +4080,10 @@ void QETDiagramEditor::addCabinetItemTriggered(QAction *action)
 
 	setLastCommand(action);
 	auto *tool = new DiagramEventAddCabinetItem(d, properties);
-	d->setEventInterface(tool);
 		//A plate of an enclosure of the parts database: once on the
 		//sheet, its plate is clicked in 3D (Brandon, 2026-11-25)
-	if (properties.kind == CabinetItem::Kind::MountingPlate && !properties.enclosure.isEmpty()) {
+	if (properties.kind == CabinetItem::Kind::MountingPlate && !properties.enclosure.isEmpty()
+			&& CabinetEnclosure::Enclosure::fromString(properties.enclosure).plate.isEmpty()) {
 		QPointer<Diagram> folio(d);
 		connect(tool, &DiagramEventInterface::finish, this, [this, tool, folio]() {
 			if (!folio || tool->ending() != DiagramEventAddCabinetItem::Ending::Placed) return;
@@ -4077,6 +4096,8 @@ void QETDiagramEditor::addCabinetItemTriggered(QAction *action)
 			});
 		});
 	}
+		//After: the folio deletes the tool when it finishes
+	d->setEventInterface(tool);
 	connect(tool, &DiagramEventInterface::destroyed, action, [action]() {action->setChecked(false);});
 	dv->setFocus();
 }

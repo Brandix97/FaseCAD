@@ -169,14 +169,7 @@ DiagramView::DiagramView(Diagram *diagram, QWidget *parent) :
 
 		//Setup the action to generate cabinet placement thumbnails (discussion #602)
 	m_unlock_texts = new QAction(tr("Unlock the texts", "context menu action"), this);
-	connect(m_unlock_texts, &QAction::triggered, this, [this]() {
-		const QList<Element *> elements = elementsWithTexts();
-		if (std::any_of(elements.cbegin(), elements.cend(),
-				[](const Element *e) {return e->areTextsUnlocked();}))
-			m_diagram->lockTexts();
-		else
-			m_diagram->unlockTexts(elements);
-	});
+	connect(m_unlock_texts, &QAction::triggered, this, &DiagramView::toggleTextsLock);
 
 	m_generate_cabinet_thumbnail = new QAction(tr("Make a cabinet thumbnail", "context menu action"), this);
 	connect(m_generate_cabinet_thumbnail, &QAction::triggered, this, &DiagramView::generateCabinetThumbnails);
@@ -3122,6 +3115,22 @@ QList<QAction *> DiagramView::contextMenuActions() const
 	}
 
 	return list;
+}
+
+/**
+	@brief DiagramView::toggleTextsLock
+	Unlock the texts of the selected elements, or lock them again
+*/
+void DiagramView::toggleTextsLock()
+{
+	if (m_diagram->isReadOnly()) return;
+	const QList<Element *> elements = elementsWithTexts();
+	if (elements.isEmpty()) return;
+	if (std::any_of(elements.cbegin(), elements.cend(),
+			[](const Element *e) {return e->areTextsUnlocked();}))
+		m_diagram->lockTexts();
+	else
+		m_diagram->unlockTexts(elements);
 }
 
 /**

@@ -874,7 +874,17 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/partsdb/partsdbsymbols.h
   ${QET_DIR}/sources/cabinet/cabinetstep.cpp
   ${QET_DIR}/sources/cabinet/cabinetstep.h
+  ${QET_DIR}/sources/cabinet/cabinetplates.cpp
+  ${QET_DIR}/sources/cabinet/cabinetplates.h
+  ${QET_DIR}/sources/ElementsCollection/elementscatalog.cpp
+  ${QET_DIR}/sources/ElementsCollection/elementscatalog.h
   ${QET_DIR}/sources/cabinet/steppose.h
+  ${QET_DIR}/sources/partsdb/partpreview.cpp
+  ${QET_DIR}/sources/partsdb/partpreview.h
+  ${QET_DIR}/sources/partsdb/stepplatedialog.cpp
+  ${QET_DIR}/sources/partsdb/stepplatedialog.h
+  ${QET_DIR}/sources/partsdb/partsdefaults.cpp
+  ${QET_DIR}/sources/partsdb/partsdefaults.h
   ${QET_DIR}/sources/partsdb/stepaxesdialog.cpp
   ${QET_DIR}/sources/partsdb/stepaxesdialog.h
   ${QET_DIR}/sources/cabinet/cabinetrouting.h

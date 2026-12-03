@@ -4,6 +4,7 @@
 #include "projectview.h"
 #include "qetgraphicsitem/element.h"
 
+#include <QTextEdit>
 #include <QDockWidget>
 #include <QSpinBox>
 
@@ -97,6 +98,13 @@ class tst_selectionpanelheight : public QObject
 			auto collections = editor->findChild<QDockWidget *>("elements_collection_widget");
 			QVERIFY(panel);
 			QVERIFY(collections);
+
+				// Another panel in the column: the stack would fill it alone
+			auto *other = new QDockWidget(QStringLiteral("other"), editor);
+			other->setObjectName(QStringLiteral("other"));
+			other->setWidget(new QTextEdit(other));
+			editor->addDockWidget(Qt::RightDockWidgetArea, other);
+			other->show();
 
 				// Collections dragged onto the empty panel, as a tab in front
 			element->setSelected(true);

@@ -85,7 +85,7 @@ QVector<FaseTerminal::ColorChoice> FaseTerminal::colorChoices()
 QString FaseTerminal::colorCode(const QString &spec)
 {
 	for (const ColorChoice &choice : colorChoices()) {
-		if (choice.spec.compare(spec, Qt::CaseInsensitive) == 0) {
+		if (choice.spec.compare(TerminalColor::current(spec), Qt::CaseInsensitive) == 0) {
 			return choice.code;
 		}
 	}
@@ -169,7 +169,7 @@ FaseTerminal::Settings FaseTerminal::settingsOf(const Element *element)
 			}
 		}
 	}
-	settings.color = info.value(RealTerminal::colorInfoKey()).toString();
+	settings.color = TerminalColor::current(info.value(RealTerminal::colorInfoKey()).toString());
 	settings.section = info.value(RealTerminal::sectionInfoKey()).toString();
 	settings.type = data.terminalType();
 	settings.led = data.terminalLed();

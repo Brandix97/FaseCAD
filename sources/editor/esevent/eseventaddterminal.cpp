@@ -31,6 +31,8 @@ ESEventAddTerminal::ESEventAddTerminal(ElementScene *scene) :
 	ESEventInterface(scene)
 {
 	m_terminal = new PartTerminal(m_editor);
+		//On the left of the symbol to start with (Brandon, 2026-12-03)
+	m_terminal -> setOrientation(Qet::West);
 	m_scene -> addItem(m_terminal);
 	m_running  = true;
 }

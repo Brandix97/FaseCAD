@@ -833,7 +833,10 @@ int PartsDatabase::copyFrom(const PartsDatabase &source, QString *error,
 					? linkFile(id, file.kind, file.linked_path, nullptr)
 					: addFile(id, file.kind, file.file_name, source.fileContent(file.id), error);
 			if (written <= 0 && !file.isLinked()) return -1;
-			if (written > 0) setStepPose(written, source.stepPose(file.id));
+			if (written > 0) {
+				setStepPose(written, source.stepPose(file.id));
+				setStepPlate(written, source.stepPlate(file.id));
+			}
 		}
 	}
 		//The accessories once every part has its id here
@@ -908,6 +911,8 @@ bool PartsDatabase::createSchema(QString *error)
 			//without it
 		QSqlQuery(m_db).exec(sql(categoryTable()));
 		QSqlQuery(m_db).exec(sql(poseTable()));
+		QSqlQuery(m_db).exec(sql(plateTable()));
+		QSqlQuery(m_db).exec(sql(categoryTextTable()));
 		return true;
 	}
 	if (version > 0) {
@@ -984,7 +989,7 @@ bool PartsDatabase::createSchema(QString *error)
 		QStringLiteral("CREATE INDEX part_file_part ON part_file(part_id)")
 	};
 	return runStatements(statements + functionTables() + symbolTables()
-						 + QStringList{categoryTable(), poseTable()}
+						 + QStringList{categoryTable(), poseTable(), plateTable(), categoryTextTable()}
 						 + QStringList{QStringLiteral(
 							"INSERT INTO meta (key, value) "
 							"VALUES ('schema_version', '%1')").arg(schemaVersion())},
@@ -1050,7 +1055,7 @@ bool PartsDatabase::upgradeSchema(int version, QString *error)
 				   << QStringLiteral("ALTER TABLE part ADD COLUMN "
 									 "translations TEXT NOT NULL DEFAULT ''");
 	}
-	statements << categoryTable() << poseTable()
+	statements << categoryTable() << poseTable() << plateTable() << categoryTextTable()
 			   << QStringLiteral("UPDATE meta SET value = '%1' "
 								 "WHERE key = 'schema_version'")
 				  .arg(schemaVersion());
@@ -1152,34 +1157,168 @@ QString PartsDatabase::poseTable()
 						  "pose TEXT NOT NULL)");
 }
 
-QString PartsDatabase::stepPose(qint64 file_id) const
+QString PartsDatabase::categoryTextTable()
+{
+	return QStringLiteral("CREATE TABLE IF NOT EXISTS part_category_text ("
+						  "name TEXT NOT NULL, "
+						  "language TEXT NOT NULL, "
+						  "text TEXT NOT NULL)");
+}
+
+namespace
+{
+	QString &displayLanguage()
+	{
+		static QString language;
+		return language;
+	}
+}
+
+void PartsDatabase::setDisplayLanguage(const QString &language)
+{
+	displayLanguage() = language.section(QLatin1Char('_'), 0, 0);
+}
+
+QMap<QString, QString> PartsDatabase::categoryTexts(const QString &path) const
+{
+	QMap<QString, QString> result;
+	QSqlQuery query(m_db);
+	query.prepare(sql(QStringLiteral("SELECT language, text FROM part_category_text WHERE name = ?")));
+	query.addBindValue(PartCategoryPath::normalized(path).toLower());
+	if (query.exec()) {
+		while (query.next())
+			result.insert(query.value(0).toString(), query.value(1).toString());
+	}
+	return result;
+}
+
+bool PartsDatabase::setCategoryTexts(const QString &path, const QMap<QString, QString> &texts, QString *error)
+{
+	const QString name = PartCategoryPath::normalized(path).toLower();
+	m_category_labels_read = false;
+	QSqlQuery query(m_db);
+	query.prepare(sql(QStringLiteral("DELETE FROM part_category_text WHERE name = ?")));
+	query.addBindValue(name);
+	bool ok = query.exec();
+	for (auto it = texts.constBegin() ; ok && it != texts.constEnd() ; ++it)
+	{
+		if (it.value().trimmed().isEmpty()) continue;
+		query.prepare(sql(QStringLiteral("INSERT INTO part_category_text (name, language, text) VALUES (?, ?, ?)")));
+		query.addBindValue(name);
+		query.addBindValue(it.key());
+		query.addBindValue(it.value().trimmed());
+		ok = query.exec();
+	}
+	if (!ok) report(error, errorText(query.lastError().text()));
+	return ok;
+}
+
+QString PartsDatabase::categoryLabel(const QString &path) const
+{
+	if (displayLanguage().isEmpty() || path.isEmpty()) return path;
+	if (!m_category_labels_read || m_category_labels_language != displayLanguage())
+	{
+		m_category_labels.clear();
+		m_category_labels_read = true;
+		m_category_labels_language = displayLanguage();
+		QSqlQuery query(m_db);
+		query.prepare(sql(QStringLiteral("SELECT name, text FROM part_category_text WHERE language = ?")));
+		query.addBindValue(displayLanguage());
+		if (query.exec()) {
+			while (query.next())
+				m_category_labels.insert(query.value(0).toString(), query.value(1).toString());
+		}
+	}
+	if (m_category_labels.isEmpty()) return path;
+	const QStringList names = PartCategoryPath::split(path);
+	QStringList shown;
+	for (int i = 0 ; i < names.size() ; ++i)
+		shown << m_category_labels.value(PartCategoryPath::join(names.mid(0, i + 1)).toLower(), names.at(i));
+	return PartCategoryPath::join(shown);
+}
+
+QString PartsDatabase::plateTable()
+{
+	return QStringLiteral("CREATE TABLE IF NOT EXISTS part_step_plate ("
+						  "file_id INTEGER NOT NULL "
+						  "REFERENCES part_file(id) ON DELETE CASCADE, "
+						  "node TEXT NOT NULL)");
+}
+
+QString PartsDatabase::fileValue(const QString &table, const QString &column, qint64 file_id) const
 {
 	QSqlQuery query(m_db);
-	query.prepare(sql(QStringLiteral("SELECT pose FROM part_step_pose WHERE file_id = ?")));
+	query.prepare(sql(QStringLiteral("SELECT %1 FROM %2 WHERE file_id = ?").arg(column, table)));
 	query.addBindValue(file_id);
 	return query.exec() && query.next() ? query.value(0).toString() : QString();
 }
 
 /**
-	@brief PartsDatabase::setStepPose
-	Keep @p pose for the 3D model @p file_id, none when empty
+	@brief PartsDatabase::setFileValue
+	Keep @p value for the file @p file_id, none when empty
 */
-bool PartsDatabase::setStepPose(qint64 file_id, const QString &pose, QString *error)
+bool PartsDatabase::setFileValue(const QString &table, const QString &column, qint64 file_id,
+								 const QString &value, QString *error)
 {
-	if (stepPose(file_id) == pose) return true;
+	if (fileValue(table, column, file_id) == value) return true;
 	QSqlQuery query(m_db);
-	query.prepare(sql(QStringLiteral("DELETE FROM part_step_pose WHERE file_id = ?")));
+	query.prepare(sql(QStringLiteral("DELETE FROM %1 WHERE file_id = ?").arg(table)));
 	query.addBindValue(file_id);
 	bool ok = query.exec();
-	if (ok && !pose.isEmpty())
+	if (ok && !value.isEmpty())
 	{
-		query.prepare(sql(QStringLiteral("INSERT INTO part_step_pose (file_id, pose) VALUES (?, ?)")));
+		query.prepare(sql(QStringLiteral("INSERT INTO %1 (file_id, %2) VALUES (?, ?)").arg(table, column)));
 		query.addBindValue(file_id);
-		query.addBindValue(pose);
+		query.addBindValue(value);
 		ok = query.exec();
 	}
 	if (!ok) report(error, query.lastError().text());
 	return ok;
+}
+
+QString PartsDatabase::stepPose(qint64 file_id) const
+{
+	return fileValue(QStringLiteral("part_step_pose"), QStringLiteral("pose"), file_id);
+}
+
+bool PartsDatabase::setStepPose(qint64 file_id, const QString &pose, QString *error)
+{
+	return setFileValue(QStringLiteral("part_step_pose"), QStringLiteral("pose"), file_id, pose, error);
+}
+
+QString PartsDatabase::stepPlate(qint64 file_id) const
+{
+	return fileValue(QStringLiteral("part_step_plate"), QStringLiteral("node"), file_id);
+}
+
+bool PartsDatabase::setStepPlate(qint64 file_id, const QString &node, QString *error)
+{
+	return setFileValue(QStringLiteral("part_step_plate"), QStringLiteral("node"), file_id, node, error);
+}
+
+/**
+	@brief PartsDatabase::metaValue
+	@return the value kept under @p key, for what is done once in a
+	database
+*/
+QString PartsDatabase::metaValue(const QString &key) const
+{
+	QSqlQuery query(m_db);
+	query.prepare(sql(QStringLiteral("SELECT value FROM meta WHERE key = ?")));
+	query.addBindValue(key);
+	return query.exec() && query.next() ? query.value(0).toString() : QString();
+}
+
+bool PartsDatabase::setMetaValue(const QString &key, const QString &value)
+{
+	QSqlQuery query(m_db);
+	query.prepare(sql(QStringLiteral("DELETE FROM meta WHERE key = ?")));
+	query.addBindValue(key);
+	if (!query.exec()) return false;
+	query.prepare(sql(QStringLiteral("INSERT INTO meta (key, value) VALUES (?, ?)")));
+	query.addBindValue(key);
+	query.addBindValue(value);
+	return query.exec();
 }
 
 /**

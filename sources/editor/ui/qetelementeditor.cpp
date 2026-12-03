@@ -97,6 +97,10 @@ QETElementEditor::QETElementEditor(QWidget *parent) :
 		// ("QElectroTech - Element Editor - <name>"); without it the window
 		// was titled " - <name>"
 	m_min_title = windowTitle();
+		//The logo of FaseCAD, not the one of the icon theme
+	setWindowIcon(QET::Icons::QETLogo);
+	for (QAction *action : findChildren<QAction *>())
+		if (action->icon().name() == QLatin1String("qet")) action->setIcon(QET::Icons::QETLogo);
 	initGui();
 	setupActions();
 	setupConnection();
@@ -1081,7 +1085,7 @@ void QETElementEditor::readSettings()
 	}
 
 	auto data = m_elmt_scene->elementData();
-	data.m_drawing_information = settings.value("elementeditor/default-informations", "").toString();
+	data.m_drawing_information = settings.value("elementeditor/default-informations", QStringLiteral("Made with FaseCAD")).toString();
 	m_elmt_scene->setElementData(data);
 }
 

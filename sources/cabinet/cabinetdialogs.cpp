@@ -15,11 +15,13 @@
 	You should have received a copy of the GNU General Public License
 	along with FaseCAD.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "cabinetstep.h"
 #include "cabinetdialogs.h"
 #include "cabinetenclosure.h"
 #include "../partsdb/partpickerdialog.h"
 #include "../partsdb/partsdatabase.h"
 
+#include <QApplication>
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDialog>
@@ -257,7 +259,7 @@ bool CabinetDialogs::askPlate(QSizeF &size, QWidget *parent, QString *enclosure)
 		choose->setEnabled(parts);
 		if (QPushButton *ok = buttons->button(QDialogButtonBox::Ok))
 			ok->setEnabled(!parts || picked.source == CabinetEnclosure::Enclosure::Source::Parts);
-		hint->setText(parts ? tr("Then click on the sheet where the plate goes: the enclosure opens in 3D, "
+		hint->setText(parts && picked.plate.isEmpty() ? tr("Then click on the sheet where the plate goes: the enclosure opens in 3D, "
 								 "click its mounting plate there and the plate takes its size.")
 							: tr("Then click on the sheet where the plate goes."));
 	};
@@ -288,6 +290,7 @@ bool CabinetDialogs::askPlate(QSizeF &size, QWidget *parent, QString *enclosure)
 		picked.source = CabinetEnclosure::Enclosure::Source::Parts;
 		picked.manufacturer = part->manufacturer;
 		picked.order_number = part->order_number;
+		picked.setPlateText(CabinetEnclosure::plateOfPart(picked));
 		const QString what = part->description.isEmpty() ? part->designation : part->description;
 		chosen->setText(QStringLiteral("<b>%1 %2</b> %3").arg(part->manufacturer.toHtmlEscaped(),
 															  part->order_number.toHtmlEscaped(),
@@ -297,6 +300,21 @@ bool CabinetDialogs::askPlate(QSizeF &size, QWidget *parent, QString *enclosure)
 		if (part->width && part->height) {
 			width_spin->setValue(qMax(50.0, *part->width - 100));
 			height_spin->setValue(qMax(50.0, *part->height - 100));
+		}
+			//Its plate said in the parts manager: its size at once
+		if (!picked.plate.isEmpty()) {
+			QApplication::setOverrideCursor(Qt::WaitCursor);
+			const CabinetStep::Model model = CabinetStep::read(CabinetEnclosure::stepOf(picked));
+			const QSizeF plate_size = model.ok && model.node(picked.plate) >= 0
+					? CabinetEnclosure::plateSize(model, picked, Cabinet3d::Solid()) : QSizeF();
+			QApplication::restoreOverrideCursor();
+			if (model.ok) CabinetEnclosure::describePlates(picked, model);
+			if (plate_size.width() > 0 && plate_size.height() > 0) {
+				width_spin->setValue(plate_size.width());
+				height_spin->setValue(plate_size.height());
+			} else {
+				picked.plate.clear();
+			}
 		}
 		update();
 	});

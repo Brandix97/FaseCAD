@@ -107,6 +107,8 @@ class ProjectView : public QWidget
 	public slots:
 		void removeDiagram(DiagramView *diagram_view, bool silent = false);
 		void removeDiagram(Diagram *diagram, bool silent = false);
+		void putAwayTab(int tab);
+		void takeOutTab(QWidget *view);
 		void showDiagram(DiagramView *);
 		void showDiagram(Diagram *);
 		void editProjectProperties();

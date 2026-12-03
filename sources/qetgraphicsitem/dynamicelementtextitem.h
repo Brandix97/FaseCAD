@@ -22,6 +22,7 @@
 #include "diagramtextitem.h"
 #include "element.h"
 
+#include <QPixmap>
 #include <QByteArray>
 #include <QImage>
 #include <QPointer>
@@ -244,6 +245,9 @@ class DynamicElementTextItem : public DiagramTextItem
 		QMetaObject::Connection m_main_part_connection;
 		QByteArray m_part_image;
 		QImage m_image;
+			/// m_image as it is painted
+		QPixmap m_image_pixmap;
+		qint64 m_image_pixmap_key = 0;
 		DynamicElementTextItem::TextFrom m_text_from = UserText;
 		QUuid m_uuid;
 		QMetaObject::Connection m_report_formula_con;

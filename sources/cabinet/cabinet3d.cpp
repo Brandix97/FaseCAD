@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with FaseCAD.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "cabinetplates.h"
 #include "cabinet3d.h"
 
 #include "../diagram.h"
@@ -150,10 +151,41 @@ QList<Solid> solidsOf(Diagram *cabinet, bool with_parts)
 		const QPointF pa = a->sceneRect().topLeft(), pb = b->sceneRect().topLeft();
 		return pa.y() != pb.y() ? pa.y() < pb.y() : pa.x() < pb.x();
 	});
-	auto mm = [pixels](const CabinetItem *item) {
+		//The plates of these cabinets drawn on other sheets, with what is
+		//on them, far aside: the 3D view takes them where they stand
+	QHash<const CabinetItem *, qreal> aside;
+	if (cabinet->project())
+	{
+		const QList<CabinetItem *> own = items;
+		for (CabinetItem *item : own)
+		{
+			if (item->kind() != CabinetItem::Kind::MountingPlate || item->properties().enclosure.isEmpty())
+				continue;
+			const QList<CabinetEnclosure::OtherPlate> others =
+					CabinetEnclosure::Enclosure::fromString(item->properties().enclosure).others;
+			for (const CabinetEnclosure::OtherPlate &other : others)
+			{
+				CabinetItem *plate = CabinetPlates::plateItem(cabinet->project(), other.item, true);
+				if (!plate || plate->scene() == cabinet || aside.contains(plate)) continue;
+				const qreal shift = 100000.0 * (aside.size() + 1);
+				const QRectF covered = plate->sceneRect();
+				for (QGraphicsItem *each : plate->scene()->items())
+				{
+					auto *part = qgraphicsitem_cast<CabinetItem *>(each);
+					if (!part || aside.contains(part)) continue;
+					if (part != plate && (part->kind() == CabinetItem::Kind::MountingPlate
+										  || !covered.contains(part->sceneRect().center()))) continue;
+					aside.insert(part, shift);
+					items << part;
+				}
+			}
+		}
+	}
+	auto mm = [pixels, &aside](const CabinetItem *item) {
 		const QRectF rect = item->sceneRect();
-		return QRectF(rect.x() / pixels, rect.y() / pixels,
-					  rect.width() / pixels, rect.height() / pixels);
+		const qreal scale = aside.contains(item) ? item->pixelsPerMm() : pixels;
+		return QRectF(rect.x() / scale + aside.value(item, 0), rect.y() / scale,
+					  rect.width() / scale, rect.height() / scale);
 	};
 
 	QList<CabinetItem *> drawings;
@@ -163,6 +195,7 @@ QList<Solid> solidsOf(Diagram *cabinet, bool with_parts)
 		const CabinetItem::Properties properties = item->properties();
 		Solid solid;
 		solid.item = item->uuid();
+		solid.elsewhere = aside.contains(item);
 			//"600 × 800 mm", "40×60 · 500 mm": the navigator says what it is
 		solid.name = item->description();
 		if (solid.name.isEmpty()) solid.name = item->name();
@@ -212,6 +245,7 @@ QList<Solid> solidsOf(Diagram *cabinet, bool with_parts)
 		Solid solid;
 		solid.kind = Solid::Kind::Device;
 		solid.item = item->uuid();
+		solid.elsewhere = aside.contains(item);
 		solid.color = QColor(226, 226, 220);
 		solid.name = properties.device_label.trimmed();
 		if (solid.name.isEmpty()) solid.name = QFileInfo(properties.source).completeBaseName();

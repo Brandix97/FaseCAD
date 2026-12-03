@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "devicenaming.h"
 #include "diagramcommands.h"
 #include "terminals/faseterminal.h"
 
@@ -154,6 +155,7 @@ void PasteDiagramCommand::redo()
 			part -> newUuid();
 		}
 
+		QList<Element *> renamed_devices;
 		//this is the first paste, we do some actions for the new element
 		for (Element *e : elmts_list)
 		{
@@ -225,14 +227,23 @@ void PasteDiagramCommand::redo()
 				if (!chained || !(e->linkType() & Element::AllReport)) {
 				//Reset the information about the label, the comment and location
 				DiagramContext dc = e->elementInformations();
-				dc.addValue("formula", "");
-				dc.addValue("label", "");
+					//A device gets the next label free, below; a numbering
+					//it follows gives it its own (Brandon, 2026-12-03)
+				const bool device = (e->linkType() & (Element::Simple | Element::Master))
+						&& project && !pasted_schemes_has(pasted_schemes, e);
+				if (device) {
+					renamed_devices << e;
+				} else {
+					dc.addValue("formula", "");
+					dc.addValue("label", "");
+				}
 				dc.addValue("comment", "");
 				dc.addValue("location", "");
 
 				// Block alignment during setElementInformations
 				// for non-slaves, same as Element::fromXml() (line 890-896).
-				if (!is_slave) {
+					//A device's texts stay on the point they are aligned on
+				if (!is_slave && !device) {
 					for (DynamicElementTextItem *deti : e->dynamicTextItems())
 						deti->m_block_alignment = true;
 					for (auto *group : e->textGroups())
@@ -263,6 +274,8 @@ void PasteDiagramCommand::redo()
 				}
 			}
 		}
+
+		DeviceNaming::renamePasted(renamed_devices);
 
 			//What the pasted elements keep of their numbering names a
 			//numbering of this project, or none (a paste from another

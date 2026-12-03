@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include <QMenu>
 #include "projectview.h"
 #include "branding/projectextensions.h"
 #include "utils/qetsettings.h"
@@ -144,6 +145,7 @@ void ProjectView::changeTabDown()
 	DiagramView *nextDiagramView = this->nextDiagram();
 	if (nextDiagramView!=nullptr){
 		rebuildDiagramsMap();
+		takeOutTab(nextDiagramView);
 		m_tab -> setCurrentWidget(nextDiagramView);
 	}
 }
@@ -169,6 +171,7 @@ void ProjectView::changeTabUp()
 	DiagramView *previousDiagramView = this->previousDiagram();
 	if (previousDiagramView!=nullptr){
 		rebuildDiagramsMap();
+		takeOutTab(previousDiagramView);
 		m_tab -> setCurrentWidget(previousDiagramView);
 	}
 }
@@ -192,6 +195,7 @@ DiagramView *ProjectView::previousDiagram()
 void ProjectView::changeLastTab()
 {
 	DiagramView *lastDiagramView = this->lastDiagram();
+	takeOutTab(lastDiagramView);
 	m_tab->setCurrentWidget(lastDiagramView);
 }
 
@@ -209,6 +213,7 @@ DiagramView *ProjectView::lastDiagram()
 void ProjectView::changeFirstTab()
 {
 	DiagramView *firstDiagramView = this->firstDiagram();
+	takeOutTab(firstDiagramView);
 	m_tab->setCurrentWidget(firstDiagramView);
 }
 
@@ -533,11 +538,36 @@ void ProjectView::removeDiagram(Diagram *diagram, bool silent) {
 }
 
 /**
+	@brief ProjectView::putAwayTab
+	Take the tab @p tab away; the sheet stays in the project. The last one
+	shown stays.
+*/
+void ProjectView::putAwayTab(int tab)
+{
+	int shown = 0;
+	for (int i = 0 ; i < m_tab->count() ; ++i)
+		shown += m_tab->isTabVisible(i) ? 1 : 0;
+	if (shown < 2 || tab < 0 || tab >= m_tab->count()) return;
+	m_tab->setTabVisible(tab, false);
+}
+
+/**
+	@brief ProjectView::takeOutTab
+	Show the tab of @p view again when it was put away
+*/
+void ProjectView::takeOutTab(QWidget *view)
+{
+	const int tab = m_tab->indexOf(view);
+	if (tab >= 0 && !m_tab->isTabVisible(tab)) m_tab->setTabVisible(tab, true);
+}
+
+/**
 	Active l'onglet adequat pour afficher le schema passe en parametre
 	@param diagram Schema a afficher
 */
 void ProjectView::showDiagram(DiagramView *diagram) {
 	if (!diagram) return;
+	takeOutTab(diagram);
 	m_tab -> setCurrentWidget(diagram);
 }
 
@@ -548,6 +578,7 @@ void ProjectView::showDiagram(DiagramView *diagram) {
 void ProjectView::showDiagram(Diagram *diagram) {
 	if (!diagram) return;
 	if (DiagramView *diagram_view = findDiagram(diagram)) {
+		takeOutTab(diagram_view);
 		m_tab -> setCurrentWidget(diagram_view);
 	}
 }
@@ -958,18 +989,18 @@ void ProjectView::initActions()
 	connect(m_add_new_diagram, &QAction::triggered, [this](){this->m_project->addNewDiagram();});
 	
 	m_first_view = new QAction(QET::Icons::ArrowLeftDouble, tr("Go back to the start of the project"),this);
-	connect(m_first_view, &QAction::triggered, [this](){this->m_tab->setCurrentWidget(firstDiagram());});
+	connect(m_first_view, &QAction::triggered, [this](){this->showDiagram(firstDiagram());});
 	
 	m_end_view = new QAction(QET::Icons::ArrowRightDouble, tr("Go to the end of the project"),this);
-	connect(m_end_view, &QAction::triggered, [this](){this->m_tab->setCurrentWidget(lastDiagram());});
+	connect(m_end_view, &QAction::triggered, [this](){this->showDiagram(lastDiagram());});
 
 		// button to scroll one page left
 	m_next_view_left = new QAction(QET::Icons::ArrowLeft, tr("go one page left"),this);
-	connect(m_next_view_left, &QAction::triggered, [this](){this->m_tab->setCurrentWidget(previousDiagram());});
+	connect(m_next_view_left, &QAction::triggered, [this](){this->showDiagram(previousDiagram());});
 
 		// button to scroll one page right
 	m_next_view_right = new QAction(QET::Icons::ArrowRight, tr("go one page right"),this);
-	connect(m_next_view_right, &QAction::triggered, [this](){this->m_tab->setCurrentWidget(nextDiagram());});
+	connect(m_next_view_right, &QAction::triggered, [this](){this->showDiagram(nextDiagram());});
 }
 
 /**
@@ -1051,6 +1082,32 @@ void ProjectView::initWidgets()
 	QWidget *tabwidgetLeft=new QWidget(this);
 	tabwidgetLeft->setLayout(TopLeftCorner_Layout);
 	m_tab -> setCornerWidget(tabwidgetLeft, Qt::TopLeftCorner);
+
+		//A sheet is put away with the cross of its tab, not deleted: shown
+		//again from the project tree (Brandon, 2026-12-03)
+	m_tab->setTabsClosable(true);
+	connect(m_tab, &QTabWidget::tabCloseRequested, this, &ProjectView::putAwayTab);
+	m_tab->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
+	connect(m_tab->tabBar(), &QWidget::customContextMenuRequested, this, [this](const QPoint &point) {
+		const int tab = m_tab->tabBar()->tabAt(point);
+		if (tab < 0) return;
+		QMenu menu(this);
+		QAction *close = menu.addAction(tr("Close this sheet"));
+		QAction *others = menu.addAction(tr("Close the other sheets"));
+		menu.addSeparator();
+		QAction *all = menu.addAction(tr("Open every sheet"));
+		QAction *chosen = menu.exec(m_tab->tabBar()->mapToGlobal(point));
+		if (chosen == close) {
+			putAwayTab(tab);
+		} else if (chosen == others) {
+			m_tab->setCurrentIndex(tab);
+			for (int i = 0 ; i < m_tab->count() ; ++i)
+				if (i != tab) m_tab->setTabVisible(i, false);
+		} else if (chosen == all) {
+			for (int i = 0 ; i < m_tab->count() ; ++i)
+				m_tab->setTabVisible(i, true);
+		}
+	});
 
 		// manage signals
 	connect(m_tab, &QTabWidget::currentChanged, this, &ProjectView::tabChanged);

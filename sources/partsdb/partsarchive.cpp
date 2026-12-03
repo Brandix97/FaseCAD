@@ -141,7 +141,8 @@ std::optional<PartsArchive::Content> PartsArchive::contentOf(
 		if (!file_error.isEmpty()) {
 			continue;
 		}
-		content.files.append({file.kind, file.file_name, data, database.stepPose(file.id)});
+		content.files.append({file.kind, file.file_name, data, database.stepPose(file.id),
+							  database.stepPlate(file.id)});
 	}
 
 	for (const QString &symbol : part->symbols) {
@@ -189,6 +190,8 @@ bool PartsArchive::write(const QString &path, const Content &content,
 			{QStringLiteral("entry"), entry}};
 		if (!file.pose.isEmpty())
 			object.insert(QStringLiteral("pose"), file.pose);
+		if (!file.plate.isEmpty())
+			object.insert(QStringLiteral("plate"), file.plate);
 		files.append(object);
 			//A picture is compressed already
 		entries.append({entry, file.content, file.kind != PartFileKind::Image});
@@ -260,7 +263,8 @@ std::optional<PartsArchive::Content> PartsArchive::read(const QString &path,
 		if (kind && data.contains(entry)) {
 			content.files.append({*kind, file.value(QStringLiteral("name")).toString(),
 								  data.value(entry),
-								  file.value(QStringLiteral("pose")).toString()});
+								  file.value(QStringLiteral("pose")).toString(),
+								  file.value(QStringLiteral("plate")).toString()});
 		}
 	}
 
@@ -330,6 +334,7 @@ qint64 PartsArchive::store(PartsDatabase &database, const Content &content,
 			return 0;
 		}
 		database.setStepPose(written, file.pose);
+		database.setStepPlate(written, file.plate);
 	}
 	return id;
 }

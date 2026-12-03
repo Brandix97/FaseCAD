@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+#include "autoNum/ui/autonumberingdockwidget.h"
 #include "qetapptest.h"
 
 #include <QDockWidget>
@@ -37,22 +38,19 @@ class tst_autonumincrementwidth : public QObject
 		{
 			QApplication::setStyle(new WideSpinBoxStyle);
 
+				//The editor of FaseCAD has no numbering panel: the panel itself
 			QETDiagramEditor *editor = QetAppTest::editor();
 			QVERIFY(editor);
-			editor->resize(1600, 1000);
-				//FaseCAD hides the autonumbering panel on the first start:
-				//shown here, where this check expects it
-			for (QDockWidget *dock : editor->findChildren<QDockWidget *>())
-				if (dock->findChild<QSpinBox *>(QStringLiteral("m_conductor_increase_sb")))
-					dock->show();
-			editor->show();
-			QVERIFY(QTest::qWaitForWindowExposed(editor));
+			AutoNumberingDockWidget panel;
+			panel.resize(400, 1000);
+			panel.show();
+			QVERIFY(QTest::qWaitForWindowExposed(&panel));
 
 			const QStringList names{"m_conductor_increase_sb",
 						"m_element_increase_sb",
 						"m_folio_increase_sb"};
 			for (const QString &name : names) {
-				auto spin_box = editor->findChild<QSpinBox *>(name);
+				auto spin_box = panel.findChild<QSpinBox *>(name);
 				QVERIFY2(spin_box, qPrintable(name));
 				QVERIFY2(spin_box->isVisible(), qPrintable(name));
 				QVERIFY2(spin_box->width() >= spin_box->minimumSizeHint().width(),

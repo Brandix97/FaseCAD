@@ -89,6 +89,8 @@ namespace Cabinet3d
 			/// A device placed in 3D only: its place in the list of its
 			/// plate's enclosure (CabinetEnclosure::Enclosure::mounted);
 			/// its box is where its model stands, worked out when drawn
+			/// Drawn on another sheet, on a plate of the same cabinet
+		bool elsewhere = false;
 		int mounted = -1;
 			/// A device on the plate: the free space its part asks
 		Clearance clearance;

@@ -22,6 +22,8 @@
 #include "qetgraphicsitem/element.h"
 #include "qetinformation.h"
 #include "qetproject.h"
+
+#include <QHash>
 #include "partsdb/partsdatabase.h"
 #include "partsdb/partslinks.h"
 
@@ -148,6 +150,54 @@ void DeviceNaming::nameNewElements(const QList<Element *> &elements, const QStri
 		held.insert(label);
 		DiagramContext information = element->elementInformations();
 		information.addValue(QETInformation::ELMT_LABEL, label);
+		information.remove(QETInformation::ELMT_FORMULA);
+		information.remove(QETInformation::ELMT_FORMULA_ID);
+		element->setElementInformations(information);
+	}
+}
+
+void DeviceNaming::renamePasted(const QList<Element *> &elements)
+{
+	QSet<QString> held;
+	QHash<QString, QString> renamed;
+	bool read = false;
+	for (Element *element : elements) {
+		if (!element || !element->diagram() || !element->diagram()->project()
+				|| !(element->linkType() & (Element::Simple | Element::Master))) {
+			continue;
+		}
+		DiagramContext information = element->elementInformations();
+		const QString label = information.value(QETInformation::ELMT_LABEL).toString().trimmed();
+		if (label.isEmpty() || label == QLatin1String("_")) {
+			continue;
+		}
+		if (!renamed.contains(label)) {
+			if (!read) {
+					//Those of the project, the pasted ones left out
+				for (Diagram *folio : element->diagram()->project()->builtFolios()) {
+					for (Element *other : folio->elements()) {
+						if (!elements.contains(other))
+							held.insert(other->elementInformations()
+										.value(QETInformation::ELMT_LABEL).toString().trimmed());
+					}
+				}
+				QSet<QString> named = ElementAutoNumSchemeCommand::labelsHeldBesides(
+							element->diagram()->project(), element);
+				QSet<QString> own;
+				for (Element *pasted : elements)
+					own.insert(pasted->elementInformations()
+							   .value(QETInformation::ELMT_LABEL).toString().trimmed());
+				named.subtract(own);
+				held.unite(named);
+				read = true;
+			}
+			QString base = label;
+			while (!base.isEmpty() && base.back().isDigit()) base.chop(1);
+			const QString next = nextLabel(base, held);
+			held.insert(next);
+			renamed.insert(label, next);
+		}
+		information.addValue(QETInformation::ELMT_LABEL, renamed.value(label));
 		information.remove(QETInformation::ELMT_FORMULA);
 		information.remove(QETInformation::ELMT_FORMULA_ID);
 		element->setElementInformations(information);

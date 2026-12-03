@@ -24,7 +24,9 @@
 #include <QGraphicsObject>
 #include <QList>
 #include <QPointer>
+#include <QRectF>
 #include <QUndoCommand>
+#include <QUuid>
 #include <QVector>
 
 class CabinetItem;
@@ -49,9 +51,15 @@ class QWidget;
 	calculated again, unless the user says otherwise. Clicking a way shows
 	its wire and its length. The ways are exported to CSV.
 
-	The ways are kept in millimetres from the top left corner of the plate:
-	moving the plate on its cabinet sheet, or drawing the routing sheet at
-	another scale, does not break them.
+	Since 2026-12-03 a routing sheet stands for a whole cabinet sheet: each
+	plate where it is there. A wire going to another plate takes the
+	shortest way to the side of its plate, where an arrow says the plate it
+	goes to; the same on the other plate, from its side to the device. The
+	sheets made before, of one plate (Diagram::routingPlate()), still work.
+
+	The ways are kept in millimetres of the cabinet sheet with the corner
+	of their plate, which they follow when it moves (of a sheet of one
+	plate, from its top left corner).
 */
 namespace CabinetRouting
 {
@@ -69,11 +77,23 @@ namespace CabinetRouting
 		QString section;
 		QString color;
 		QString cable;
-			/// In millimetres from the top left corner of the plate
+			/// In millimetres of the sheet (toMm())
 		QVector<QPointF> points;
 		bool manual = false;
 		bool through_ducts = true;
+			/// A wire going to another plate, or to a device placed in 3D
+			/// (Brandon, 2026-12-03): what is beyond this plate, mm, and
+			/// where it goes ("-HMI1 · Door")
+		qreal beyond = 0;
+		QString beyond_text;
+			/// What its arrow says: the plate it goes to
+		QString arrow;
+			/// The plate it is on and where its corner was, mm
+		QUuid plate;
+		QPointF plate_at;
 
+			/// The wire, the same for its ways on two plates
+		QString wire() const {return key.section(QLatin1Char('|'), 0, 1);}
 		qreal length() const;
 		QString state() const;
 		bool operator==(const Route &other) const;
@@ -88,6 +108,10 @@ namespace CabinetRouting
 		int kept = 0;
 			/// Wires with an end with no drawing on the plate
 		int off_plate = 0;
+			/// Wires going to another plane of the cabinet
+		int crossing = 0;
+			/// ...with nothing saying how far apart they are
+		int unmeasured = 0;
 	};
 
 	Diagram *sourceOf(const Diagram *routing);
@@ -98,6 +122,12 @@ namespace CabinetRouting
 		/// The ducts on the plate of @p routing, in millimetres from its
 		/// top left corner
 	QList<CabinetRouter::Duct> ductsOf(const Diagram *routing);
+
+		/// Plate @p plate in millimetres of the sheet, null: gone
+	QRectF plateRect(const Diagram *routing, const QUuid &plate);
+		/// The ways follow their plates; the arrows ending at one point say
+		/// each its plate, one under the other
+	void arrange(Diagram *routing);
 
 	QList<Route> routesOf(const Diagram *routing);
 	void setRoutes(Diagram *routing, const QList<Route> &routes);
@@ -147,6 +177,8 @@ class CableRouteItem : public QGraphicsObject
 			/// The sheet moved or scaled: its points stand elsewhere
 		void geometryChanged();
 		QString infoText() const;
+			/// Which line its arrow's text is on
+		void setArrowLine(int line);
 			/// The scene points of the way
 		QVector<QPointF> scenePoints() const;
 
@@ -167,6 +199,8 @@ class CableRouteItem : public QGraphicsObject
 
 	private:
 		qreal tolerance(const QWidget *widget) const;
+		QRectF arrowRect(const QVector<QPointF> &points) const;
+		QVector<QPointF> arrowMoved(const QPointF &mm) const;
 		int cornerAt(const QPointF &scene_pos, qreal tolerance) const;
 		int segmentAt(const QPointF &scene_pos, qreal tolerance) const;
 		void change(const CabinetRouting::Route &after);
@@ -176,6 +210,7 @@ class CableRouteItem : public QGraphicsObject
 		QGraphicsItem *m_info = nullptr;
 		void dragStretch(const QPointF &scene_pos, qreal reach);
 
+		int m_arrow_line = 0;
 		int m_dragged = -1;
 			/// The stretch dragged across, from its point m_stretch
 		int m_stretch = -1;

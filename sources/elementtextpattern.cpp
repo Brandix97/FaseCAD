@@ -39,6 +39,9 @@
 #include <QObject>
 #include <QStringList>
 
+#include <QtMath>
+
+#include <cmath>
 #include <memory>
 
 /**
@@ -310,6 +313,8 @@ ElementTextFormatPattern ElementTextFormatPattern::fromElement(Element *element)
 	if (!element) return pattern;
 
 	pattern.m_source_element_name = element->name();
+	pattern.m_source_transform = QTransform(element->sceneTransform().m11(), element->sceneTransform().m12(),
+			element->sceneTransform().m21(), element->sceneTransform().m22(), 0, 0);
 
 	// 1. Capture groups
 	for (ElementTextItemGroup *group : element->textGroups()) {
@@ -332,6 +337,7 @@ ElementTextFormatPattern ElementTextFormatPattern::fromElement(Element *element)
 		tItem.textFrom = deti->textFrom();
 		tItem.infoName = deti->infoName();
 		tItem.compositeText = deti->toPlainText();
+		tItem.formula = deti->compositeText();
 		tItem.font = deti->font();
 		tItem.color = deti->color();
 		tItem.alignment = deti->alignment();
@@ -360,6 +366,7 @@ ElementTextFormatPattern ElementTextFormatPattern::fromElement(Element *element)
 			tItem.textFrom = deti->textFrom();
 			tItem.infoName = deti->infoName();
 			tItem.compositeText = deti->toPlainText();
+		tItem.formula = deti->compositeText();
 			tItem.font = deti->font();
 			tItem.color = deti->color();
 			tItem.alignment = deti->alignment();
@@ -414,18 +421,6 @@ bool ElementTextFormatPattern::isTerminalTextItem(const DynamicElementTextItem *
 		if (!t) continue;
 		if (t->name().trimmed() == text) {
 			return true;
-		}
-	}
-
-	// Secondary check: text is short (<= 6 chars, typical pin designation)
-	// and located close to a terminal (within 40 pixels)
-	if (text.length() <= 6) {
-		for (const Terminal *t : terms) {
-			if (!t) continue;
-			QPointF diff = deti->pos() - t->pos();
-			if ((diff.x() * diff.x() + diff.y() * diff.y()) <= (40.0 * 40.0)) {
-				return true;
-			}
 		}
 	}
 
@@ -894,6 +889,41 @@ ApplyElementTextFormatCommand::ApplyElementTextFormatCommand(
 			elChange.textChanges.append(tc);
 		}
 
+		// Pass 4c: the other texts the target does not have, as they are
+		// on the one copied (Brandon, 2026-12-03)
+		for (int i = 0; i < pattern.textItems().size(); ++i) {
+			if (matchedPatternIndices.contains(i)) continue;
+			const DynamicTextFormatItem &pItem = pattern.textItems().at(i);
+			if (pItem.isTerminalText
+				|| (pItem.textFrom != DynamicElementTextItem::UserText
+					&& pItem.textFrom != DynamicElementTextItem::CompositeText)) continue;
+			ElementFormatChange::TextChange tc = formatChange(nullptr, pItem);
+			tc.wasCreated = true;
+			tc.createdFrom = pItem.textFrom;
+			tc.createdText = pItem.textFrom == DynamicElementTextItem::UserText
+					? pItem.compositeText : pItem.formula;
+			elChange.textChanges.append(tc);
+		}
+
+		// A target turned or mirrored another way: its texts stand around
+		// it as they are seen around the one copied
+		const QTransform seen = element->sceneTransform();
+		const QTransform target_transform(seen.m11(), seen.m12(), seen.m21(), seen.m22(), 0, 0);
+		if (target_transform != pattern.sourceTransform()) {
+			const QTransform around = pattern.sourceTransform() * target_transform.inverted();
+			const qreal turn = qRadiansToDegrees(std::atan2(around.m12(), around.m11()));
+			for (ElementFormatChange::TextChange &tc : elChange.textChanges) {
+				if (targetTerminalTexts.contains(tc.deti.data()) || !tc.newGroupName.isEmpty()) continue;
+				tc.newPos = around.map(tc.newPos);
+				tc.newAnchorPos = around.map(tc.newAnchorPos);
+				if (!tc.newKeepVisualRotation) tc.newRotation += turn;
+			}
+			for (ElementFormatChange::GroupChange &gc : elChange.groupChanges) {
+				gc.newPos = around.map(gc.newPos);
+				gc.newRotation += turn;
+			}
+		}
+
 		// Pass 5 (Destructive hiding of unmatched texts) is completely removed:
 		// Non-matching target texts (such as additional poles on 3-pole/4-pole elements)
 		// are never hidden and retain their exact positions and visibilities!
@@ -969,6 +999,12 @@ void ApplyElementTextFormatCommand::redo()
 						deti->setPartValue(tc.partValue);
 						deti->setPartImage(tc.partImage);
 						deti->setTextFrom(DynamicElementTextItem::PartInfo);
+					} else if (tc.createdFrom == DynamicElementTextItem::UserText) {
+						deti->setTextFrom(DynamicElementTextItem::UserText);
+						deti->setText(tc.createdText);
+					} else if (tc.createdFrom == DynamicElementTextItem::CompositeText) {
+						deti->setTextFrom(DynamicElementTextItem::CompositeText);
+						deti->setCompositeText(tc.createdText);
 					} else {
 						deti->setTextFrom(DynamicElementTextItem::ElementInfo);
 						deti->setInfoName(tc.oldGroupName);

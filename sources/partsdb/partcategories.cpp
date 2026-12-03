@@ -19,6 +19,9 @@
 
 #include "partsdatabase.h"
 
+#include <QTableWidget>
+#include <QLocale>
+#include <QHeaderView>
 #include <QApplication>
 #include <QBuffer>
 #include <QDialogButtonBox>
@@ -160,7 +163,11 @@ PartCategoriesDialog::PartCategoriesDialog(PartsDatabase &database, QWidget *par
 	icon_pb->setMenu(icon_menu);
 	auto *remove_pb = new QPushButton(tr("Remove"), this);
 	remove_pb->setObjectName(QStringLiteral("remove_category_pb"));
-	m_on_selection = {sub_pb, rename_pb, icon_pb, remove_pb};
+	auto *translate_pb = new QPushButton(QIcon(QStringLiteral(":/ico/translate.svg")), tr("Translate..."), this);
+	translate_pb->setObjectName(QStringLiteral("translate_category_pb"));
+	translate_pb->setToolTip(tr("The name of the category in other languages"));
+	connect(translate_pb, &QPushButton::clicked, this, &PartCategoriesDialog::translate);
+	m_on_selection = {sub_pb, rename_pb, translate_pb, icon_pb, remove_pb};
 
 	connect(add_pb, &QPushButton::clicked, this, &PartCategoriesDialog::add);
 	connect(sub_pb, &QPushButton::clicked, this, &PartCategoriesDialog::addSubcategory);
@@ -173,6 +180,7 @@ PartCategoriesDialog::PartCategoriesDialog(PartsDatabase &database, QWidget *par
 	buttons_layout->addWidget(add_pb);
 	buttons_layout->addWidget(sub_pb);
 	buttons_layout->addWidget(rename_pb);
+	buttons_layout->addWidget(translate_pb);
 	buttons_layout->addWidget(icon_pb);
 	buttons_layout->addWidget(remove_pb);
 	buttons_layout->addStretch();
@@ -209,7 +217,7 @@ void PartCategoriesDialog::reload(const QString &select)
 	for (const PartCategory &category : m_db.categoryList()) {
 		QTreeWidgetItem *parent = items.value(PartCategoryPath::parent(category.name).toLower());
 		auto *item = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(m_tree);
-		item->setText(0, PartCategoryPath::leaf(category.name));
+		item->setText(0, PartCategoryPath::leaf(m_db.categoryLabel(category.name)));
 		item->setIcon(0, PartCategoryIcons::icon(category.icon));
 		item->setData(0, name_role, category.name);
 		const int own = m_db.partsInCategory(category.name);
@@ -258,6 +266,17 @@ bool PartCategoriesDialog::warn(bool ok, const QString &error)
 */
 void PartCategoriesDialog::follow(const QHash<QString, QString> &moved)
 {
+		//Its names in other languages go with it
+	for (auto change = moved.cbegin() ; change != moved.cend() ; ++change) {
+		const QMap<QString, QString> texts = m_db.categoryTexts(change.key());
+		if (texts.isEmpty()
+				|| change.key().compare(change.value(), Qt::CaseInsensitive) == 0) continue;
+		m_db.setCategoryTexts(change.key(), {});
+			//A category removed goes into the one it was in, which has its own
+		if (!change.value().isEmpty()
+				&& PartCategoryPath::split(change.key()).size() == PartCategoryPath::split(change.value()).size())
+			m_db.setCategoryTexts(change.value(), texts);
+	}
 	for (auto it = m_renamed.begin(); it != m_renamed.end(); ++it) {
 		for (auto change = moved.cbegin() ; change != moved.cend() ; ++change) {
 			if (it.value().compare(change.key(), Qt::CaseInsensitive) == 0) {
@@ -340,6 +359,62 @@ void PartCategoriesDialog::addSubcategory()
 	if (ok && !name.trimmed().isEmpty()) {
 		addCategory(parent + PartCategoryPath::separator() + name.trimmed());
 	}
+}
+
+void PartCategoriesDialog::setTexts(const QString &name, const QMap<QString, QString> &texts)
+{
+	QString error;
+	if (warn(m_db.setCategoryTexts(name, texts, &error), error)) {
+		m_changed = true;
+		reload(name);
+	}
+}
+
+/**
+	@brief PartCategoriesDialog::translate
+	The name of the selected category in each language
+*/
+void PartCategoriesDialog::translate()
+{
+	const QString name = current();
+	if (name.isEmpty()) {
+		return;
+	}
+	QDialog dialog(this);
+	dialog.setWindowTitle(tr("%1 in other languages").arg(PartCategoryPath::leaf(name)));
+	auto *layout = new QVBoxLayout(&dialog);
+	QMap<QString, QString> texts = m_db.categoryTexts(name);
+	QStringList languages = PartTranslations::languages();
+	for (const QString &more : {QStringLiteral("ru"), QStringLiteral("uk"), QStringLiteral("pl"), QStringLiteral("cs")})
+		if (!languages.contains(more)) languages << more;
+	auto *table = new QTableWidget(int(languages.size()), 2, &dialog);
+	table->setHorizontalHeaderLabels({tr("Language"), tr("Category")});
+	table->verticalHeader()->hide();
+	table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
+	for (int row = 0 ; row < languages.size() ; ++row) {
+		QString shown = PartTranslations::languageName(languages.at(row));
+		if (shown.isEmpty() || shown == languages.at(row)) {
+			shown = QLocale(languages.at(row)).nativeLanguageName();
+			if (!shown.isEmpty()) shown[0] = shown.at(0).toUpper();
+		}
+		auto *language = new QTableWidgetItem(shown);
+		language->setFlags(Qt::ItemIsEnabled);
+		table->setItem(row, 0, language);
+		table->setItem(row, 1, new QTableWidgetItem(texts.value(languages.at(row))));
+	}
+	table->resizeColumnToContents(0);
+	layout->addWidget(table, 1);
+	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+	connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+	connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+	layout->addWidget(buttons);
+	dialog.resize(480, 460);
+	if (dialog.exec() != QDialog::Accepted) {
+		return;
+	}
+	for (int row = 0 ; row < languages.size() ; ++row)
+		texts.insert(languages.at(row), table->item(row, 1)->text().trimmed());
+	setTexts(name, texts);
 }
 
 void PartCategoriesDialog::rename()

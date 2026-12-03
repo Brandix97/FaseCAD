@@ -15,6 +15,8 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "stepplatedialog.h"
+#include "partpreview.h"
 #include "partsmanagerdialog.h"
 #include "partcategories.h"
 #include "partsdbsymbols.h"
@@ -58,6 +60,7 @@
 #include <QSpinBox>
 #include <QSplitter>
 #include <QTabWidget>
+#include <QToolButton>
 #include <QTableWidget>
 #include <QTreeWidget>
 #include <QTreeWidgetItemIterator>
@@ -225,6 +228,8 @@ PartsManagerDialog::PartsManagerDialog(QWidget *parent) :
 			QStringLiteral("parts-database/manager-geometry")).toByteArray());
 	m_splitter->restoreState(settings.value(
 			QStringLiteral("parts-database/manager-splitter")).toByteArray());
+	m_form_splitter->restoreState(settings.value(
+			QStringLiteral("parts-database/manager-form-splitter")).toByteArray());
 	m_group_cb->setCurrentIndex(settings.value(
 			QStringLiteral("parts-database/manager-group"), 0).toInt());
 
@@ -239,6 +244,8 @@ PartsManagerDialog::~PartsManagerDialog()
 					  saveGeometry());
 	settings.setValue(QStringLiteral("parts-database/manager-splitter"),
 					  m_splitter->saveState());
+	settings.setValue(QStringLiteral("parts-database/manager-form-splitter"),
+					  m_form_splitter->saveState());
 	settings.setValue(QStringLiteral("parts-database/manager-group"),
 					  m_group_cb->currentIndex());
 }
@@ -408,9 +415,29 @@ void PartsManagerDialog::buildUi()
 	m_tabs->addTab(m_cable_tab, tr("Cable"));
 	m_tabs->addTab(buildSymbolsTab(), tr("Symbols"));
 	m_tabs->addTab(buildFilesTab(), tr("Files"));
-	form_layout->addWidget(m_tabs, 1);
+		//What the part looks like, whatever the tab (Brandon, 2026-12-02)
+	m_form_splitter = new QSplitter(Qt::Vertical, m_form);
+	m_form_splitter->addWidget(m_tabs);
+	m_preview = new PartPreview(m_form);
+	m_preview->setObjectName(QStringLiteral("part_preview"));
+	m_form_splitter->addWidget(m_preview);
+	m_form_splitter->setStretchFactor(0, 3);
+	m_form_splitter->setStretchFactor(1, 1);
+	m_form_splitter->setChildrenCollapsible(false);
+	form_layout->addWidget(m_form_splitter, 1);
 
 	auto *form_buttons = new QHBoxLayout();
+	m_preview_tb = new QToolButton(m_form);
+	m_preview_tb->setText(tr("Preview"));
+	m_preview_tb->setCheckable(true);
+	m_preview_tb->setChecked(QSettings().value(QStringLiteral("parts-database/manager-preview"), true).toBool());
+	m_preview->setVisible(m_preview_tb->isChecked());
+	connect(m_preview_tb, &QToolButton::toggled, this, [this](bool on) {
+		QSettings().setValue(QStringLiteral("parts-database/manager-preview"), on);
+		m_preview->setVisible(on);
+		refreshPreview();
+	});
+	form_buttons->addWidget(m_preview_tb);
 	form_buttons->addStretch();
 	m_revert_pb = new QPushButton(tr("Discard changes"), m_form);
 	m_revert_pb->setObjectName(QStringLiteral("revert_part_pb"));
@@ -1342,13 +1369,18 @@ QWidget *PartsManagerDialog::buildFilesTab()
 	m_axes_pb->setToolTip(tr("Turn the 3D model and set its axes, for it to"
 							 " stand right in the cabinet."));
 	connect(m_axes_pb, &QPushButton::clicked, this, &PartsManagerDialog::editStepAxes);
+	m_plate_pb = new QPushButton(tr("Mounting plate..."), widget);
+	m_plate_pb->setObjectName(QStringLiteral("step_plate"));
+	m_plate_pb->setToolTip(tr("Say which part of the 3D model of an enclosure is its mounting"
+							  " plate: it is not asked in the cabinet any more."));
+	connect(m_plate_pb, &QPushButton::clicked, this, &PartsManagerDialog::choosePlate);
 	m_save_file_pb = new QPushButton(tr("Save as..."), widget);
 	m_remove_file_pb = new QPushButton(tr("Remove"), widget);
 	for (QPushButton *button : {add_image_pb, add_dxf_pb, add_step_pb}) {
 		add_buttons->addWidget(button);
 	}
 	add_buttons->addStretch();
-	for (QPushButton *button : {link_pb, m_axes_pb, m_save_file_pb, m_remove_file_pb}) {
+	for (QPushButton *button : {link_pb, m_axes_pb, m_plate_pb, m_save_file_pb, m_remove_file_pb}) {
 		buttons->addWidget(button);
 	}
 	buttons->addStretch();
@@ -1436,7 +1468,7 @@ void PartsManagerDialog::reloadTree()
 		QString text = group;
 		if (by_category) {
 			parent = category_items.value(PartCategoryPath::parent(group).toLower(), all);
-			text = PartCategoryPath::leaf(group);
+			text = PartCategoryPath::leaf(m_db.categoryLabel(group));
 		}
 		auto *item = new QTreeWidgetItem(parent, {text});
 		item->setData(0, group_value_role, group);
@@ -1505,7 +1537,7 @@ void PartsManagerDialog::reloadParts(qint64 select_id)
 			m_parts_table->insertRow(row);
 			const QStringList cells = {
 				part.manufacturer, part.order_number, part.description,
-				part.category, part.internal_reference,
+				m_db.categoryLabel(part.category), part.internal_reference,
 				part.supplier_reference};
 			for (int column = 0; column < cells.size(); ++column) {
 				auto *item = new QTableWidgetItem(cells.at(column));
@@ -2024,7 +2056,7 @@ void PartsManagerDialog::fillCategories(const QString &select)
 	if (m_db_ok) {
 		for (const PartCategory &category : m_db.categoryList()) {
 			m_category_cb->addItem(PartCategoryIcons::icon(category.icon),
-								   category.name, category.name);
+								   m_db.categoryLabel(category.name), category.name);
 			if (category.name.compare(select, Qt::CaseInsensitive) == 0) {
 				index = m_category_cb->count() - 1;
 			}
@@ -2536,6 +2568,16 @@ void PartsManagerDialog::reloadFiles()
 		}
 	}
 	fileSelectionChanged();
+	refreshPreview();
+}
+
+void PartsManagerDialog::refreshPreview()
+{
+	if (!m_preview || !m_preview_tb->isChecked() || m_is_new || !m_current.id || !m_db_ok) {
+		if (m_preview) m_preview->clear();
+		return;
+	}
+	m_preview->setPart(&m_db, m_current, symbol_describer);
 }
 
 void PartsManagerDialog::fileSelectionChanged()
@@ -2543,6 +2585,7 @@ void PartsManagerDialog::fileSelectionChanged()
 	QListWidgetItem *item = m_files_list->currentItem();
 	m_axes_pb->setEnabled(item && item->data(id_role + 2).toBool()
 						  && CabinetStep::available());
+	m_plate_pb->setEnabled(m_axes_pb->isEnabled());
 	m_save_file_pb->setEnabled(item);
 	m_remove_file_pb->setEnabled(item);
 	m_preview_label->clear();
@@ -2550,9 +2593,9 @@ void PartsManagerDialog::fileSelectionChanged()
 		return;
 	}
 	QString error;
-	QPixmap pixmap;
-	if (pixmap.loadFromData(m_db.fileContent(
-								item->data(id_role).toLongLong(), &error))) {
+	const QPixmap pixmap = QPixmap::fromImage(PartThumbnails::scaled(
+			m_db.fileContent(item->data(id_role).toLongLong(), &error), 480));
+	if (!pixmap.isNull()) {
 		m_preview_label->setPixmap(
 					pixmap.scaled(QSize(240, 160), Qt::KeepAspectRatio,
 								  Qt::SmoothTransformation));
@@ -2591,6 +2634,32 @@ void PartsManagerDialog::editStepAxes()
 		return;
 	}
 	if (!m_db.setStepPose(file_id, dialog.pose().toString(), &error)) {
+		QMessageBox::warning(this, windowTitle(), error);
+	}
+	refreshPreview();
+}
+
+/**
+	@brief PartsManagerDialog::choosePlate
+	Say which part of the selected 3D model is the mounting plate
+*/
+void PartsManagerDialog::choosePlate()
+{
+	QListWidgetItem *item = m_files_list->currentItem();
+	if (!item || !item->data(id_role + 2).toBool()) {
+		return;
+	}
+	const qint64 file_id = item->data(id_role).toLongLong();
+	QString error;
+	const QByteArray step = m_db.fileContent(file_id, &error);
+	if (step.isEmpty()) {
+		QMessageBox::warning(this, windowTitle(), error);
+		return;
+	}
+	QApplication::setOverrideCursor(Qt::WaitCursor);
+	StepPlateDialog dialog(step, m_db.stepPlate(file_id), this);
+	QApplication::restoreOverrideCursor();
+	if (dialog.exec() == QDialog::Accepted && !m_db.setStepPlate(file_id, dialog.plate(), &error)) {
 		QMessageBox::warning(this, windowTitle(), error);
 	}
 }

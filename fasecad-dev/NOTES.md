@@ -2527,3 +2527,33 @@ offer to add one at the end; one commit with the 2026-11-17 change.
   StepAxesDialog, kept in the table part_step_pose of the parts database
   (made when missing, no new schema version), in a .faspart too.
 - 49 new strings in the 13 languages (unfinished).
+
+## 1.5 (2026-12-03)
+
+- ElementsCatalog (elements.catalog, `--build-elements-catalog`): the
+  collection opens no .elmt at startup. tst_elementscatalog.
+- Installer: build-aux/windows/fasecad.iss (Inno Setup); elements_manifest.py
+  lists the symbols, those the user changed are copied before updating.
+- Parts manager: preview strip (PartPreview), white background behind
+  transparent pictures, kept as they are in dark mode; categories translated
+  by the user; default categories and an example enclosure for every user
+  (PartsDefaults, tst_partsdefaults).
+- A STEP file is read in a child process (`--read-step`): a crash of the
+  geometry library no longer closes the program.
+- Enclosures: any number of mounting plates (StepPlateDialog), the face, the
+  parts hidden, the doors, a name for each plate.
+- Cabinets are devices (-U1): their plates in the devices panel
+  (CabinetPlates), placed from there, counted in the bill of materials.
+  `finish` of a diagram event is connected BEFORE setEventInterface(): the
+  folio deletes the tool on it. tst_cabinetplates.
+- Routing sheets are of a whole cabinet sheet (Diagram::routingPlate() null;
+  the older ones, of one plate, still work). A wire to another plate has a
+  way on each one, to its side, with an arrow that can be dragged and
+  renamed; length across planes and door margin (300 mm).
+- Schematic: text formats copied, a pasted device takes the next number,
+  Ctrl+B unlocks the texts, sheet tabs closed, beige #d4b690, Century Gothic
+  for new texts. Element editor: new terminals point left, FaseCAD logo.
+  tst_pasteddevices.
+- All the new strings in the 13 languages (unfinished).
+- Known: tst_lazyfolios fails (editing a folio builds them all: slower on
+  large projects, nothing lost; the cause is not known yet).

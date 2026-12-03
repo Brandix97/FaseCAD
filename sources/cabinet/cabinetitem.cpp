@@ -15,6 +15,8 @@
 	You should have received a copy of the GNU General Public License
 	along with FaseCAD.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../qetapp.h"
+#include "cabinetplates.h"
 #include "cabinetitem.h"
 
 #include "../dataBase/projectdatabase.h"
@@ -79,6 +81,8 @@ bool CabinetItem::Properties::operator==(const Properties &other) const
 			&& device == other.device
 			&& device_label == other.device_label
 			&& enclosure == other.enclosure
+			&& passages == other.passages
+			&& plate_label == other.plate_label
 			&& drawing == other.drawing;
 }
 
@@ -290,6 +294,14 @@ QDomElement CabinetItem::toXml(QDomDocument &document) const
 		xml.setAttribute(QStringLiteral("profile"), m_properties.profile);
 	if (m_properties.kind == Kind::MountingPlate && !m_properties.enclosure.isEmpty())
 		xml.setAttribute(QStringLiteral("enclosure"), m_properties.enclosure);
+	if (m_properties.kind == Kind::MountingPlate && !m_properties.plate_label.isEmpty())
+		xml.setAttribute(QStringLiteral("plate_label"), m_properties.plate_label);
+	if (m_properties.kind == Kind::MountingPlate && !m_properties.passages.isEmpty()) {
+		QStringList points;
+		for (const QPointF &point : m_properties.passages)
+			points << QStringLiteral("%1,%2").arg(point.x()).arg(point.y());
+		xml.setAttribute(QStringLiteral("cable_passages"), points.join(QLatin1Char(' ')));
+	}
 	if (m_properties.kind == Kind::Drawing) {
 			//The lines themselves: the project does not need the DXF file
 		if (!m_properties.source.isEmpty())
@@ -327,7 +339,16 @@ bool CabinetItem::fromXml(const QDomElement &element)
 			? Qt::Vertical : Qt::Horizontal;
 	properties.profile = element.attribute(QStringLiteral("profile"));
 	if (properties.kind == Kind::MountingPlate)
+	{
 		properties.enclosure = element.attribute(QStringLiteral("enclosure"));
+		properties.plate_label = element.attribute(QStringLiteral("plate_label"));
+		const QStringList points = element.attribute(QStringLiteral("cable_passages"))
+				.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+		for (const QString &point : points)
+			if (point.count(QLatin1Char(',')) == 1)
+				properties.passages << QPointF(point.section(QLatin1Char(','), 0, 0).toDouble(),
+											   point.section(QLatin1Char(','), 1, 1).toDouble());
+	}
 	if (properties.kind == Kind::Drawing) {
 		bool path_read = false;
 		properties.source = element.attribute(QStringLiteral("source"));
@@ -445,6 +466,31 @@ void CabinetItem::paintPlate(QPainter *painter, const QRectF &rect) const
 	painter->setPen(QPen(QColor(90, 98, 110), 1.0));
 	painter->setBrush(QColor(190, 196, 204, 70));
 	painter->drawRect(rect);
+		//What it is, in its bottom left corner: its size is in the top one
+	QString text = m_properties.plate_label;
+	if (!m_properties.enclosure.isEmpty()) {
+		const CabinetEnclosure::Enclosure enclosure =
+				CabinetEnclosure::Enclosure::fromString(m_properties.enclosure);
+		text = CabinetPlates::plateText(enclosure, enclosure.plate_name);
+	}
+	if (!text.isEmpty()) {
+		painter->setFont(QETApp::diagramTextsFont(9));
+		painter->setPen(QColor(30, 40, 60));
+		painter->drawText(rect.adjusted(5, 3, -5, -3), Qt::AlignLeft | Qt::AlignBottom | Qt::TextSingleLine, text);
+	}
+
+		//The cable passages
+	const qreal pixels = pixelsPerMm();
+	painter->setPen(QPen(QColor(30, 110, 200), 1.0));
+	painter->setBrush(QColor(255, 255, 255, 200));
+	for (const QPointF &passage : m_properties.passages)
+	{
+		const QPointF at = rect.topLeft() + passage * pixels;
+		const qreal r = 12 * pixels;
+		painter->drawEllipse(at, r, r);
+		painter->drawLine(at - QPointF(r, 0), at + QPointF(r, 0));
+		painter->drawLine(at - QPointF(0, r), at + QPointF(0, r));
+	}
 }
 
 /**

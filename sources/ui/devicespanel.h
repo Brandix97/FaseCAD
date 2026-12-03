@@ -139,6 +139,10 @@ class DevicesPanel : public QWidget
 		void refresh();
 		void showDevice(QTreeWidgetItem *item);
 		void placeUnplaced(QTreeWidgetItem *item);
+			/// The cabinets and their plates (CabinetPlates)
+		void addCabinets(const QString &search);
+		void showOrPlacePlate(QTreeWidgetItem *item);
+		void showCabinetMenu(QTreeWidgetItem *item, const QPoint &global);
 		QList<Unplaced> unplacedOf(const Line &line,
 								   const QHash<QString, QStringList> &placed) const;
 		void deleteSelected();

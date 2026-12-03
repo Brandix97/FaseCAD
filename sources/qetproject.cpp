@@ -4145,7 +4145,8 @@ Diagram *QETProject::addNewSummaryDiagram(Diagram::FolioKind kind, int pos)
 
 /**
 	@brief QETProject::addNewRoutingDiagram
-	Add at @p pos a routing sheet for the mounting plate @p plate of the
+	Add at @p pos a routing sheet for the mounting plate @p plate (null:
+	every plate, each where it stands) of the
 	cabinet sheet @p cabinet: the plate is shown on it as it is on the
 	cabinet sheet, at the same scale, and the ways of the wires are drawn
 	on it (CabinetRouting). Undoable, as addNewDiagram() is.
@@ -4159,7 +4160,8 @@ Diagram *QETProject::addNewRoutingDiagram(int pos, Diagram *cabinet, const QUuid
 
 	Diagram *diagram = new Diagram(this);
 
-	diagram->border_and_titleblock.importBorder(defaultBorderProperties());
+	diagram->border_and_titleblock.importBorder(
+				plate.isNull() ? cabinet->border_and_titleblock.exportBorder() : defaultBorderProperties());
 	TitleBlockProperties titleblock = defaultTitleBlockProperties();
 	if (titleblock.title.isEmpty())
 		titleblock.title = tr("Cabinet routing", "title of a new routing sheet");

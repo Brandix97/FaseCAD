@@ -63,6 +63,8 @@ namespace PartsArchive
 		QByteArray content;
 			/// A 3D model: how it stands in the cabinet (StepPose)
 		QString pose = QString();
+			/// An enclosure: which part of it is the mounting plate
+		QString plate = QString();
 	};
 		/// Everything a .faspart holds
 	struct Content {

@@ -19,6 +19,7 @@
 
 #include "../partsdb/partsdatabase.h"
 
+#include <QUrl>
 #include <QCoreApplication>
 #include <QFile>
 #include <QFileInfo>
@@ -62,7 +63,8 @@ namespace
 		@p front. The front looks into the enclosure: towards the middle
 		of the model. The top is y, or z for a plate facing along y.
 	*/
-	QMatrix4x4 baseTurn(const CabinetStep::Model &model, int plate, QVector3D &front)
+	QMatrix4x4 baseTurn(const CabinetStep::Model &model, int plate, const QString &face,
+						QVector3D &front)
 	{
 		const CabinetStep::Node &node = model.nodes.at(plate);
 		const QVector3D size = node.max - node.min;
@@ -73,7 +75,15 @@ namespace
 		}
 		const QVector3D middle = (model.min + model.max) / 2;
 		const QVector3D plate_middle = (node.min + node.max) / 2;
-		const float sign = middle[thin] >= plate_middle[thin] ? 1.0f : -1.0f;
+		float sign = middle[thin] >= plate_middle[thin] ? 1.0f : -1.0f;
+			//The face the user chose
+		if (face.size() == 2) {
+			const int axis = QStringLiteral("xyz").indexOf(face.at(1));
+			if (axis >= 0) {
+				thin = axis;
+				sign = face.at(0) == QLatin1Char('-') ? -1.0f : 1.0f;
+			}
+		}
 		front = plate_middle;
 		front[thin] = sign > 0 ? node.max[thin] : node.min[thin];
 		QVector3D front_axis;
@@ -95,7 +105,7 @@ namespace
 	{
 		QMatrix4x4 quarter;
 		quarter.rotate(90.0f * float(((enclosure.quarter_turns % 4) + 4) % 4), 0, 0, 1);
-		return quarter * baseTurn(model, plate, front);
+		return quarter * baseTurn(model, plate, enclosure.plate_face, front);
 	}
 }
 
@@ -120,6 +130,91 @@ int Enclosure::mountedIndex(const QUuid &symbol) const
 bool Enclosure::placed() const
 {
 	return source == Source::Manual || (hasModel() && !plate.isEmpty());
+}
+
+QString Enclosure::plateText() const
+{
+		//A name the user gave: nothing in it stands for a separator
+	auto text = [](const QString &node, const QString &face, const QString &name) {
+		QString result = node;
+		if (!face.isEmpty() || !name.isEmpty()) result += QLatin1Char('|') + face;
+		if (!name.isEmpty())
+			result += QLatin1Char('|') + QString::fromLatin1(QUrl::toPercentEncoding(name));
+		return result;
+	};
+	QStringList plates;
+	if (!plate.isEmpty()) plates << text(plate, plate_face, plate_name);
+	for (const OtherPlate &other : others)
+		plates << text(other.node, other.face, other.name);
+	for (const QString &door : doors)
+		plates << QStringLiteral("door:") + door;
+	return plates.join(QLatin1Char(';'));
+}
+
+void Enclosure::setPlateText(const QString &text)
+{
+	plate.clear();
+	plate_face.clear();
+	plate_name.clear();
+	others.clear();
+	doors.clear();
+	QStringList plates = text.split(QLatin1Char(';'), Qt::SkipEmptyParts);
+	for (int i = int(plates.size()) - 1 ; i >= 0 ; --i)
+		if (plates.at(i).startsWith(QLatin1String("door:")))
+			doors.prepend(plates.takeAt(i).mid(5));
+	for (int i = 0 ; i < plates.size() ; ++i)
+	{
+		const QString node = plates.at(i).section(QLatin1Char('|'), 0, 0);
+		const QString face = plates.at(i).section(QLatin1Char('|'), 1, 1);
+		const QString name = QUrl::fromPercentEncoding(
+					plates.at(i).section(QLatin1Char('|'), 2, 2).toLatin1());
+		if (i == 0) {
+			plate = node;
+			plate_face = face;
+			plate_name = name;
+			continue;
+		}
+		OtherPlate other;
+		other.node = node;
+		other.face = face;
+		other.name = name;
+		others << other;
+	}
+}
+
+QString Enclosure::doorOf(const CabinetStep::Model &model, const QString &node) const
+{
+	for (int index = model.node(node) ; index >= 0 && index < model.nodes.size() ;
+		 index = model.nodes.at(index).parent)
+	{
+		if (doors.contains(model.nodes.at(index).id)) return model.nodes.at(index).id;
+	}
+	return QString();
+}
+
+void describePlates(Enclosure &enclosure, const CabinetStep::Model &model)
+{
+	const int main = model.node(enclosure.plate);
+		//The name the user gave it stays
+	if (main >= 0 && enclosure.plate_name.isEmpty()) enclosure.plate_name = model.nodes.at(main).name;
+	for (OtherPlate &other : enclosure.others)
+	{
+		const int node = model.node(other.node);
+		if (node < 0) continue;
+		if (other.name.isEmpty()) other.name = model.nodes.at(node).name;
+		const QSizeF size = plateSize(model, asPlate(enclosure, other), Cabinet3d::Solid());
+		other.width = size.width();
+		other.height = size.height();
+	}
+}
+
+Enclosure asPlate(const Enclosure &enclosure, const OtherPlate &other)
+{
+	Enclosure result = enclosure;
+	result.plate = other.node;
+	result.plate_face = other.face;
+	result.quarter_turns = other.quarter_turns;
+	return result;
 }
 
 QString Enclosure::title() const
@@ -166,6 +261,29 @@ QString Enclosure::toString() const
 			break;
 	}
 	if (source != Source::Manual && !plate.isEmpty()) object.insert(QStringLiteral("plate"), plate);
+	if (source != Source::Manual && !plate_face.isEmpty())
+		object.insert(QStringLiteral("plate_face"), plate_face);
+	if (!label.isEmpty()) object.insert(QStringLiteral("label"), label);
+	if (!plate_name.isEmpty()) object.insert(QStringLiteral("plate_name"), plate_name);
+	if (!doors.isEmpty()) object.insert(QStringLiteral("doors"), QJsonArray::fromStringList(doors));
+	if (qAbs(door_margin - 300) > 0.01) object.insert(QStringLiteral("door_margin"), door_margin);
+	if (!others.isEmpty() && source != Source::Manual) {
+		QJsonArray plates;
+		for (const OtherPlate &other : others)
+		{
+			QJsonObject each;
+			each.insert(QStringLiteral("node"), other.node);
+			if (!other.name.isEmpty()) each.insert(QStringLiteral("name"), other.name);
+			if (other.width > 0) each.insert(QStringLiteral("width"), other.width);
+			if (other.height > 0) each.insert(QStringLiteral("height"), other.height);
+			if (!other.item.isNull())
+				each.insert(QStringLiteral("item"), other.item.toString(QUuid::WithoutBraces));
+			if (!other.face.isEmpty()) each.insert(QStringLiteral("face"), other.face);
+			if (other.quarter_turns % 4) each.insert(QStringLiteral("quarter_turns"), other.quarter_turns % 4);
+			plates.append(each);
+		}
+		object.insert(QStringLiteral("plates"), plates);
+	}
 	if (quarter_turns % 4) object.insert(QStringLiteral("quarter_turns"), quarter_turns % 4);
 	if (!hidden.isEmpty()) object.insert(QStringLiteral("hidden"), QJsonArray::fromStringList(hidden));
 	if (!mounted.isEmpty()) {
@@ -214,6 +332,26 @@ Enclosure Enclosure::fromString(const QString &text)
 	enclosure.plate_height = measure("plate_height", enclosure.plate_height);
 	enclosure.plate = enclosure.source == Source::Manual
 			? QStringLiteral("plate") : object.value(QStringLiteral("plate")).toString();
+	enclosure.plate_face = object.value(QStringLiteral("plate_face")).toString();
+	enclosure.label = object.value(QStringLiteral("label")).toString();
+	enclosure.plate_name = object.value(QStringLiteral("plate_name")).toString();
+	for (const QJsonValue &value : object.value(QStringLiteral("doors")).toArray())
+		enclosure.doors << value.toString();
+	enclosure.door_margin = object.value(QStringLiteral("door_margin")).toDouble(300);
+	for (const QJsonValue &value : object.value(QStringLiteral("plates")).toArray())
+	{
+		const QJsonObject each = value.toObject();
+		OtherPlate other;
+		other.node = each.value(QStringLiteral("node")).toString();
+		if (other.node.isEmpty()) continue;
+		other.item = QUuid(each.value(QStringLiteral("item")).toString());
+		other.name = each.value(QStringLiteral("name")).toString();
+		other.width = each.value(QStringLiteral("width")).toDouble();
+		other.height = each.value(QStringLiteral("height")).toDouble();
+		other.face = each.value(QStringLiteral("face")).toString();
+		other.quarter_turns = each.value(QStringLiteral("quarter_turns")).toInt();
+		enclosure.others << other;
+	}
 	enclosure.quarter_turns = object.value(QStringLiteral("quarter_turns")).toInt();
 	for (const QJsonValue &value : object.value(QStringLiteral("hidden")).toArray())
 		enclosure.hidden << value.toString();
@@ -332,6 +470,26 @@ QByteArray stepOf(const Enclosure &enclosure, QString *error)
 	}
 	if (error && error->isEmpty()) *error = tr("The part %1 has no STEP model.").arg(enclosure.title());
 	return QByteArray();
+}
+
+QString faceName(const QVector3D &normal)
+{
+	int axis = 0;
+	for (int i = 1 ; i < 3 ; ++i)
+		if (qAbs(normal[i]) > qAbs(normal[axis])) axis = i;
+	return QString(normal[axis] < 0 ? QLatin1Char('-') : QLatin1Char('+')) + QStringLiteral("xyz").at(axis);
+}
+
+QString plateOfPart(const Enclosure &enclosure)
+{
+	if (enclosure.source != Enclosure::Source::Parts || !PartsDatabase::isEnabled()) return QString();
+	PartsDatabase database;
+	if (!database.open(PartsDatabase::path())) return QString();
+	const qint64 id = database.findPart(enclosure.manufacturer, enclosure.order_number);
+	if (id <= 0) return QString();
+	for (const PartFile &file : database.files(id))
+		if (file.kind == PartFileKind::Step) return database.stepPlate(file.id);
+	return QString();
 }
 
 QMatrix4x4 placement(const CabinetStep::Model &model, const Enclosure &enclosure,

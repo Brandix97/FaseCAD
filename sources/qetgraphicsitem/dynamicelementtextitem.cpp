@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../darkimagerendering.h"
 #include "dynamicelementtextitem.h"
 
 #include "../bridge/bridgemanager.h"
@@ -1132,7 +1133,21 @@ void DynamicElementTextItem::paint(QPainter *painter, const QStyleOptionGraphics
 	if (showsImage()) {
 		painter->save();
 		painter->setRenderHint(QPainter::SmoothPixmapTransform);
-		painter->drawImage(boundingRect(), m_image);
+			//In its own colours on a dark sheet too (2026-12-03)
+		if (m_image_pixmap_key != m_image.cacheKey()) {
+			m_image_pixmap = QPixmap::fromImage(m_image);
+			m_image_pixmap.setDevicePixelRatio(1);
+			m_image_pixmap_key = m_image.cacheKey();
+		}
+		if (!m_image_pixmap.isNull()) {
+			const QRectF place = boundingRect();
+			painter->save();
+			painter->translate(place.topLeft());
+			painter->scale(place.width() / m_image_pixmap.width(),
+						   place.height() / m_image_pixmap.height());
+			DarkImageRendering::paintPixmap(painter, m_image_pixmap, false);
+			painter->restore();
+		}
 		if (isSelected()) {
 			QPen pen(Qt::DashLine);
 			pen.setCosmetic(true);

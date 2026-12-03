@@ -58,7 +58,7 @@ namespace TerminalColor
 			{"Green",        "vert",       "#2e9e2e", nullptr},
 			{"Violet",       "violet",     "#7b3fa0", nullptr},
 			{"White",        "blanc",      "#ffffff", nullptr},
-			{"Beige",        "beige",      "#e6d5ac", nullptr}
+			{"Beige",        "beige",      "#d4b690", nullptr}
 		};
 		return palette_;
 	}
@@ -82,6 +82,15 @@ namespace TerminalColor
 	}
 
 	/**
+	 * @return @p spec as the palette has it now: the beige kept by the
+	 * projects made before it was corrected (2026-12-03)
+	 */
+	inline QString current(const QString &spec) {
+		return spec.trimmed().compare(QLatin1String("#e6d5ac"), Qt::CaseInsensitive) == 0
+				? QStringLiteral("#d4b690") : spec;
+	}
+
+	/**
 	 * @brief parse
 	 * Read a color from a text : a name of the palette (in english, in french
 	 * or translated), a color "#rrggbb" or "#rrggbb/#rrggbb".
@@ -93,7 +102,7 @@ namespace TerminalColor
 		*main = QColor();
 		*stripe = QColor();
 
-		const auto text_ = text.trimmed();
+		const auto text_ = current(text.trimmed());
 		if (text_.isEmpty()) {
 			return true;
 		}

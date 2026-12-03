@@ -18,6 +18,7 @@
 #ifndef ELEMENTTEXTPATTERN_H
 #define ELEMENTTEXTPATTERN_H
 
+#include <QTransform>
 #include <QString>
 #include <QDomDocument>
 #include <QFont>
@@ -70,6 +71,8 @@ struct DynamicTextFormatItem {
 	DynamicElementTextItem::TextFrom textFrom = DynamicElementTextItem::UserText;
 	QString infoName;
 	QString compositeText;
+		// What a composite text is made of
+	QString formula;
 	QFont font;
 	QColor color = Qt::black;
 	Qt::Alignment alignment = (Qt::AlignLeft | Qt::AlignTop);
@@ -122,6 +125,7 @@ class ElementTextFormatPattern
 		static bool isTerminalTextItem(const DynamicElementTextItem *deti, const Element *element);
 
 		bool isValid() const { return !m_text_items.isEmpty(); }
+		QTransform sourceTransform() const { return m_source_transform; }
 		QString sourceElementName() const { return m_source_element_name; }
 
 		const QList<DynamicTextFormatItem> &textItems() const { return m_text_items; }
@@ -132,6 +136,8 @@ class ElementTextFormatPattern
 
 	private:
 		QString m_source_element_name;
+			// How the source stands: turned, mirrored
+		QTransform m_source_transform;
 		QList<DynamicTextFormatItem> m_text_items;
 		QList<TextGroupFormatItem> m_groups;
 
@@ -196,6 +202,7 @@ class ApplyElementTextFormatCommand : public QUndoCommand
 
 				// A text created: what it shows
 				DynamicElementTextItem::TextFrom createdFrom = DynamicElementTextItem::ElementInfo;
+				QString createdText;
 				QString partField;
 				QString partValue;
 				QByteArray partImage;

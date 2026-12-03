@@ -15,6 +15,10 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../autoNum/elementautonumschemecommand.h"
+#include "../cabinet/cabinetitem.h"
+#include "../cabinet/cabinet3dview.h"
+#include "../cabinet/cabinetplates.h"
 #include "devicespanel.h"
 
 #include "../cabinet/cabinetdevices.h"
@@ -39,6 +43,7 @@
 #include "../qetgraphicsitem/element.h"
 #include "../qetproject.h"
 
+#include <QInputDialog>
 #include <QCollator>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -81,6 +86,11 @@ const int cell_role = Qt::UserRole + 7;
 	/// A symbol of the article not placed yet: its location, the label
 	/// of its device in label_role, the article in article_role
 const int unplaced_role = Qt::UserRole + 8;
+	/// A cabinet or one of its plates: the plate the enclosure is kept
+	/// in, which plate it is (-1 the first one), where it is drawn
+const int cabinet_role = Qt::UserRole + 900;
+const int plate_index_role = Qt::UserRole + 901;
+const int plate_item_role = Qt::UserRole + 902;
 const int article_role = Qt::UserRole + 9;
 
 QString fileOf(const QString &location)
@@ -210,7 +220,9 @@ DevicesPanel::DevicesPanel(QWidget *parent) :
 			this, &DevicesPanel::scheduleRefresh);
 	connect(m_tree, &QTreeWidget::itemDoubleClicked,
 			this, [this](QTreeWidgetItem *item) {
-		if (item && !item->data(0, unplaced_role).toString().isEmpty()) {
+		if (item && !item->data(0, cabinet_role).toString().isEmpty()) {
+			showOrPlacePlate(item);
+		} else if (item && !item->data(0, unplaced_role).toString().isEmpty()) {
 			placeUnplaced(item);
 		} else {
 			showDevice(item);
@@ -471,7 +483,8 @@ void DevicesPanel::refresh()
 						 .arg(numbers.join(QStringLiteral(", "))));
 	};
 
-	bool unlabelled_line = false;
+	addCabinets(search);
+	bool unlabelled_line = m_tree->topLevelItemCount() > 0;
 	for (const Line &line : lines(devices(m_project))) {
 		if (line.label.isEmpty()) {
 				//No device: one line opening on each symbol, those the
@@ -610,6 +623,10 @@ void DevicesPanel::showContextMenu(const QPoint &pos)
 		m_tree->clearSelection();
 		item->setSelected(true);
 	}
+	if (!item->data(0, cabinet_role).toString().isEmpty()) {
+		showCabinetMenu(item, m_tree->viewport()->mapToGlobal(pos));
+		return;
+	}
 	QMenu menu(this);
 	if (!item->data(0, unplaced_role).toString().isEmpty()) {
 		QAction *place = menu.addAction(tr("Place on the sheet"));
@@ -643,6 +660,9 @@ QList<QTreeWidgetItem *> DevicesPanel::selectedLines() const
 	QList<QTreeWidgetItem *> result;
 	for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
 		QTreeWidgetItem *line = m_tree->topLevelItem(i);
+		if (!line->data(0, cabinet_role).toString().isEmpty()) {
+			continue;
+		}
 		const bool whole = line->isSelected();
 		int symbols = 0;
 		for (int j = 0; j < line->childCount(); ++j) {
@@ -1283,4 +1303,171 @@ void DevicesPanel::placeUnplaced(QTreeWidgetItem *item)
 		});
 	}
 	view->setFocus();
+}
+
+/**
+	@brief DevicesPanel::addCabinets
+	A line for each cabinet, its mounting plates under it: those drawn say
+	their sheet, the others wait to be placed (Brandon, 2026-12-03)
+*/
+void DevicesPanel::addCabinets(const QString &search)
+{
+	const QHash<QUuid, CabinetPlates::Place> places = CabinetPlates::places(m_project);
+	for (const CabinetPlates::Cabinet &cabinet : CabinetPlates::cabinets(m_project))
+	{
+		const CabinetEnclosure::Enclosure &enclosure = cabinet.enclosure;
+		const QString label = enclosure.label.isEmpty() ? tr("(No label)") : enclosure.label;
+		if (!search.isEmpty() && !label.contains(search, Qt::CaseInsensitive)
+				&& !enclosure.title().contains(search, Qt::CaseInsensitive)) {
+			continue;
+		}
+		QStringList sheets;
+		auto *line = new QTreeWidgetItem(m_tree, {label, tr("Cabinet"), enclosure.title(), QString()});
+		line->setData(0, cabinet_role, cabinet.plate.toString());
+		line->setData(0, plate_index_role, -2);
+		auto add = [&](const QString &name, const QUuid &item, int index) {
+			const bool drawn = places.contains(item);
+			const QString sheet = drawn ? QString::number(places.value(item).folio_number) : QString();
+			if (drawn && !sheets.contains(sheet)) sheets << sheet;
+			auto *child = new QTreeWidgetItem(line, {
+				name.isEmpty() ? tr("Mounting plate") : name,
+				drawn ? tr("Mounting plate") : tr("To place"), QString(), sheet});
+			child->setData(0, cabinet_role, cabinet.plate.toString());
+			child->setData(0, plate_index_role, index);
+			child->setData(0, plate_item_role, drawn ? item.toString() : QString());
+			child->setIcon(0, CabinetDialogs::placedIcon(!drawn));
+			if (!drawn) {
+				QFont font = child->font(0);
+				font.setItalic(true);
+				for (int column = 0 ; column < 3 ; ++column) child->setFont(column, font);
+				child->setToolTip(0, tr("Double-click to place this mounting plate on the sheet"));
+			}
+		};
+		add(enclosure.plate_name, cabinet.plate, -1);
+		for (int i = 0 ; i < enclosure.others.size() ; ++i)
+			add(enclosure.others.at(i).name, enclosure.others.at(i).item, i);
+		line->setText(3, sheets.join(QStringLiteral(", ")));
+		line->setExpanded(true);
+	}
+}
+
+/**
+	@brief DevicesPanel::showOrPlacePlate
+	Show the plate of @p item on its sheet, or place it on the cabinet
+	sheet shown
+*/
+void DevicesPanel::showOrPlacePlate(QTreeWidgetItem *item)
+{
+	if (!m_project) return;
+	const CabinetPlates::Cabinet cabinet =
+			CabinetPlates::cabinetOf(m_project, QUuid(item->data(0, cabinet_role).toString()));
+	if (cabinet.isNull()) return;
+	const int index = item->data(0, plate_index_role).toInt();
+	const QUuid drawn = index == -2 ? cabinet.plate : QUuid(item->data(0, plate_item_role).toString());
+	if (!drawn.isNull())
+	{
+		CabinetItem *plate = CabinetPlates::plateItem(m_project, drawn, true);
+		auto *folio = plate ? qobject_cast<Diagram *>(plate->scene()) : nullptr;
+		if (!folio) return;
+		folio->showMe();
+		folio->clearSelection();
+		plate->setSelected(true);
+		for (QGraphicsView *view : folio->views()) view->centerOn(plate);
+		return;
+	}
+	if (m_project->isReadOnly()) return;
+	QETDiagramEditor *editor = QETApp::diagramEditorAncestorOf(this);
+	ProjectView *project_view = editor ? editor->currentProjectView() : nullptr;
+	DiagramView *view = project_view ? project_view->currentDiagram() : nullptr;
+	Diagram *folio = view ? view->diagram() : nullptr;
+	if (!folio || folio->project() != m_project || !folio->isCabinetFolio()) {
+		QMessageBox::information(this, tr("Place a mounting plate"),
+								 tr("Open a cabinet sheet of this project to place the mounting plate on."));
+		return;
+	}
+	CabinetPlates::place(cabinet, index, folio);
+	view->setFocus();
+}
+
+void DevicesPanel::showCabinetMenu(QTreeWidgetItem *item, const QPoint &global)
+{
+	const CabinetPlates::Cabinet cabinet =
+			CabinetPlates::cabinetOf(m_project, QUuid(item->data(0, cabinet_role).toString()));
+	if (cabinet.isNull()) return;
+	const bool writable = !m_project->isReadOnly();
+	const int index = item->data(0, plate_index_role).toInt();
+	const bool drawn = index == -2 || !item->data(0, plate_item_role).toString().isEmpty();
+	QMenu menu(this);
+	QAction *show = menu.addAction(drawn ? tr("Show on the sheet") : tr("Place on the sheet"));
+	show->setEnabled(drawn || writable);
+	QAction *view3d = menu.addAction(tr("Show in 3D"));
+	menu.addSeparator();
+	QAction *rename = menu.addAction(tr("Rename..."));
+	QAction *margin = menu.addAction(tr("Wire left for the doors..."));
+	rename->setEnabled(writable);
+	margin->setEnabled(writable);
+		//A plate drawn already, of no cabinet, taken for this one
+	QAction *take = nullptr;
+	CabinetItem *selected_plate = nullptr;
+	if (!drawn) {
+		QETDiagramEditor *editor = QETApp::diagramEditorAncestorOf(this);
+		ProjectView *project_view = editor ? editor->currentProjectView() : nullptr;
+		DiagramView *view = project_view ? project_view->currentDiagram() : nullptr;
+		if (view && view->diagram() && view->diagram()->project() == m_project) {
+			const QList<QGraphicsItem *> selection = view->diagram()->selectedItems();
+			auto *plate = selection.size() == 1 ? qgraphicsitem_cast<CabinetItem *>(selection.first()) : nullptr;
+			if (plate && plate->kind() == CabinetItem::Kind::MountingPlate
+					&& CabinetPlates::cabinetOf(m_project, plate->uuid()).isNull())
+				selected_plate = plate;
+		}
+		take = menu.addAction(tr("It is the plate selected on the sheet"));
+		take->setEnabled(writable && selected_plate);
+		take->setToolTip(tr("Select the mounting plate on the sheet first"));
+		menu.setToolTipsVisible(true);
+	}
+	QAction *chosen = menu.exec(global);
+	if (!chosen) return;
+	if (take && chosen == take) {
+		CabinetPlates::take(m_project, cabinet, index, selected_plate->uuid());
+	} else if (chosen == show) {
+		showOrPlacePlate(item);
+	} else if (chosen == view3d) {
+		CabinetItem *plate = CabinetPlates::plateItem(m_project, cabinet.plate, true);
+		if (auto *folio = plate ? qobject_cast<Diagram *>(plate->scene()) : nullptr) {
+			auto *window = new Cabinet3dWindow(folio, this->window());
+			window->setAttribute(Qt::WA_DeleteOnClose);
+			window->show();
+		}
+	} else if (chosen == rename && index > -2) {
+		bool ok = false;
+		CabinetEnclosure::Enclosure enclosure = cabinet.enclosure;
+		QString &name = index < 0 ? enclosure.plate_name : enclosure.others[index].name;
+		const QString text = QInputDialog::getText(this, tr("Rename the mounting plate"), tr("Name:"),
+				QLineEdit::Normal, name, &ok).trimmed();
+		if (!ok || text.isEmpty()) return;
+		name = text;
+		CabinetPlates::change(m_project, cabinet, enclosure, tr("Rename the mounting plate"));
+	} else if (chosen == rename) {
+		bool ok = false;
+		const QString label = QInputDialog::getText(this, tr("Rename the cabinet"), tr("Label:"),
+				QLineEdit::Normal, cabinet.enclosure.label, &ok).trimmed();
+		if (!ok || label.isEmpty() || label == cabinet.enclosure.label) return;
+		if (ElementAutoNumSchemeCommand::labelsHeldBesides(m_project, nullptr).contains(label)) {
+			QMessageBox::information(this, tr("Rename the cabinet"),
+									 tr("%1 is already a device of this project.").arg(label));
+			return;
+		}
+		CabinetEnclosure::Enclosure enclosure = cabinet.enclosure;
+		enclosure.label = label;
+		CabinetPlates::change(m_project, cabinet, enclosure, tr("Rename the cabinet"));
+	} else if (chosen == margin) {
+		bool ok = false;
+		const double value = QInputDialog::getDouble(this, tr("Wire left for the doors"),
+				tr("Millimetres added to a wire which goes to a door:"),
+				cabinet.enclosure.door_margin, 0, 10000, 0, &ok);
+		if (!ok) return;
+		CabinetEnclosure::Enclosure enclosure = cabinet.enclosure;
+		enclosure.door_margin = value;
+		CabinetPlates::change(m_project, cabinet, enclosure, tr("Change the wire left for the doors"));
+	}
 }

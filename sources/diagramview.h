@@ -52,6 +52,9 @@ class DiagramView : public PaletteGraphicsView
 		DiagramView(Diagram *diagram, QWidget * = nullptr);
 		~DiagramView() override;
 
+	public slots:
+		void toggleTextsLock();
+
 	private:
 		QList<Element *> elementsWithTexts() const;
 		DiagramView(const DiagramView &);

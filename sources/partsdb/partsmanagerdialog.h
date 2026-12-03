@@ -69,6 +69,9 @@ class PartsDatabaseChanges : public QObject
 	The window is not modal, so the user can look up parts while drawing.
 	Only one is open at a time : use showManager().
 */
+class PartPreview;
+class QToolButton;
+
 class PartsManagerDialog : public QDialog
 {
 	Q_OBJECT
@@ -245,6 +248,13 @@ class PartsManagerDialog : public QDialog
 		QLabel *m_files_hint = nullptr;
 		QLabel *m_preview_label = nullptr;
 		QList<QPushButton *> m_file_buttons;
+		PartPreview *m_preview = nullptr;
+		QSplitter *m_form_splitter = nullptr;
+		QToolButton *m_preview_tb = nullptr;
+			/// Show the files of the part shown in the preview
+		void refreshPreview();
+		QPushButton *m_plate_pb = nullptr;
+		void choosePlate();
 		QPushButton *m_axes_pb = nullptr;
 		void editStepAxes();
 		QPushButton *m_save_file_pb = nullptr;

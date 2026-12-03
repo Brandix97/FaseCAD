@@ -17,6 +17,11 @@
 */
 #include "cabinetstep.h"
 
+#include <exception>
+#include <QProcess>
+#include <QTemporaryDir>
+#include <QTextStream>
+#include <QFileInfo>
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDataStream>
@@ -55,6 +60,7 @@
 #include <TopTools_ShapeMapHasher.hxx>
 #include <TopoDS.hxx>
 #include <TopoDS_Face.hxx>
+#include <Standard_Failure.hxx>
 #include <XCAFApp_Application.hxx>
 #include <XCAFDoc_ColorTool.hxx>
 #include <XCAFDoc_DocumentTool.hxx>
@@ -192,7 +198,7 @@ namespace
 	/// @p place, in the colours of @p face_colors or @p color
 	void mesh(const TopoDS_Shape &shape, const gp_Trsf &place, const Quantity_ColorRGBA &color,
 			  const NCollection_DataMap<TopoDS_Shape, Quantity_ColorRGBA, TopTools_ShapeMapHasher> &face_colors,
-			  Model &model)
+			  Model &model, bool careful)
 	{
 		Bnd_Box box;
 		BRepBndLib::Add(shape, box);
@@ -201,7 +207,7 @@ namespace
 		box.Get(x0, y0, z0, x1, y1, z1);
 		const double diagonal = std::sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)
 										  + (z1 - z0) * (z1 - z0));
-		BRepMesh_IncrementalMesh meshing(shape, qBound(0.05, diagonal / 300.0, 2.0), false, 0.5, true);
+		BRepMesh_IncrementalMesh meshing(shape, qBound(0.05, diagonal / 300.0, 2.0), false, 0.5, !careful);
 		for (TopExp_Explorer explore(shape, TopAbs_FACE) ; explore.More() ; explore.Next())
 		{
 			const TopoDS_Face face = TopoDS::Face(explore.Current());
@@ -255,7 +261,7 @@ namespace
 		}
 	}
 
-	Model readModel(const QByteArray &step)
+	Model readModelUnsafe(const QByteArray &step, bool careful)
 	{
 			//One file at a time: OpenCASCADE's application is shared
 		static QMutex reading;
@@ -320,7 +326,7 @@ namespace
 						face_colors.Bind(face.Current(), it.Value().GetColorSurfRGBA());
 				}
 			}
-			mesh(shape, current.Location.Transformation(), color, face_colors, model);
+			mesh(shape, current.Location.Transformation(), color, face_colors, model, careful);
 		}
 		application->Close(document);
 
@@ -348,7 +354,30 @@ namespace
 		model.ok = true;
 		return model;
 	}
+
+	Model readModel(const QByteArray &step, bool careful = false)
+	{
+		try {
+			return readModelUnsafe(step, careful);
+		} catch (const Standard_Failure &failure) {
+			Model model;
+			model.error = tr("The STEP file cannot be read: %1")
+					.arg(QString::fromLatin1(failure.GetMessageString()));
+			return model;
+		} catch (const std::exception &failure) {
+			Model model;
+			model.error = tr("The STEP file cannot be read: %1")
+					.arg(QString::fromLocal8Bit(failure.what()));
+			return model;
+		}
+	}
 #endif
+
+	QString &readerSetting()
+	{
+		static QString program;
+		return program;
+	}
 
 	QString &cacheFolderSetting()
 	{
@@ -515,15 +544,83 @@ Model read(const QByteArray &step)
 	Model model;
 	if (cached(step, &model)) return model;
 #ifdef QET_HAS_OPENCASCADE
-	model = readModel(step);
 	const QByteArray key = keyOf(step);
-	saveToDisk(key, model);
+	if (readerSetting().isEmpty()) {
+		model = readModel(step);
+		saveToDisk(key, model);
+	} else {
+			//By a program of its own; again with one thread when the first
+			//fell down or says nothing
+		QTemporaryDir folder;
+		const QString source = folder.filePath(QStringLiteral("model.stp"));
+		QFile file(source);
+		if (folder.isValid() && file.open(QIODevice::WriteOnly)
+				&& file.write(step) == step.size()) {
+			file.close();
+			QDir().mkpath(cacheFolder());
+			for (int careful = 0 ; careful < 2 && !model.ok ; ++careful)
+			{
+				QProcess reader;
+				reader.setProgram(readerSetting());
+				QStringList arguments{QStringLiteral("--read-step"), source, cacheFile(key)};
+				if (careful) arguments << QStringLiteral("careful");
+				reader.setArguments(arguments);
+				reader.setStandardOutputFile(QProcess::nullDevice());
+				reader.start();
+				if (!reader.waitForStarted()) break;
+				reader.waitForFinished(-1);
+				if (reader.exitStatus() == QProcess::CrashExit) {
+					model.error = tr("The STEP file cannot be read: the STEP library failed on it.");
+					continue;
+				}
+				if (!loadFromDisk(key, model)) {
+					model.ok = false;
+					const QString said = QString::fromUtf8(reader.readAllStandardError()).trimmed();
+					model.error = reader.exitCode() > 1 || said.isEmpty()
+							? tr("The STEP file cannot be read: the STEP library failed on it.")
+							: said.section(QLatin1Char('\n'), -1);
+						//Said by the reader itself: again would say the same
+					if (reader.exitCode() == 1) break;
+				}
+			}
+		} else {
+			model = readModel(step);
+			saveToDisk(key, model);
+		}
+	}
 	QMutexLocker locker(&keptMutex());
 	kept().insert(key, model);
 	return model;
 #else
 	model.error = tr("FaseCAD was built without OpenCASCADE: it cannot read STEP files.");
 	return model;
+#endif
+}
+
+void setReader(const QString &program)
+{
+	readerSetting() = program;
+}
+
+bool readToFile(const QString &path, const QString &mesh, bool careful)
+{
+#ifdef QET_HAS_OPENCASCADE
+	QFile file(path);
+	if (!file.open(QIODevice::ReadOnly)) return false;
+	const Model model = readModel(file.readAll(), careful);
+	if (!model.ok) {
+		QTextStream(stderr) << model.error << "\n";
+		return false;
+	}
+	const QFileInfo target(mesh);
+	setCacheFolder(target.absolutePath());
+	saveToDisk(QByteArray::fromHex(target.completeBaseName().toLatin1()), model);
+	return QFileInfo::exists(mesh);
+#else
+	Q_UNUSED(path)
+	Q_UNUSED(mesh)
+	Q_UNUSED(careful)
+	return false;
 #endif
 }
 
