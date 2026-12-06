@@ -2021,7 +2021,7 @@ Se confermi, l&apos;altro cavo perderà queste anime. Vuoi continuare?</numerusf
     </message>
     <message>
         <source>Wire</source>
-        <translation type="unfinished">Filo</translation>
+        <translation type="unfinished">Conduttore</translation>
     </message>
     <message>
         <source>From</source>
@@ -3383,12 +3383,12 @@ Bloccato dall&apos;opzione “Mostra un solo testo di potenziale per pagina” d
     <message>
         <location filename="../sources/connectionsymbols.cpp" line="54"/>
         <source>T-junction, double wire at the branch, from the left</source>
-        <translation>Derivazione a T, doppio filo alla derivazione, da sinistra</translation>
+        <translation type="unfinished">Derivazione a T, doppio conduttore alla derivazione, da sinistra</translation>
     </message>
     <message>
         <location filename="../sources/connectionsymbols.cpp" line="56"/>
         <source>T-junction, double wire at the branch, from the right</source>
-        <translation>Derivazione a T, doppio filo alla derivazione, da destra</translation>
+        <translation type="unfinished">Derivazione a T, doppio conduttore alla derivazione, da destra</translation>
     </message>
     <message>
         <location filename="../sources/connectionsymbols.cpp" line="58"/>
@@ -8902,7 +8902,7 @@ Qualsiasi impostazione diversa da “Nessun arrotondamento” può causare error
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="348"/>
         <source>A symbol&apos;s text that reads from top to bottom once its symbol is turned is drawn the other way round, in the same place, so that upright texts all read from bottom to top, like the wires&apos; texts. Unticked by default: texts turn with their symbol.</source>
-        <translation>Un testo di simbolo che, una volta ruotato il simbolo, si legge dall&apos;alto in basso viene disegnato al contrario, nello stesso punto, così che tutti i testi verticali si leggano dal basso in alto, come i testi dei fili. Non selezionato per impostazione predefinita: i testi ruotano con il loro simbolo.</translation>
+        <translation type="unfinished">Un testo di simbolo che, una volta ruotato il simbolo, si legge dall'alto in basso viene disegnato al contrario, nello stesso punto, così che tutti i testi verticali si leggano dal basso in alto, come i testi dei conduttori. Non selezionato per impostazione predefinita: i testi ruotano con il loro simbolo.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="351"/>
@@ -8952,7 +8952,7 @@ Qualsiasi impostazione diversa da “Nessun arrotondamento” può causare error
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="398"/>
         <source>A corner or T-junction placed where one already stands takes its place, and its wires go to the new one. Unticked by default: both stay.</source>
-        <translation>Un angolo o una derivazione a T posizionati dove ce n&apos;è già uno ne prendono il posto, e i suoi fili passano al nuovo. Non selezionato per impostazione predefinita: restano entrambi.</translation>
+        <translation type="unfinished">Un angolo o una derivazione a T posizionati dove ce n'è già uno ne prendono il posto, e i suoi conduttori passano al nuovo. Non selezionato per impostazione predefinita: restano entrambi.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="401"/>
@@ -10186,15 +10186,15 @@ Qui è possibile specificare il valore predefinito di questo campo per gli ogget
     <name>GraphicsTablePropertiesEditor</name>
     <message>
         <source>X :</source>
-        <translation type="vanished">X :</translation>
+        <translation type="unfinished">X :</translation>
     </message>
     <message>
         <source>Y :</source>
-        <translation type="vanished">Y :</translation>
+        <translation type="unfinished">Y :</translation>
     </message>
     <message>
         <source>Table properties</source>
-        <translation type="vanished">Formulare</translation>
+        <translation type="unfinished">Proprietà della tabella</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="330"/>
@@ -10203,27 +10203,27 @@ Qui è possibile specificare il valore predefinito di questo campo per gli ogget
     </message>
     <message>
         <source>Margin</source>
-        <translation type="vanished">Margine</translation>
+        <translation type="unfinished">Margine</translation>
     </message>
     <message>
         <source>Header</source>
-        <translation type="vanished">In testa</translation>
+        <translation type="unfinished">Intestazione</translation>
     </message>
     <message>
         <source>Alignment:</source>
-        <translation type="vanished">Allineamento :</translation>
+        <translation type="unfinished">Allineamento :</translation>
     </message>
     <message>
         <source>Previous table :</source>
-        <translation type="vanished">Tabella precedente :</translation>
+        <translation type="unfinished">Tabella precedente :</translation>
     </message>
     <message>
         <source>Geometry and lines</source>
-        <translation type="vanished">Geometrie e linee</translation>
+        <translation type="unfinished">Geometrie e linee</translation>
     </message>
     <message>
         <source>Previous table</source>
-        <translation type="vanished">Tabella precedente</translation>
+        <translation type="unfinished">Tabella precedente</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="231"/>
@@ -10237,23 +10237,23 @@ Qui è possibile specificare il valore predefinito di questo campo per gli ogget
     </message>
     <message>
         <source>Next table</source>
-        <translation type="vanished">Tabella seguente</translation>
+        <translation type="unfinished">Tabella seguente</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="vanished">Destra</translation>
+        <translation type="unfinished">Destra</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="vanished">Sinistra</translation>
+        <translation type="unfinished">Sinistra</translation>
     </message>
     <message>
         <source>Font</source>
-        <translation type="vanished">Carattere</translation>
+        <translation type="unfinished">Carattere</translation>
     </message>
     <message>
         <source>All</source>
-        <translation type="vanished">Tutti</translation>
+        <translation type="unfinished">Tutti</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="427"/>
@@ -10290,7 +10290,7 @@ Qui è possibile specificare il valore predefinito di questo campo per gli ogget
     </message>
     <message>
         <source>Center</source>
-        <translation type="vanished">Centro</translation>
+        <translation type="unfinished">Centro</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="161"/>
@@ -10299,31 +10299,31 @@ Qui è possibile specificare il valore predefinito di questo campo per gli ogget
     </message>
     <message>
         <source>Content</source>
-        <translation type="vanished">Contenuto</translation>
+        <translation type="unfinished">Contenuto</translation>
     </message>
     <message>
         <source>Table</source>
-        <translation type="vanished">Tabella</translation>
+        <translation type="unfinished">Tabella</translation>
     </message>
     <message>
         <source>Fit table to sheet</source>
-        <translation type="vanished">Sistemare a tabella dello schema</translation>
+        <translation type="unfinished">Adatta la tabella al foglio</translation>
     </message>
     <message>
         <source>Apply geometry to all tables linked to this one</source>
-        <translation type="vanished">Applica la geometria a tutte le tabelle collegate a questa</translation>
+        <translation type="unfinished">Applica la geometria a tutte le tabelle collegate a questa</translation>
     </message>
     <message>
         <source>Alignment :</source>
-        <translation type="vanished">Allineamento :</translation>
+        <translation type="unfinished">Allineamento :</translation>
     </message>
     <message>
         <source>Display</source>
-        <translation type="vanished">Visualizzazione</translation>
+        <translation type="unfinished">Visualizzazione</translation>
     </message>
     <message>
         <source>Lines to display :</source>
-        <translation type="vanished">Linee da visualizzare :</translation>
+        <translation type="unfinished">Linee da visualizzare :</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="202"/>
@@ -10332,11 +10332,11 @@ Qui è possibile specificare il valore predefinito di questo campo per gli ogget
     </message>
     <message>
         <source>Table name</source>
-        <translation type="vanished">Nome della tabella</translation>
+        <translation type="unfinished">Nome della tabella</translation>
     </message>
     <message>
         <source>TextLabel</source>
-        <translation type="vanished">TextLabel</translation>
+        <translation type="unfinished">TextLabel</translation>
     </message>
 </context>
 <context>
@@ -10645,27 +10645,27 @@ Qui è possibile specificare il valore predefinito di questo campo per gli ogget
     <name>IndiTextPropertiesWidget</name>
     <message>
         <source>px</source>
-        <translation type="vanished">px</translation>
+        <translation type="unfinished">px</translation>
     </message>
     <message>
         <source>°</source>
-        <translation type="vanished">°</translation>
+        <translation type="unfinished">°</translation>
     </message>
     <message>
         <source>X :</source>
-        <translation type="vanished">X :</translation>
+        <translation type="unfinished">X :</translation>
     </message>
     <message>
         <source>Y :</source>
-        <translation type="vanished">Y :</translation>
+        <translation type="unfinished">Y :</translation>
     </message>
     <message>
         <source>Form</source>
-        <translation type="vanished">Modulo</translation>
+        <translation type="unfinished">Modulo</translation>
     </message>
     <message>
         <source>Text</source>
-        <translation type="vanished">Testo</translation>
+        <translation type="unfinished">Testo</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="197"/>
@@ -10717,19 +10717,19 @@ Qui è possibile specificare il valore predefinito di questo campo per gli ogget
     </message>
     <message>
         <source>Click here to cancel html formatting</source>
-        <translation type="vanished">Fare clic qui per annullare la formattazione html</translation>
+        <translation type="unfinished">Fare clic qui per annullare la formattazione html</translation>
     </message>
     <message>
         <source>Size :</source>
-        <translation type="vanished">Dimensione:</translation>
+        <translation type="unfinished">Dimensione:</translation>
     </message>
     <message>
         <source>Angle:</source>
-        <translation type="vanished">Angolo:</translation>
+        <translation type="unfinished">Angolo:</translation>
     </message>
     <message>
         <source>Advanced Editor</source>
-        <translation type="vanished">Editor avanzato</translation>
+        <translation type="unfinished">Editor avanzato</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="323"/>
@@ -10739,8 +10739,8 @@ Qui è possibile specificare il valore predefinito di questo campo per gli ogget
     <message>
         <source>The contents, the size and the font of the text can not be modified because formatted in html.
 Please use the advanced editor for this.</source>
-        <translation type="vanished">Il contenuto, la dimensione e il carattere del testo non possono essere modificati perché formattati in html.
-Si prega di utilizzare l&apos;editor avanzato per questo.</translation>
+        <translation type="unfinished">Il contenuto, la dimensione e il carattere del testo non possono essere modificati perché formattati in html.
+Si prega di utilizzare l'editor avanzato per questo.</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="211"/>
@@ -11150,7 +11150,7 @@ Si prega di utilizzare l&apos;editor avanzato per questo.</translation>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="589"/>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="600"/>
         <source>N° wire</source>
-        <translation>N° del filo</translation>
+        <translation type="unfinished">N° del conduttore</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="291"/>
@@ -11202,9 +11202,9 @@ Si prega di utilizzare l&apos;editor avanzato per questo.</translation>
         <source>A bridge and a wire cannot be joined through these items: what one side carries and what the other carries are two different things.
 
 Connect a bridge to a bridge, or a wire to a wire.</source>
-        <translation>Un ponticello e un filo non possono essere uniti tramite questi elementi: ciò che porta un lato e ciò che porta l&apos;altro sono due cose diverse.
+        <translation type="unfinished">Un ponticello e un conduttore non possono essere uniti tramite questi elementi: ciò che porta un lato e ciò che porta l'altro sono due cose diverse.
 
-Collega un ponticello a un ponticello, o un filo a un filo.</translation>
+Collega un ponticello a un ponticello, o un conduttore a un conduttore.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="235"/>
@@ -13315,15 +13315,15 @@ Assegna loro prima un&apos;altra numerazione.</numerusform>
     <name>ProjectDBModelPropertiesWidget</name>
     <message>
         <source>Form</source>
-        <translation type="vanished">Modulo</translation>
+        <translation type="unfinished">Modulo</translation>
     </message>
     <message>
         <source>Reload</source>
-        <translation type="vanished">Ricaricare</translation>
+        <translation type="unfinished">Ricaricare</translation>
     </message>
     <message>
         <source>Request</source>
-        <translation type="vanished">Ricgiesta</translation>
+        <translation type="unfinished">Richiesta</translation>
     </message>
 </context>
 <context>
@@ -15366,13 +15366,13 @@ Ecco gli ultimi messaggi registrati prima della chiusura — puoi salvarli per i
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="733"/>
         <source>Keep texts clear of wires...</source>
-        <translation>Allontana i testi dai fili...</translation>
+        <translation type="unfinished">Allontana i testi dai conduttori...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="734"/>
         <source>Move the texts that sit on a wire off it, in one undo step</source>
         <comment>status bar tip</comment>
-        <translation>Sposta i testi che si trovano su un filo fuori da esso, in un solo passo di annullamento</translation>
+        <translation type="unfinished">Sposta i testi che si trovano su un conduttore fuori da esso, in un solo passo di annullamento</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="752"/>
@@ -16863,7 +16863,7 @@ Puoi anche numerare i cavi automaticamente in seguito: la regola si imposta in q
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6325"/>
         <source>Wire</source>
-        <translation>Filo</translation>
+        <translation type="unfinished">Conduttore</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6327"/>
@@ -17863,7 +17863,7 @@ Tieni premuto Ctrl durante lo spostamento per posizionare liberamente.</translat
     </message>
     <message>
         <source>Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts</source>
-        <translation type="unfinished">Aggiunge dopo un foglio di quadro un foglio che instrada i fili delle sue piastre di montaggio nelle loro canaline</translation>
+        <translation type="unfinished">Aggiunge dopo un foglio di quadro un foglio che instrada i conduttori delle sue piastre di montaggio nelle loro canaline</translation>
     </message>
 </context>
 <context>
@@ -27349,7 +27349,7 @@ Gli altri campi non vengono usati.</translation>
     </message>
     <message>
         <source>Terminals of the symbol with the same number are joined: their wires share one value. In a terminal block with "Function separation" off, all of its terminals stay joined.</source>
-        <translation type="unfinished">I terminali del simbolo con lo stesso numero sono uniti: i loro fili condividono un valore. In un morsetto senza «Separazione di funzione», tutti i suoi terminali restano uniti.</translation>
+        <translation type="unfinished">I terminali del simbolo con lo stesso numero sono uniti: i loro conduttori condividono un valore. In un morsetto senza «Separazione di funzione», tutti i suoi terminali restano uniti.</translation>
     </message>
     <message>
         <source>Connector:</source>
@@ -28054,7 +28054,7 @@ Doppio clic per andare all&apos;elemento</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="601"/>
         <source>Length of a terminal along the wires, in millimeter.</source>
-        <translation>Lunghezza di un morsetto lungo i fili, in millimetri.</translation>
+        <translation type="unfinished">Lunghezza di un morsetto lungo i conduttori, in millimetri.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="614"/>
@@ -28288,7 +28288,7 @@ Ctrl+Invio conferma la cella, Esc scarta il testo.</translation>
     <message>
         <location filename="../sources/textclearance.cpp" line="167"/>
         <source>Keep texts clear of wires</source>
-        <translation>Allontana i testi dai fili</translation>
+        <translation type="unfinished">Allontana i testi dai conduttori</translation>
     </message>
 </context>
 <context>
@@ -28296,12 +28296,12 @@ Ctrl+Invio conferma la cella, Esc scarta il testo.</translation>
     <message>
         <location filename="../sources/ui/textclearancedialog.cpp" line="38"/>
         <source>Keep texts clear of wires</source>
-        <translation>Allontana i testi dai fili</translation>
+        <translation type="unfinished">Allontana i testi dai conduttori</translation>
     </message>
     <message>
         <location filename="../sources/ui/textclearancedialog.cpp" line="42"/>
         <source>Texts that sit on a wire are moved the shortest way that leaves a gap. Texts of wires and texts in a group stay where they are.</source>
-        <translation>I testi che si trovano su un filo vengono spostati per la via più breve che lascia uno spazio. I testi dei fili e i testi in un gruppo restano dove sono.</translation>
+        <translation type="unfinished">I testi che si trovano su un conduttore vengono spostati per la via più breve che lascia uno spazio. I testi dei conduttori e i testi in un gruppo restano dove sono.</translation>
     </message>
     <message>
         <location filename="../sources/ui/textclearancedialog.cpp" line="49"/>
@@ -28364,9 +28364,9 @@ Ctrl+Invio conferma la cella, Esc scarta il testo.</translation>
     <message numerus="yes">
         <location filename="../sources/ui/textclearancedialog.cpp" line="106"/>
         <source>%n more sit on a wire with no free place in reach.</source>
-        <translation>
-            <numerusform>Altri %n si trova su un filo senza posto libero a portata.</numerusform>
-            <numerusform>Altri %n si trovano su un filo senza posto libero a portata.</numerusform>
+        <translation type="unfinished">
+            <numerusform>Altri %n si trova su un conduttore senza posto libero a portata.</numerusform>
+            <numerusform>Altri %n si trovano su un conduttore senza posto libero a portata.</numerusform>
         </translation>
     </message>
     <message>
@@ -31906,27 +31906,27 @@ struttura</translation>
     </message>
     <message>
         <source>Put a mounting plate on this cabinet sheet first: a routing sheet shows the ways of the wires on its plates.</source>
-        <translation type="unfinished">Metti prima una piastra di montaggio su questo foglio di quadro: un foglio di instradamento mostra i percorsi dei fili sulle sue piastre.</translation>
+        <translation type="unfinished">Metti prima una piastra di montaggio su questo foglio di quadro: un foglio di instradamento mostra i percorsi dei conduttori sulle sue piastre.</translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) routed.</source>
         <translation type="unfinished">
-            <numerusform>%n filo instradato.</numerusform>
-            <numerusform>%n fili instradati.</numerusform>
+            <numerusform>%n conduttore instradato.</numerusform>
+            <numerusform>%n conduttori instradati.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) going to another plate: an arrow says which.</source>
         <translation type="unfinished">
-            <numerusform>%n filo va a un'altra piastra: una freccia dice quale.</numerusform>
-            <numerusform>%n fili vanno a un'altra piastra: una freccia dice quale.</numerusform>
+            <numerusform>%n conduttore va a un'altra piastra: una freccia dice quale.</numerusform>
+            <numerusform>%n conduttori vanno a un'altra piastra: una freccia dice quale.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) between plates of no common cabinet: the distance between the plates is not counted.</source>
         <translation type="unfinished">
-            <numerusform>%n filo tra piastre senza un quadro comune: la distanza tra le piastre non è contata.</numerusform>
-            <numerusform>%n fili tra piastre senza un quadro comune: la distanza tra le piastre non è contata.</numerusform>
+            <numerusform>%n conduttore tra piastre senza un quadro comune: la distanza tra le piastre non è contata.</numerusform>
+            <numerusform>%n conduttori tra piastre senza un quadro comune: la distanza tra le piastre non è contata.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -31939,8 +31939,8 @@ struttura</translation>
     <message numerus="yes">
         <source>%n wire(s) left out: one of their ends has no drawing on this sheet.</source>
         <translation type="unfinished">
-            <numerusform>%n filo escluso: una delle sue estremità non ha disegno su questo foglio.</numerusform>
-            <numerusform>%n fili esclusi: una delle loro estremità non ha disegno su questo foglio.</numerusform>
+            <numerusform>%n conduttore escluso: una delle sue estremità non ha disegno su questo foglio.</numerusform>
+            <numerusform>%n conduttori esclusi: una delle loro estremità non ha disegno su questo foglio.</numerusform>
         </translation>
     </message>
     <message>
@@ -32351,7 +32351,7 @@ struttura</translation>
     </message>
     <message>
         <source>Wire</source>
-        <translation type="unfinished">Filo</translation>
+        <translation type="unfinished">Conduttore</translation>
     </message>
     <message>
         <source>From</source>
@@ -32584,7 +32584,7 @@ struttura</translation>
     </message>
     <message>
         <source>Wire left for the doors...</source>
-        <translation type="unfinished">Margine di cavo delle porte...</translation>
+        <translation type="unfinished">Margine di conduttore delle porte...</translation>
     </message>
     <message>
         <source>Rename the cabinet</source>
@@ -32596,15 +32596,15 @@ struttura</translation>
     </message>
     <message>
         <source>Wire left for the doors</source>
-        <translation type="unfinished">Margine di cavo delle porte</translation>
+        <translation type="unfinished">Margine di conduttore delle porte</translation>
     </message>
     <message>
         <source>Millimetres added to a wire which goes to a door:</source>
-        <translation type="unfinished">Millimetri aggiunti a un filo che va a una porta:</translation>
+        <translation type="unfinished">Millimetri aggiunti a un conduttore che va a una porta:</translation>
     </message>
     <message>
         <source>Change the wire left for the doors</source>
-        <translation type="unfinished">Cambia il margine di cavo delle porte</translation>
+        <translation type="unfinished">Cambia il margine di conduttore delle porte</translation>
     </message>
     <message>
         <source>Mounting plate</source>
@@ -35894,6 +35894,10 @@ Sostituirlo con l'articolo del file?</translation>
         <source>Automatic</source>
         <translation type="unfinished">Automatico</translation>
     </message>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished"> mm</translation>
+    </message>
 </context>
 <context>
     <name>PartPreview</name>
@@ -36153,7 +36157,7 @@ Sostituirlo con l'articolo del file?</translation>
     </message>
     <message>
         <source>A door: a wire going to it is left longer for it to open</source>
-        <translation type="unfinished">Una porta: il filo che ci va è lasciato più lungo perché si apra</translation>
+        <translation type="unfinished">Una porta: il conduttore che ci va è lasciato più lungo perché si apra</translation>
     </message>
     <message>
         <source>Name (click to change it)</source>
