@@ -7,9 +7,9 @@ assistant that has no memory of earlier sessions). Keep this file up to date.
 
 - Everything FaseCAD lives in `C:\Users\Brandon\FaseCAD\`: `marca/` and
   `web/` (brand kit and website) and `software/`, this repository (branch
-  `fasecad`). The former folders `C:\Users\Brandon\voltaria` and
-  `voltaria-partsdb` are gone: older notes below that name them mean
-  `software/` now.
+  `fasecad`). The former folders of the main clone and of the
+  parts-database worktree are gone: older notes below that name them
+  mean `software/` now.
 - Builds: `software/build` (Debug) and `software/build-release`
   (RelWithDebInfo, the one to run and package), both with
   `-G Ninja -DPACKAGE_TESTS=ON -DBUILD_WITH_KF=ON -DBUILD_KF=OFF
@@ -132,7 +132,7 @@ Code in `sources/partsdb/`:
 ### Progress
 
 - 2026-11-07 (desktop PC): branch `parts-database` (worktree
-  `C:\Users\Brandon\voltaria-partsdb` on the desktop), not committed yet.
+  on the desktop, now `software/`), not committed yet.
   Done: `sources/partsdb/partsdatabase.h/.cpp` (schema, parts, technical
   data, accessories, copied/linked files, settings, busy and newer-version
   errors) and `tests/qttest/tst_partsdatabase.cpp`: 11/11 pass (compiled
@@ -162,7 +162,7 @@ Code in `sources/partsdb/`:
   (registered add_cable_list, export_cable_list, cable_numbering).
   `QETDiagramEditor::updateCommandTabs()` from rebuildToolBars().
   `tests/qttest/tst_commandtabs.cpp` 6/6 pass standalone.
-- Full test run of `voltaria` (2026-11-07): 204/216 at -j 8; of the 12,
+- Full test run of `fasecad` (2026-11-07): 204/216 at -j 8; of the 12,
   the timeouts pass when run alone (slow debug build, -j 8 too heavy for
   them). Real failures, upstream code, Windows only so far:
   tst_dockminwidth (wire editor needs 359 px > 300),
@@ -237,16 +237,12 @@ Code in `sources/partsdb/`:
   "Hide the menu bar too" (QetSettings::commandTabsHideMenuBar, off).
   Symbol icons recoloured on dark themes. English only for now: Spanish
   translation to be prepared later (Brandon's choice).
-- 2026-11-08: RENAMED Voltaria -> FaseCAD ("Voltaria" was taken).
-  GitHub repo Brandix97/voltaria -> Brandix97/FaseCAD (GitHub redirects
-  the old URL), default branch voltaria -> fasecad, notes folder
-  voltaria-dev -> fasecad-dev, run-voltaria.bat -> run-fasecad.bat.
-  The folders on the desktop PC keep their old names for now:
-  C:\Users\Brandon\voltaria (main clone) and
-  C:\Users\Brandon\voltaria-partsdb (worktree, branch parts-database).
-  On the laptop: `git remote set-url origin
+- 2026-11-08: the project took the name FaseCAD: GitHub repo
+  Brandix97/FaseCAD (GitHub redirects the old URL), default branch
+  fasecad, notes folder fasecad-dev, run-fasecad.bat.
+  On another PC with an old clone: `git remote set-url origin
   https://github.com/Brandix97/FaseCAD.git`, `git fetch origin --prune`,
-  `git branch -m voltaria fasecad`, `git branch -u origin/fasecad`.
+  rename the local branch to fasecad, `git branch -u origin/fasecad`.
   Branding files use neutral names, so a future rename only touches
   BrandingTranslator::productName(), the About header and the images.
 - Branding (belongs to the `fasecad` branch, NOT to upstream PRs):
@@ -2569,3 +2565,18 @@ offer to add one at the end; one commit with the 2026-11-17 change.
   where it fell down (CrashHandler in --read-step, QET_STEP_LOG).
   QET_STEP_FALL=<n> has the first n attempts fall down, for the tests.
 - Reported working on the computer (Windows 11) where 1.5 failed.
+
+## After 1.5.1 (not released)
+
+- tst_lazyfolios fixed (2026-12-06): pasting terminals built every folio.
+  PasteDiagramCommand::redo > FaseTerminal::numberPasted > nextNumber
+  walked project->diagrams(), which builds them all. nextNumber now reads
+  the built folios' elements and, for the folios not built, the project
+  database (symbolsOnFolios + elementInformation), as
+  QETProject::symbolNumbering() does. tst_faseterminal::nextNumberBuildsNoFolio.
+- Finding who builds every folio: the probe hides stderr (only its stdout,
+  freopen'ed to results.txt, comes back), and gdb on Windows is too slow
+  for it (qWarnings go through the debugger). What worked: a temporary
+  CaptureStackBackTrace in QETProject::buildFolios printed to stdout as
+  addresses (minus GetModuleHandle(nullptr), plus 0x140000000), then
+  `addr2line -f -C -i -p -e lazy_folios_probe.exe <addr-1>`.
