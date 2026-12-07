@@ -64,6 +64,9 @@ class DiagramEventAddElement : public DiagramEventInterface
 			/// The device letter of the part placed (parts database): the
 			/// name of each element placed (DeviceNaming)
 		void setNamingLetter(const QString &letter) { m_naming_letter = letter; }
+			/// false: a busbar tap placed is not asked its busbar and
+			/// phase, the caller gives them (setPrepare, 2026-12-08)
+		void setAskTap(bool ask) { m_ask_tap = ask; }
 			/// The symbols Tab and Shift+Tab go through while placing, the
 			/// one placed now among them (a part of the parts collection)
 		void setAlternatives(const QList<ElementsLocation> &locations);
@@ -108,6 +111,7 @@ class DiagramEventAddElement : public DiagramEventInterface
 		QList<QPointF> m_drag_positions;
 		std::function<void(Element *, QUndoCommand *)> m_prepare;
 		QString m_naming_letter;
+		bool m_ask_tap = true;
 };
 
 #endif // DIAGRAMEVENTADDELEMENT_H

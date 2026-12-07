@@ -548,7 +548,7 @@ void DiagramEventAddElement::addElement()
 		//A busbar tap: its busbar and phase first, cancelling places
 		//nothing (2026-12-06)
 	Busbars::TapChoice tap_choice;
-	const bool is_tap = Busbars::isTap(m_element);
+	const bool is_tap = m_ask_tap && Busbars::isTap(m_element);
 	if (is_tap && !Busbars::chooseTap(m_element, m_diagram, tapDialogParent(), &tap_choice))
 		return;
 	Element *element = createElement();
@@ -735,7 +735,7 @@ void DiagramEventAddElement::addElements(const QList<QPointF> &positions)
 	if (positions.isEmpty())
 		return;
 	Busbars::TapChoice tap_choice;
-	const bool is_tap = Busbars::isTap(m_element);
+	const bool is_tap = m_ask_tap && Busbars::isTap(m_element);
 	if (is_tap && !Busbars::chooseTap(m_element, m_diagram, tapDialogParent(), &tap_choice))
 		return;
 

@@ -25,6 +25,7 @@
 #include "../qetgraphicsitem/terminal.h"
 #include "../qetinformation.h"
 #include "../qetproject.h"
+#include "../undocommand/changeelementinformationcommand.h"
 
 #include <QCollator>
 #include <QComboBox>
@@ -33,6 +34,8 @@
 #include <QDialogButtonBox>
 #include <QFormLayout>
 #include <QLabel>
+#include <QMap>
+#include <QPointer>
 #include <QSet>
 #include <QSqlQuery>
 #include <QUuid>
@@ -317,4 +320,154 @@ void Busbars::applyChoice(Element *tap, const TapChoice &choice)
 	information.addValue(QETInformation::ELMT_LABEL, choice.busbar);
 	information.addValue(phaseInfo(), choice.phase.toUpper());
 	tap->setElementInformations(information);
+}
+
+QString Busbars::tapSymbolPath()
+{
+	return QStringLiteral("common://10_electric/05_iec_60617_cuadros/11_conexiones/"
+						  "derivacion_embarrado.elmt");
+}
+
+QString Busbars::nextBusbarName(QETProject *project)
+{
+	const QStringList names = busbarNames(project);
+	return DeviceNaming::nextLabel(QStringLiteral("-XE"),
+								   QSet<QString>(names.begin(), names.end()));
+}
+
+QList<Busbars::TapRow> Busbars::taps(QETProject *project)
+{
+	QList<TapRow> rows;
+	if (!project) {
+		return rows;
+	}
+	const auto row_of = [](const QUuid &uuid, const QUuid &folio,
+						   const DiagramContext &information) {
+		TapRow row;
+		row.uuid = uuid;
+		row.folio = folio;
+		row.busbar = information.value(QETInformation::ELMT_LABEL).toString().trimmed();
+		row.phase = information.value(phaseInfo()).toString().trimmed().toUpper();
+		row.part = information.value(partInfo()).toString();
+		return row;
+	};
+	for (Diagram *diagram : project->folios()) {
+		if (!diagram->isLoaded()) {
+			continue;
+		}
+		for (QGraphicsItem *item : diagram->items()) {
+			auto *element = qgraphicsitem_cast<Element *>(item);
+			if (element && isTap(element)) {
+				rows << row_of(element->uuid(), diagram->uuid(), element->elementInformations());
+			}
+		}
+	}
+	projectDataBase *database = project->dataBase();
+	for (const UnbuiltTap &tap : unbuiltTaps(project)) {
+		rows << row_of(tap.uuid, tap.folio, database->elementInformation(tap.uuid));
+	}
+	return rows;
+}
+
+QList<Element *> Busbars::busbarTaps(QETProject *project, const QString &busbar)
+{
+	QList<Element *> elements;
+	if (!project || busbar.isEmpty()) {
+		return elements;
+	}
+	QSet<QUuid> holding;
+	for (const TapRow &row : taps(project)) {
+		if (row.busbar == busbar) {
+			holding.insert(row.folio);
+		}
+	}
+	QList<Diagram *> to_build;
+	for (Diagram *diagram : project->folios()) {
+		if (!diagram->isLoaded() && holding.contains(diagram->uuid())) {
+			to_build << diagram;
+		}
+	}
+	if (!to_build.isEmpty()) {
+		project->buildFolios(to_build);
+	}
+	for (Diagram *diagram : project->folios()) {
+		if (!diagram->isLoaded() || !holding.contains(diagram->uuid())) {
+			continue;
+		}
+		for (QGraphicsItem *item : diagram->items()) {
+			auto *element = qgraphicsitem_cast<Element *>(item);
+			if (element && isTap(element)
+					&& element->elementInformations().value(QETInformation::ELMT_LABEL)
+					.toString().trimmed() == busbar) {
+				elements << element;
+			}
+		}
+	}
+	return elements;
+}
+
+namespace {
+	/// One step of undo writing @p value as @p key on every tap of
+	/// @p busbar
+bool changeTaps(QETProject *project, const QString &busbar, const QString &key,
+				const QString &value, const QString &text)
+{
+	const QList<Element *> elements = Busbars::busbarTaps(project, busbar);
+	if (elements.isEmpty()) {
+		return false;
+	}
+	QMap<QPointer<Element>, QPair<DiagramContext, DiagramContext>> changes;
+	for (Element *element : elements) {
+		const DiagramContext old_information = element->elementInformations();
+		DiagramContext information = old_information;
+		if (value.isEmpty()) {
+			information.remove(key);
+		} else {
+			information.addValue(key, value);
+		}
+		if (!(information == old_information)) {
+			changes.insert(element, qMakePair(old_information, information));
+		}
+	}
+	if (changes.isEmpty()) {
+		return true;
+	}
+	auto *command = new ChangeElementInformationCommand(changes);
+	command->setText(text);
+	project->undoStack()->push(command);
+	return true;
+}
+}
+
+bool Busbars::renameBusbar(QETProject *project, const QString &busbar, const QString &name)
+{
+	const QString new_name = name.trimmed();
+	if (!project || new_name.isEmpty() || new_name == busbar
+			|| busbarNames(project).contains(new_name)) {
+		return false;
+	}
+	return changeTaps(project, busbar, QETInformation::ELMT_LABEL, new_name,
+					  QCoreApplication::translate("Busbars", "Rename busbar %1 to %2")
+					  .arg(busbar, new_name));
+}
+
+bool Busbars::setBusbarPart(QETProject *project, const QString &busbar,
+							const QString &manufacturer, const QString &order_number)
+{
+	const QString value = order_number.isEmpty()
+			? QString() : manufacturer + QLatin1Char('	') + order_number;
+	return changeTaps(project, busbar, partInfo(), value,
+					  QCoreApplication::translate("Busbars", "Part of busbar %1").arg(busbar));
+}
+
+QPair<QString, QString> Busbars::busbarPart(QETProject *project, const QString &busbar)
+{
+	for (const TapRow &row : taps(project)) {
+		if (row.busbar == busbar && !row.part.isEmpty()) {
+			const int tab = row.part.indexOf(QLatin1Char('	'));
+			return tab < 0 ? qMakePair(QString(), row.part)
+						   : qMakePair(row.part.left(tab), row.part.mid(tab + 1));
+		}
+	}
+	return {};
 }

@@ -192,6 +192,7 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 			{tr("Devices"), {
 				small(editor("add_generic_device"), tr("Device")),
 				small(editor("add_terminal"), tr("Terminal")),
+				small(editor("add_busbar_tap"), tr("Busbar tap")),
 				small(editor("add_terminal_strip"), tr("Terminal strip")),
 				small(editor("parts_manager"), tr("Part definition"))}},
 			{tr("Cables / connections"), {
@@ -297,7 +298,13 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 					 Size::Small,
 					 {editor("terminal_strip_labels"),
 					  editor("terminal_strip_bridges"),
-					  editor("terminal_strip_plugin")})}}}},
+					  editor("terminal_strip_plugin")})}},
+				//The busbars as the terminals (Brandon, 2026-12-08)
+			{tr("Busbars"), {
+				large(editor("add_busbar_tap"), tr("Busbar tap")),
+				large(editor("busbar_dialog"), tr("Navigator")),
+				small(editor("add_busbar"), tr("Busbar")),
+				small(editor("add_busbar_summary"), tr("Summary"))}}}},
 		{tr("Connections"), {
 			{tr("Wires"), {
 				large(editor("auto_conductor"), tr("Automatic")),

@@ -300,6 +300,14 @@ class DiagramView : public PaletteGraphicsView
 		void resetConductors();
 		void addGenericDevice();
 		void addTerminal();
+			/// Busbar taps placed at each click (2026-12-08): asked
+			/// their busbar and phase once
+		void addBusbarTap();
+			/// Each click places a tap of @p busbar for each of
+			/// @p phases, one under the other, with the part @p part
+			/// (Busbars::partInfo). false when it cannot start
+		bool placeBusbarTaps(const QString &busbar, const QStringList &phases,
+							 const QString &part = QString());
 	
 	private slots:
 		void adjustGridToZoom();

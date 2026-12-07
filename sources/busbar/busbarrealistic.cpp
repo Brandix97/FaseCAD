@@ -105,8 +105,16 @@ QString BusbarRealistic::partText(const QetGraphicsTableItem *table, const QStri
 	}
 	QString text;
 	if (PartsDatabase::isEnabled()) {
-			//The part of a tap of the busbar, on a built folio
+			//The part of the busbar (Busbars::partInfo), else the part of
+		//a tap of it on a built folio
 		QList<PartsLinks::Link> links;
+		const QPair<QString, QString> part = Busbars::busbarPart(project, busbar);
+		if (!part.second.isEmpty()) {
+			PartsLinks::Link link;
+			link.manufacturer = part.first;
+			link.order_number = part.second;
+			links << link;
+		}
 		for (Diagram *diagram : project->folios()) {
 			if (!diagram->isLoaded() || !links.isEmpty()) {
 				continue;

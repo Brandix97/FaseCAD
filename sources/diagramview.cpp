@@ -16,6 +16,9 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "diagramview.h"
+#include <memory>
+#include "factory/elementfactory.h"
+#include "busbar/busbars.h"
 #include "itemdescription.h"
 #include "shownkinds.h"
 #include "autoNum/ui/pastenumberingimport.h"
@@ -3771,6 +3774,83 @@ void DiagramView::addTerminal()
 		}
 		last.number = next->number;
 	});
+}
+
+/**
+	@brief DiagramView::addBusbarTap
+	The busbar and phase asked once, then a tap at each click (Brandon,
+	2026-12-08), as terminals are placed
+*/
+void DiagramView::addBusbarTap()
+{
+	QETProject *project = m_diagram ? m_diagram->project() : nullptr;
+	if (!project || project->isReadOnly() || m_diagram->isReadOnly()) {
+		return;
+	}
+	const ElementsLocation location(Busbars::tapSymbolPath());
+	if (!location.exist()) {
+		return;
+	}
+	int state = 0;
+	std::unique_ptr<Element> probe(ElementFactory::Instance()->createElement(location, nullptr, &state));
+	if (state || !probe) {
+		return;
+	}
+	Busbars::TapChoice choice;
+	if (!Busbars::chooseTap(probe.get(), m_diagram, this, &choice)) {
+		return;
+	}
+	const QPair<QString, QString> part = Busbars::busbarPart(project, choice.busbar);
+	placeBusbarTaps(choice.busbar, {choice.phase},
+					part.second.isEmpty() ? QString()
+										  : part.first + QLatin1Char('	') + part.second);
+}
+
+bool DiagramView::placeBusbarTaps(const QString &busbar, const QStringList &phases,
+								  const QString &part)
+{
+	QETProject *project = m_diagram ? m_diagram->project() : nullptr;
+	if (!project || project->isReadOnly() || m_diagram->isReadOnly()
+			|| busbar.isEmpty() || phases.isEmpty()) {
+		return false;
+	}
+	const ElementsLocation location(Busbars::tapSymbolPath());
+	if (!location.exist() || !startElementPlacement(location, defaultPlacementPos())) {
+		return false;
+	}
+	auto *event = dynamic_cast<DiagramEventAddElement *>(m_diagram->eventInterface());
+	if (!event) {
+		return false;
+	}
+	event->setAskTap(false);
+	Diagram *diagram = m_diagram;
+	event->setPrepare([diagram, location, busbar, phases, part](Element *element, QUndoCommand *undo) {
+		const auto give = [&](Element *tap, const QString &phase) {
+			Busbars::applyChoice(tap, {busbar, phase});
+			if (!part.isEmpty()) {
+				DiagramContext information = tap->elementInformations();
+				information.addValue(Busbars::partInfo(), part);
+				tap->setElementInformations(information);
+			}
+		};
+		give(element, phases.first());
+			//The other phases under it, a bar every 20 points
+		for (int i = 1 ; i < phases.size() ; ++i) {
+			int state = 0;
+			Element *other = ElementFactory::Instance()->createElement(location, nullptr, &state);
+			if (state || !other) {
+				delete other;
+				continue;
+			}
+			other->setRotation(element->rotation());
+			const QPointF pos = element->pos() + QPointF(0, 20 * i);
+			other->setPos(pos);
+			diagram->addItem(other);
+			new AddGraphicsObjectCommand(other, diagram, pos, undo);
+			give(other, phases.at(i));
+		}
+	});
+	return true;
 }
 
 /**

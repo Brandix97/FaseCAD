@@ -21,6 +21,8 @@
 #include <QList>
 #include <QString>
 #include <QStringList>
+#include <QPair>
+#include <QUuid>
 
 class DiagramContext;
 class Diagram;
@@ -80,6 +82,37 @@ namespace Busbars
 		/// Write @p choice in the element information of @p tap, once
 		/// DeviceNaming has named it (the phase in capitals)
 	void applyChoice(Element *tap, const TapChoice &choice);
+		/// The symbol "Busbar tap" of the common collection
+	QString tapSymbolPath();
+		/// "-XE<n>": the first busbar name @p project has no tap of
+	QString nextBusbarName(QETProject *project);
+		/// The element information of a busbar's part, on each of its
+		/// taps: "manufacturer<TAB>order number". Not "parts", which the
+		/// bill of materials would count once per tap
+	inline QString partInfo() {return QStringLiteral("busbar_part");}
+		/// A tap of @p project, built or not (lazy folios)
+	struct TapRow
+	{
+		QUuid uuid;
+		QUuid folio;
+		QString busbar;
+		QString phase;
+		QString part;	///< partInfo()
+	};
+		/// Every tap of @p project, read without building any folio
+	QList<TapRow> taps(QETProject *project);
+		/// The taps of @p busbar, their folios built first (those only)
+	QList<Element *> busbarTaps(QETProject *project, const QString &busbar);
+		/// Rename @p busbar @p name on every tap, one step of @p project's
+		/// undo stack. false when there is no such busbar or @p name has
+		/// taps already
+	bool renameBusbar(QETProject *project, const QString &busbar, const QString &name);
+		/// Give @p busbar the part @p manufacturer / @p order_number on
+		/// every tap (partInfo()), one step of undo; empty to take it off
+	bool setBusbarPart(QETProject *project, const QString &busbar,
+					   const QString &manufacturer, const QString &order_number);
+		/// The part of @p busbar: manufacturer and order number
+	QPair<QString, QString> busbarPart(QETProject *project, const QString &busbar);
 		/// Whether chooseTap() shows its dialog (off in the tests: it
 		/// keeps what it would offer)
 	void setAskOnPlacement(bool ask);

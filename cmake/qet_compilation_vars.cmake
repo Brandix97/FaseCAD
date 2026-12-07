@@ -210,6 +210,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/devicexrefs.h
   ${QET_DIR}/sources/busbar/busbars.cpp
   ${QET_DIR}/sources/busbar/busbars.h
+  ${QET_DIR}/sources/busbar/busbarnavigator.cpp
+  ${QET_DIR}/sources/busbar/busbarnavigator.h
   ${QET_DIR}/sources/busbar/busbarrealistic.cpp
   ${QET_DIR}/sources/busbar/busbarrealistic.h
   ${QET_DIR}/sources/busbar/busbarsummary.cpp
