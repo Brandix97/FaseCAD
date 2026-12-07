@@ -26,6 +26,7 @@
 #include "../qetproject.h"
 #include "../conductorautonumerotation.h"
 #include "../devicenaming.h"
+#include "../busbar/busbars.h"
 #include "../diagram.h"
 #include "../undocommand/addgraphicsobjectcommand.h"
 #include "../undocommand/deleteqgraphicsitemcommand.h"
@@ -597,6 +598,9 @@ void DiagramEventAddElement::addElement()
 		//the project (DeviceNaming), before undo_object is pushed: one
 		//Ctrl+Z takes the element and its label away together
 	DeviceNaming::nameNewElement(element, m_naming_letter);
+		//A busbar tap: its busbar and phase (2026-12-06)
+	Busbars::askNewTap(element, QETApp::diagramEditorAncestorOf(m_diagram->views().isEmpty()
+			? nullptr : m_diagram->views().first()));
 	giveSummaryLabel(element);
 	if (m_prepare)
 		m_prepare(element, undo_object);

@@ -208,6 +208,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/summarysymbols.h
   ${QET_DIR}/sources/devicexrefs.cpp
   ${QET_DIR}/sources/devicexrefs.h
+  ${QET_DIR}/sources/busbar/busbars.cpp
+  ${QET_DIR}/sources/busbar/busbars.h
   ${QET_DIR}/sources/devicenaming.cpp
   ${QET_DIR}/sources/devicenaming.h
   ${QET_DIR}/sources/diagramcontext.cpp

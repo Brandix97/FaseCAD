@@ -381,6 +381,8 @@ namespace autonum
 		str.replace("%{plc_t2}", dc.value("plc_t2").toString());
 		str.replace("%{plc_t3}", dc.value("plc_t3").toString());
 		str.replace("%{plc_t4}", dc.value("plc_t4").toString());
+			//The phase of a busbar tap, -XE1:L1 (Brandon, 2026-12-06)
+		str.replace("%{busbar_phase}", dc.value("busbar_phase").toString());
 
 		return str;
 	}

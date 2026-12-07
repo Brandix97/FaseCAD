@@ -501,6 +501,11 @@ endfunction()
 qet_add_app_test(tst_connectionsymbols tst_connectionsymbols.cpp)
 target_compile_definitions(tst_connectionsymbols PRIVATE
   QET_ELEMENTS_DIR="${QET_DIR}/elements")
+# The taps of a busbar: one busbar and phase is one potential on any folio;
+# folios not built are built only when they hold such a tap (2026-12-06).
+qet_add_app_test(tst_busbars tst_busbars.cpp)
+target_compile_definitions(tst_busbars PRIVATE
+  QET_ELEMENTS_DIR="${QET_DIR}/elements")
 # Connectivity-aware duplicate labels and clickable occurrences, through the
 # real application.
 qet_add_app_test(tst_duplicatelabels tst_duplicatelabels.cpp)
