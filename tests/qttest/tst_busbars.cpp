@@ -28,7 +28,11 @@
 #include "qetmessagebox.h"
 #include "qetproject.h"
 
+#include <QApplication>
+#include <QDialog>
+#include <QComboBox>
 #include <QDomDocument>
+#include <QTimer>
 #include <QFile>
 #include <QTemporaryDir>
 
@@ -165,6 +169,59 @@ class tst_busbars : public QObject
 			name(b, QStringLiteral("-XE1"), QStringLiteral("L2"));
 			QVERIFY(w3->relatedPotentialConductors().contains(w2));
 			QVERIFY(!w1->relatedPotentialConductors().contains(w2));
+		}
+
+		void thePhaseIsInCapitals()
+		{
+				//Reviewer, 2026-12-07: "l1" is "L1"
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Element *a = tap(diagram, QStringLiteral("-XE1"), QStringLiteral("L1"));
+			Element *b = tap(diagram, QStringLiteral("-XE1"), QStringLiteral("l1"));
+			QVERIFY(a && b);
+			QCOMPARE(Busbars::key(b), QStringLiteral("-XE1:L1"));
+			QVERIFY(relatedPotentialTerminal(down(a)).contains(down(b)));
+			Busbars::applyChoice(b, {QStringLiteral("-XE1"), QStringLiteral("l2")});
+			QCOMPARE(b->elementInformations().value(Busbars::phaseInfo()).toString(),
+					 QStringLiteral("L2"));
+		}
+
+		void theLastBusbarOnlyWhenTheProjectHasIt()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Element *a = tap(diagram, QStringLiteral("-XE1"), QStringLiteral("L1"));
+			QVERIFY(a);
+			Busbars::TapChoice choice;
+				//Nothing chosen yet in this run: a new busbar
+			QVERIFY(Busbars::chooseTap(a, diagram, nullptr, &choice));
+			QCOMPARE(choice.busbar, QStringLiteral("-XE2"));
+			QCOMPARE(choice.phase, QStringLiteral("L1"));
+				//-XE2 is in no project yet: offered new again, -XE2
+			QVERIFY(Busbars::chooseTap(a, diagram, nullptr, &choice));
+			QCOMPARE(choice.busbar, QStringLiteral("-XE2"));
+				//Now the project has it, with its phase: offered again
+			Element *b = tap(diagram, QStringLiteral("-XE2"), QStringLiteral("L3"));
+			QVERIFY(b);
+			Busbars::setAskOnPlacement(true);
+			QTimer::singleShot(0, []() {
+				auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+				if (dialog) {
+					auto *phase = dialog->findChild<QComboBox *>(QStringLiteral("phase_cb"));
+					phase->setCurrentText(QStringLiteral("l3"));
+					dialog->accept();
+				}
+			});
+			QVERIFY(Busbars::chooseTap(a, diagram, nullptr, &choice));
+			QCOMPARE(choice.busbar, QStringLiteral("-XE2"));
+			QCOMPARE(choice.phase, QStringLiteral("L3"));
+				//Cancelled: nothing is placed
+			QTimer::singleShot(0, []() {
+				if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+					dialog->reject();
+			});
+			QVERIFY(!Busbars::chooseTap(a, diagram, nullptr, &choice));
+			Busbars::setAskOnPlacement(false);
 		}
 
 		void onlyTheFoliosHoldingTheTapAreBuilt()

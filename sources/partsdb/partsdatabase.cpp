@@ -1967,31 +1967,6 @@ QString PartsDatabase::cablesCategory()
 	return QStringLiteral("Cables");
 }
 
-/**
-	@brief PartsDatabase::isBusbarCategory
-	@return whether @p path is a category with the built-in busbar icon,
-	or a subcategory of one (Brandon, 2026-12-06)
-*/
-bool PartsDatabase::isBusbarCategory(const QString &path) const
-{
-	if (path.isEmpty()) {
-		return false;
-	}
-	QFile file(QStringLiteral(":/ico/categories/busbar.svg"));
-	if (!file.open(QIODevice::ReadOnly)) {
-		return false;
-	}
-	const QByteArray busbar_icon = file.readAll();
-	const QList<PartCategory> categories = categoryList();
-	for (const PartCategory &category : categories) {
-		if (category.icon == busbar_icon
-				&& PartCategoryPath::isWithin(path, category.name)) {
-			return true;
-		}
-	}
-	return false;
-}
-
 bool PartsDatabase::isDefaultCategory(const QString &name)
 {
 	return PartCategoryPath::normalized(name).compare(cablesCategory(), Qt::CaseInsensitive) == 0;

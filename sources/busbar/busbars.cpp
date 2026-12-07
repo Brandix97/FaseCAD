@@ -18,6 +18,7 @@
 #include "busbars.h"
 
 #include "../dataBase/projectdatabase.h"
+#include "../devicenaming.h"
 #include "../diagram.h"
 #include "../diagramcontext.h"
 #include "../qetgraphicsitem/element.h"
@@ -33,6 +34,8 @@
 #include <QFormLayout>
 #include <QLabel>
 #include <QSet>
+#include <QSqlQuery>
+#include <QUuid>
 
 QStringList Busbars::phases()
 {
@@ -63,7 +66,7 @@ QString Busbars::key(const DiagramContext &information)
 		return QString();
 	}
 	return label + QLatin1Char(':')
-			+ information.value(phaseInfo()).toString().trimmed();
+			+ information.value(phaseInfo()).toString().trimmed().toUpper();
 }
 
 QString Busbars::key(const Element *element)
@@ -85,6 +88,39 @@ QList<Element *> tapsOn(Diagram *diagram, const QString &key,
 	}
 	return taps;
 }
+
+	/// The taps on the folios of @p project not built yet (lazy folios):
+	/// one query of the project database for the symbols that are taps,
+	/// so the other symbols are never read. Their uuid and folio
+struct UnbuiltTap
+{
+	QUuid uuid;
+	QUuid folio;
+};
+QList<UnbuiltTap> unbuiltTaps(QETProject *project)
+{
+	QList<UnbuiltTap> taps;
+	if (!project || !project->unloadedFolioCount()) {
+		return taps;
+	}
+	QSet<QUuid> unbuilt;
+	for (Diagram *diagram : project->folios()) {
+		if (!diagram->isLoaded()) {
+			unbuilt.insert(diagram->uuid());
+		}
+	}
+	QSqlQuery query = project->dataBase()->newQuery(QStringLiteral(
+			"SELECT bt.element_uuid, e.diagram_uuid FROM element_information bt "
+			"JOIN element e ON e.uuid = bt.element_uuid "
+			"WHERE bt.name = 'busbar_tap' AND bt.value NOT IN ('', '0', 'false')"));
+	while (query.next()) {
+		const QUuid folio(query.value(1).toString());
+		if (unbuilt.contains(folio)) {
+			taps << UnbuiltTap{QUuid(query.value(0).toString()), folio};
+		}
+	}
+	return taps;
+}
 }
 
 QList<Element *> Busbars::sameTaps(const Element *tap, bool all_diagram)
@@ -100,30 +136,21 @@ QList<Element *> Busbars::sameTaps(const Element *tap, bool all_diagram)
 	}
 
 		//Only the folios not built which hold a tap of this key are
-		//built: the database knows the information of their symbols
+		//built: the database knows the information of their taps
 	if (project->unloadedFolioCount()
 			&& project->state() != QETProject::ProjectParsingRunning) {
-		QList<QUuid> unbuilt;
-		QHash<QUuid, Diagram *> by_uuid;
-		for (Diagram *diagram : project->folios()) {
-			if (!diagram->isLoaded()) {
-				unbuilt << diagram->uuid();
-				by_uuid.insert(diagram->uuid(), diagram);
-			}
-		}
 		projectDataBase *database = project->dataBase();
 		QSet<QUuid> holding;
-		for (const projectDataBase::FolioSymbol &row :
-			 database->symbolsOnFolios(unbuilt)) {
+		for (const UnbuiltTap &row : unbuiltTaps(project)) {
 			if (!holding.contains(row.folio)
 					&& key(database->elementInformation(row.uuid)) == tap_key) {
 				holding.insert(row.folio);
 			}
 		}
 		QList<Diagram *> to_build;
-		for (const QUuid &uuid : unbuilt) {
-			if (holding.contains(uuid)) {
-				to_build << by_uuid.value(uuid);
+		for (Diagram *diagram : project->folios()) {
+			if (!diagram->isLoaded() && holding.contains(diagram->uuid())) {
+				to_build << diagram;
 			}
 		}
 		if (!to_build.isEmpty()) {
@@ -178,23 +205,12 @@ QStringList Busbars::busbarNames(QETProject *project)
 			}
 		}
 	}
-	if (project->unloadedFolioCount()) {
-		QList<QUuid> unbuilt;
-		for (Diagram *diagram : project->folios()) {
-			if (!diagram->isLoaded()) {
-				unbuilt << diagram->uuid();
-			}
-		}
-		projectDataBase *database = project->dataBase();
-		for (const projectDataBase::FolioSymbol &row : database->symbolsOnFolios(unbuilt)) {
-			const DiagramContext information = database->elementInformation(row.uuid);
-			if (isTap(information)) {
-				const QString label = information.value(QETInformation::ELMT_LABEL)
-						.toString().trimmed();
-				if (!label.isEmpty()) {
-					names.insert(label);
-				}
-			}
+	projectDataBase *database = project->dataBase();
+	for (const UnbuiltTap &row : unbuiltTaps(project)) {
+		const QString label = database->elementInformation(row.uuid)
+				.value(QETInformation::ELMT_LABEL).toString().trimmed();
+		if (!label.isEmpty()) {
+			names.insert(label);
 		}
 	}
 	QStringList list(names.begin(), names.end());
@@ -206,6 +222,8 @@ QStringList Busbars::busbarNames(QETProject *project)
 
 namespace {
 	bool ask_on_placement = true;
+		/// The last busbar and phase chosen, offered again when the
+		/// project has that busbar
 	QString last_busbar;
 	QString last_phase;
 }
@@ -215,24 +233,27 @@ void Busbars::setAskOnPlacement(bool ask)
 	ask_on_placement = ask;
 }
 
-void Busbars::askNewTap(Element *tap, QWidget *parent)
+bool Busbars::chooseTap(const Element *tap, Diagram *diagram, QWidget *parent,
+						TapChoice *choice)
 {
-	if (!isTap(tap) || !tap->diagram()) {
-		return;
+	if (!isTap(tap) || !diagram || !choice) {
+		return true;
 	}
-	DiagramContext information = tap->elementInformations();
-		//The label DeviceNaming gave it: a new busbar
-	const QString new_busbar = information.value(QETInformation::ELMT_LABEL)
+	const QStringList busbars = busbarNames(diagram->project());
+		//A new busbar: the name of the symbol, the first number free
+	QString base = tap->elementInformations().value(QETInformation::ELMT_LABEL)
 			.toString().trimmed();
-	QStringList busbars = busbarNames(tap->diagram()->project());
-	busbars.removeAll(new_busbar);
-	QString busbar = busbars.contains(last_busbar) ? last_busbar : new_busbar;
-	QString phase = last_phase.isEmpty()
-			? information.value(phaseInfo()).toString().trimmed()
-			: last_phase;
-	if (phase.isEmpty()) {
-		phase = phases().first();
+	while (!base.isEmpty() && base.back().isDigit()) {
+		base.chop(1);
 	}
+	if (base.isEmpty() || base == QLatin1String("_")) {
+		base = QStringLiteral("-XE");
+	}
+	const QString new_busbar = DeviceNaming::nextLabel(
+				base, QSet<QString>(busbars.begin(), busbars.end()));
+	const bool continued = busbars.contains(last_busbar);
+	QString busbar = continued ? last_busbar : new_busbar;
+	QString phase = continued && !last_phase.isEmpty() ? last_phase : phases().first();
 
 	if (ask_on_placement) {
 		QDialog dialog(parent);
@@ -241,14 +262,13 @@ void Busbars::askNewTap(Element *tap, QWidget *parent)
 		auto *busbar_cb = new QComboBox(&dialog);
 		busbar_cb->setObjectName(QStringLiteral("busbar_cb"));
 		busbar_cb->setEditable(true);
-		busbar_cb->addItems(busbars);
-		if (!new_busbar.isEmpty()) {
-			busbar_cb->addItem(QCoreApplication::translate("Busbars", "%1 (new busbar)")
-							   .arg(new_busbar), new_busbar);
+		for (const QString &name : busbars) {
+			busbar_cb->addItem(name, name);
 		}
-		const int index = busbar == new_busbar ? busbar_cb->count() - 1
-											   : busbar_cb->findText(busbar);
-		busbar_cb->setCurrentIndex(index);
+		busbar_cb->addItem(QCoreApplication::translate("Busbars", "%1 (new busbar)")
+						   .arg(new_busbar), new_busbar);
+		busbar_cb->setCurrentIndex(continued ? busbar_cb->findData(busbar)
+											 : busbar_cb->count() - 1);
 		layout->addRow(QCoreApplication::translate("Busbars", "Busbar"), busbar_cb);
 		auto *phase_cb = new QComboBox(&dialog);
 		phase_cb->setObjectName(QStringLiteral("phase_cb"));
@@ -266,22 +286,35 @@ void Busbars::askNewTap(Element *tap, QWidget *parent)
 		QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
 		QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
 		layout->addRow(buttons);
-		if (dialog.exec() == QDialog::Accepted) {
-				//The item "-XE2 (new busbar)" holds the label as data
-			const QString data = busbar_cb->currentData().toString();
-			busbar = busbar_cb->currentIndex() >= 0
-					&& busbar_cb->currentText() == busbar_cb->itemText(busbar_cb->currentIndex())
-					&& !data.isEmpty()
-					? data : busbar_cb->currentText().trimmed();
-			phase = phase_cb->currentText().trimmed();
+		if (dialog.exec() != QDialog::Accepted) {
+			return false;
 		}
+			//An item of the list holds its busbar as data; a text typed
+			//is the busbar itself
+		const int index = busbar_cb->currentIndex();
+		busbar = index >= 0 && busbar_cb->currentText() == busbar_cb->itemText(index)
+				? busbar_cb->itemData(index).toString()
+				: busbar_cb->currentText().trimmed();
+		phase = phase_cb->currentText().trimmed();
 	}
 	if (busbar.isEmpty()) {
 		busbar = new_busbar;
 	}
+	phase = phase.toUpper();
 	last_busbar = busbar;
 	last_phase = phase;
-	information.addValue(QETInformation::ELMT_LABEL, busbar);
-	information.addValue(phaseInfo(), phase);
+	choice->busbar = busbar;
+	choice->phase = phase;
+	return true;
+}
+
+void Busbars::applyChoice(Element *tap, const TapChoice &choice)
+{
+	if (!isTap(tap) || choice.busbar.isEmpty()) {
+		return;
+	}
+	DiagramContext information = tap->elementInformations();
+	information.addValue(QETInformation::ELMT_LABEL, choice.busbar);
+	information.addValue(phaseInfo(), choice.phase.toUpper());
 	tap->setElementInformations(information);
 }

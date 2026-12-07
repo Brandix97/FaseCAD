@@ -23,6 +23,7 @@
 #include <QStringList>
 
 class DiagramContext;
+class Diagram;
 class Element;
 class QETProject;
 class Terminal;
@@ -49,8 +50,8 @@ namespace Busbars
 	QStringList phases();
 	bool isTap(const DiagramContext &information);
 	bool isTap(const Element *element);
-		/// "-XE1:L1": what joins two taps; empty for no tap or a tap
-		/// without a label
+		/// "-XE1:L1": what joins two taps, the phase in capitals ("l1" is
+		/// "L1"); empty for no tap or a tap without a label
 	QString key(const DiagramContext &information);
 	QString key(const Element *element);
 		/// The other taps of the project with the key of @p tap, only
@@ -63,13 +64,24 @@ namespace Busbars
 	QList<Terminal *> relatedTerminals(const Terminal *terminal, bool all_diagram);
 		/// The busbars of @p project (the labels of its taps), sorted
 	QStringList busbarNames(QETProject *project);
-		/// A tap being placed (DiagramEventAddElement): its busbar and
-		/// phase asked, the last ones used offered first. Writes the
-		/// label and the phase in the element information of @p tap
-		/// (still out of the undo stack, as its label from DeviceNaming)
-	void askNewTap(Element *tap, QWidget *parent);
-		/// Whether askNewTap() shows its dialog (off in the tests: the
-		/// tap keeps the last busbar and phase used)
+		/// The busbar and phase chosen for the taps being placed
+	struct TapChoice
+	{
+		QString busbar;
+		QString phase;
+	};
+		/// Before a tap like @p tap is placed on @p diagram
+		/// (DiagramEventAddElement): its busbar and phase asked, the last
+		/// busbar used offered first when @p diagram's project has it,
+		/// with its phase. @return false when the user cancels: nothing
+		/// is placed
+	bool chooseTap(const Element *tap, Diagram *diagram, QWidget *parent,
+				   TapChoice *choice);
+		/// Write @p choice in the element information of @p tap, once
+		/// DeviceNaming has named it (the phase in capitals)
+	void applyChoice(Element *tap, const TapChoice &choice);
+		/// Whether chooseTap() shows its dialog (off in the tests: it
+		/// keeps what it would offer)
 	void setAskOnPlacement(bool ask);
 }
 

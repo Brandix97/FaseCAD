@@ -397,10 +397,6 @@ class PartsDatabase
 			/// its parts are the ones with the Cable tab (Brandon,
 			/// 2026-11-27)
 		static QString cablesCategory();
-			/// Whether @p path is a busbar category, or within one: a
-			/// category with the built-in busbar icon (its name can be
-			/// translated or renamed by the user)
-		bool isBusbarCategory(const QString &path) const;
 		static bool isDefaultCategory(const QString &name);
 		QList<PartCategory> categoryList() const;
 			/// The parts of category @p name, and of its subcategories

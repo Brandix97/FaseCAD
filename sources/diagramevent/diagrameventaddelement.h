@@ -74,6 +74,7 @@ class DiagramEventAddElement : public DiagramEventInterface
 		void giveSummaryLabel(Element *element) const;
 		Element *createElement() const;
 		void addElement();
+		QWidget *tapDialogParent() const;
 		void updateDrag(const QPointF &to);
 		void endDrag();
 		void addElements(const QList<QPointF> &positions);

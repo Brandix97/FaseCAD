@@ -533,8 +533,24 @@ void DiagramEventAddElement::giveSummaryLabel(Element *element) const
 	element->setElementInformations(information);
 }
 
+/**
+	@brief DiagramEventAddElement::tapDialogParent
+	@return the window the dialog of a busbar tap opens over
+*/
+QWidget *DiagramEventAddElement::tapDialogParent() const
+{
+	return m_diagram->views().isEmpty() ? nullptr
+										: QETApp::diagramEditorAncestorOf(m_diagram->views().first());
+}
+
 void DiagramEventAddElement::addElement()
 {
+		//A busbar tap: its busbar and phase first, cancelling places
+		//nothing (2026-12-06)
+	Busbars::TapChoice tap_choice;
+	const bool is_tap = Busbars::isTap(m_element);
+	if (is_tap && !Busbars::chooseTap(m_element, m_diagram, tapDialogParent(), &tap_choice))
+		return;
 	Element *element = createElement();
 	if (!element)
 		return;
@@ -598,9 +614,8 @@ void DiagramEventAddElement::addElement()
 		//the project (DeviceNaming), before undo_object is pushed: one
 		//Ctrl+Z takes the element and its label away together
 	DeviceNaming::nameNewElement(element, m_naming_letter);
-		//A busbar tap: its busbar and phase (2026-12-06)
-	Busbars::askNewTap(element, QETApp::diagramEditorAncestorOf(m_diagram->views().isEmpty()
-			? nullptr : m_diagram->views().first()));
+	if (is_tap)
+		Busbars::applyChoice(element, tap_choice);
 	giveSummaryLabel(element);
 	if (m_prepare)
 		m_prepare(element, undo_object);
@@ -719,6 +734,10 @@ void DiagramEventAddElement::addElements(const QList<QPointF> &positions)
 {
 	if (positions.isEmpty())
 		return;
+	Busbars::TapChoice tap_choice;
+	const bool is_tap = Busbars::isTap(m_element);
+	if (is_tap && !Busbars::chooseTap(m_element, m_diagram, tapDialogParent(), &tap_choice))
+		return;
 
 	QList<Element *> added;
 	QUndoCommand *undo_object = new QUndoCommand();
@@ -746,8 +765,11 @@ void DiagramEventAddElement::addElements(const QList<QPointF> &positions)
 	m_diagram->addItem(m_element);
 
 	DeviceNaming::nameNewElements(added, m_naming_letter);
-	for (Element *element : std::as_const(added))
+	for (Element *element : std::as_const(added)) {
 		giveSummaryLabel(element);
+		if (is_tap)
+			Busbars::applyChoice(element, tap_choice);
+	}
 	if (m_prepare)
 		for (Element *element : std::as_const(added))
 			m_prepare(element, undo_object);

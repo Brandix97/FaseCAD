@@ -353,8 +353,8 @@ class tst_partsmanager : public QObject
 										PartCategoryIcons::builtinData(QStringLiteral("busbar")),
 										&error), qPrintable(error));
 			QVERIFY(db.addCategory(QStringLiteral("Barras › Cobre"), &error));
-			QVERIFY(db.isBusbarCategory(QStringLiteral("Barras › Cobre")));
-			QVERIFY(!db.isBusbarCategory(QStringLiteral("PLCs")));
+			QVERIFY(PartCategoryIcons::isBusbarCategory(db, QStringLiteral("Barras › Cobre")));
+			QVERIFY(!PartCategoryIcons::isBusbarCategory(db, QStringLiteral("PLCs")));
 			Part bar;
 			bar.manufacturer = QStringLiteral("ACME");
 			bar.order_number = QStringLiteral("BAR-30x10");

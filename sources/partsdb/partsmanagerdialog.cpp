@@ -741,7 +741,7 @@ void PartsManagerDialog::showCableTab()
 	const int busbar_index = m_busbar_tab ? m_tabs->indexOf(m_busbar_tab) : -1;
 	if (busbar_index >= 0) {
 		m_tabs->setTabVisible(busbar_index,
-							  m_db.isBusbarCategory(m_category_shown));
+							  PartCategoryIcons::isBusbarCategory(m_db, m_category_shown));
 	}
 }
 
