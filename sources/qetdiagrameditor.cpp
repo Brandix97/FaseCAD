@@ -1319,13 +1319,13 @@ void QETDiagramEditor::setUpActions()
 
 	m_add_busbar_summary = new QAction(QET::Icons::TableOfContent, tr("Busbar summary"), this);
 	ShortcutManager::instance().registerAction(m_add_busbar_summary, "diagrameditor.add_busbar_summary", tr("Diagram editors"), QKeySequence());
-	m_add_busbar_summary->setStatusTip(tr("Adds a folio at the end of the project with every tap of every busbar, kept up to date"));
+	m_add_busbar_summary->setStatusTip(tr("Adds a folio at the end of the project with every tap of every busbar, as a table or drawn, kept up to date"));
 	connect(m_add_busbar_summary, &QAction::triggered, this, [this]() {
 		ProjectView *view = currentProjectView();
 		if (!view || !view->project()) {
 			return;
 		}
-		if (Diagram *summary = BusbarSummary::create(view->project())) {
+		if (Diagram *summary = BusbarSummary::createAsked(view->project(), this)) {
 			view->showDiagram(summary);
 		}
 	});

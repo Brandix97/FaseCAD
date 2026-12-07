@@ -20,6 +20,9 @@
 #include "busbar/busbars.h"
 #include "busbar/busbarsummary.h"
 #include "dataBase/projectdatabase.h"
+#include "foliocontinuation.h"
+#include "titleblockproperties.h"
+#include "qetgraphicsitem/ViewItem/qetgraphicsheaderitem.h"
 #include "qetgraphicsitem/ViewItem/qetgraphicstableitem.h"
 #include "diagram.h"
 #include "factory/elementfactory.h"
@@ -33,6 +36,8 @@
 
 #include <QAbstractItemModel>
 #include <QDomDocument>
+#include <QImage>
+#include <QPainter>
 #include <QSet>
 #include <QFile>
 #include <QTemporaryDir>
@@ -214,6 +219,73 @@ class tst_busbarsummary : public QObject
 				devices.insert(head->model()->index(row, 2).data().toString());
 			}
 			QCOMPARE(devices.size(), taps);
+		}
+
+		void theRealisticStyleGoesOnTheNextFolios()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			const int taps = 40;
+			for (int i = 0 ; i < taps ; ++i) {
+				Element *t = tap(folio, QStringLiteral("-XE%1").arg(1 + i / 15),
+								 i % 5 == 4 ? QStringLiteral("PE") : QStringLiteral("L%1").arg(1 + i % 3));
+				Element *device = place(folio, QStringLiteral("borne"));
+				QVERIFY(t && device);
+				label(device, QStringLiteral("-Q%1").arg(i + 1));
+				wire(down(t), device->terminals().first());
+			}
+			Diagram *summary = BusbarSummary::create(&project, true);
+			QVERIFY(summary);
+			QetGraphicsTableItem *head = BusbarSummary::headTable(&project);
+			QVERIFY(head);
+			QVERIFY(head->isRealistic());
+			QVERIFY(!head->headerItem()->isVisible());
+			project.dataBase()->updateDB();
+			QTRY_COMPARE(head->model()->rowCount(), taps);
+			QTRY_VERIFY(shownRows(head) >= taps);
+			QVERIFY(head->nextTable());
+			for (QetGraphicsTableItem *table = head ; table ; table = table->nextTable()) {
+				QVERIFY(table->isRealistic());
+					//Drawn without falling down
+				QImage image(table->boundingRect().size().toSize() + QSize(20, 20),
+							 QImage::Format_ARGB32);
+				image.fill(Qt::white);
+				QPainter painter(&image);
+				painter.translate(10, 10);
+				table->paint(&painter, nullptr, nullptr);
+				painter.end();
+					//Copper where the first bar is
+				QCOMPARE(image.pixelColor(10 + 40 + 14, 10 + 22 + 5), QColor(0xb8, 0x73, 0x33));
+			}
+				//The next folio says where it comes from
+			QCOMPARE(FolioContinuation::comesFrom(summary),
+					 QStringLiteral("Comes from folio %1").arg(FolioContinuation::folioName(summary)));
+
+				//Saved and read: still realistic
+			QDomDocument document;
+			const QDomElement xml = head->toXml(document);
+			QCOMPARE(xml.attribute(QStringLiteral("draw_style")), QStringLiteral("realistic"));
+			QetGraphicsTableItem read;
+			read.fromXml(xml);
+			QVERIFY(read.isRealistic());
+		}
+
+		void theNextFolioIsAnEmptyOneOrANewOne()
+		{
+			QETProject project;
+			Diagram *first = project.addNewDiagram();
+			TitleBlockProperties properties = first->border_and_titleblock.exportTitleBlock();
+			properties.title = QStringLiteral("Busbars");
+			first->border_and_titleblock.importTitleBlock(properties);
+			Diagram *empty = project.addNewDiagram();
+				//The empty folio after it
+			QCOMPARE(FolioContinuation::nextFolio(first), empty);
+				//Not empty: a new one between, with its title block
+			QVERIFY(place(empty, QStringLiteral("borne")));
+			Diagram *made = FolioContinuation::nextFolio(first);
+			QVERIFY(made && made != empty);
+			QCOMPARE(project.folioIndex(made), project.folioIndex(first) + 1);
+			QCOMPARE(made->border_and_titleblock.exportTitleBlock().title, QStringLiteral("Busbars"));
 		}
 };
 

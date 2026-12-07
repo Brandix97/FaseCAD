@@ -23,6 +23,7 @@
 class Diagram;
 class QETProject;
 class QetGraphicsTableItem;
+class QWidget;
 
 /**
 	@brief The BusbarSummary namespace makes the busbar summary of a
@@ -40,7 +41,12 @@ namespace BusbarSummary
 	QString query();
 	bool isSummary(const QetGraphicsTableItem *table);
 	QetGraphicsTableItem *headTable(QETProject *project);
-	Diagram *create(QETProject *project);
+		/// @p realistic: drawn as busbars (BusbarRealistic) instead of a
+		/// table of texts. A project with a summary keeps it as it is
+	Diagram *create(QETProject *project, bool realistic = false);
+		/// "Busbar summary": the style asked (Table, Realistic) then
+		/// create(). nullptr when cancelled
+	Diagram *createAsked(QETProject *project, QWidget *parent);
 	void grow(QetGraphicsTableItem *head);
 	void scheduleGrow(QetGraphicsTableItem *head);
 }

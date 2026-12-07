@@ -17,7 +17,9 @@
 */
 #include "busbarsummary.h"
 
+#include "busbarrealistic.h"
 #include "../dataBase/ui/summaryquerywidget.h"
+#include "../foliocontinuation.h"
 #include "../diagram.h"
 #include "../qetapp.h"
 #include "../qetgraphicsitem/ViewItem/projectdbmodel.h"
@@ -26,7 +28,11 @@
 #include "../titleblockproperties.h"
 #include "../utils/qetutils.h"
 
+#include <QComboBox>
 #include <QCoreApplication>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
 #include <QPointer>
 #include <QTimer>
 
@@ -121,7 +127,7 @@ QetGraphicsTableItem *BusbarSummary::headTable(QETProject *project)
 	one already keeps it.
 	@return the first folio of the summary
 */
-Diagram *BusbarSummary::create(QETProject *project)
+Diagram *BusbarSummary::create(QETProject *project, bool realistic)
 {
 	if (!project) {
 		return nullptr;
@@ -146,6 +152,7 @@ Diagram *BusbarSummary::create(QETProject *project)
 	model->setHeaderData(0, Qt::Horizontal, margins, Qt::UserRole + 1);
 	auto *table = new QetGraphicsTableItem();
 	table->setTableName(tr("Busbar summary"));
+	table->setRealistic(realistic);
 	table->setModel(model);
 	folio->addItem(table);
 	table->setPos(50, 50);
@@ -167,7 +174,6 @@ void BusbarSummary::grow(QetGraphicsTableItem *head)
 		return;
 	}
 	s_growing = true;
-	QETProject *project = head->diagram()->project();
 	int shown = 0;
 	int count = 0;
 	QetGraphicsTableItem *last = head;
@@ -182,14 +188,15 @@ void BusbarSummary::grow(QetGraphicsTableItem *head)
 	}
 	while (shown < head->model()->rowCount() && last->diagram())
 	{
-		Diagram *folio = project->addNewDiagram(
-					project->folioIndex(last->diagram()) + 1);
+			//The next folio if empty, else a new one (FolioContinuation)
+		Diagram *folio = FolioContinuation::nextFolio(last->diagram());
 		if (!folio) {
 			break;
 		}
 		setSummaryTitle(folio);
 		auto *table = new QetGraphicsTableItem();
 		table->setTableName(tr("Busbar summary %1").arg(++count));
+		table->setRealistic(head->isRealistic());
 		table->setPreviousTable(last);
 		folio->addItem(table);
 		table->setPos(50, 50);
@@ -205,6 +212,8 @@ void BusbarSummary::grow(QetGraphicsTableItem *head)
 
 void BusbarSummary::scheduleGrow(QetGraphicsTableItem *head)
 {
+		//The parts of the busbars are read again
+	BusbarRealistic::forget();
 	if (s_growing) {
 		return;
 	}
@@ -214,4 +223,31 @@ void BusbarSummary::scheduleGrow(QetGraphicsTableItem *head)
 			grow(table);
 		}
 	});
+}
+
+Diagram *BusbarSummary::createAsked(QETProject *project, QWidget *parent)
+{
+	if (!project) {
+		return nullptr;
+	}
+	if (QetGraphicsTableItem *head = headTable(project)) {
+		return head->diagram();
+	}
+		//The style, as a terminal strip summary is asked its style
+	QDialog dialog(parent);
+	dialog.setWindowTitle(tr("Busbar summary"));
+	auto *layout = new QFormLayout(&dialog);
+	auto *style = new QComboBox(&dialog);
+	style->setObjectName(QStringLiteral("m_draw_style_cb"));
+	style->addItem(tr("Table"));
+	style->addItem(tr("Realistic"));
+	layout->addRow(tr("Style"), style);
+	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+	QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+	QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+	layout->addRow(buttons);
+	if (dialog.exec() != QDialog::Accepted) {
+		return nullptr;
+	}
+	return create(project, style->currentIndex() == 1);
 }
