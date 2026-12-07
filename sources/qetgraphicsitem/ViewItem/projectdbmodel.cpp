@@ -406,6 +406,17 @@ void ProjectDBModel::setHeaderString()
 			header_name = tr("Position");
 		} else if (field_name == "diagram_position") {
 			header_name = tr("Sheet position");
+			//The busbar summary (Brandon, 2026-12-06)
+		} else if (field_name == "busbar") {
+			header_name = tr("Busbar");
+		} else if (field_name == "phase") {
+			header_name = tr("Phase");
+		} else if (field_name == "device") {
+			header_name = tr("Device");
+		} else if (field_name == "terminal") {
+			header_name = tr("Terminal");
+		} else if (field_name == "section") {
+			header_name = tr("Section");
 		} else {
 			header_name = QETInformation::translatedInfoKey(field_name);
 			if (header_name.isEmpty()) {

@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech. If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../../busbar/busbarsummary.h"
 #include "qetgraphicstableitem.h"
 #include "../../shownkinds.h"
 #include "../../qetproject.h"
@@ -938,6 +939,8 @@ void QetGraphicsTableItem::modelReseted()
 			//The folio index takes more folios instead of warning
 		if (FolioIndex::isIndex(this)) {
 			FolioIndex::scheduleGrow(this);
+		} else if (BusbarSummary::isSummary(this)) {
+			BusbarSummary::scheduleGrow(this);
 		} else {
 			checkInsufficientRowsCount(this);
 		}

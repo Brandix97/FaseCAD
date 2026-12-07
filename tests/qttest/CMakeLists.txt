@@ -506,6 +506,10 @@ target_compile_definitions(tst_connectionsymbols PRIVATE
 qet_add_app_test(tst_busbars tst_busbars.cpp)
 target_compile_definitions(tst_busbars PRIVATE
   QET_ELEMENTS_DIR="${QET_DIR}/elements")
+# The busbar summary as a table: a row per tap, more folios when needed.
+qet_add_app_test(tst_busbarsummary tst_busbarsummary.cpp)
+target_compile_definitions(tst_busbarsummary PRIVATE
+  QET_ELEMENTS_DIR="${QET_DIR}/elements")
 # Connectivity-aware duplicate labels and clickable occurrences, through the
 # real application.
 qet_add_app_test(tst_duplicatelabels tst_duplicatelabels.cpp)

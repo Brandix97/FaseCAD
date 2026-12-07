@@ -82,6 +82,7 @@
 #include "elementspanelwidget.h"
 #include "factory/elementpicturefactory.h"
 #include "factory/folioindex.h"
+#include "busbar/busbarsummary.h"
 #include "factory/qetgraphicstablefactory.h"
 #include "print/projectprintwindow.h"
 #include "project/projectpropertieshandler.h"
@@ -1313,6 +1314,19 @@ void QETDiagramEditor::setUpActions()
 		}
 		if (Diagram *index = FolioIndex::create(view->project())) {
 			view->showDiagram(index);
+		}
+	});
+
+	m_add_busbar_summary = new QAction(QET::Icons::TableOfContent, tr("Busbar summary"), this);
+	ShortcutManager::instance().registerAction(m_add_busbar_summary, "diagrameditor.add_busbar_summary", tr("Diagram editors"), QKeySequence());
+	m_add_busbar_summary->setStatusTip(tr("Adds a folio at the end of the project with every tap of every busbar, kept up to date"));
+	connect(m_add_busbar_summary, &QAction::triggered, this, [this]() {
+		ProjectView *view = currentProjectView();
+		if (!view || !view->project()) {
+			return;
+		}
+		if (Diagram *summary = BusbarSummary::create(view->project())) {
+			view->showDiagram(summary);
 		}
 	});
 
@@ -2766,6 +2780,7 @@ void QETDiagramEditor::setUpMenu()
 		//project menu, the cable list's among them.
 	menu_lists -> addAction(m_add_summary);
 	menu_lists -> addAction(m_add_folio_index);
+	menu_lists -> addAction(m_add_busbar_summary);
 	menu_lists -> addAction(m_add_nomenclature);
 	menu_lists -> addAction(m_add_parts_bom);
 	menu_lists -> addSeparator();
@@ -4444,6 +4459,7 @@ void QETDiagramEditor::slot_updateActions()
 	m_clean_project               -> setEnabled(editable_project);
 	m_add_summary                 -> setEnabled(editable_project);
 	m_add_folio_index             -> setEnabled(editable_project);
+	m_add_busbar_summary          -> setEnabled(editable_project);
 	m_add_structure_box           -> setEnabled(editable_project);
 	m_add_nomenclature            -> setEnabled(editable_project);
 	m_csv_export                  -> setEnabled(editable_project);
