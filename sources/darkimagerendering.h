@@ -38,5 +38,24 @@ inline void paintPixmap(QPainter *painter, const QPixmap &pixmap, bool adapt)
 		context->flush(adapt, area);
 	}
 }
+
+/**
+	Draw with @p draw, in the coordinates of @p painter, what must keep its
+	own colours in a dark view: what was drawn before is laid on the sheet
+	inverted as usual, and what @p draw paints inside @p rect is laid on as
+	it is, like a picture not adapted to the dark theme (the colours of the
+	terminals, Brandon 2026-12-06). Outside a dark view only @p draw runs.
+*/
+inline void paintAsIs(QPainter *painter, const QRectF &rect, const std::function<void()> &draw)
+{
+	Context *context = current;
+	const bool boundary = context && context->painter == painter && context->invertScene;
+	const QRect area = boundary
+			? painter->worldTransform().mapRect(rect).toAlignedRect().adjusted(-2, -2, 2, 2)
+			: QRect();
+	if (boundary) context->flush(true, area);
+	draw();
+	if (boundary) context->flush(false, area);
+}
 }
 #endif

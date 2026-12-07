@@ -17,6 +17,7 @@
 */
 #include "terminaldiagramdrawer.h"
 #include "terminalstripdrawerhelpers.h"
+#include "../../darkimagerendering.h"
 
 #include <QCoreApplication>
 #include <QFontMetricsF>
@@ -338,12 +339,15 @@ void paint(QPainter *painter,
 		if (fill.isValid()) {
 			const QRectF swatch(x + 3, color_y + 4, column_width - 6,
 						  color_height - 8);
+				//In its own colour, also on a dark sheet (Brandon, 2026-12-06)
+			DarkImageRendering::paintAsIs(painter, swatch, [&]() {
 			painter->fillRect(swatch, fill);
 			const QColor stripe = column.real->stripeColor();
 			if (stripe.isValid()) {
 				painter->fillRect(QRectF(swatch.left(), swatch.center().y() - 1.5,
 								swatch.width(), 3), stripe);
 			}
+			});
 			painter->drawRect(swatch);
 		}
 		const ElementData::TerminalType type = column.real->type();

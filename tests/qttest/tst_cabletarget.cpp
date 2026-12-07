@@ -23,6 +23,7 @@
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
 #include "cable/cable.h"
+#include "darkimagerendering.h"
 #include "conductorproperties.h"
 #include "diagram.h"
 #include "properties/elementdata.h"
@@ -186,6 +187,7 @@ private slots:
 	void boxesOfTwoCablesAreSetApart();
 	void realisticStyleDrawsTheCable();
 	void aCoreShowsNoTextOfItsOwn();
+	void realisticTerminalsKeepTheirColours();
 };
 
 void tst_cabletarget::init()
@@ -760,6 +762,67 @@ void tst_cabletarget::aCoreShowsNoTextOfItsOwn()
 	claimCable(wire, QUuid());
 	QVERIFY(!wire->isCableCore());
 	QVERIFY(wire->textItem()->isVisible());
+}
+
+/**
+	On a dark sheet the view inverts what the items draw; the terminals of
+	the realistic style are laid on as they are, in the colours of the
+	terminal menu (Brandon, 2026-12-06): one area for each terminal, each
+	within the body of the strip, the rest inverted as before.
+*/
+void tst_cabletarget::realisticTerminalsKeepTheirColours()
+{
+	const auto strips_ = m_project->terminalStrip();
+	QVERIFY(!strips_.isEmpty());
+	const auto strip_ = QSharedPointer<TerminalStripDrawer::TrueTerminalStrip>{
+		new TerminalStripDrawer::TrueTerminalStrip{strips_.first()}};
+	TerminalStripLayoutPattern pattern_;
+	const QRectF bounds_{TerminalStripDrawer::Realistic::boundingRect(strip_.data(), pattern_)};
+
+	QImage image{bounds_.size().toSize() + QSize{4, 4}, QImage::Format_ARGB32_Premultiplied};
+	image.fill(Qt::transparent);
+	QPainter painter{&image};
+	painter.translate(-bounds_.topLeft() + QPointF{2, 2});
+	QList<QRect> as_they_are;
+	int inverted = 0;
+	DarkImageRendering::Context context{&painter, true, [&](bool invert, const QRect &area) {
+		if (invert) ++inverted; else as_they_are << area;
+	}};
+	{
+		DarkImageRendering::Scope scope{&context};
+		TerminalStripDrawer::Realistic::paint(
+			&painter, *strip_, pattern_,
+			TerminalStripLayoutPattern::DrawStyle::RealisticPushIn);
+	}
+	painter.end();
+
+	int terminals_ = 0;
+	for (const auto &physical_ : strips_.first()->physicalTerminal()) {
+		Q_UNUSED(physical_)
+		++terminals_;
+	}
+	QVERIFY(terminals_ > 0);
+	QCOMPARE(as_they_are.size(), terminals_);
+	QCOMPARE(inverted, terminals_);
+	const QRect whole_{QPoint{0, 0}, image.size()};
+	for (const QRect &area : std::as_const(as_they_are)) {
+		QVERIFY(!area.isEmpty());
+		QVERIFY(whole_.adjusted(-3, -3, 3, 3).contains(area));
+	}
+
+		//Drawn by another painter (print, export): nothing changes
+	QImage other{image.size(), QImage::Format_ARGB32_Premultiplied};
+	other.fill(Qt::transparent);
+	QPainter printing{&other};
+	printing.translate(-bounds_.topLeft() + QPointF{2, 2});
+	as_they_are.clear();
+	{
+		DarkImageRendering::Scope scope{&context};
+		TerminalStripDrawer::Realistic::paint(
+			&printing, *strip_, pattern_,
+			TerminalStripLayoutPattern::DrawStyle::RealisticPushIn);
+	}
+	QVERIFY(as_they_are.isEmpty());
 }
 
 int main(int argc, char **argv)
