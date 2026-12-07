@@ -1292,6 +1292,7 @@ QVector<ElementSearchHit> ElementsCollectionWidget::rankedSearch(
 		hit.path = path;
 		hit.name = index.data(Qt::DisplayRole).toString();
 		hit.icon = qvariant_cast<QIcon>(index.data(Qt::DecorationRole));
+		hit.keep_icon = index.data(ElementPreviewDelegate::KeepIconRole).toBool();
 			//Where it lives, so two similarly-named symbols are tellable apart
 		QStringList parts;
 		for (QModelIndex p = index.parent(); p.isValid(); p = p.parent()) {
@@ -1367,6 +1368,7 @@ void ElementsCollectionWidget::showFlatResults(const QVector<ElementSearchHit> &
 		item->setEditable(false);
 		item->setToolTip(hit.folder);
 		item->setData(hit.path, Qt::UserRole + 2);
+		item->setData(hit.keep_icon, ElementPreviewDelegate::KeepIconRole);
 		m_search_model->appendRow(item);
 	}
 

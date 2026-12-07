@@ -17,16 +17,19 @@
 */
 #include "partscollectionitem.h"
 
+#include "elementpreviewdelegate.h"
 #include "elementslocation.h"
 #include "../partsdb/partcategories.h"
 #include "../partsdb/partsdatabase.h"
 #include "../partsdb/partsdbsymbols.h"
 #include "../partsdb/partthumbnails.h"
+#include "../qetapp.h"
 #include "../qeticons.h"
 
 #include <QCoreApplication>
 #include <QHash>
 #include <QMap>
+#include <QPainter>
 #include <QPixmap>
 
 namespace {
@@ -47,7 +50,7 @@ QIcon pictureOf(const PartsDatabase &database, qint64 part_id)
 			//Read small at once, 24 points (Brandon, 2026-11-21)
 		const QImage image = PartThumbnails::scaled(database.fileContent(file.id), 72);
 		if (!image.isNull()) {
-			return PartCategoryIcons::sized(image, 24);
+			return PartsCollectionItem::iconOnWhite(image);
 		}
 	}
 	return QIcon();
@@ -114,6 +117,7 @@ void PartsCollectionItem::reload()
 	if (!database.open(PartsDatabase::path())) {
 		return;
 	}
+	const QString language = QETApp::langFromSetting().section(QLatin1Char('_'), 0, 0);
 
 		//The order of the parts manager: parts() gives them by
 		//manufacturer and order number, the categories by name
@@ -173,16 +177,14 @@ void PartsCollectionItem::reload()
 			}
 			item->m_manufacturer = part.manufacturer;
 			item->m_order_number = part.order_number;
-			const QString order = part.order_number.isEmpty()
-					? part.description : part.order_number;
-			item->setText(part.manufacturer.isEmpty()
-						  ? order
-						  : part.manufacturer + QLatin1Char(' ') + order);
+				//Manufacturer, order number and description, the
+				//description in the language of the program (Brandon,
+				//2026-12-06)
+			const QString description = PartTranslations::text(
+						part, QStringLiteral("description"), language);
+			item->setText(partText(part, language));
 
 			QStringList tip{item->text()};
-			if (!part.description.isEmpty()) {
-				tip << part.description;
-			}
 			if (!part.designation.isEmpty()) {
 				tip << part.designation;
 			}
@@ -202,18 +204,21 @@ void PartsCollectionItem::reload()
 
 				//What the search of the panel looks through
 			item->setData(QStringList{part.manufacturer, part.order_number,
-									  part.description, part.designation,
+									  part.description, description,
+									  part.designation,
 									  part.category, part.internal_reference,
 									  part.supplier_reference}
 						  .join(QLatin1Char(' ')));
 
 			QIcon icon = pictureOf(database, part.id);
 			if (icon.isNull() && !item->m_symbols.isEmpty()) {
-				icon = PartCategoryIcons::sized(ElementsLocation(item->m_symbols.first()).icon()
-												.pixmap(QSize(72, 72)).toImage(), 24);
+				icon = iconOnWhite(ElementsLocation(item->m_symbols.first()).icon()
+								   .pixmap(QSize(72, 72)).toImage());
 			}
 			if (!icon.isNull()) {
 				item->setIcon(icon);
+					//On white already: not inverted on a dark palette
+				item->setData(true, ElementPreviewDelegate::KeepIconRole);
 			}
 			folder->appendRow(item);
 		}
@@ -247,4 +252,32 @@ void PartsCollectionItem::reload()
 		fillFolder(folder, QString(), without_category);
 		appendRow(folder);
 	}
+}
+
+QString PartsCollectionItem::partText(const Part &part, const QString &language)
+{
+	QStringList words;
+	for (const QString &field : {part.manufacturer, part.order_number,
+								 PartTranslations::text(part, QStringLiteral("description"),
+														language)}) {
+		const QString word = field.simplified();
+		if (!word.isEmpty()) {
+			words << word;
+		}
+	}
+	return words.join(QLatin1Char(' '));
+}
+
+QIcon PartsCollectionItem::iconOnWhite(const QImage &image)
+{
+	if (image.isNull()) {
+		return QIcon();
+	}
+	QImage white(image.size(), QImage::Format_ARGB32_Premultiplied);
+	white.setDevicePixelRatio(image.devicePixelRatio());
+	white.fill(Qt::white);
+	QPainter painter(&white);
+	painter.drawImage(QPointF(0, 0), image);
+	painter.end();
+	return PartCategoryIcons::sized(white, 24);
 }
