@@ -45,6 +45,7 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QInputDialog>
+#include <QIntValidator>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -413,6 +414,8 @@ void PartsManagerDialog::buildUi()
 	}
 	m_cable_tab = buildCableTab();
 	m_tabs->addTab(m_cable_tab, tr("Cable"));
+	m_busbar_tab = buildBusbarTab();
+	m_tabs->addTab(m_busbar_tab, tr("Busbar"));
 	m_tabs->addTab(buildSymbolsTab(), tr("Symbols"));
 	m_tabs->addTab(buildFilesTab(), tr("Files"));
 		//What the part looks like, whatever the tab (Brandon, 2026-12-02)
@@ -734,6 +737,39 @@ void PartsManagerDialog::showCableTab()
 		m_tabs->setTabVisible(index, PartCategoryPath::isWithin(
 								  m_category_shown, PartsDatabase::cablesCategory()));
 	}
+		//The Busbar tab the same way, for a busbar category (2026-12-06)
+	const int busbar_index = m_busbar_tab ? m_tabs->indexOf(m_busbar_tab) : -1;
+	if (busbar_index >= 0) {
+		m_tabs->setTabVisible(busbar_index,
+							  m_db.isBusbarCategory(m_category_shown));
+	}
+}
+
+/**
+	@brief PartsManagerDialog::buildBusbarTab
+	The sizes of a busbar (Brandon, 2026-12-06): the section of its bar,
+	its length and its poles. Its rated current is the Current of the
+	General tab.
+*/
+QWidget *PartsManagerDialog::buildBusbarTab()
+{
+	auto *widget = new QWidget();
+	auto *layout = new QFormLayout(widget);
+	auto *hint = new QLabel(tr("The rated current of the busbar is the"
+							   " Current of the General tab."), widget);
+	hint->setWordWrap(true);
+	layout->addRow(hint);
+	addNumberEdit(layout, tr("Bar width (mm)"), &Part::bar_width)
+			->setObjectName(QStringLiteral("bar_width_le"));
+	addNumberEdit(layout, tr("Bar thickness (mm)"), &Part::bar_thickness)
+			->setObjectName(QStringLiteral("bar_thickness_le"));
+	addNumberEdit(layout, tr("Length (mm)"), &Part::bar_length)
+			->setObjectName(QStringLiteral("bar_length_le"));
+	QLineEdit *poles = addNumberEdit(layout, tr("Number of poles"),
+									 &Part::bar_poles);
+	poles->setObjectName(QStringLiteral("bar_poles_le"));
+	poles->setValidator(new QIntValidator(1, 99, poles));
+	return widget;
 }
 
 /**

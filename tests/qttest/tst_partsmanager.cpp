@@ -17,6 +17,7 @@
 */
 #include "partsdb/partsdatabase.h"
 #include "partsdb/partsdbsymbols.h"
+#include "partsdb/partcategories.h"
 #include "partsdb/partsmanagerdialog.h"
 #include "partsdb/partthumbnails.h"
 
@@ -335,6 +336,64 @@ class tst_partsmanager : public QObject
 		QCOMPARE(table->rowCount(), 0);
 
 		child<QPushButton>("revert_part_pb")->click();
+		manager()->close();
+	}
+
+	void theBusbarTabFollowsTheCategory()
+	{
+			//Brandon, 2026-12-06: the sizes of a busbar, for a part of a
+			//category with the busbar icon, whatever its name
+		qint64 bar_id = 0;
+		{
+			PartsDatabase db;
+			QVERIFY(db.open(PartsDatabase::path()));
+			QString error;
+			QVERIFY(db.addCategory(QStringLiteral("Barras"), &error));
+			QVERIFY2(db.setCategoryIcon(QStringLiteral("Barras"),
+										PartCategoryIcons::builtinData(QStringLiteral("busbar")),
+										&error), qPrintable(error));
+			QVERIFY(db.addCategory(QStringLiteral("Barras › Cobre"), &error));
+			QVERIFY(db.isBusbarCategory(QStringLiteral("Barras › Cobre")));
+			QVERIFY(!db.isBusbarCategory(QStringLiteral("PLCs")));
+			Part bar;
+			bar.manufacturer = QStringLiteral("ACME");
+			bar.order_number = QStringLiteral("BAR-30x10");
+			bar.category = QStringLiteral("Barras › Cobre");
+			bar.bar_width = 30;
+			bar.bar_thickness = 10;
+			bar_id = db.addPart(bar, &error);
+			QVERIFY2(bar_id, qPrintable(error));
+		}
+		QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+		PartsManagerDialog::showManager(nullptr, bar_id);
+		QVERIFY(manager());
+		auto *tabs = manager()->findChild<QTabWidget *>();
+		QVERIFY(tabs);
+		auto *width = child<QLineEdit>("bar_width_le");
+		QVERIFY(width);
+		QWidget *page = width->parentWidget();
+		QVERIFY(tabs->isTabVisible(tabs->indexOf(page)));
+		QCOMPARE(width->text(), QStringLiteral("30"));
+		child<QLineEdit>("bar_length_le")->setText(QStringLiteral("1200"));
+		emit child<QLineEdit>("bar_length_le")->textEdited(QStringLiteral("1200"));
+		child<QLineEdit>("bar_poles_le")->setText(QStringLiteral("5"));
+		emit child<QLineEdit>("bar_poles_le")->textEdited(QStringLiteral("5"));
+		child<QPushButton>("save_part_pb")->click();
+		{
+			PartsDatabase db;
+			QVERIFY(db.open(PartsDatabase::path()));
+			QVERIFY(db.part(bar_id)->bar_length == std::optional<double>(1200));
+			QVERIFY(db.part(bar_id)->bar_poles == std::optional<double>(5));
+		}
+		manager()->close();
+		QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+
+			//The PLC is no busbar: no such tab
+		PartsManagerDialog::showManager(nullptr, m_part_id);
+		QVERIFY(manager());
+		tabs = manager()->findChild<QTabWidget *>();
+		page = child<QLineEdit>("bar_width_le")->parentWidget();
+		QVERIFY(!tabs->isTabVisible(tabs->indexOf(page)));
 		manager()->close();
 	}
 

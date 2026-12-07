@@ -237,6 +237,9 @@ class PartsManagerDialog : public QDialog
 		QTableWidget *m_translations_table = nullptr;
 			/// Shown only for a part of the category Cables
 		QWidget *m_cable_tab = nullptr;
+			/// Shown only for a part of a busbar category
+		QWidget *m_busbar_tab = nullptr;
+		QWidget *buildBusbarTab();
 		QWidget *buildTranslationsTab();
 		void editTranslations(int column, const QString &label);
 		void showCableTab();
