@@ -20,6 +20,11 @@
 
 #include "elementcollectionitem.h"
 
+#include <QIcon>
+#include <QImage>
+
+struct Part;
+
 /**
 	@brief The PartsCollectionItem class is the "Parts collection" of the
 	collection panel: the parts of the parts database, by category, in
@@ -59,6 +64,13 @@ class PartsCollectionItem : public ElementCollectionItem
 		qint64 partId() const {return m_id;}
 		QString manufacturer() const {return m_manufacturer;}
 		QString orderNumber() const {return m_order_number;}
+
+			/// "Manufacturer OrderNumber Description", the description in
+			/// @p language (a base code, "es"), empty fields left out
+		static QString partText(const Part &part, const QString &language);
+			/// @p image on white, as an icon of the panel: a transparent
+			/// background would show the dark theme through it
+		static QIcon iconOnWhite(const QImage &image);
 
 	private:
 		explicit PartsCollectionItem(Kind kind);

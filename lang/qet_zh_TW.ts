@@ -10158,15 +10158,15 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <name>GraphicsTablePropertiesEditor</name>
     <message>
         <source>Table properties</source>
-        <translation type="vanished">表格屬性</translation>
+        <translation type="unfinished">表格屬性</translation>
     </message>
     <message>
         <source>Display</source>
-        <translation type="vanished">顯示</translation>
+        <translation type="unfinished">顯示</translation>
     </message>
     <message>
         <source>Table name</source>
-        <translation type="vanished">表名</translation>
+        <translation type="unfinished">表名</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="330"/>
@@ -10175,87 +10175,87 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     </message>
     <message>
         <source>All</source>
-        <translation type="vanished">全部</translation>
+        <translation type="unfinished">全部</translation>
     </message>
     <message>
         <source>Lines to display :</source>
-        <translation type="vanished">顯示行數：</translation>
+        <translation type="unfinished">顯示行數：</translation>
     </message>
     <message>
         <source>Y :</source>
-        <translation type="vanished">Y：</translation>
+        <translation type="unfinished">Y：</translation>
     </message>
     <message>
         <source>Next table</source>
-        <translation type="vanished">下一表格</translation>
+        <translation type="unfinished">下一表格</translation>
     </message>
     <message>
         <source>X :</source>
-        <translation type="vanished">X：</translation>
+        <translation type="unfinished">X：</translation>
     </message>
     <message>
         <source>Previous table</source>
-        <translation type="vanished">上一表格</translation>
+        <translation type="unfinished">上一表格</translation>
     </message>
     <message>
         <source>Previous table :</source>
-        <translation type="vanished">上一表格：</translation>
+        <translation type="unfinished">上一表格：</translation>
     </message>
     <message>
         <source>Geometry and lines</source>
-        <translation type="vanished">座標和行數</translation>
+        <translation type="unfinished">幾何和行數</translation>
     </message>
     <message>
         <source>Apply geometry to all tables linked to this one</source>
-        <translation type="vanished">將座標應用於連結到此表的所有表格</translation>
+        <translation type="unfinished">將幾何設定應用於連結到此表的所有表格</translation>
     </message>
     <message>
         <source>Fit table to sheet</source>
-        <translation type="vanished">使表格適應於頁面</translation>
+        <translation type="unfinished">使表格適應於頁面</translation>
     </message>
     <message>
         <source>TextLabel</source>
-        <translation type="vanished">文本標籤</translation>
+        <translation type="unfinished">文本標籤</translation>
     </message>
     <message>
         <source>Header</source>
-        <translation type="vanished">表頭</translation>
+        <translation type="unfinished">表頭</translation>
     </message>
     <message>
         <source>Margin</source>
-        <translation type="vanished">邊距</translation>
+        <translation type="unfinished">邊距</translation>
     </message>
     <message>
         <source>Alignment :</source>
-        <translation type="vanished">對齊：</translation>
+        <translation type="unfinished">對齊：</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="vanished">左</translation>
+        <translation type="unfinished">左</translation>
     </message>
     <message>
         <source>Center</source>
-        <translation type="vanished">居中</translation>
+        <translation type="unfinished">居中</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="vanished">右</translation>
+        <translation type="unfinished">右</translation>
     </message>
     <message>
         <source>Font</source>
-        <translation type="vanished">字型</translation>
+        <translation type="unfinished">字型</translation>
     </message>
     <message>
         <source>Table</source>
-        <translation type="vanished">單元格</translation>
+        <translation type="unfinished">單元格</translation>
     </message>
     <message>
         <source>Alignment:</source>
-        <translation type="vanished">對齊：</translation>
+        <translation type="unfinished">對齊：</translation>
     </message>
     <message>
         <source>Content</source>
-        <translation type="vanished">內容</translation>
+        <translation type="unfinished">內容</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="140"/>
@@ -10617,45 +10617,45 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <name>IndiTextPropertiesWidget</name>
     <message>
         <source>Form</source>
-        <translation type="vanished">窗體</translation>
+        <translation type="unfinished">窗體</translation>
     </message>
     <message>
         <source>X :</source>
-        <translation type="vanished">X :</translation>
+        <translation type="unfinished">X：</translation>
     </message>
     <message>
         <source>Advanced Editor</source>
-        <translation type="vanished">高階編輯器</translation>
+        <translation type="unfinished">高階編輯器</translation>
     </message>
     <message>
         <source>Size :</source>
-        <translation type="vanished">字號：</translation>
+        <translation type="unfinished">字號：</translation>
     </message>
     <message>
         <source>Angle:</source>
-        <translation type="vanished">角度：</translation>
+        <translation type="unfinished">角度：</translation>
     </message>
     <message>
         <source>px</source>
-        <translation type="vanished">px</translation>
+        <translation type="unfinished">px</translation>
     </message>
     <message>
         <source>°</source>
-        <translation type="vanished">°</translation>
+        <translation type="unfinished">°</translation>
     </message>
     <message>
         <source>Y :</source>
-        <translation type="vanished">Y :</translation>
+        <translation type="unfinished">Y：</translation>
     </message>
     <message>
         <source>The contents, the size and the font of the text can not be modified because formatted in html.
 Please use the advanced editor for this.</source>
-        <translation type="vanished">文本的內容、大小和字型不能修改，因為它是html格式的。
+        <translation type="unfinished">文本的內容、大小和字型不能修改，因為它是html格式的。
 修改請使用高階編輯器。</translation>
     </message>
     <message>
         <source>Text</source>
-        <translation type="vanished">文本</translation>
+        <translation type="unfinished">文本</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="421"/>
@@ -10666,7 +10666,7 @@ Please use the advanced editor for this.</source>
     </message>
     <message>
         <source>Click here to cancel html formatting</source>
-        <translation type="vanished">單擊此處撤消 html 格式</translation>
+        <translation type="unfinished">單擊此處撤消 html 格式</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="197"/>
@@ -13261,15 +13261,15 @@ Give them another numbering first.</source>
     <name>ProjectDBModelPropertiesWidget</name>
     <message>
         <source>Form</source>
-        <translation type="vanished">窗體</translation>
+        <translation type="unfinished">窗體</translation>
     </message>
     <message>
         <source>Request</source>
-        <translation type="vanished">請求</translation>
+        <translation type="unfinished">請求</translation>
     </message>
     <message>
         <source>Reload</source>
-        <translation type="vanished">重新載入</translation>
+        <translation type="unfinished">重新載入</translation>
     </message>
 </context>
 <context>
@@ -31089,11 +31089,11 @@ The following variables can be used:
     </message>
     <message>
         <source>Cabinet sheet to route:</source>
-        <translation type="unfinished">要布線的機櫃圖紙:</translation>
+        <translation type="unfinished">要布線的機櫃圖紙：</translation>
     </message>
     <message>
         <source>Put a mounting plate on this cabinet sheet first: a routing sheet shows the ways of the wires on its plates.</source>
-        <translation type="unfinished">請先在此機櫃圖紙上放置安裝板:布線圖紙顯示其安裝板上導線的路徑。</translation>
+        <translation type="unfinished">請先在此機櫃圖紙上放置安裝板：布線圖紙顯示其安裝板上導線的路徑。</translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) routed.</source>
@@ -31104,13 +31104,13 @@ The following variables can be used:
     <message numerus="yes">
         <source>%n wire(s) going to another plate: an arrow says which.</source>
         <translation type="unfinished">
-            <numerusform>%n 根導線通往另一安裝板:箭頭指明是哪一塊。</numerusform>
+            <numerusform>%n 根導線通往另一安裝板：箭頭指明是哪一塊。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) between plates of no common cabinet: the distance between the plates is not counted.</source>
         <translation type="unfinished">
-            <numerusform>%n 根導線位於無共同機櫃的安裝板之間:不計安裝板之間的距離。</numerusform>
+            <numerusform>%n 根導線位於無共同機櫃的安裝板之間：不計安裝板之間的距離。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -31122,7 +31122,7 @@ The following variables can be used:
     <message numerus="yes">
         <source>%n wire(s) left out: one of their ends has no drawing on this sheet.</source>
         <translation type="unfinished">
-            <numerusform>%n 根導線未布線:其一端在此圖紙上沒有圖形。</numerusform>
+            <numerusform>%n 根導線未布線：其一端在此圖紙上沒有圖形。</numerusform>
         </translation>
     </message>
     <message>
@@ -31135,7 +31135,7 @@ The following variables can be used:
     </message>
     <message>
         <source>Text:</source>
-        <translation type="unfinished">文字:</translation>
+        <translation type="unfinished">文字：</translation>
     </message>
 </context>
 <context>
@@ -31248,11 +31248,11 @@ The following variables can be used:
     </message>
     <message>
         <source>The STEP file cannot be read: %1</source>
-        <translation type="unfinished">無法讀取 STEP 檔案:%1</translation>
+        <translation type="unfinished">無法讀取 STEP 檔案：%1</translation>
     </message>
     <message>
         <source>The STEP file cannot be read: the STEP library failed on it.</source>
-        <translation type="unfinished">無法讀取 STEP 檔案:STEP 庫處理該檔案時出錯。</translation>
+        <translation type="unfinished">無法讀取 STEP 檔案：STEP 庫處理該檔案時出錯。</translation>
     </message>
     <message>
         <source>The details are in %1</source>
@@ -31754,7 +31754,7 @@ The following variables can be used:
     </message>
     <message>
         <source>Wire left for the doors...</source>
-        <translation type="unfinished">門的電纜餘量...</translation>
+        <translation type="unfinished">門的導線餘量...</translation>
     </message>
     <message>
         <source>Rename the cabinet</source>
@@ -31766,15 +31766,15 @@ The following variables can be used:
     </message>
     <message>
         <source>Wire left for the doors</source>
-        <translation type="unfinished">門的電纜餘量</translation>
+        <translation type="unfinished">門的導線餘量</translation>
     </message>
     <message>
         <source>Millimetres added to a wire which goes to a door:</source>
-        <translation type="unfinished">通往門的導線所增加的毫米數:</translation>
+        <translation type="unfinished">通往門的導線所增加的毫米數：</translation>
     </message>
     <message>
         <source>Change the wire left for the doors</source>
-        <translation type="unfinished">更改門的電纜餘量</translation>
+        <translation type="unfinished">更改門的導線餘量</translation>
     </message>
     <message>
         <source>Mounting plate</source>
@@ -31786,7 +31786,7 @@ The following variables can be used:
     </message>
     <message>
         <source>Label:</source>
-        <translation type="unfinished">標簽:</translation>
+        <translation type="unfinished">標簽：</translation>
     </message>
     <message>
         <source>It is the plate selected on the sheet</source>
@@ -31802,7 +31802,7 @@ The following variables can be used:
     </message>
     <message>
         <source>Name:</source>
-        <translation type="unfinished">名稱:</translation>
+        <translation type="unfinished">名稱：</translation>
     </message>
 </context>
 <context>
@@ -35709,6 +35709,10 @@ box</source>
         <source>Automatic</source>
         <translation type="unfinished">自動</translation>
     </message>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished"> mm</translation>
+    </message>
 </context>
 <context>
     <name>PartPreview</name>
@@ -35896,7 +35900,7 @@ box</source>
     </message>
     <message>
         <source>Part (unticked: hidden)</source>
-        <translation type="unfinished">部件(未勾選:隱藏)</translation>
+        <translation type="unfinished">部件（未勾選：隱藏）</translation>
     </message>
     <message>
         <source>Add as a mounting plate</source>
@@ -35912,7 +35916,7 @@ box</source>
     </message>
     <message>
         <source>%1 holds no shape: it cannot be a mounting plate.</source>
-        <translation type="unfinished">%1 沒有形狀:不能作為安裝板。</translation>
+        <translation type="unfinished">%1 沒有形狀：不能作為安裝板。</translation>
     </message>
     <message>
         <source>The face of the plate the devices stand on</source>
@@ -35956,11 +35960,11 @@ box</source>
     </message>
     <message>
         <source>It opens (a door)</source>
-        <translation type="unfinished">可開啟(門)</translation>
+        <translation type="unfinished">可開啟（門）</translation>
     </message>
     <message>
         <source>%1 opens: a door.</source>
-        <translation type="unfinished">%1 可開啟:是門。</translation>
+        <translation type="unfinished">%1 可開啟：是門。</translation>
     </message>
     <message>
         <source>%1 does not open.</source>
@@ -35968,11 +35972,11 @@ box</source>
     </message>
     <message>
         <source>A door: a wire going to it is left longer for it to open</source>
-        <translation type="unfinished">門:通往門的導線會留長一些,以便開啟</translation>
+        <translation type="unfinished">門：通往門的導線會留長一些，以便開啟</translation>
     </message>
     <message>
         <source>Name (click to change it)</source>
-        <translation type="unfinished">名稱(單擊可更改)</translation>
+        <translation type="unfinished">名稱（單擊可更改）</translation>
     </message>
 </context>
 <context>

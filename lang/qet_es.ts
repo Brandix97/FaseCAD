@@ -1424,8 +1424,8 @@ Nota: Estas opciones NO permiten o bloquean las Numeraciones automáticas, solo 
         <source>, %n sheet reference(s) on the way to the next sheet</source>
         <comment>the way to the next sheet</comment>
         <translation type="unfinished">
-            <numerusform>, %n reenvío de folio de camino a la hoja siguiente</numerusform>
-            <numerusform>, %n reenvíos de folio de camino a la hoja siguiente</numerusform>
+            <numerusform>, %n reenvío de folio de camino al folio siguiente</numerusform>
+            <numerusform>, %n reenvíos de folio de camino al folio siguiente</numerusform>
         </translation>
     </message>
     <message>
@@ -1878,7 +1878,7 @@ Si confirma, el otro cable perderá estos hilos. ¿Desea continuar?</numerusform
     </message>
     <message>
         <source>This cable type comes from the parts database: change it in the parts manager.</source>
-        <translation type="unfinished">Este tipo de manguera viene de la base de artículos: cámbialo en el gestor de artículos.</translation>
+        <translation type="unfinished">Este tipo de cable viene de la base de artículos: cámbialo en el gestor de artículos.</translation>
     </message>
 </context>
 <context>
@@ -2010,7 +2010,7 @@ Si confirma, el otro cable perderá estos hilos. ¿Desea continuar?</numerusform
     </message>
     <message>
         <source>Cable</source>
-        <translation type="unfinished">Manguera</translation>
+        <translation type="unfinished">Cable</translation>
     </message>
     <message>
         <source>Core</source>
@@ -2022,7 +2022,7 @@ Si confirma, el otro cable perderá estos hilos. ¿Desea continuar?</numerusform
     </message>
     <message>
         <source>Wire</source>
-        <translation type="unfinished">Cable</translation>
+        <translation type="unfinished">Conductor</translation>
     </message>
     <message>
         <source>From</source>
@@ -2034,7 +2034,7 @@ Si confirma, el otro cable perderá estos hilos. ¿Desea continuar?</numerusform
     </message>
     <message>
         <source>Sheet</source>
-        <translation type="unfinished">Hoja</translation>
+        <translation type="unfinished">Folio</translation>
     </message>
     <message>
         <source>State</source>
@@ -2489,11 +2489,11 @@ Do you want to renumber them too?</source>
     </message>
     <message>
         <source>Cable:</source>
-        <translation type="unfinished">Manguera:</translation>
+        <translation type="unfinished">Cable:</translation>
     </message>
     <message>
         <source>All cables</source>
-        <translation type="unfinished">Todas las mangueras</translation>
+        <translation type="unfinished">Todos los cables</translation>
     </message>
 </context>
 <context>
@@ -3063,12 +3063,12 @@ Do you want to renumber them too?</source>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.cpp" line="143"/>
         <source>This wire is a core of a cable: section, colour and type come from the cable.</source>
-        <translation type="unfinished">Este cable es un hilo de una manguera: sección, color y tipo vienen de la manguera.</translation>
+        <translation type="unfinished">Este conductor es un hilo de un cable: sección, color y tipo vienen del cable.</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.cpp" line="144"/>
         <source>This wire is core of cable %1: section, colour and type come from the cable.</source>
-        <translation type="unfinished">Este cable es el hilo de la manguera %1: sección, color y tipo vienen de la manguera.</translation>
+        <translation type="unfinished">Este conductor es el hilo del cable %1: sección, color y tipo vienen del cable.</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.cpp" line="259"/>
@@ -3313,7 +3313,7 @@ Bloqueado por la opción «Mostrar un texto de potencial por folio» de este fol
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="713"/>
         <source>Drawing units, independent of the line size. Scaling the page scales the pattern.</source>
-        <translation type="unfinished">Unidades de dibujo, independientes del grosor de línea. Al escalar la página se escala el patrón.</translation>
+        <translation type="unfinished">Unidades de dibujo, independientes del grosor de línea. Al escalar el folio se escala el patrón.</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="739"/>
@@ -3386,12 +3386,12 @@ Bloqueado por la opción «Mostrar un texto de potencial por folio» de este fol
     <message>
         <location filename="../sources/connectionsymbols.cpp" line="54"/>
         <source>T-junction, double wire at the branch, from the left</source>
-        <translation type="unfinished">Derivación en T, doble cable en la derivación, desde la izquierda</translation>
+        <translation type="unfinished">Derivación en T, doble conductor en la derivación, desde la izquierda</translation>
     </message>
     <message>
         <location filename="../sources/connectionsymbols.cpp" line="56"/>
         <source>T-junction, double wire at the branch, from the right</source>
-        <translation type="unfinished">Derivación en T, doble cable en la derivación, desde la derecha</translation>
+        <translation type="unfinished">Derivación en T, doble conductor en la derivación, desde la derecha</translation>
     </message>
     <message>
         <location filename="../sources/connectionsymbols.cpp" line="58"/>
@@ -3654,7 +3654,7 @@ Los elementos nuevos saltarán los números ya ocupados: no recibirán necesaria
     <message>
         <location filename="../sources/diagram.cpp" line="352"/>
         <source>a cable</source>
-        <translation type="unfinished">una manguera</translation>
+        <translation type="unfinished">un cable</translation>
     </message>
     <message>
         <location filename="../sources/diagram.cpp" line="3421"/>
@@ -3734,7 +3734,7 @@ Los elementos nuevos saltarán los números ya ocupados: no recibirán necesaria
     <message>
         <location filename="../sources/ui/diagrambgcolorbutton.cpp" line="97"/>
         <source>A black sheet: symbols and texts in yellow, conductors in red, dashed ones in light blue and dash-dotted ones in yellow, the rest in white. Printing and exporting stay black on white.</source>
-        <translation>Una hoja negra: símbolos y textos en amarillo, conductores en rojo, los discontinuos en azul claro y los de trazo y punto en amarillo, el resto en blanco. La impresión y la exportación siguen en negro sobre blanco.</translation>
+        <translation type="unfinished">Un folio negro: símbolos y textos en amarillo, conductores en rojo, los discontinuos en azul claro y los de trazo y punto en amarillo, el resto en blanco. La impresión y la exportación siguen en negro sobre blanco.</translation>
     </message>
 </context>
 <context>
@@ -3935,11 +3935,11 @@ Los elementos nuevos saltarán los números ya ocupados: no recibirán necesaria
     </message>
     <message>
         <source>A PLC summary symbol goes on a PLC summary sheet only.</source>
-        <translation type="unfinished">Un símbolo resumen PLC solo va en una hoja resumen PLC.</translation>
+        <translation type="unfinished">Un símbolo resumen PLC solo va en un folio resumen PLC.</translation>
     </message>
     <message>
         <source>A network summary symbol goes on a network summary sheet only.</source>
-        <translation type="unfinished">Un símbolo resumen network solo va en una hoja resumen network.</translation>
+        <translation type="unfinished">Un símbolo resumen network solo va en un folio resumen network.</translation>
     </message>
     <message>
         <source>Summary symbol</source>
@@ -4883,7 +4883,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/duplicatelabelsdialog.cpp" line="55"/>
         <source>Click an occurrence to select and show it on its sheet. Refresh after editing the project.</source>
-        <translation>Pulsa una coincidencia para seleccionarla y mostrarla en su página. Actualiza los resultados después de editar el proyecto.</translation>
+        <translation type="unfinished">Pulsa una coincidencia para seleccionarla y mostrarla en su folio. Actualiza los resultados después de editar el proyecto.</translation>
     </message>
     <message>
         <location filename="../sources/ui/duplicatelabelsdialog.cpp" line="61"/>
@@ -4903,7 +4903,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/duplicatelabelsdialog.cpp" line="78"/>
         <source>Sheet</source>
-        <translation>Página</translation>
+        <translation type="unfinished">Folio</translation>
     </message>
     <message>
         <location filename="../sources/ui/duplicatelabelsdialog.cpp" line="78"/>
@@ -6100,11 +6100,11 @@ Si cambia su numeración, se sustituirá o se borrará.
     </message>
     <message>
         <source>Swap inside and outside of the panel</source>
-        <translation type="unfinished">Invertir dentro y fuera de cuadro</translation>
+        <translation type="unfinished">Invertir dentro y fuera del armario</translation>
     </message>
     <message>
         <source>By default the side wired to a cable goes out of the panel, and without a cable the lowest connection point. Tick to turn it round for this terminal: the terminal strip plans follow it.</source>
-        <translation type="unfinished">Por defecto sale del cuadro el lado conectado a un cable y, sin cable, el punto de conexión de abajo. Márcalo para invertirlo en esta borna: los planos de bornero lo siguen.</translation>
+        <translation type="unfinished">Por defecto sale del armario el lado conectado a un cable y, sin cable, el punto de conexión de abajo. Márcalo para invertirlo en esta borna: los planos de bornero lo siguen.</translation>
     </message>
     <message>
         <source>This terminal has a single connection point.</source>
@@ -6112,11 +6112,11 @@ Si cambia su numeración, se sustituirá o se borrará.
     </message>
     <message>
         <source>Inside the panel: %1. Outside the panel: %2, the side of the cable.</source>
-        <translation type="unfinished">Dentro de cuadro: %1. Fuera de cuadro: %2, el lado del cable.</translation>
+        <translation type="unfinished">Dentro del armario: %1. Fuera del armario: %2, el lado del cable.</translation>
     </message>
     <message>
         <source>Inside the panel: %1. Outside the panel: %2.</source>
-        <translation type="unfinished">Dentro de cuadro: %1. Fuera de cuadro: %2.</translation>
+        <translation type="unfinished">Dentro del armario: %1. Fuera del armario: %2.</translation>
     </message>
     <message>
         <source>Parts database</source>
@@ -6631,12 +6631,12 @@ Si cambia su numeración, se sustituirá o se borrará.
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1150"/>
         <source>Show headers on the sheet</source>
-        <translation>Mostrar los encabezados en la hoja</translation>
+        <translation type="unfinished">Mostrar los encabezados en el folio</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1151"/>
         <source>Show or hide the column headings of the PLC table on the sheet</source>
-        <translation>Mostrar u ocultar los encabezados de columna de la tabla del PLC en la hoja</translation>
+        <translation type="unfinished">Mostrar u ocultar los encabezados de columna de la tabla del PLC en el folio</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1163"/>
@@ -7754,11 +7754,11 @@ Al importar este archivo, confirma que:
     </message>
     <message>
         <source>Insert a PLC summary sheet</source>
-        <translation type="unfinished">Insertar una hoja resumen PLC</translation>
+        <translation type="unfinished">Insertar un folio resumen PLC</translation>
     </message>
     <message>
         <source>Insert a network summary sheet</source>
-        <translation type="unfinished">Insertar una hoja resumen network</translation>
+        <translation type="unfinished">Insertar un folio resumen network</translation>
     </message>
 </context>
 <context>
@@ -8755,7 +8755,7 @@ Aquí puede especificar el valor predeterminado de este campo para los elementos
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="348"/>
         <source>A symbol&apos;s text that reads from top to bottom once its symbol is turned is drawn the other way round, in the same place, so that upright texts all read from bottom to top, like the wires&apos; texts. Unticked by default: texts turn with their symbol.</source>
-        <translation type="unfinished">Un texto de un símbolo que se lee de arriba abajo al girar el símbolo se dibuja al revés, en el mismo sitio, para que todos los textos verticales se lean de abajo arriba, como los de los cables. Sin marcar por defecto: los textos giran con su símbolo.</translation>
+        <translation type="unfinished">Un texto de un símbolo que se lee de arriba abajo al girar el símbolo se dibuja al revés, en el mismo sitio, para que todos los textos verticales se lean de abajo arriba, como los de los conductores. Sin marcar por defecto: los textos giran con su símbolo.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="351"/>
@@ -8805,7 +8805,7 @@ Aquí puede especificar el valor predeterminado de este campo para los elementos
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="398"/>
         <source>A corner or T-junction placed where one already stands takes its place, and its wires go to the new one. Unticked by default: both stay.</source>
-        <translation type="unfinished">Una esquina o derivación en T colocada donde ya hay una ocupa su lugar, y sus cables pasan a la nueva. Sin marcar por defecto: se quedan las dos.</translation>
+        <translation type="unfinished">Una esquina o derivación en T colocada donde ya hay una ocupa su lugar, y sus conductores pasan a la nueva. Sin marcar por defecto: se quedan las dos.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="401"/>
@@ -8815,12 +8815,12 @@ Aquí puede especificar el valor predeterminado de este campo para los elementos
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="408"/>
         <source>Printing and exporting ask first when symbols, texts, shapes, pictures or tables lie outside the sheet, as they are cut off or left out; saving says so in the status bar.</source>
-        <translation type="unfinished">Imprimir y exportar preguntan antes cuando hay símbolos, textos, formas, imágenes o tablas fuera de la hoja, porque se cortan o se quedan fuera; al guardar se avisa en la barra de estado.</translation>
+        <translation type="unfinished">Imprimir y exportar preguntan antes cuando hay símbolos, textos, formas, imágenes o tablas fuera del folio, porque se cortan o se quedan fuera; al guardar se avisa en la barra de estado.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="411"/>
         <source>Warn about items outside the sheet</source>
-        <translation type="unfinished">Avisar de los elementos fuera de la hoja</translation>
+        <translation type="unfinished">Avisar de los elementos fuera del folio</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="418"/>
@@ -9703,7 +9703,7 @@ Cualquier valor distinto de «Sin redondeo» puede causar errores de representac
     </message>
     <message>
         <source>Light or dark colors for the whole interface. A sheet left on its system color follows them.</source>
-        <translation type="unfinished">Colores claros u oscuros para toda la interfaz. Una hoja con el color del sistema los sigue.</translation>
+        <translation type="unfinished">Colores claros u oscuros para toda la interfaz. Un folio con el color del sistema los sigue.</translation>
     </message>
     <message>
         <source>Colors below (as before)</source>
@@ -9739,7 +9739,7 @@ Cualquier valor distinto de «Sin redondeo» puede causar errores de representac
     </message>
     <message>
         <source>Use the parts database (cable types from its parts with cores)</source>
-        <translation type="unfinished">Usar la base de artículos (tipos de manguera de sus artículos con hilos)</translation>
+        <translation type="unfinished">Usar la base de artículos (tipos de cable de sus artículos con hilos)</translation>
     </message>
     <message>
         <source>The parts database file. Leave it empty to use the one of this computer; choose a file on a network folder to share it.</source>
@@ -10136,7 +10136,7 @@ Cualquier valor distinto de «Sin redondeo» puede causar errores de representac
         <location filename="../sources/genericpanel.cpp" line="642"/>
         <source>This is a title block template, which can be applied to a sheet.</source>
         <comment>&quot;What&apos;s this&quot; tip</comment>
-        <translation>Este es un modelo de rótulo de QElectroTech, que se puede aplicar a una hoja.</translation>
+        <translation type="unfinished">Este es un modelo de rótulo de QElectroTech, que se puede aplicar a un folio.</translation>
     </message>
     <message>
         <location filename="../sources/genericpanel.cpp" line="945"/>
@@ -10222,27 +10222,27 @@ Cualquier valor distinto de «Sin redondeo» puede causar errores de representac
     <name>GraphicsTablePropertiesEditor</name>
     <message>
         <source>Table properties</source>
-        <translation type="vanished">Formulario</translation>
+        <translation type="unfinished">Propiedades de la tabla</translation>
     </message>
     <message>
         <source>Display</source>
-        <translation type="vanished">Mostrar</translation>
+        <translation type="unfinished">Mostrar</translation>
     </message>
     <message>
         <source>Table name</source>
-        <translation type="vanished">Nombre de la tabla</translation>
+        <translation type="unfinished">Nombre de la tabla</translation>
     </message>
     <message>
         <source>Geometry and lines</source>
-        <translation type="vanished">Líneas y figuras geométricas</translation>
+        <translation type="unfinished">Geometría y líneas</translation>
     </message>
     <message>
         <source>All</source>
-        <translation type="vanished">Todas</translation>
+        <translation type="unfinished">Todas</translation>
     </message>
     <message>
         <source>Next table</source>
-        <translation type="vanished">Siguiente tabla</translation>
+        <translation type="unfinished">Siguiente tabla</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="330"/>
@@ -10251,75 +10251,75 @@ Cualquier valor distinto de «Sin redondeo» puede causar errores de representac
     </message>
     <message>
         <source>Fit table to sheet</source>
-        <translation type="vanished">Ajustar la tabla al folio</translation>
+        <translation type="unfinished">Ajustar la tabla al folio</translation>
     </message>
     <message>
         <source>Y :</source>
-        <translation type="vanished">Y:</translation>
+        <translation type="unfinished">Y:</translation>
     </message>
     <message>
         <source>X :</source>
-        <translation type="vanished">X:</translation>
+        <translation type="unfinished">X:</translation>
     </message>
     <message>
         <source>Previous table</source>
-        <translation type="vanished">Tabla previa</translation>
+        <translation type="unfinished">Tabla anterior</translation>
     </message>
     <message>
         <source>Apply geometry to all tables linked to this one</source>
-        <translation type="vanished">Aplicar geometría a todas las tablas vinculadas a esta</translation>
+        <translation type="unfinished">Aplicar geometría a todas las tablas vinculadas a esta</translation>
     </message>
     <message>
         <source>Previous table :</source>
-        <translation type="vanished">Tabla anterior :</translation>
+        <translation type="unfinished">Tabla anterior :</translation>
     </message>
     <message>
         <source>Lines to display :</source>
-        <translation type="vanished">Líneas a mostrar :</translation>
+        <translation type="unfinished">Líneas a mostrar :</translation>
     </message>
     <message>
         <source>TextLabel</source>
-        <translation type="vanished">Etiqueta de texto</translation>
+        <translation type="unfinished">Etiqueta de texto</translation>
     </message>
     <message>
         <source>Header</source>
-        <translation type="vanished">Cabeceras</translation>
+        <translation type="unfinished">Cabecera</translation>
     </message>
     <message>
         <source>Margin</source>
-        <translation type="vanished">Margen</translation>
+        <translation type="unfinished">Margen</translation>
     </message>
     <message>
         <source>Alignment :</source>
-        <translation type="vanished">Alineamiento :</translation>
+        <translation type="unfinished">Alineación:</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="vanished">Izquierda</translation>
+        <translation type="unfinished">Izquierda</translation>
     </message>
     <message>
         <source>Center</source>
-        <translation type="vanished">Centrado</translation>
+        <translation type="unfinished">Centrado</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="vanished">Derecha</translation>
+        <translation type="unfinished">Derecha</translation>
     </message>
     <message>
         <source>Font</source>
-        <translation type="vanished">Tipo de letra</translation>
+        <translation type="unfinished">Tipo de letra</translation>
     </message>
     <message>
         <source>Table</source>
-        <translation type="vanished">Tabla</translation>
+        <translation type="unfinished">Tabla</translation>
     </message>
     <message>
         <source>Alignment:</source>
-        <translation type="vanished">Alineación:</translation>
+        <translation type="unfinished">Alineación:</translation>
     </message>
     <message>
         <source>Content</source>
-        <translation type="vanished">Contenido</translation>
+        <translation type="unfinished">Contenido</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="140"/>
@@ -10681,45 +10681,45 @@ Cualquier valor distinto de «Sin redondeo» puede causar errores de representac
     <name>IndiTextPropertiesWidget</name>
     <message>
         <source>Form</source>
-        <translation type="vanished">Formulario</translation>
+        <translation type="unfinished">Formulario</translation>
     </message>
     <message>
         <source>X :</source>
-        <translation type="vanished">X:</translation>
+        <translation type="unfinished">X:</translation>
     </message>
     <message>
         <source>Advanced Editor</source>
-        <translation type="vanished">Editor avanzado</translation>
+        <translation type="unfinished">Editor avanzado</translation>
     </message>
     <message>
         <source>Size :</source>
-        <translation type="vanished">Tamaño:</translation>
+        <translation type="unfinished">Tamaño:</translation>
     </message>
     <message>
         <source>Angle:</source>
-        <translation type="vanished">Ángulo:</translation>
+        <translation type="unfinished">Ángulo:</translation>
     </message>
     <message>
         <source>px</source>
-        <translation type="vanished">px</translation>
+        <translation type="unfinished">px</translation>
     </message>
     <message>
         <source>°</source>
-        <translation type="vanished">°</translation>
+        <translation type="unfinished">°</translation>
     </message>
     <message>
         <source>Y :</source>
-        <translation type="vanished">Y:</translation>
+        <translation type="unfinished">Y:</translation>
     </message>
     <message>
         <source>The contents, the size and the font of the text can not be modified because formatted in html.
 Please use the advanced editor for this.</source>
-        <translation type="vanished">El contenido, el tamaño y la fuente del texto no se pueden modificar porque están formateados en html.
+        <translation type="unfinished">El contenido, el tamaño y la fuente del texto no se pueden modificar porque están formateados en html.
 Por favor use el editor avanzado para esto.</translation>
     </message>
     <message>
         <source>Text</source>
-        <translation type="vanished">Texto</translation>
+        <translation type="unfinished">Texto</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="421"/>
@@ -10730,7 +10730,7 @@ Por favor use el editor avanzado para esto.</translation>
     </message>
     <message>
         <source>Click here to cancel html formatting</source>
-        <translation type="vanished">Haga clic aquí para cancelar el formato html</translation>
+        <translation type="unfinished">Haga clic aquí para cancelar el formato html</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="197"/>
@@ -11186,7 +11186,7 @@ Por favor use el editor avanzado para esto.</translation>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="589"/>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="600"/>
         <source>N° wire</source>
-        <translation>N° de cable</translation>
+        <translation type="unfinished">N° de conductor</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="590"/>
@@ -11247,9 +11247,9 @@ Por favor use el editor avanzado para esto.</translation>
         <source>A bridge and a wire cannot be joined through these items: what one side carries and what the other carries are two different things.
 
 Connect a bridge to a bridge, or a wire to a wire.</source>
-        <translation type="unfinished">Un puente y un cable no se pueden unir a través de estos elementos: lo que lleva un lado y lo que lleva el otro son dos cosas distintas.
+        <translation type="unfinished">Un puente y un conductor no se pueden unir a través de estos elementos: lo que lleva un lado y lo que lleva el otro son dos cosas distintas.
 
-Une un puente con un puente, o un cable con un cable.</translation>
+Une un puente con un puente, o un conductor con un conductor.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="235"/>
@@ -11815,7 +11815,7 @@ Do you still want to link this slave contact?</source>
     </message>
     <message>
         <source>Swap inside and outside of the panel</source>
-        <translation type="unfinished">Invertir dentro y fuera de cuadro</translation>
+        <translation type="unfinished">Invertir dentro y fuera del armario</translation>
     </message>
 </context>
 <context>
@@ -12624,7 +12624,7 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="50"/>
         <source>Each row is a potential whose wires have different types. Click a row to select its wires. Types joined on purpose can be declared in the project properties and are not listed.</source>
-        <translation type="unfinished">Cada fila es un potencial cuyos cables tienen tipos distintos. Haz clic en una fila para seleccionar sus cables. Los tipos unidos a propósito se pueden declarar en las propiedades del proyecto y no se listan.</translation>
+        <translation type="unfinished">Cada fila es un potencial cuyos conductores tienen tipos distintos. Haz clic en una fila para seleccionar sus conductores. Los tipos unidos a propósito se pueden declarar en las propiedades del proyecto y no se listan.</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="58"/>
@@ -12634,7 +12634,7 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="58"/>
         <source>Typed wires</source>
-        <translation type="unfinished">Cables con tipo</translation>
+        <translation type="unfinished">Conductores con tipo</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="69"/>
@@ -12644,7 +12644,7 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="96"/>
         <source>No potential carries wires of different types.</source>
-        <translation type="unfinished">Ningún potencial lleva cables de tipos distintos.</translation>
+        <translation type="unfinished">Ningún potencial lleva conductores de tipos distintos.</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="97"/>
@@ -12655,14 +12655,14 @@ Import them? The elements will then receive the next numbers, starting from 1. O
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="100"/>
         <source>%n potential(s) carry wires of different types.</source>
         <translation type="unfinished">
-            <numerusform>%n potencial lleva cables de tipos distintos.</numerusform>
-            <numerusform>%n potenciales llevan cables de tipos distintos.</numerusform>
+            <numerusform>%n potencial lleva conductores de tipos distintos.</numerusform>
+            <numerusform>%n potenciales llevan conductores de tipos distintos.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="142"/>
         <source>These wires no longer exist. Refresh the results.</source>
-        <translation type="unfinished">Estos cables ya no existen. Actualiza los resultados.</translation>
+        <translation type="unfinished">Estos conductores ya no existen. Actualiza los resultados.</translation>
     </message>
 </context>
 <context>
@@ -13358,11 +13358,11 @@ Deles primero otra numeración.</numerusform>
     <name>ProjectDBModelPropertiesWidget</name>
     <message>
         <source>Form</source>
-        <translation type="vanished">Formulario</translation>
+        <translation type="unfinished">Formulario</translation>
     </message>
     <message>
         <source>Reload</source>
-        <translation type="vanished">Recargar</translation>
+        <translation type="unfinished">Recargar</translation>
     </message>
     <message>
         <source>Request</source>
@@ -13770,12 +13770,12 @@ Deles primero otra numeración.</numerusform>
     <message>
         <source>Keep a new conductor off the conductors it would lie on</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished">Evitar que un cable nuevo quede encima de otro</translation>
+        <translation type="unfinished">Evitar que un conductor nuevo quede encima de otro</translation>
     </message>
     <message>
         <source>When a conductor is drawn, or an element moved, the middle stretch of an automatic conductor that would lie along another one is moved, one grid step at a time, to where it is free. It keeps that path as one moved by hand. Conductors already drawn are not changed.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished">Al dibujar un cable, o al mover un elemento, el tramo central de un cable automático que quedaría encima de otro se desplaza, paso a paso por la rejilla, hasta un sitio libre. El cable conserva ese trazado, como si se hubiera movido a mano. Los cables ya dibujados no cambian.</translation>
+        <translation type="unfinished">Al dibujar un conductor, o al mover un elemento, el tramo central de un conductor automático que quedaría encima de otro se desplaza, paso a paso por la rejilla, hasta un sitio libre. El conductor conserva ese trazado, como si se hubiera movido a mano. Los conductores ya dibujados no cambian.</translation>
     </message>
     <message>
         <source>Show where the other parts of a device are</source>
@@ -13820,7 +13820,7 @@ Deles primero otra numeración.</numerusform>
     <message>
         <source>In the wire and cable lists, the references and the summary sheets, a terminal of a connector is X1:1; unchecked, it is 1. The drawing does not change.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished">En las listas de cables y mangueras, las referencias y las hojas resumen, un terminal de un conector es X1:1; sin marcar, es 1. El dibujo no cambia.</translation>
+        <translation type="unfinished">En las listas de conductores y cables, las referencias y los folios resumen, un terminal de un conector es X1:1; sin marcar, es 1. El dibujo no cambia.</translation>
     </message>
 </context>
 <context>
@@ -13908,7 +13908,7 @@ Deles primero otra numeración.</numerusform>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="227"/>
         <source>Use the whole page</source>
-        <translation>Utilizar toda la hoja</translation>
+        <translation type="unfinished">Utilizar toda la página</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="234"/>
@@ -13918,7 +13918,7 @@ Deles primero otra numeración.</numerusform>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="244"/>
         <source>If this option is checked, the margins of the sheet will be ignored and its entire surface will be used for printing. This may not be supported by your printer.</source>
-        <translation>Si se marca esta opción, se ignorarán los márgenes de la hoja y se utilizará toda su superficie para la impresión. Es posible que su impresora no admita esto opción.</translation>
+        <translation type="unfinished">Si se marca esta opción, se ignorarán los márgenes de la página y se utilizará toda su superficie para la impresión. Es posible que su impresora no admita esta opción.</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="278"/>
@@ -14175,12 +14175,12 @@ Para escribir un archivo para una versión de QElectroTech que no puede abrir %2
     <message>
         <location filename="../sources/projectview.cpp" line="963"/>
         <source>go one page left</source>
-        <translation>Ir a la página de la izquierda</translation>
+        <translation type="unfinished">Ir al folio de la izquierda</translation>
     </message>
     <message>
         <location filename="../sources/projectview.cpp" line="967"/>
         <source>go one page right</source>
-        <translation>Ir a la página de la derecha</translation>
+        <translation type="unfinished">Ir al folio de la derecha</translation>
     </message>
     <message>
         <location filename="../sources/projectview.cpp" line="982"/>
@@ -14274,15 +14274,15 @@ Sobrescribirlo haría perder sus cambios.</translation>
     </message>
     <message>
         <source>Close this sheet</source>
-        <translation type="unfinished">Cerrar esta hoja</translation>
+        <translation type="unfinished">Cerrar este folio</translation>
     </message>
     <message>
         <source>Close the other sheets</source>
-        <translation type="unfinished">Cerrar las otras hojas</translation>
+        <translation type="unfinished">Cerrar los otros folios</translation>
     </message>
     <message>
         <source>Open every sheet</source>
-        <translation type="unfinished">Abrir todas las hojas</translation>
+        <translation type="unfinished">Abrir todos los folios</translation>
     </message>
 </context>
 <context>
@@ -15009,13 +15009,13 @@ Opciones disponibles:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="733"/>
         <source>Keep texts clear of wires...</source>
-        <translation type="unfinished">Apartar los textos de los cables...</translation>
+        <translation type="unfinished">Apartar los textos de los conductores...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="734"/>
         <source>Move the texts that sit on a wire off it, in one undo step</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished">Aparta los textos que están encima de un cable, en un solo paso de deshacer</translation>
+        <translation type="unfinished">Aparta los textos que están encima de un conductor, en un solo paso de deshacer</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="812"/>
@@ -15087,12 +15087,12 @@ Opciones disponibles:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="893"/>
         <source>Folio-wide crosshair</source>
-        <translation>Retícula en toda la hoja</translation>
+        <translation type="unfinished">Retícula en todo el folio</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="895"/>
         <source>Show two lines across the whole folio under the mouse, to see whether parts are in line</source>
-        <translation>Muestra dos líneas en toda la hoja bajo el ratón, para ver si los elementos están alineados</translation>
+        <translation type="unfinished">Muestra dos líneas en todo el folio bajo el ratón, para ver si los elementos están alineados</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="952"/>
@@ -15845,12 +15845,12 @@ Mantenga pulsada la tecla Ctrl durante el desplazamiento para colocar libremente
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1851"/>
         <source>Adds a linear dimension to the current sheet</source>
-        <translation type="unfinished">Añade una cota lineal a la hoja actual</translation>
+        <translation type="unfinished">Añade una cota lineal al folio actual</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1852"/>
         <source>Adds a chain dimension to the current sheet</source>
-        <translation type="unfinished">Añade una cota en cadena a la hoja actual</translation>
+        <translation type="unfinished">Añade una cota en cadena al folio actual</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1853"/>
@@ -16461,7 +16461,7 @@ También puede numerar los cables automáticamente más tarde: la regla se defin
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6325"/>
         <source>Wire</source>
-        <translation type="unfinished">Hilo</translation>
+        <translation type="unfinished">Conductor</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6327"/>
@@ -16518,7 +16518,7 @@ También puede numerar los cables automáticamente más tarde: la regla se defin
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6439"/>
         <source>Outside the sheet</source>
-        <translation type="unfinished">Fuera de la hoja</translation>
+        <translation type="unfinished">Fuera del folio</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6440"/>
@@ -16527,7 +16527,7 @@ También puede numerar los cables automáticamente más tarde: la regla se defin
 %1
 
 Go on anyway?</source>
-        <translation type="unfinished">Estos elementos están fuera de la hoja y quedan cortados o fuera:
+        <translation type="unfinished">Estos elementos están fuera del folio y quedan cortados o fuera:
 
 %1
 
@@ -16537,8 +16537,8 @@ Go on anyway?</source>
         <location filename="../sources/qetdiagrameditor.cpp" line="6461"/>
         <source>Project saved; %n folio(s) with items outside the sheet, named when printing or exporting</source>
         <translation type="unfinished">
-            <numerusform>Proyecto guardado; %n folio con elementos fuera de la hoja, que se nombran al imprimir o exportar</numerusform>
-            <numerusform>Proyecto guardado; %n folios con elementos fuera de la hoja, que se nombran al imprimir o exportar</numerusform>
+            <numerusform>Proyecto guardado; %n folio con elementos fuera del folio, que se nombran al imprimir o exportar</numerusform>
+            <numerusform>Proyecto guardado; %n folios con elementos fuera del folio, que se nombran al imprimir o exportar</numerusform>
         </translation>
     </message>
     <message>
@@ -17682,7 +17682,7 @@ Para convertirla en un script, pídaselo a su asistente de IA: el botón de abaj
     </message>
     <message>
         <source>Adds after this cabinet sheet a sheet routing the wires of one of its mounting plates through its ducts</source>
-        <translation type="unfinished">Añade tras este folio de armario un folio que rutea los cables de una de sus placas de montaje por sus canaletas</translation>
+        <translation type="unfinished">Añade tras este folio de armario un folio que rutea los conductores de una de sus placas de montaje por sus canaletas</translation>
     </message>
     <message>
         <source>Calculate the routing</source>
@@ -17690,7 +17690,7 @@ Para convertirla en un script, pídaselo a su asistente de IA: el botón de abaj
     </message>
     <message>
         <source>Gives each wire of the schematic the shortest way through the ducts between the drawings of its devices</source>
-        <translation type="unfinished">Da a cada cable del esquema el camino más corto por las canaletas entre los dibujos de sus aparatos</translation>
+        <translation type="unfinished">Da a cada conductor del esquema el camino más corto por las canaletas entre los dibujos de sus aparatos</translation>
     </message>
     <message>
         <source>Export the routing to CSV…</source>
@@ -17698,15 +17698,15 @@ Para convertirla en un script, pídaselo a su asistente de IA: el botón de abaj
     </message>
     <message>
         <source>Writes every wire of this routing sheet with its length to a CSV file for a spreadsheet</source>
-        <translation type="unfinished">Escribe cada cable de este folio de ruteado con su longitud en un archivo CSV para una hoja de cálculo</translation>
+        <translation type="unfinished">Escribe cada conductor de este folio de ruteado con su longitud en un archivo CSV para una hoja de cálculo</translation>
     </message>
     <message>
         <source>Number the wires…</source>
-        <translation type="unfinished">Numerar los cables…</translation>
+        <translation type="unfinished">Numerar los conductores…</translation>
     </message>
     <message>
         <source>Numbers the wires of the project, of the sheet or the selected ones, by an example or a formula of your own</source>
-        <translation type="unfinished">Numera los cables del proyecto, del folio o los seleccionados, con un ejemplo o una fórmula propia</translation>
+        <translation type="unfinished">Numera los conductores del proyecto, del folio o los seleccionados, con un ejemplo o una fórmula propia</translation>
     </message>
     <message>
         <source>Sections from the protections…</source>
@@ -17714,7 +17714,7 @@ Para convertirla en un script, pídaselo a su asistente de IA: el botón de abaj
     </message>
     <message>
         <source>Shows the section IEC 60204-1 asks for the wires each protection feeds, and gives it to them</source>
-        <translation type="unfinished">Muestra la sección que pide la IEC 60204-1 para los cables que alimenta cada protección, y se la da</translation>
+        <translation type="unfinished">Muestra la sección que pide la IEC 60204-1 para los conductores que alimenta cada protección, y se la da</translation>
     </message>
     <message>
         <source>Title block designer…</source>
@@ -17778,7 +17778,7 @@ Para convertirla en un script, pídaselo a su asistente de IA: el botón de abaj
     </message>
     <message>
         <source>Gives every wire the section IEC 60204-1 asks for, from the protection or the maximum current of the device that feeds it</source>
-        <translation type="unfinished">Da a cada cable la sección que pide la IEC 60204-1, según la protección o la corriente máxima del aparato que lo alimenta</translation>
+        <translation type="unfinished">Da a cada conductor la sección que pide la IEC 60204-1, según la protección o la corriente máxima del aparato que lo alimenta</translation>
     </message>
     <message>
         <source>Devices</source>
@@ -17787,31 +17787,31 @@ Para convertirla en un script, pídaselo a su asistente de IA: el botón de abaj
     </message>
     <message>
         <source>Cable manager...</source>
-        <translation type="unfinished">Gestor de mangueras...</translation>
+        <translation type="unfinished">Gestor de cables...</translation>
     </message>
     <message>
         <source>List every cable of the project with its cores, used or spare, and edit them</source>
-        <translation type="unfinished">Lista todas las mangueras del proyecto con sus hilos, usados o de reserva, y permite editarlas</translation>
+        <translation type="unfinished">Lista todos los cables del proyecto con sus hilos, usados o de reserva, y permite editarlos</translation>
     </message>
     <message>
         <source>Add a cable plan</source>
-        <translation type="unfinished">Añadir un plano de mangueras</translation>
+        <translation type="unfinished">Añadir un plano de cables</translation>
     </message>
     <message>
         <source>Add a table listing every core of the cables, with its colour, wire and ends</source>
-        <translation type="unfinished">Añade una tabla con cada hilo de las mangueras, con su color, su cable y sus extremos</translation>
+        <translation type="unfinished">Añade una tabla con cada hilo de los cables, con su color, su conductor y sus extremos</translation>
     </message>
     <message>
         <source>Export the cable plan to CSV format</source>
-        <translation type="unfinished">Exporta el plano de mangueras en formato CSV</translation>
+        <translation type="unfinished">Exporta el plano de cables en formato CSV</translation>
     </message>
     <message>
         <source>Export the cable plan</source>
-        <translation type="unfinished">Exportar el plano de mangueras</translation>
+        <translation type="unfinished">Exportar el plano de cables</translation>
     </message>
     <message>
         <source>cable_plan</source>
-        <translation type="unfinished">plano_mangueras</translation>
+        <translation type="unfinished">plano_cables</translation>
     </message>
     <message>
         <source>Add a bill of materials of the parts</source>
@@ -17868,7 +17868,7 @@ Para convertirla en un script, pídaselo a su asistente de IA: el botón de abaj
     </message>
     <message>
         <source>Raises the version of the project and adds a sheet with the devices added, removed or rewired since the version before</source>
-        <translation type="unfinished">Sube la versión del proyecto y añade una hoja con los dispositivos añadidos, eliminados o recableados desde la versión anterior</translation>
+        <translation type="unfinished">Sube la versión del proyecto y añade un folio con los dispositivos añadidos, eliminados o recableados desde la versión anterior</translation>
     </message>
     <message>
         <source>Set version</source>
@@ -17880,7 +17880,7 @@ Para convertirla en un script, pídaselo a su asistente de IA: el botón de abaj
     </message>
     <message>
         <source>Set version %1 of the project? A sheet with the devices added, removed or rewired since version %2 is added at the end of the project.</source>
-        <translation type="unfinished">¿Establecer la versión %1 del proyecto? Se añade al final del proyecto una hoja con los dispositivos añadidos, eliminados o recableados desde la versión %2.</translation>
+        <translation type="unfinished">¿Establecer la versión %1 del proyecto? Se añade al final del proyecto un folio con los dispositivos añadidos, eliminados o recableados desde la versión %2.</translation>
     </message>
     <message>
         <source>The project is at version %1.</source>
@@ -17888,7 +17888,7 @@ Para convertirla en un script, pídaselo a su asistente de IA: el botón de abaj
     </message>
     <message>
         <source>The project is at version %1; the changes since version %2 are on its last sheet.</source>
-        <translation type="unfinished">El proyecto está en la versión %1; los cambios desde la versión %2 están en su última hoja.</translation>
+        <translation type="unfinished">El proyecto está en la versión %1; los cambios desde la versión %2 están en su último folio.</translation>
     </message>
     <message>
         <source>CSV files (*.csv)</source>
@@ -17941,11 +17941,11 @@ Para convertirla en un script, pídaselo a su asistente de IA: el botón de abaj
     </message>
     <message>
         <source>Routing sheet of a cabinet sheet…</source>
-        <translation type="unfinished">Hoja de enrutado de una hoja de cuadro…</translation>
+        <translation type="unfinished">Folio de ruteado de un folio de armario…</translation>
     </message>
     <message>
         <source>Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts</source>
-        <translation type="unfinished">Añade tras una hoja de cuadro una hoja que enruta los cables de sus placas de montaje por sus canaletas</translation>
+        <translation type="unfinished">Añade tras un folio de armario un folio que rutea los conductores de sus placas de montaje por sus canaletas</translation>
     </message>
 </context>
 <context>
@@ -18767,15 +18767,15 @@ Espere mientras se importa...</translation>
     </message>
     <message>
         <source>Show the A4 sheet</source>
-        <translation type="unfinished">Mostrar la hoja A4</translation>
+        <translation type="unfinished">Mostrar el folio A4</translation>
     </message>
     <message>
         <source>Sheet size...</source>
-        <translation type="unfinished">Tamaño de la hoja...</translation>
+        <translation type="unfinished">Tamaño del folio...</translation>
     </message>
     <message>
         <source>Sheet size</source>
-        <translation type="unfinished">Tamaño de la hoja</translation>
+        <translation type="unfinished">Tamaño del folio</translation>
     </message>
     <message>
         <source>Import a DXF drawing</source>
@@ -21057,7 +21057,7 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/qetinformation.cpp" line="447"/>
         <source>Wire number</source>
-        <translation type="unfinished">Número de cable</translation>
+        <translation type="unfinished">Número de conductor</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="452"/>
@@ -21138,12 +21138,12 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/qetinformation.cpp" line="399"/>
         <source>Wire color</source>
-        <translation>Color del hilo</translation>
+        <translation type="unfinished">Color del conductor</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="400"/>
         <source>Wire section</source>
-        <translation>Sección del hilo</translation>
+        <translation type="unfinished">Sección del conductor</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="403"/>
@@ -22764,11 +22764,11 @@ Para activarla: Configurar QElectroTech &gt; General &gt; Proyectos, o defina la
     </message>
     <message>
         <source>Add a cable plan</source>
-        <translation type="unfinished">Añadir un plano de mangueras</translation>
+        <translation type="unfinished">Añadir un plano de cables</translation>
     </message>
     <message>
         <source>Cable plan</source>
-        <translation type="unfinished">Plano de mangueras</translation>
+        <translation type="unfinished">Plano de cables</translation>
     </message>
     <message>
         <source>Add a bill of materials of the parts</source>
@@ -23708,7 +23708,7 @@ no se ha cambiado nada.</translation>
     <message>
         <location filename="../sources/SearchAndReplace/ui/replacefoliowidget.cpp" line="122"/>
         <source>Replace sheet properties</source>
-        <translation type="unfinished">Sustituir las propiedades de la hoja</translation>
+        <translation type="unfinished">Sustituir las propiedades del folio</translation>
     </message>
 </context>
 <context>
@@ -27438,7 +27438,7 @@ Los demás campos no se utilizan.</translation>
     </message>
     <message>
         <source>Terminals of the symbol with the same number are joined: their wires share one value. In a terminal block with "Function separation" off, all of its terminals stay joined.</source>
-        <translation type="unfinished">Los terminales del símbolo con el mismo número están unidos: sus cables comparten un valor. En una borna con la «Separación de funciones» desactivada, todos sus terminales siguen unidos.</translation>
+        <translation type="unfinished">Los terminales del símbolo con el mismo número están unidos: sus conductores comparten un valor. En una borna con la «Separación de funciones» desactivada, todos sus terminales siguen unidos.</translation>
     </message>
     <message>
         <source>Connector:</source>
@@ -28088,12 +28088,12 @@ Doble clic para ir al elemento</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="509"/>
         <source>Cable: wires / cable / end</source>
-        <translation>Cable: hilos / cable / extremo</translation>
+        <translation type="unfinished">Cable: conductores / cable / extremo</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="516"/>
         <source>Length of the wires between the terminals and the cable. 0 disable the drawing of the cables.</source>
-        <translation>Longitud de los hilos entre los bornes y el cable. 0 desactiva el dibujo de los cables.</translation>
+        <translation type="unfinished">Longitud de los conductores entre los bornes y el cable. 0 desactiva el dibujo de los cables.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="526"/>
@@ -28103,7 +28103,7 @@ Doble clic para ir al elemento</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="536"/>
         <source>Length of the wires after the cable.</source>
-        <translation>Longitud de los hilos después del cable.</translation>
+        <translation type="unfinished">Longitud de los conductores después del cable.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="546"/>
@@ -28143,7 +28143,7 @@ Doble clic para ir al elemento</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="601"/>
         <source>Length of a terminal along the wires, in millimeter.</source>
-        <translation>Longitud de un borne a lo largo de los cables, en milímetros.</translation>
+        <translation type="unfinished">Longitud de un borne a lo largo de los conductores, en milímetros.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="614"/>
@@ -28265,7 +28265,7 @@ Doble clic para ir al elemento</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="505"/>
         <source>Color / wire number of the cable</source>
-        <translation>Color / número de hilo del cable</translation>
+        <translation type="unfinished">Color / número de conductor del cable</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="506"/>
@@ -28377,7 +28377,7 @@ Ctrl+Intro confirma la celda, Escape descarta el texto.</translation>
     <message>
         <location filename="../sources/textclearance.cpp" line="167"/>
         <source>Keep texts clear of wires</source>
-        <translation type="unfinished">Apartar los textos de los cables</translation>
+        <translation type="unfinished">Apartar los textos de los conductores</translation>
     </message>
 </context>
 <context>
@@ -28385,12 +28385,12 @@ Ctrl+Intro confirma la celda, Escape descarta el texto.</translation>
     <message>
         <location filename="../sources/ui/textclearancedialog.cpp" line="38"/>
         <source>Keep texts clear of wires</source>
-        <translation type="unfinished">Apartar los textos de los cables</translation>
+        <translation type="unfinished">Apartar los textos de los conductores</translation>
     </message>
     <message>
         <location filename="../sources/ui/textclearancedialog.cpp" line="42"/>
         <source>Texts that sit on a wire are moved the shortest way that leaves a gap. Texts of wires and texts in a group stay where they are.</source>
-        <translation type="unfinished">Los textos que están encima de un cable se mueven por el camino más corto que deja un hueco. Los textos de los cables y los textos de un grupo se quedan donde están.</translation>
+        <translation type="unfinished">Los textos que están encima de un conductor se mueven por el camino más corto que deja un hueco. Los textos de los conductores y los textos de un grupo se quedan donde están.</translation>
     </message>
     <message>
         <location filename="../sources/ui/textclearancedialog.cpp" line="49"/>
@@ -28454,8 +28454,8 @@ Ctrl+Intro confirma la celda, Escape descarta el texto.</translation>
         <location filename="../sources/ui/textclearancedialog.cpp" line="106"/>
         <source>%n more sit on a wire with no free place in reach.</source>
         <translation type="unfinished">
-            <numerusform>Hay %n más sobre un cable sin sitio libre al alcance.</numerusform>
-            <numerusform>Hay %n más sobre un cable sin sitio libre al alcance.</numerusform>
+            <numerusform>Hay %n más sobre un conductor sin sitio libre al alcance.</numerusform>
+            <numerusform>Hay %n más sobre un conductor sin sitio libre al alcance.</numerusform>
         </translation>
     </message>
     <message>
@@ -28857,7 +28857,7 @@ Se utilizan las siguientes variables :
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="357"/>
         <source>Page no.:</source>
-        <translation>Página Núm:</translation>
+        <translation type="unfinished">Folio núm.:</translation>
     </message>
     <message>
         <location filename="../sources/ui/titleblockpropertieswidget.ui" line="371"/>
@@ -29604,7 +29604,7 @@ asociar el nombre de &quot;volta&quot; y el valor &quot;1745&quot; reemplazara %
         <location filename="../sources/ui/wiringlistdialog.cpp" line="66"/>
         <source>Wire</source>
         <comment>column title</comment>
-        <translation>Hilo</translation>
+        <translation type="unfinished">Conductor</translation>
     </message>
     <message>
         <location filename="../sources/ui/wiringlistdialog.cpp" line="67"/>
@@ -29688,7 +29688,7 @@ asociar el nombre de &quot;volta&quot; y el valor &quot;1745&quot; reemplazara %
         <location filename="../sources/wiringlistexport.cpp" line="455"/>
         <source>Page</source>
         <comment>Wiring list CSV header</comment>
-        <translation>Página</translation>
+        <translation type="unfinished">Folio</translation>
     </message>
     <message>
         <location filename="../sources/wiringlistexport.cpp" line="456"/>
@@ -29724,13 +29724,13 @@ asociar el nombre de &quot;volta&quot; y el valor &quot;1745&quot; reemplazara %
         <location filename="../sources/wiringlistexport.cpp" line="461"/>
         <source>Wire color</source>
         <comment>Wiring list CSV header</comment>
-        <translation>Color del hilo</translation>
+        <translation type="unfinished">Color del conductor</translation>
     </message>
     <message>
         <location filename="../sources/wiringlistexport.cpp" line="462"/>
         <source>Wire section</source>
         <comment>Wiring list CSV header</comment>
-        <translation>Sección del hilo</translation>
+        <translation type="unfinished">Sección del conductor</translation>
     </message>
     <message>
         <location filename="../sources/wiringlistexport.cpp" line="463"/>
@@ -30474,7 +30474,7 @@ oficial</translation>
     </message>
     <message>
         <source>Sheet</source>
-        <translation type="unfinished">Hoja</translation>
+        <translation type="unfinished">Folio</translation>
     </message>
     <message>
         <source>Navigator</source>
@@ -30570,11 +30570,11 @@ oficial</translation>
     </message>
     <message>
         <source>Cables / connections</source>
-        <translation type="unfinished">Mangueras / conexiones</translation>
+        <translation type="unfinished">Cables / conexiones</translation>
     </message>
     <message>
         <source>Cable</source>
-        <translation type="unfinished">Manguera</translation>
+        <translation type="unfinished">Cable</translation>
     </message>
     <message>
         <source>Connection</source>
@@ -30706,7 +30706,7 @@ oficial</translation>
     </message>
     <message>
         <source>Wires</source>
-        <translation type="unfinished">Cables</translation>
+        <translation type="unfinished">Conductores</translation>
     </message>
     <message>
         <source>Texts</source>
@@ -30774,7 +30774,7 @@ oficial</translation>
     </message>
     <message>
         <source>Dark sheet</source>
-        <translation type="unfinished">Hoja oscura</translation>
+        <translation type="unfinished">Folio oscuro</translation>
     </message>
     <message>
         <source>Panels</source>
@@ -30854,11 +30854,11 @@ artículos</translation>
     </message>
     <message>
         <source>Cables</source>
-        <translation type="unfinished">Mangueras</translation>
+        <translation type="unfinished">Cables</translation>
     </message>
     <message>
         <source>Cable plan</source>
-        <translation type="unfinished">Plano de mangueras</translation>
+        <translation type="unfinished">Plano de cables</translation>
     </message>
     <message>
         <source>Bridges</source>
@@ -30890,7 +30890,7 @@ artículos</translation>
     </message>
     <message>
         <source>Cable list</source>
-        <translation type="unfinished">Lista de mangueras</translation>
+        <translation type="unfinished">Lista de cables</translation>
     </message>
     <message>
         <source>Export</source>
@@ -30898,7 +30898,7 @@ artículos</translation>
     </message>
     <message>
         <source>Wire names</source>
-        <translation type="unfinished">Nombres de cables</translation>
+        <translation type="unfinished">Nombres de conductores</translation>
     </message>
     <message>
         <source>Database</source>
@@ -31173,7 +31173,7 @@ estructura</translation>
     </message>
     <message>
         <source>Then click on the sheet where the plate goes: the enclosure opens in 3D, click its mounting plate there and the plate takes its size.</source>
-        <translation type="unfinished">Después haz clic en la hoja donde va la placa: se abre el armario en 3D; haz clic allí en su placa de montaje y la placa toma sus medidas.</translation>
+        <translation type="unfinished">Después haz clic en el folio donde va la placa: se abre el armario en 3D; haz clic allí en su placa de montaje y la placa toma sus medidas.</translation>
     </message>
     <message>
         <source>%1 %2 has no STEP model in the parts database: its plate cannot be chosen in 3D.</source>
@@ -31723,7 +31723,7 @@ estructura</translation>
     </message>
     <message>
         <source>Room to leave free around the device in the cabinet, for the air and the wires.</source>
-        <translation type="unfinished">Espacio que hay que dejar libre alrededor del equipo en el armario, para el aire y los cables.</translation>
+        <translation type="unfinished">Espacio que hay que dejar libre alrededor del equipo en el armario, para el aire y los conductores.</translation>
     </message>
     <message>
         <source>Free above (mm)</source>
@@ -31799,7 +31799,7 @@ estructura</translation>
     </message>
     <message>
         <source>Where the wires go on the real device and what they take. The position is in mm from the top left corner of the front.</source>
-        <translation type="unfinished">Dónde van los cables en el equipo real y qué admiten. La posición va en mm desde la esquina superior izquierda del frontal.</translation>
+        <translation type="unfinished">Dónde van los conductores en el equipo real y qué admiten. La posición va en mm desde la esquina superior izquierda del frontal.</translation>
     </message>
     <message>
         <source>Min. section (mm²)</source>
@@ -31811,7 +31811,7 @@ estructura</translation>
     </message>
     <message>
         <source>Wires</source>
-        <translation type="unfinished">Cables</translation>
+        <translation type="unfinished">Conductores</translation>
     </message>
     <message>
         <source>Stripping (mm)</source>
@@ -31839,7 +31839,7 @@ estructura</translation>
     </message>
     <message>
         <source>How many wires the connection point takes</source>
-        <translation type="unfinished">Cuántos cables admite el punto de conexión</translation>
+        <translation type="unfinished">Cuántos conductores admite el punto de conexión</translation>
     </message>
     <message>
         <source>From the functions</source>
@@ -32212,7 +32212,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>&lt;p&gt;Downstream of this device, the cross-section of the wires depends on what is connected to it: the wires it feeds (its outgoing terminals and every wire joined to them) are made for this current.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Calculate sections&lt;/b&gt; (Connections tab) gives every wire of the project the cross-section of the device that feeds it.&lt;/p&gt;</source>
-        <translation type="unfinished">&lt;p&gt;Aguas abajo de este aparato, la sección de los cables depende de lo que esté conectado a él: los cables que alimenta (sus bornes de salida y todos los cables unidos a ellos) se dimensionan para esta corriente.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Calcular secciones&lt;/b&gt; (pestaña Conexiones) da a cada cable del proyecto la sección del aparato que lo alimenta.&lt;/p&gt;</translation>
+        <translation type="unfinished">&lt;p&gt;Aguas abajo de este aparato, la sección de los conductores depende de lo que esté conectado a él: los conductores que alimenta (sus bornes de salida y todos los conductores unidos a ellos) se dimensionan para esta corriente.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Calcular secciones&lt;/b&gt; (pestaña Conexiones) da a cada conductor del proyecto la sección del aparato que lo alimenta.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Translations</source>
@@ -32240,7 +32240,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Turn the 3D model and set its axes, for it to stand right in the cabinet.</source>
-        <translation type="unfinished">Girar el modelo 3D y cambiar sus ejes, para que quede bien colocado en el cuadro.</translation>
+        <translation type="unfinished">Girar el modelo 3D y cambiar sus ejes, para que quede bien colocado en el armario.</translation>
     </message>
     <message>
         <source>Mounting plate...</source>
@@ -32248,7 +32248,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Say which part of the 3D model of an enclosure is its mounting plate: it is not asked in the cabinet any more.</source>
-        <translation type="unfinished">Decir qué partes del modelo 3D de un armario son sus placas de montaje: ya no se preguntan en el cuadro.</translation>
+        <translation type="unfinished">Decir qué partes del modelo 3D de un armario son sus placas de montaje: ya no se preguntan en el armario.</translation>
     </message>
     <message>
         <source>Preview</source>
@@ -32825,7 +32825,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Double-click to place this symbol of %1 on the sheet</source>
-        <translation type="unfinished">Doble clic para colocar en la hoja este símbolo de %1</translation>
+        <translation type="unfinished">Doble clic para colocar en el folio este símbolo de %1</translation>
     </message>
     <message numerus="yes">
         <source>%n symbol(s) of its article to place</source>
@@ -32836,7 +32836,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Place on the sheet</source>
-        <translation type="unfinished">Colocar en la hoja</translation>
+        <translation type="unfinished">Colocar en el folio</translation>
     </message>
     <message>
         <source>Place a symbol</source>
@@ -32844,15 +32844,15 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Open a sheet of this project to place the symbol on.</source>
-        <translation type="unfinished">Abre una hoja de este proyecto para colocar el símbolo.</translation>
+        <translation type="unfinished">Abre un folio de este proyecto para colocar el símbolo.</translation>
     </message>
     <message>
         <source>Cabinet</source>
-        <translation type="unfinished">Cuadro</translation>
+        <translation type="unfinished">Armario</translation>
     </message>
     <message>
         <source>Double-click to place this mounting plate on the sheet</source>
-        <translation type="unfinished">Doble clic para colocar esta placa de montaje en la hoja</translation>
+        <translation type="unfinished">Doble clic para colocar esta placa de montaje en el folio</translation>
     </message>
     <message>
         <source>Place a mounting plate</source>
@@ -32860,7 +32860,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Open a cabinet sheet of this project to place the mounting plate on.</source>
-        <translation type="unfinished">Abre una hoja de cuadro de este proyecto para colocar la placa de montaje.</translation>
+        <translation type="unfinished">Abre un folio de armario de este proyecto para colocar la placa de montaje.</translation>
     </message>
     <message>
         <source>Show in 3D</source>
@@ -32868,11 +32868,11 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Wire left for the doors...</source>
-        <translation type="unfinished">Margen de cable de las puertas...</translation>
+        <translation type="unfinished">Margen de conductor para las puertas...</translation>
     </message>
     <message>
         <source>Rename the cabinet</source>
-        <translation type="unfinished">Cambiar el nombre del cuadro</translation>
+        <translation type="unfinished">Cambiar el nombre del armario</translation>
     </message>
     <message>
         <source>%1 is already a device of this project.</source>
@@ -32880,15 +32880,15 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Wire left for the doors</source>
-        <translation type="unfinished">Margen de cable de las puertas</translation>
+        <translation type="unfinished">Margen de conductor para las puertas</translation>
     </message>
     <message>
         <source>Millimetres added to a wire which goes to a door:</source>
-        <translation type="unfinished">Milímetros que se suman a un cable que va a una puerta:</translation>
+        <translation type="unfinished">Milímetros que se suman a un conductor que va a una puerta:</translation>
     </message>
     <message>
         <source>Change the wire left for the doors</source>
-        <translation type="unfinished">Cambiar el margen de cable de las puertas</translation>
+        <translation type="unfinished">Cambiar el margen de conductor para las puertas</translation>
     </message>
     <message>
         <source>Mounting plate</source>
@@ -32904,11 +32904,11 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>It is the plate selected on the sheet</source>
-        <translation type="unfinished">Es la placa seleccionada en la hoja</translation>
+        <translation type="unfinished">Es la placa seleccionada en el folio</translation>
     </message>
     <message>
         <source>Select the mounting plate on the sheet first</source>
-        <translation type="unfinished">Selecciona antes la placa de montaje en la hoja</translation>
+        <translation type="unfinished">Selecciona antes la placa de montaje en el folio</translation>
     </message>
     <message>
         <source>Rename the mounting plate</source>
@@ -32940,7 +32940,7 @@ Replace it with the part of the file?</source>
     <message>
         <source>Wire</source>
         <comment>routing CSV header</comment>
-        <translation type="unfinished">Cable</translation>
+        <translation type="unfinished">Conductor</translation>
     </message>
     <message>
         <source>From</source>
@@ -32970,7 +32970,7 @@ Replace it with the part of the file?</source>
     <message>
         <source>Cable</source>
         <comment>routing CSV header</comment>
-        <translation type="unfinished">Manguera</translation>
+        <translation type="unfinished">Cable</translation>
     </message>
     <message>
         <source>Length (mm)</source>
@@ -32988,7 +32988,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Put a mounting plate on this cabinet sheet first: a routing sheet shows the ways of the wires on one plate.</source>
-        <translation type="unfinished">Coloca primero una placa de montaje en este folio de armario: un folio de ruteado muestra los recorridos de los cables sobre una placa.</translation>
+        <translation type="unfinished">Coloca primero una placa de montaje en este folio de armario: un folio de ruteado muestra los recorridos de los conductores sobre una placa.</translation>
     </message>
     <message>
         <source>Plate %1: %2 × %3 mm</source>
@@ -33021,7 +33021,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Wire %1</source>
-        <translation type="unfinished">Cable %1</translation>
+        <translation type="unfinished">Conductor %1</translation>
     </message>
     <message>
         <source>Length: %1 mm</source>
@@ -33029,7 +33029,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Change the way of a wire</source>
-        <translation type="unfinished">Cambiar el recorrido de un cable</translation>
+        <translation type="unfinished">Cambiar el recorrido de un conductor</translation>
     </message>
     <message numerus="yes">
         <source>Keep the %n way(s) changed by hand?</source>
@@ -33041,8 +33041,8 @@ Replace it with the part of the file?</source>
     <message numerus="yes">
         <source>%n wire(s) routed on this plate.</source>
         <translation type="unfinished">
-            <numerusform>%n cable ruteado en esta placa.</numerusform>
-            <numerusform>%n cables ruteados en esta placa.</numerusform>
+            <numerusform>%n conductor ruteado en esta placa.</numerusform>
+            <numerusform>%n conductores ruteados en esta placa.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -33055,15 +33055,15 @@ Replace it with the part of the file?</source>
     <message numerus="yes">
         <source>%n wire(s) with no duct between their devices: a straight line, in red.</source>
         <translation type="unfinished">
-            <numerusform>%n cable sin canaleta entre sus aparatos: línea recta, en rojo.</numerusform>
-            <numerusform>%n cables sin canaleta entre sus aparatos: línea recta, en rojo.</numerusform>
+            <numerusform>%n conductor sin canaleta entre sus aparatos: línea recta, en rojo.</numerusform>
+            <numerusform>%n conductores sin canaleta entre sus aparatos: línea recta, en rojo.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) left out: one of their ends has no drawing on this plate.</source>
         <translation type="unfinished">
-            <numerusform>%n cable sin rutear: uno de sus extremos no tiene dibujo en esta placa.</numerusform>
-            <numerusform>%n cables sin rutear: uno de sus extremos no tiene dibujo en esta placa.</numerusform>
+            <numerusform>%n conductor sin rutear: uno de sus extremos no tiene dibujo en esta placa.</numerusform>
+            <numerusform>%n conductores sin rutear: uno de sus extremos no tiene dibujo en esta placa.</numerusform>
         </translation>
     </message>
     <message>
@@ -33073,8 +33073,8 @@ Replace it with the part of the file?</source>
     <message numerus="yes">
         <source>Reset the position of %n wire(s)</source>
         <translation type="unfinished">
-            <numerusform>Restablecer la posición de %n cable</numerusform>
-            <numerusform>Restablecer la posición de %n cables</numerusform>
+            <numerusform>Restablecer la posición de %n conductor</numerusform>
+            <numerusform>Restablecer la posición de %n conductores</numerusform>
         </translation>
     </message>
     <message>
@@ -33097,49 +33097,49 @@ Replace it with the part of the file?</source>
     <message>
         <source>Sheet %1</source>
         <comment>a cabinet sheet to route</comment>
-        <translation type="unfinished">Hoja %1</translation>
+        <translation type="unfinished">Folio %1</translation>
     </message>
     <message>
         <source>Cabinet sheet to route:</source>
-        <translation type="unfinished">Hoja de cuadro que se enruta:</translation>
+        <translation type="unfinished">Folio de armario que se rutea:</translation>
     </message>
     <message>
         <source>Put a mounting plate on this cabinet sheet first: a routing sheet shows the ways of the wires on its plates.</source>
-        <translation type="unfinished">Pon antes una placa de montaje en esta hoja de cuadro: una hoja de enrutado muestra los caminos de los cables en sus placas.</translation>
+        <translation type="unfinished">Coloca primero una placa de montaje en este folio de armario: un folio de ruteado muestra los recorridos de los conductores en sus placas.</translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) routed.</source>
         <translation type="unfinished">
-            <numerusform>%n cable enrutado.</numerusform>
-            <numerusform>%n cables enrutados.</numerusform>
+            <numerusform>%n conductor ruteado.</numerusform>
+            <numerusform>%n conductores ruteados.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) going to another plate: an arrow says which.</source>
         <translation type="unfinished">
-            <numerusform>%n cable va a otra placa: una flecha dice a cuál.</numerusform>
-            <numerusform>%n cables van a otra placa: una flecha dice a cuál.</numerusform>
+            <numerusform>%n conductor va a otra placa: una flecha dice a cuál.</numerusform>
+            <numerusform>%n conductores van a otra placa: una flecha dice a cuál.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) between plates of no common cabinet: the distance between the plates is not counted.</source>
         <translation type="unfinished">
-            <numerusform>%n cable entre placas sin un cuadro común: no se cuenta la distancia entre las placas.</numerusform>
-            <numerusform>%n cables entre placas sin un cuadro común: no se cuenta la distancia entre las placas.</numerusform>
+            <numerusform>%n conductor entre placas sin un armario común: no se cuenta la distancia entre las placas.</numerusform>
+            <numerusform>%n conductores entre placas sin un armario común: no se cuenta la distancia entre las placas.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n plate(s) joined to their cabinet by their size.</source>
         <translation type="unfinished">
-            <numerusform>%n placa unida a su cuadro por su medida.</numerusform>
-            <numerusform>%n placas unidas a su cuadro por su medida.</numerusform>
+            <numerusform>%n placa unida a su armario por su medida.</numerusform>
+            <numerusform>%n placas unidas a su armario por su medida.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) left out: one of their ends has no drawing on this sheet.</source>
         <translation type="unfinished">
-            <numerusform>%n cable sin enrutar: uno de sus extremos no tiene dibujo en esta hoja.</numerusform>
-            <numerusform>%n cables sin enrutar: uno de sus extremos no tiene dibujo en esta hoja.</numerusform>
+            <numerusform>%n conductor sin rutear: uno de sus extremos no tiene dibujo en este folio.</numerusform>
+            <numerusform>%n conductores sin rutear: uno de sus extremos no tiene dibujo en este folio.</numerusform>
         </translation>
     </message>
     <message>
@@ -33184,8 +33184,8 @@ Replace it with the part of the file?</source>
     <message numerus="yes">
         <source>Number %n wire(s)</source>
         <translation type="unfinished">
-            <numerusform>Numerar %n cable</numerusform>
-            <numerusform>Numerar %n cables</numerusform>
+            <numerusform>Numerar %n conductor</numerusform>
+            <numerusform>Numerar %n conductores</numerusform>
         </translation>
     </message>
 </context>
@@ -33193,7 +33193,7 @@ Replace it with the part of the file?</source>
     <name>WireNumberingDialog</name>
     <message>
         <source>Number the wires</source>
-        <translation type="unfinished">Numerar los cables</translation>
+        <translation type="unfinished">Numerar los conductores</translation>
     </message>
     <message>
         <source>Save as mine…</source>
@@ -33225,11 +33225,11 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>A name for each wire, not one for each potential</source>
-        <translation type="unfinished">Un nombre para cada cable, no uno por potencial</translation>
+        <translation type="unfinished">Un nombre para cada conductor, no uno por potencial</translation>
     </message>
     <message>
         <source>Wires</source>
-        <translation type="unfinished">Cables</translation>
+        <translation type="unfinished">Conductores</translation>
     </message>
     <message>
         <source>Whole project</source>
@@ -33241,7 +33241,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Selected wires</source>
-        <translation type="unfinished">Cables seleccionados</translation>
+        <translation type="unfinished">Conductores seleccionados</translation>
     </message>
     <message>
         <source>Order on a sheet:</source>
@@ -33293,7 +33293,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Nothing to change: every wire already has this name.</source>
-        <translation type="unfinished">Nada que cambiar: todos los cables ya tienen ese nombre.</translation>
+        <translation type="unfinished">Nada que cambiar: todos los conductores ya tienen ese nombre.</translation>
     </message>
     <message>
         <source>Save as mine</source>
@@ -33319,7 +33319,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>The section IEC 60204-1 (table 6, copper, PVC) asks for the wires each protection feeds, from its rated current: the wires on its outgoing terminals (2, 4, 6…) and every wire joined to them.</source>
-        <translation type="unfinished">La sección que pide la IEC 60204-1 (tabla 6, cobre, PVC) para los cables que alimenta cada protección, según su intensidad nominal: los cables de sus bornes de salida (2, 4, 6…) y todos los que están unidos a ellos.</translation>
+        <translation type="unfinished">La sección que pide la IEC 60204-1 (tabla 6, cobre, PVC) para los conductores que alimenta cada protección, según su intensidad nominal: los conductores de sus bornes de salida (2, 4, 6…) y todos los que están unidos a ellos.</translation>
     </message>
     <message>
         <source>Installation:</source>
@@ -33331,7 +33331,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>B2: cables in a duct</source>
-        <translation type="unfinished">B2: mangueras en canaleta</translation>
+        <translation type="unfinished">B2: cables en canaleta</translation>
     </message>
     <message>
         <source>C: on a wall</source>
@@ -33363,7 +33363,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Wires</source>
-        <translation type="unfinished">Cables</translation>
+        <translation type="unfinished">Conductores</translation>
     </message>
     <message>
         <source>Without section</source>
@@ -33392,8 +33392,8 @@ Replace it with the part of the file?</source>
     <message numerus="yes">
         <source>%n wire(s) without a section or with a smaller one than their protection asks for.</source>
         <translation type="unfinished">
-            <numerusform>%n cable sin sección o con una menor de la que pide su protección.</numerusform>
-            <numerusform>%n cables sin sección o con una menor de la que pide su protección.</numerusform>
+            <numerusform>%n conductor sin sección o con una menor de la que pide su protección.</numerusform>
+            <numerusform>%n conductores sin sección o con una menor de la que pide su protección.</numerusform>
         </translation>
     </message>
     <message>
@@ -33414,7 +33414,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>The section IEC 60204-1 (table 6, copper, PVC) asks for the wires each protection feeds, from its rated current, and the wires each device feeds whose part has a maximum current, from it: the wires on its outgoing terminals (2, 4, 6…) and every wire joined to them.</source>
-        <translation type="unfinished">La sección que pide la IEC 60204-1 (tabla 6, cobre, PVC) para los cables que alimenta cada protección, según su corriente nominal, y para los que alimenta cada aparato cuyo artículo tiene corriente máxima, según ella: los cables de sus bornes de salida (2, 4, 6…) y todos los unidos a ellos.</translation>
+        <translation type="unfinished">La sección que pide la IEC 60204-1 (tabla 6, cobre, PVC) para los conductores que alimenta cada protección, según su corriente nominal, y para los que alimenta cada aparato cuyo artículo tiene corriente máxima, según ella: los conductores de sus bornes de salida (2, 4, 6…) y todos los unidos a ellos.</translation>
     </message>
 </context>
 <context>
@@ -33422,8 +33422,8 @@ Replace it with the part of the file?</source>
     <message numerus="yes">
         <source>Give %n wire(s) the section of their protection</source>
         <translation type="unfinished">
-            <numerusform>Dar a %n cable la sección de su protección</numerusform>
-            <numerusform>Dar a %n cables la sección de su protección</numerusform>
+            <numerusform>Dar a %n conductor la sección de su protección</numerusform>
+            <numerusform>Dar a %n conductores la sección de su protección</numerusform>
         </translation>
     </message>
 </context>
@@ -34193,7 +34193,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>The free space the part of each device asks around it in the parts database, here and on the sheet</source>
-        <translation type="unfinished">El espacio libre que pide el artículo de cada aparato a su alrededor en la base de datos de artículos, aquí y en la hoja</translation>
+        <translation type="unfinished">El espacio libre que pide el artículo de cada aparato a su alrededor en la base de datos de artículos, aquí y en el folio</translation>
     </message>
     <message>
         <source>Check the room</source>
@@ -34228,7 +34228,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Click the part of the enclosure which is its mounting plate: the plate of the sheet takes its size. Esc: no.</source>
-        <translation type="unfinished">Haz clic en la pieza del armario que es su placa de montaje: la placa de la hoja toma sus medidas. Esc: no.</translation>
+        <translation type="unfinished">Haz clic en la pieza del armario que es su placa de montaje: la placa del folio toma sus medidas. Esc: no.</translation>
     </message>
     <message>
         <source>The mounting plate is %1: %2 × %3 mm.</source>
@@ -34260,11 +34260,11 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>A new plate on the sheet</source>
-        <translation type="unfinished">Una placa nueva en la hoja</translation>
+        <translation type="unfinished">Una placa nueva en el folio</translation>
     </message>
     <message>
         <source>The plate of the sheet: %1</source>
-        <translation type="unfinished">La placa de la hoja: %1</translation>
+        <translation type="unfinished">La placa del folio: %1</translation>
     </message>
     <message>
         <source>Use %1 as another mounting plate</source>
@@ -34844,7 +34844,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Draw the mounting plate on the sheet to see where the heat is.</source>
-        <translation type="unfinished">Dibuja la placa de montaje en la hoja para ver dónde está el calor.</translation>
+        <translation type="unfinished">Dibuja la placa de montaje en el folio para ver dónde está el calor.</translation>
     </message>
 </context>
 <context>
@@ -34956,7 +34956,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Tell the AI what to do on the open project: "add a contactor -KM1 with its coil and a stop and start button", "number the wires of this folio"... It works on the folio shown, and each change it makes can be undone.</source>
-        <translation type="unfinished">Dile a la IA qué hacer en el proyecto abierto: «añade un contactor -KM1 con su bobina y un pulsador de marcha y otro de paro», «numera los cables de esta hoja»... Trabaja en la hoja que se ve, y cada cambio que hace se puede deshacer.</translation>
+        <translation type="unfinished">Dile a la IA qué hacer en el proyecto abierto: «añade un contactor -KM1 con su bobina y un pulsador de marcha y otro de paro», «numera los conductores de este folio»... Trabaja en el folio que se ve, y cada cambio que hace se puede deshacer.</translation>
     </message>
     <message>
         <source>Write an instruction... (Enter sends, Shift+Enter a new line)</source>
@@ -35498,11 +35498,11 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Name used by another cable</source>
-        <translation type="unfinished">Nombre usado por otra manguera</translation>
+        <translation type="unfinished">Nombre usado por otro cable</translation>
     </message>
     <message>
         <source>No cable type</source>
-        <translation type="unfinished">Sin tipo de manguera</translation>
+        <translation type="unfinished">Sin tipo de cable</translation>
     </message>
     <message>
         <source>No core wired</source>
@@ -35524,19 +35524,19 @@ Replace it with the part of the file?</source>
     <name>CableManagerDialog</name>
     <message>
         <source>Cable manager - %1</source>
-        <translation type="unfinished">Gestor de mangueras - %1</translation>
+        <translation type="unfinished">Gestor de cables - %1</translation>
     </message>
     <message>
         <source>Search a cable</source>
-        <translation type="unfinished">Buscar una manguera</translation>
+        <translation type="unfinished">Buscar un cable</translation>
     </message>
     <message>
         <source>Only cables with problems</source>
-        <translation type="unfinished">Solo mangueras con problemas</translation>
+        <translation type="unfinished">Solo cables con problemas</translation>
     </message>
     <message>
         <source>A cable with fewer free cores than this is marked. 0 checks nothing.</source>
-        <translation type="unfinished">Se marca la manguera con menos hilos libres que este número. 0 no comprueba nada.</translation>
+        <translation type="unfinished">Se marca el cable con menos hilos libres que este número. 0 no comprueba nada.</translation>
     </message>
     <message>
         <source>Spare cores wanted:</source>
@@ -35544,7 +35544,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Cable</source>
-        <translation type="unfinished">Manguera</translation>
+        <translation type="unfinished">Cable</translation>
     </message>
     <message>
         <source>Type</source>
@@ -35588,7 +35588,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Edit the selected cables...</source>
-        <translation type="unfinished">Editar las mangueras seleccionadas...</translation>
+        <translation type="unfinished">Editar los cables seleccionados...</translation>
     </message>
     <message>
         <source>Properties...</source>
@@ -35596,7 +35596,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Show on the sheet</source>
-        <translation type="unfinished">Mostrar en la hoja</translation>
+        <translation type="unfinished">Mostrar en el folio</translation>
     </message>
     <message>
         <source>Core</source>
@@ -35612,7 +35612,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Wire</source>
-        <translation type="unfinished">Cable</translation>
+        <translation type="unfinished">Conductor</translation>
     </message>
     <message>
         <source>From</source>
@@ -35624,13 +35624,13 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Sheet</source>
-        <translation type="unfinished">Hoja</translation>
+        <translation type="unfinished">Folio</translation>
     </message>
     <message numerus="yes">
         <source>%n cable(s)</source>
         <translation type="unfinished">
-            <numerusform>%n manguera</numerusform>
-            <numerusform>%n mangueras</numerusform>
+            <numerusform>%n cable</numerusform>
+            <numerusform>%n cables</numerusform>
         </translation>
     </message>
     <message>
@@ -35646,11 +35646,11 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Select a cable to see its cores.</source>
-        <translation type="unfinished">Selecciona una manguera para ver sus hilos.</translation>
+        <translation type="unfinished">Selecciona un cable para ver sus hilos.</translation>
     </message>
     <message>
         <source>Select one cable to see its cores.</source>
-        <translation type="unfinished">Selecciona una sola manguera para ver sus hilos.</translation>
+        <translation type="unfinished">Selecciona un solo cable para ver sus hilos.</translation>
     </message>
     <message>
         <source>Cores of %1: %2 used, %3 spare</source>
@@ -35659,8 +35659,8 @@ Replace it with the part of the file?</source>
     <message numerus="yes">
         <source>Edit %n cable(s)</source>
         <translation type="unfinished">
-            <numerusform>Editar %n manguera</numerusform>
-            <numerusform>Editar %n mangueras</numerusform>
+            <numerusform>Editar %n cable</numerusform>
+            <numerusform>Editar %n cables</numerusform>
         </translation>
     </message>
 </context>
@@ -35729,11 +35729,11 @@ Replace it with the part of the file?</source>
     <name>ElementView</name>
     <message>
         <source>A4 sheet (297 × 210 mm)</source>
-        <translation type="unfinished">Hoja A4 (297 × 210 mm)</translation>
+        <translation type="unfinished">Folio A4 (297 × 210 mm)</translation>
     </message>
     <message>
         <source>Sheet %1 × %2 mm</source>
-        <translation type="unfinished">Hoja %1 × %2 mm</translation>
+        <translation type="unfinished">Folio %1 × %2 mm</translation>
     </message>
 </context>
 <context>
@@ -36124,6 +36124,10 @@ Replace it with the part of the file?</source>
         <source>Automatic</source>
         <translation type="unfinished">Automático</translation>
     </message>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished"> mm</translation>
+    </message>
 </context>
 <context>
     <name>PartPreview</name>
@@ -36383,7 +36387,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>A door: a wire going to it is left longer for it to open</source>
-        <translation type="unfinished">Una puerta: el cable que va a ella se deja más largo para poder abrirla</translation>
+        <translation type="unfinished">Una puerta: el conductor que va a ella se deja más largo para poder abrirla</translation>
     </message>
     <message>
         <source>Name (click to change it)</source>

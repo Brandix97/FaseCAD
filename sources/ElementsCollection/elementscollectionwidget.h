@@ -57,6 +57,7 @@ struct ElementSearchHit
 	QString name;    ///< display name
 	QString folder;  ///< where it lives, for telling similar names apart
 	QIcon icon;
+	bool keep_icon = false;  ///< ElementPreviewDelegate::KeepIconRole
 };
 
 class ElementsCollectionWidget : public QWidget

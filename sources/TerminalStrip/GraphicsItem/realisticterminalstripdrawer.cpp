@@ -18,6 +18,7 @@
 #include "realisticterminalstripdrawer.h"
 #include "terminalstripdrawerhelpers.h"
 #include "../terminalcatalog.h"
+#include "../../darkimagerendering.h"
 
 #include <QFontMetricsF>
 #include <QHash>
@@ -799,6 +800,9 @@ void paint(QPainter *painter,
 			fill_ = QColor(150, 150, 150);
 		}
 
+			//The terminal itself in its own colours, also on a dark sheet,
+			//as the colour menu shows them (Brandon, 2026-12-06)
+		DarkImageRendering::paintAsIs(painter, body_, [&]() {
 		if (levels_ > 1) {
 			drawSteppedLevels(painter, x_, w_, length_, s_, g_.reals, screw_);
 		} else {
@@ -885,6 +889,7 @@ void paint(QPainter *painter,
 							 sectional_ ? QColor(Qt::white) : QColor(Qt::black));
 
 		}
+		});
 
 			//Clickable zones : the whole terminal for a terminal with one level,
 			//the rows of wire entries of the level (top and bottom) for a terminal with levels.

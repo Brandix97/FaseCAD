@@ -10253,11 +10253,11 @@ Alle Einstellungen außer „Keine Rundung“ können je nach folgenden Faktoren
     <name>GraphicsTablePropertiesEditor</name>
     <message>
         <source>Display</source>
-        <translation type="vanished">Darstellung</translation>
+        <translation type="unfinished">Darstellung</translation>
     </message>
     <message>
         <source>Table name</source>
-        <translation type="vanished">Name der Tabelle</translation>
+        <translation type="unfinished">Name der Tabelle</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="330"/>
@@ -10266,91 +10266,91 @@ Alle Einstellungen außer „Keine Rundung“ können je nach folgenden Faktoren
     </message>
     <message>
         <source>All</source>
-        <translation type="vanished">Alles</translation>
+        <translation type="unfinished">Alles</translation>
     </message>
     <message>
         <source>Lines to display :</source>
-        <translation type="vanished">Anzuzeigende Zeilen:</translation>
+        <translation type="unfinished">Anzuzeigende Zeilen:</translation>
     </message>
     <message>
         <source>Y :</source>
-        <translation type="vanished">y:</translation>
+        <translation type="unfinished">y:</translation>
     </message>
     <message>
         <source>Next table</source>
-        <translation type="vanished">Nächste Tabelle</translation>
+        <translation type="unfinished">Nächste Tabelle</translation>
     </message>
     <message>
         <source>X :</source>
-        <translation type="vanished">x:</translation>
+        <translation type="unfinished">x:</translation>
     </message>
     <message>
         <source>Previous table</source>
-        <translation type="vanished">Vorherige Tabelle</translation>
+        <translation type="unfinished">Vorherige Tabelle</translation>
     </message>
     <message>
         <source>Previous table :</source>
-        <translation type="vanished">Vorherige Tabelle:</translation>
+        <translation type="unfinished">Vorherige Tabelle:</translation>
     </message>
     <message>
         <source>Geometry and lines</source>
-        <translation type="vanished">Geometrie und Linien</translation>
+        <translation type="unfinished">Geometrie und Linien</translation>
     </message>
     <message>
         <source>Apply geometry to all tables linked to this one</source>
-        <translation type="vanished">Geometrie auf alle hiermit verknüpften Tabellen anwenden</translation>
+        <translation type="unfinished">Geometrie auf alle hiermit verknüpften Tabellen anwenden</translation>
     </message>
     <message>
         <source>Fit table to sheet</source>
-        <translation type="vanished">Tabelle an Seitengröße anpassen</translation>
+        <translation type="unfinished">Tabelle an Seitengröße anpassen</translation>
     </message>
     <message>
         <source>Table properties</source>
-        <translation type="vanished">Eigenschaften Tabelle</translation>
+        <translation type="unfinished">Eigenschaften Tabelle</translation>
     </message>
     <message>
         <source>TextLabel</source>
-        <translation type="vanished">TextLabel</translation>
+        <translation type="unfinished">TextLabel</translation>
     </message>
     <message>
         <source>Header</source>
-        <translation type="vanished">Kopfzeile</translation>
+        <translation type="unfinished">Kopfzeile</translation>
     </message>
     <message>
         <source>Margin</source>
-        <translation type="vanished">Rand</translation>
+        <translation type="unfinished">Rand</translation>
     </message>
     <message>
         <source>Alignment :</source>
-        <translation type="vanished">Ausrichtung:</translation>
+        <translation type="unfinished">Ausrichtung:</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="vanished">Linksbündig</translation>
+        <translation type="unfinished">Linksbündig</translation>
     </message>
     <message>
         <source>Center</source>
-        <translation type="vanished">Zentriert</translation>
+        <translation type="unfinished">Zentriert</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="vanished">Rechtsbündig</translation>
+        <translation type="unfinished">Rechtsbündig</translation>
     </message>
     <message>
         <source>Font</source>
-        <translation type="vanished">Schriftart</translation>
+        <translation type="unfinished">Schriftart</translation>
     </message>
     <message>
         <source>Table</source>
-        <translation type="vanished">Tabelleninhalt</translation>
+        <translation type="unfinished">Tabelleninhalt</translation>
     </message>
     <message>
         <source>Alignment:</source>
-        <translation type="vanished">Ausrichtung:</translation>
+        <translation type="unfinished">Ausrichtung:</translation>
     </message>
     <message>
         <source>Content</source>
-        <translation type="vanished">Inhalt</translation>
+        <translation type="unfinished">Inhalt</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="140"/>
@@ -10713,56 +10713,56 @@ Alle Einstellungen außer „Keine Rundung“ können je nach folgenden Faktoren
     <name>IndiTextPropertiesWidget</name>
     <message>
         <source>Form</source>
-        <translation type="vanished">Form</translation>
+        <translation type="unfinished">Form</translation>
     </message>
     <message>
         <source>X :</source>
-        <translation type="vanished">x:</translation>
+        <translation type="unfinished">x:</translation>
     </message>
     <message>
         <source>Advanced Editor</source>
-        <translation type="vanished">Fortgeschrittener Editor</translation>
+        <translation type="unfinished">Fortgeschrittener Editor</translation>
     </message>
     <message>
         <source>Size :</source>
-        <translation type="vanished">Größe:</translation>
+        <translation type="unfinished">Größe:</translation>
     </message>
     <message>
         <source>Angle:</source>
-        <translation type="vanished">Winkel:</translation>
+        <translation type="unfinished">Winkel:</translation>
     </message>
     <message>
         <source>px</source>
-        <translation type="vanished">px</translation>
+        <translation type="unfinished">px</translation>
     </message>
     <message>
         <source>°</source>
-        <translation type="vanished">°</translation>
+        <translation type="unfinished">°</translation>
     </message>
     <message>
         <source>Y :</source>
-        <translation type="vanished">y:</translation>
+        <translation type="unfinished">y:</translation>
     </message>
     <message>
         <source>Width:</source>
-        <translation type="vanished">Breite:</translation>
+        <translation type="unfinished">Breite:</translation>
     </message>
     <message>
         <source>Text width; the text wraps at this width. Auto: no automatic line wrap</source>
-        <translation type="vanished">Breite des Textes, der Text wird umgebrochen. Auto: kein automatischer Zeilenumbruch</translation>
+        <translation type="unfinished">Breite des Textes, der Text wird umgebrochen. Auto: kein automatischer Zeilenumbruch</translation>
     </message>
     <message>
         <source>Auto</source>
-        <translation type="vanished">Auto</translation>
+        <translation type="unfinished">Auto</translation>
     </message>
     <message>
         <source>The contents, the size and the font of the text can not be modified because formatted in html.
 Please use the advanced editor for this.</source>
-        <translation type="vanished">Inhalt, Größe und Schriftart vom Text können nur im fortgeschrittenen Editor geändert werden (wegen html Formatierung).</translation>
+        <translation type="unfinished">Inhalt, Größe und Schriftart vom Text können nur im fortgeschrittenen Editor geändert werden (wegen html Formatierung).</translation>
     </message>
     <message>
         <source>Text</source>
-        <translation type="vanished">Text</translation>
+        <translation type="unfinished">Text</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="421"/>
@@ -10773,7 +10773,7 @@ Please use the advanced editor for this.</source>
     </message>
     <message>
         <source>Click here to cancel html formatting</source>
-        <translation type="vanished">html Formatierung entfernen</translation>
+        <translation type="unfinished">html Formatierung entfernen</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="197"/>
@@ -13380,15 +13380,15 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <name>ProjectDBModelPropertiesWidget</name>
     <message>
         <source>Form</source>
-        <translation type="vanished">Formular</translation>
+        <translation type="unfinished">Formular</translation>
     </message>
     <message>
         <source>Request</source>
-        <translation type="vanished">Datenauswahl ändern</translation>
+        <translation type="unfinished">Datenauswahl ändern</translation>
     </message>
     <message>
         <source>Reload</source>
-        <translation type="vanished">Daten neu laden</translation>
+        <translation type="unfinished">Daten neu laden</translation>
     </message>
 </context>
 <context>
@@ -17916,7 +17916,7 @@ Um daraus ein Skript zu machen, bitten Sie Ihren KI-Assistenten: Die Schaltfläc
     </message>
     <message>
         <source>Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts</source>
-        <translation type="unfinished">Fügt nach einem Schaltschrankblatt ein Blatt ein, das die Drähte seiner Montageplatten durch ihre Kanäle verlegt</translation>
+        <translation type="unfinished">Fügt nach einem Schaltschrankblatt ein Blatt ein, das die Leiter seiner Montageplatten durch ihre Kanäle verlegt</translation>
     </message>
 </context>
 <context>
@@ -27417,7 +27417,7 @@ Andere Felder werden nicht verwendet.</translation>
     </message>
     <message>
         <source>Terminals of the symbol with the same number are joined: their wires share one value. In a terminal block with "Function separation" off, all of its terminals stay joined.</source>
-        <translation type="unfinished">Anschlüsse des Symbols mit derselben Nummer sind verbunden: Ihre Drähte haben einen gemeinsamen Wert. In einer Klemme ohne „Funktionstrennung“ bleiben alle Anschlüsse verbunden.</translation>
+        <translation type="unfinished">Anschlüsse des Symbols mit derselben Nummer sind verbunden: Ihre Leiter haben einen gemeinsamen Wert. In einer Klemme ohne „Funktionstrennung“ bleiben alle Anschlüsse verbunden.</translation>
     </message>
     <message>
         <source>Connector:</source>
@@ -28122,7 +28122,7 @@ Doppelklick, um zum Bauteil zu gehen</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="601"/>
         <source>Length of a terminal along the wires, in millimeter.</source>
-        <translation>Länge einer Klemme entlang der Drähte, in Millimetern.</translation>
+        <translation type="unfinished">Länge einer Klemme entlang der Leiter, in Millimetern.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="614"/>
@@ -31975,27 +31975,27 @@ kasten</translation>
     </message>
     <message>
         <source>Put a mounting plate on this cabinet sheet first: a routing sheet shows the ways of the wires on its plates.</source>
-        <translation type="unfinished">Zuerst eine Montageplatte auf dieses Schaltschrankblatt setzen: Ein Verlegeblatt zeigt die Wege der Drähte auf seinen Platten.</translation>
+        <translation type="unfinished">Zuerst eine Montageplatte auf dieses Schaltschrankblatt setzen: Ein Verlegungsblatt zeigt die Wege der Leiter auf seinen Platten.</translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) routed.</source>
         <translation type="unfinished">
-            <numerusform>%n Draht verlegt.</numerusform>
-            <numerusform>%n Drähte verlegt.</numerusform>
+            <numerusform>%n Leiter verlegt.</numerusform>
+            <numerusform>%n Leiter verlegt.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) going to another plate: an arrow says which.</source>
         <translation type="unfinished">
-            <numerusform>%n Draht geht zu einer anderen Platte: Ein Pfeil sagt, zu welcher.</numerusform>
-            <numerusform>%n Drähte gehen zu einer anderen Platte: Ein Pfeil sagt, zu welcher.</numerusform>
+            <numerusform>%n Leiter geht zu einer anderen Platte: Ein Pfeil sagt, zu welcher.</numerusform>
+            <numerusform>%n Leiter gehen zu einer anderen Platte: Ein Pfeil sagt, zu welcher.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) between plates of no common cabinet: the distance between the plates is not counted.</source>
         <translation type="unfinished">
-            <numerusform>%n Draht zwischen Platten ohne gemeinsamen Schaltschrank: Der Abstand der Platten zählt nicht mit.</numerusform>
-            <numerusform>%n Drähte zwischen Platten ohne gemeinsamen Schaltschrank: Der Abstand der Platten zählt nicht mit.</numerusform>
+            <numerusform>%n Leiter zwischen Platten ohne gemeinsamen Schaltschrank: Der Abstand der Platten zählt nicht mit.</numerusform>
+            <numerusform>%n Leiter zwischen Platten ohne gemeinsamen Schaltschrank: Der Abstand der Platten zählt nicht mit.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -32008,8 +32008,8 @@ kasten</translation>
     <message numerus="yes">
         <source>%n wire(s) left out: one of their ends has no drawing on this sheet.</source>
         <translation type="unfinished">
-            <numerusform>%n Draht ausgelassen: Eines seiner Enden hat keine Zeichnung auf diesem Blatt.</numerusform>
-            <numerusform>%n Drähte ausgelassen: Eines ihrer Enden hat keine Zeichnung auf diesem Blatt.</numerusform>
+            <numerusform>%n Leiter ausgelassen: Eines seiner Enden hat keine Zeichnung auf diesem Blatt.</numerusform>
+            <numerusform>%n Leiter ausgelassen: Eines ihrer Enden hat keine Zeichnung auf diesem Blatt.</numerusform>
         </translation>
     </message>
     <message>
@@ -32653,7 +32653,7 @@ kasten</translation>
     </message>
     <message>
         <source>Wire left for the doors...</source>
-        <translation type="unfinished">Kabelreserve für die Türen...</translation>
+        <translation type="unfinished">Leiterreserve für die Türen...</translation>
     </message>
     <message>
         <source>Rename the cabinet</source>
@@ -32665,15 +32665,15 @@ kasten</translation>
     </message>
     <message>
         <source>Wire left for the doors</source>
-        <translation type="unfinished">Kabelreserve für die Türen</translation>
+        <translation type="unfinished">Leiterreserve für die Türen</translation>
     </message>
     <message>
         <source>Millimetres added to a wire which goes to a door:</source>
-        <translation type="unfinished">Millimeter, die zu einem Draht zu einer Tür hinzukommen:</translation>
+        <translation type="unfinished">Millimeter, die zu einem Leiter zu einer Tür hinzukommen:</translation>
     </message>
     <message>
         <source>Change the wire left for the doors</source>
-        <translation type="unfinished">Kabelreserve für die Türen ändern</translation>
+        <translation type="unfinished">Leiterreserve für die Türen ändern</translation>
     </message>
     <message>
         <source>Mounting plate</source>
@@ -35963,6 +35963,10 @@ Durch den Artikel der Datei ersetzen?</translation>
         <source>Automatic</source>
         <translation type="unfinished">Automatisch</translation>
     </message>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished"> mm</translation>
+    </message>
 </context>
 <context>
     <name>PartPreview</name>
@@ -36222,7 +36226,7 @@ Durch den Artikel der Datei ersetzen?</translation>
     </message>
     <message>
         <source>A door: a wire going to it is left longer for it to open</source>
-        <translation type="unfinished">Eine Tür: Ein Draht dorthin bleibt länger, damit sie sich öffnen lässt</translation>
+        <translation type="unfinished">Eine Tür: Ein Leiter dorthin bleibt länger, damit sie sich öffnen lässt</translation>
     </message>
     <message>
         <source>Name (click to change it)</source>

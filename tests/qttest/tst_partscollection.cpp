@@ -20,15 +20,19 @@
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
 #include "ElementsCollection/partscollectionitem.h"
+#include "ElementsCollection/elementpreviewdelegate.h"
 #include "diagram.h"
 #include "diagramevent/diagrameventaddelement.h"
 #include "partsdb/partsdatabase.h"
 #include "partsdb/partslinks.h"
 #include "partsdb/partsplacement.h"
 #include "qetgraphicsitem/element.h"
+#include "qetpalette.h"
 #include "qetproject.h"
 
+#include <QBuffer>
 #include <QDomDocument>
+#include <QStandardItemModel>
 #include <QKeyEvent>
 #include <QMimeData>
 #include <QScopeGuard>
@@ -49,6 +53,14 @@
 	   article in its information; a part dropped onto a symbol already
 	   placed only goes into its Parts tab, one unit more when it is there.
 */
+	/// The delegate of the collection panel, its option open to the test
+class OpenDelegate : public ElementPreviewDelegate
+{
+	public:
+		using ElementPreviewDelegate::ElementPreviewDelegate;
+		using ElementPreviewDelegate::initStyleOption;
+};
+
 class tst_partscollection : public QObject
 {
 	Q_OBJECT
@@ -124,8 +136,8 @@ class tst_partscollection : public QObject
 			QCOMPARE(parts->text(), QStringLiteral("Parts collection"));
 			QCOMPARE(texts(parts), (QStringList{"PLC", "relés", "(No category)"}));
 			QCOMPARE(texts(parts->child(1)),
-					 (QStringList{"Bravo RL-0900", "Charlie RL-0024"}));
-			QCOMPARE(texts(parts->child(2)), (QStringList{"Delta TB-4102"}));
+					 (QStringList{"Bravo RL-0900 Bravo part", "Charlie RL-0024 Charlie part"}));
+			QCOMPARE(texts(parts->child(2)), (QStringList{"Delta TB-4102 Delta part"}));
 		}
 
 		void partIsDraggedWithItsSymbol()
@@ -237,8 +249,8 @@ class tst_partscollection : public QObject
 				}
 			}
 			QVERIFY(plc);
-			QCOMPARE(texts(plc), (QStringList{"Modules", "ACME PLC-1214"}));
-			QCOMPARE(texts(plc->child(0)), QStringList{"Foxtrot IO-16"});
+			QCOMPARE(texts(plc), (QStringList{"Modules", "ACME PLC-1214 ACME part"}));
+			QCOMPARE(texts(plc->child(0)), QStringList{"Foxtrot IO-16 Foxtrot part"});
 		}
 
 		void placedSymbolTakesThePart()
@@ -286,6 +298,96 @@ class tst_partscollection : public QObject
 			QVERIFY(element->elementInformations() == with_one);
 			placed.undo();
 			QVERIFY(element->elementInformations() == before);
+		}
+			/// "Manufacturer OrderNumber Description", single spaces, the
+			/// description in the language asked (Brandon, 2026-12-06)
+		void textIsManufacturerOrderAndDescription()
+		{
+			Part p = part("Golf", "GX-10", QString());
+			p.description = QStringLiteral("Contactor  3 poles");
+			QCOMPARE(PartsCollectionItem::partText(p, QStringLiteral("en")),
+					 QStringLiteral("Golf GX-10 Contactor 3 poles"));
+				//No order number: the description after the manufacturer
+			p.order_number.clear();
+			QCOMPARE(PartsCollectionItem::partText(p, QStringLiteral("en")),
+					 QStringLiteral("Golf Contactor 3 poles"));
+			p.manufacturer.clear();
+			QCOMPARE(PartsCollectionItem::partText(p, QStringLiteral("en")),
+					 QStringLiteral("Contactor 3 poles"));
+				//A description in "en", the program in "en"
+			p.manufacturer = QStringLiteral("Golf");
+			p.order_number = QStringLiteral("GX-10");
+			p.description = QStringLiteral("Contactor de 3 polos");
+			PartTranslations::setTranslation(p, QStringLiteral("description"),
+											 QStringLiteral("en"), QStringLiteral("3-pole contactor"));
+			QCOMPARE(PartsCollectionItem::partText(p, QStringLiteral("en")),
+					 QStringLiteral("Golf GX-10 3-pole contactor"));
+				//A language it has no translation in: its own text
+			QCOMPARE(PartsCollectionItem::partText(p, QStringLiteral("de")),
+					 QStringLiteral("Golf GX-10 Contactor de 3 polos"));
+		}
+
+			/// A picture with a transparent background is shown on white
+		void transparentPictureIsOnWhite()
+		{
+			QImage picture(72, 72, QImage::Format_ARGB32);
+			picture.fill(Qt::transparent);
+			const QIcon icon = PartsCollectionItem::iconOnWhite(picture);
+			QVERIFY(!icon.isNull());
+			const QImage shown = icon.pixmap(QSize(24, 24), 1.0).toImage();
+			QVERIFY(!shown.isNull());
+			const QColor middle = shown.pixelColor(shown.width() / 2, shown.height() / 2);
+			QCOMPARE(middle.alpha(), 255);
+			QCOMPARE(middle.rgb(), QColor(Qt::white).rgb());
+		}
+
+			/// On a dark palette the photo of a part is not inverted like
+			/// the line art of a symbol: a white photo stays white, in the
+			/// tree and in the search results (Brandon, 2026-12-07)
+		void partPhotoIsNotInvertedOnADarkPalette()
+		{
+			PartsDatabase db;
+			QVERIFY(db.open(PartsDatabase::path()));
+			const qint64 id = db.addPart(part("Hotel", "PH-1", QStringLiteral("Photos"), m_symbol));
+			QVERIFY(id > 0);
+			QImage white(72, 72, QImage::Format_RGB32);
+			white.fill(Qt::white);
+			QByteArray png;
+			QBuffer buffer(&png);
+			QVERIFY(buffer.open(QIODevice::WriteOnly));
+			QVERIFY(white.save(&buffer, "PNG"));
+			QVERIFY(db.addFile(id, PartFileKind::Image, QStringLiteral("white.png"), png) > 0);
+
+			ElementsCollectionModel model;
+			model.addPartsCollection();
+			PartsCollectionItem *parts = root(model);
+			QVERIFY(parts);
+			QStandardItem *photo = nullptr;
+			for (int row = 0 ; row < parts->rowCount() ; ++row)
+				for (int r = 0 ; r < parts->child(row)->rowCount() ; ++r)
+					if (parts->child(row)->child(r)->text().startsWith(QLatin1String("Hotel")))
+						photo = parts->child(row)->child(r);
+			QVERIFY(photo);
+			QVERIFY(photo->data(ElementPreviewDelegate::KeepIconRole).toBool());
+
+				//The search results copy the item: the same role
+			QStandardItemModel results;
+			auto *hit = new QStandardItem(photo->icon(), photo->text());
+			hit->setData(photo->data(ElementPreviewDelegate::KeepIconRole),
+						 ElementPreviewDelegate::KeepIconRole);
+			results.appendRow(hit);
+
+			OpenDelegate delegate;
+			for (const QModelIndex &index : {photo->index(), results.index(0, 0)}) {
+				QStyleOptionViewItem option;
+				option.palette = QET::Palette::fusionDark();
+				option.decorationSize = QSize(24, 24);
+				delegate.initStyleOption(&option, index);
+				const QImage shown = option.icon.pixmap(QSize(24, 24), 1.0).toImage();
+				QVERIFY(!shown.isNull());
+				QCOMPARE(shown.pixelColor(shown.width() / 2, shown.height() / 2).rgb(),
+						 QColor(Qt::white).rgb());
+			}
 		}
 };
 

@@ -241,11 +241,29 @@ QString FaseTerminal::nextNumber(QETProject *project, const QString &strip,
 		}
 	};
 	if (project) {
-		for (Diagram *diagram : project->diagrams()) {
+			//A folio not built yet (lazy folios) answers from the
+			//project database, as QETProject::symbolNumbering() does:
+			//diagrams() would build every folio for a paste
+		QList<QUuid> unbuilt;
+		for (Diagram *diagram : project->folios()) {
+			if (!diagram->isLoaded()) {
+				unbuilt << diagram->uuid();
+				continue;
+			}
 			for (Element *element : diagram->elements()) {
 				if (element->linkType() == Element::Terminale
 						&& !skip.contains(element)) {
 					count(element->elementData().m_informations
+						  .value(QStringLiteral("label")).toString());
+				}
+			}
+		}
+		if (!unbuilt.isEmpty()) {
+			projectDataBase *database = project->dataBase();
+			for (const auto &row : database->symbolsOnFolios(unbuilt)) {
+				if (ElementData::typeFromString(row.kind)
+						== ElementData::Terminal) {
+					count(database->elementInformation(row.uuid)
 						  .value(QStringLiteral("label")).toString());
 				}
 			}

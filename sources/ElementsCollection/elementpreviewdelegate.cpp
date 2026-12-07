@@ -39,7 +39,8 @@ void ElementPreviewDelegate::initStyleOption(QStyleOptionViewItem *option,
 	if (!option->icon.name().isEmpty())
 		option->decorationSize = QSize(16, 16);
 
-	if (option->icon.isNull() || !QET::Palette::isDark(option->palette))
+	if (option->icon.isNull() || !QET::Palette::isDark(option->palette)
+			|| index.data(KeepIconRole).toBool())
 		return;
 
 	const qint64 key = option->icon.cacheKey();

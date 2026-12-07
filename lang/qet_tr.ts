@@ -2004,7 +2004,7 @@ Onaylarsanız diğer kablo bu damarları kaybedecek. Devam etmek istiyor musunuz
     </message>
     <message>
         <source>Wire</source>
-        <translation type="unfinished">Tel</translation>
+        <translation type="unfinished">İletken</translation>
     </message>
     <message>
         <source>From</source>
@@ -3357,12 +3357,12 @@ Bu sayfanın Sayfa özelliklerindeki “Sayfa başına bir potansiyel metni gös
     <message>
         <location filename="../sources/connectionsymbols.cpp" line="54"/>
         <source>T-junction, double wire at the branch, from the left</source>
-        <translation type="unfinished">T bağlantısı, dalda çift tel, soldan</translation>
+        <translation type="unfinished">T bağlantısı, dalda çift iletken, soldan</translation>
     </message>
     <message>
         <location filename="../sources/connectionsymbols.cpp" line="56"/>
         <source>T-junction, double wire at the branch, from the right</source>
-        <translation type="unfinished">T bağlantısı, dalda çift tel, sağdan</translation>
+        <translation type="unfinished">T bağlantısı, dalda çift iletken, sağdan</translation>
     </message>
     <message>
         <location filename="../sources/connectionsymbols.cpp" line="58"/>
@@ -8716,7 +8716,7 @@ atayabilirsiz. Metin ve sayı girişleri ayrıca mevcut.</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="348"/>
         <source>A symbol&apos;s text that reads from top to bottom once its symbol is turned is drawn the other way round, in the same place, so that upright texts all read from bottom to top, like the wires&apos; texts. Unticked by default: texts turn with their symbol.</source>
-        <translation type="unfinished">Sembol döndürüldüğünde yukarıdan aşağıya okunan metni, aynı yerde ters yönde çizilir. Böylece tüm dikey metinler, tel metinleri gibi aşağıdan yukarıya okunur. Varsayılan olarak işaretli değildir: Metinler sembolleriyle birlikte döner.</translation>
+        <translation type="unfinished">Sembol döndürüldüğünde yukarıdan aşağıya okunan metni, aynı yerde ters yönde çizilir. Böylece tüm dikey metinler, iletken metinleri gibi aşağıdan yukarıya okunur. Varsayılan olarak işaretli değildir: Metinler sembolleriyle birlikte döner.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="351"/>
@@ -8766,7 +8766,7 @@ atayabilirsiz. Metin ve sayı girişleri ayrıca mevcut.</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="398"/>
         <source>A corner or T-junction placed where one already stands takes its place, and its wires go to the new one. Unticked by default: both stay.</source>
-        <translation type="unfinished">Mevcut bir köşe veya T bağlantısının üzerine yenisi yerleştirildiğinde, eskisinin yerini alır ve eski bağlantının telleri yenisine bağlanır. Varsayılan olarak işaretli değildir: İkisi de kalır.</translation>
+        <translation type="unfinished">Mevcut bir köşe veya T bağlantısının üzerine yenisi yerleştirildiğinde, eskisinin yerini alır ve eski bağlantının iletkenleri yenisine bağlanır. Varsayılan olarak işaretli değildir: İkisi de kalır.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="401"/>
@@ -10164,15 +10164,15 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <name>GraphicsTablePropertiesEditor</name>
     <message>
         <source>Table properties</source>
-        <translation type="obsolete">Tablo özellikleri</translation>
+        <translation type="unfinished">Tablo özellikleri</translation>
     </message>
     <message>
         <source>Display</source>
-        <translation type="obsolete">Görünüm</translation>
+        <translation type="unfinished">Görünüm</translation>
     </message>
     <message>
         <source>Table name</source>
-        <translation type="obsolete">Tablo adı</translation>
+        <translation type="unfinished">Tablo adı</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="330"/>
@@ -10181,87 +10181,87 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     </message>
     <message>
         <source>All</source>
-        <translation type="obsolete">Tümü</translation>
+        <translation type="unfinished">Tümü</translation>
     </message>
     <message>
         <source>Lines to display :</source>
-        <translation type="obsolete">Gösterilecek satırlar :</translation>
+        <translation type="unfinished">Gösterilecek satırlar :</translation>
     </message>
     <message>
         <source>Y :</source>
-        <translation type="obsolete">Y :</translation>
+        <translation type="unfinished">Y :</translation>
     </message>
     <message>
         <source>Next table</source>
-        <translation type="obsolete">Sonraki tablo</translation>
+        <translation type="unfinished">Sonraki tablo</translation>
     </message>
     <message>
         <source>X :</source>
-        <translation type="obsolete">X :</translation>
+        <translation type="unfinished">X :</translation>
     </message>
     <message>
         <source>Previous table</source>
-        <translation type="obsolete">Önceki tablo</translation>
+        <translation type="unfinished">Önceki tablo</translation>
     </message>
     <message>
         <source>Previous table :</source>
-        <translation type="obsolete">Önceki tablo :</translation>
+        <translation type="unfinished">Önceki tablo :</translation>
     </message>
     <message>
         <source>Geometry and lines</source>
-        <translation type="obsolete">Geometri ve çizgiler</translation>
+        <translation type="unfinished">Geometri ve çizgiler</translation>
     </message>
     <message>
         <source>Apply geometry to all tables linked to this one</source>
-        <translation type="obsolete">Geometriyi bu tabloya bağlı tüm tablolara uygula</translation>
+        <translation type="unfinished">Geometriyi bu tabloya bağlı tüm tablolara uygula</translation>
     </message>
     <message>
         <source>Fit table to sheet</source>
-        <translation type="obsolete">Tabloyu sayfaya sığdır</translation>
+        <translation type="unfinished">Tabloyu sayfaya sığdır</translation>
     </message>
     <message>
         <source>TextLabel</source>
-        <translation type="obsolete">Metin etiketi</translation>
+        <translation type="unfinished">Metin etiketi</translation>
     </message>
     <message>
         <source>Header</source>
-        <translation type="obsolete">Başlık</translation>
+        <translation type="unfinished">Başlık</translation>
     </message>
     <message>
         <source>Margin</source>
-        <translation type="obsolete">Kenar boşluğu</translation>
+        <translation type="unfinished">Kenar boşluğu</translation>
     </message>
     <message>
         <source>Alignment :</source>
-        <translation type="obsolete">Hizalama :</translation>
+        <translation type="unfinished">Hizalama :</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="obsolete">Sol</translation>
+        <translation type="unfinished">Sol</translation>
     </message>
     <message>
         <source>Center</source>
-        <translation type="obsolete">Orta</translation>
+        <translation type="unfinished">Orta</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="obsolete">Sağ</translation>
+        <translation type="unfinished">Sağ</translation>
     </message>
     <message>
         <source>Font</source>
-        <translation type="obsolete">Yazı tipi</translation>
+        <translation type="unfinished">Yazı tipi</translation>
     </message>
     <message>
         <source>Table</source>
-        <translation type="obsolete">Tablo</translation>
+        <translation type="unfinished">Tablo</translation>
     </message>
     <message>
         <source>Alignment:</source>
-        <translation type="obsolete">Hizalama:</translation>
+        <translation type="unfinished">Hizalama:</translation>
     </message>
     <message>
         <source>Content</source>
-        <translation type="obsolete">İçerik</translation>
+        <translation type="unfinished">İçerik</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="140"/>
@@ -10626,57 +10626,57 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <name>IndiTextPropertiesWidget</name>
     <message>
         <source>Form</source>
-        <translation type="vanished">Form</translation>
+        <translation type="unfinished">Form</translation>
     </message>
     <message>
         <source>X :</source>
-        <translation type="vanished">X :</translation>
+        <translation type="unfinished">X :</translation>
     </message>
     <message>
         <source>Advanced Editor</source>
-        <translation type="vanished">Gelişmiş Editör</translation>
+        <translation type="unfinished">Gelişmiş Editör</translation>
     </message>
     <message>
         <source>Size :</source>
-        <translation type="vanished">Boyut :</translation>
+        <translation type="unfinished">Boyut :</translation>
     </message>
     <message>
         <source>Angle:</source>
-        <translation type="vanished">Açı :</translation>
+        <translation type="unfinished">Açı :</translation>
     </message>
     <message>
         <source>px</source>
-        <translation type="vanished">px</translation>
+        <translation type="unfinished">px</translation>
     </message>
     <message>
         <source>°</source>
-        <translation type="vanished">°</translation>
+        <translation type="unfinished">°</translation>
     </message>
     <message>
         <source>Y :</source>
-        <translation type="vanished">Y :</translation>
+        <translation type="unfinished">Y :</translation>
     </message>
     <message>
         <source>Width:</source>
-        <translation type="obsolete">Genişlik:</translation>
+        <translation type="unfinished">Genişlik:</translation>
     </message>
     <message>
         <source>Text width; the text wraps at this width. Auto: no automatic line wrap</source>
-        <translation type="obsolete">Metin genişliği; metin bu genişlikte alt satıra kaydırılır. Otomatik: otomatik satır kaydırma yapılmaz</translation>
+        <translation type="unfinished">Metin genişliği; metin bu genişlikte alt satıra kaydırılır. Otomatik: otomatik satır kaydırma yapılmaz</translation>
     </message>
     <message>
         <source>Auto</source>
-        <translation type="obsolete">Otomatik</translation>
+        <translation type="unfinished">Otomatik</translation>
     </message>
     <message>
         <source>The contents, the size and the font of the text can not be modified because formatted in html.
 Please use the advanced editor for this.</source>
-        <translation type="vanished">Metin içeriği, boyutu ve yazı tipi html&apos;deki biçimlendirmeler nedeniyle değiştirilemez.
+        <translation type="unfinished">Metin içeriği, boyutu ve yazı tipi html'deki biçimlendirmeler nedeniyle değiştirilemez.
 Lütfen bunun için gelişmiş editörü kullanın.</translation>
     </message>
     <message>
         <source>Text</source>
-        <translation type="vanished">Metin</translation>
+        <translation type="unfinished">Metin</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="421"/>
@@ -10687,7 +10687,7 @@ Lütfen bunun için gelişmiş editörü kullanın.</translation>
     </message>
     <message>
         <source>Click here to cancel html formatting</source>
-        <translation type="vanished">HTML biçimlendirmeyi iptal et</translation>
+        <translation type="unfinished">HTML biçimlendirmeyi iptal et</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="197"/>
@@ -11132,9 +11132,9 @@ Lütfen bunun için gelişmiş editörü kullanın.</translation>
         <source>A bridge and a wire cannot be joined through these items: what one side carries and what the other carries are two different things.
 
 Connect a bridge to a bridge, or a wire to a wire.</source>
-        <translation type="unfinished">Bu öğeler üzerinden bir köprü ile bir tel birleştirilemez: bir taraf köprü, diğer taraf tel taşır.
+        <translation type="unfinished">Bu öğeler üzerinden bir köprü ile bir iletken birleştirilemez: bir taraf köprü, diğer taraf iletken taşır.
 
-Köprüyü köprüye veya teli tele bağlayın.</translation>
+Köprüyü köprüye veya iletkeni iletkene bağlayın.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="235"/>
@@ -11199,7 +11199,7 @@ Bring them into one terminal strip first.</source>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="589"/>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="600"/>
         <source>N° wire</source>
-        <translation>N° Tel</translation>
+        <translation type="unfinished">N° İletken</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="590"/>
@@ -13283,15 +13283,15 @@ Give them another numbering first.</source>
     <name>ProjectDBModelPropertiesWidget</name>
     <message>
         <source>Form</source>
-        <translation type="obsolete">Form</translation>
+        <translation type="unfinished">Form</translation>
     </message>
     <message>
         <source>Request</source>
-        <translation type="obsolete">İstek</translation>
+        <translation type="unfinished">İstek</translation>
     </message>
     <message>
         <source>Reload</source>
-        <translation type="obsolete">Yeniden yükle</translation>
+        <translation type="unfinished">Yeniden yükle</translation>
     </message>
 </context>
 <context>
@@ -15101,13 +15101,13 @@ Mevcut seçenekler:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="733"/>
         <source>Keep texts clear of wires...</source>
-        <translation type="unfinished">Metinleri tellerden uzaklaştır...</translation>
+        <translation type="unfinished">Metinleri iletkenlerden uzaklaştır...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="734"/>
         <source>Move the texts that sit on a wire off it, in one undo step</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished">Tel üzerindeki metinleri telden uzaklaştır; işlem tek adımda geri alınabilir</translation>
+        <translation type="unfinished">İletken üzerindeki metinleri iletkenden uzaklaştır; işlem tek adımda geri alınabilir</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="752"/>
@@ -16786,7 +16786,7 @@ Kabloları daha sonra da otomatik olarak numaralandırabilirsiniz: kural istedi�
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6325"/>
         <source>Wire</source>
-        <translation type="unfinished">Tel</translation>
+        <translation type="unfinished">İletken</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6327"/>
@@ -17779,7 +17779,7 @@ Bundan bir betik yapmak için yapay zekâ asistanınıza sorun: aşağıdaki dü
     </message>
     <message>
         <source>Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts</source>
-        <translation type="unfinished">Bir pano sayfasından sonra, montaj plakalarının tellerini kanallardan yönlendiren bir sayfa ekler</translation>
+        <translation type="unfinished">Bir pano sayfasından sonra, montaj plakalarının iletkenlerini kanallardan yönlendiren bir sayfa ekler</translation>
     </message>
 </context>
 <context>
@@ -20953,12 +20953,12 @@ Değiştirmek ister misiniz?</translation>
     <message>
         <location filename="../sources/qetinformation.cpp" line="399"/>
         <source>Wire color</source>
-        <translation>Tel rengi</translation>
+        <translation type="unfinished">İletken rengi</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="400"/>
         <source>Wire section</source>
-        <translation>Tel kesiti</translation>
+        <translation type="unfinished">İletken kesiti</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="403"/>
@@ -27231,7 +27231,7 @@ Diğer alanlar kullanılmaz.</translation>
     </message>
     <message>
         <source>Terminals of the symbol with the same number are joined: their wires share one value. In a terminal block with "Function separation" off, all of its terminals stay joined.</source>
-        <translation type="unfinished">Sembolün aynı numaralı terminalleri birleşiktir: telleri tek bir değeri paylaşır. "İşlev ayrımı" kapalı bir klemenste tüm terminaller birleşik kalır.</translation>
+        <translation type="unfinished">Sembolün aynı numaralı terminalleri birleşiktir: iletkenleri tek bir değeri paylaşır. "İşlev ayrımı" kapalı bir klemenste tüm terminaller birleşik kalır.</translation>
     </message>
     <message>
         <source>Connector:</source>
@@ -27934,7 +27934,7 @@ Double-click to go to the element</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="601"/>
         <source>Length of a terminal along the wires, in millimeter.</source>
-        <translation>Bir klemensin teller boyunca uzunluğu, milimetre cinsinden.</translation>
+        <translation type="unfinished">Bir klemensin iletkenler boyunca uzunluğu, milimetre cinsinden.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="614"/>
@@ -28106,7 +28106,7 @@ Double-click to go to the element</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="502"/>
         <source>Number wire</source>
-        <translation>Tel numarası</translation>
+        <translation type="unfinished">İletken numarası</translation>
     </message>
 </context>
 <context>
@@ -28168,7 +28168,7 @@ Ctrl+Return metni hücreye aktarır, Escape metni iptal eder.</translation>
     <message>
         <location filename="../sources/textclearance.cpp" line="167"/>
         <source>Keep texts clear of wires</source>
-        <translation type="unfinished">Metinleri tellerden uzak tut</translation>
+        <translation type="unfinished">Metinleri iletkenlerden uzak tut</translation>
     </message>
 </context>
 <context>
@@ -28176,12 +28176,12 @@ Ctrl+Return metni hücreye aktarır, Escape metni iptal eder.</translation>
     <message>
         <location filename="../sources/ui/textclearancedialog.cpp" line="38"/>
         <source>Keep texts clear of wires</source>
-        <translation type="unfinished">Metinleri tellerden uzak tut</translation>
+        <translation type="unfinished">Metinleri iletkenlerden uzak tut</translation>
     </message>
     <message>
         <location filename="../sources/ui/textclearancedialog.cpp" line="42"/>
         <source>Texts that sit on a wire are moved the shortest way that leaves a gap. Texts of wires and texts in a group stay where they are.</source>
-        <translation type="unfinished">Tel üzerinde bulunan metinler, arada boşluk kalacak şekilde en kısa yoldan taşınır. Tellere ait metinler ve bir gruptaki metinler yerlerinde kalır.</translation>
+        <translation type="unfinished">İletken üzerinde bulunan metinler, arada boşluk kalacak şekilde en kısa yoldan taşınır. İletkenlere ait metinler ve bir gruptaki metinler yerlerinde kalır.</translation>
     </message>
     <message>
         <location filename="../sources/ui/textclearancedialog.cpp" line="49"/>
@@ -28244,7 +28244,7 @@ Ctrl+Return metni hücreye aktarır, Escape metni iptal eder.</translation>
         <location filename="../sources/ui/textclearancedialog.cpp" line="106"/>
         <source>%n more sit on a wire with no free place in reach.</source>
         <translation type="unfinished">
-            <numerusform>Tel üzerinde bulunan %n metin için daha izin verilen mesafede boş yer yok.</numerusform>
+            <numerusform>İletken üzerinde bulunan %n metin için daha izin verilen mesafede boş yer yok.</numerusform>
         </translation>
     </message>
     <message>
@@ -29392,7 +29392,7 @@ Aşağıdaki değişkenler kullanılabilir:
         <location filename="../sources/ui/wiringlistdialog.cpp" line="66"/>
         <source>Wire</source>
         <comment>column title</comment>
-        <translation>Tel</translation>
+        <translation type="unfinished">İletken</translation>
     </message>
     <message>
         <location filename="../sources/ui/wiringlistdialog.cpp" line="67"/>
@@ -29510,13 +29510,13 @@ Aşağıdaki değişkenler kullanılabilir:
         <location filename="../sources/wiringlistexport.cpp" line="461"/>
         <source>Wire color</source>
         <comment>Wiring list CSV header</comment>
-        <translation>Tel rengi</translation>
+        <translation type="unfinished">İletken rengi</translation>
     </message>
     <message>
         <location filename="../sources/wiringlistexport.cpp" line="462"/>
         <source>Wire section</source>
         <comment>Wiring list CSV header</comment>
-        <translation>Tel kesiti</translation>
+        <translation type="unfinished">İletken kesiti</translation>
     </message>
     <message>
         <location filename="../sources/wiringlistexport.cpp" line="463"/>
@@ -31775,24 +31775,24 @@ kutusu</translation>
     </message>
     <message>
         <source>Put a mounting plate on this cabinet sheet first: a routing sheet shows the ways of the wires on its plates.</source>
-        <translation type="unfinished">Önce bu pano sayfasına bir montaj plakası koyun: yönlendirme sayfası tellerin plakalardaki yollarını gösterir.</translation>
+        <translation type="unfinished">Önce bu pano sayfasına bir montaj plakası koyun: yönlendirme sayfası iletkenlerin plakalardaki yollarını gösterir.</translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) routed.</source>
         <translation type="unfinished">
-            <numerusform>%n tel yönlendirildi.</numerusform>
+            <numerusform>%n iletken yönlendirildi.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) going to another plate: an arrow says which.</source>
         <translation type="unfinished">
-            <numerusform>%n tel başka bir plakaya gidiyor: hangisi olduğunu bir ok söyler.</numerusform>
+            <numerusform>%n iletken başka bir plakaya gidiyor: hangisi olduğunu bir ok söyler.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) between plates of no common cabinet: the distance between the plates is not counted.</source>
         <translation type="unfinished">
-            <numerusform>%n tel ortak panosu olmayan plakalar arasında: plakalar arası mesafe sayılmaz.</numerusform>
+            <numerusform>%n iletken ortak panosu olmayan plakalar arasında: plakalar arası mesafe sayılmaz.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -31804,7 +31804,7 @@ kutusu</translation>
     <message numerus="yes">
         <source>%n wire(s) left out: one of their ends has no drawing on this sheet.</source>
         <translation type="unfinished">
-            <numerusform>%n tel dışarıda kaldı: uçlarından birinin bu sayfada çizimi yok.</numerusform>
+            <numerusform>%n iletken dışarıda kaldı: uçlarından birinin bu sayfada çizimi yok.</numerusform>
         </translation>
     </message>
     <message>
@@ -32212,7 +32212,7 @@ kutusu</translation>
     </message>
     <message>
         <source>Wire</source>
-        <translation type="unfinished">Tel</translation>
+        <translation type="unfinished">İletken</translation>
     </message>
     <message>
         <source>From</source>
@@ -32436,7 +32436,7 @@ kutusu</translation>
     </message>
     <message>
         <source>Wire left for the doors...</source>
-        <translation type="unfinished">Kapılar için kablo payı...</translation>
+        <translation type="unfinished">Kapılar için iletken payı...</translation>
     </message>
     <message>
         <source>Rename the cabinet</source>
@@ -32448,15 +32448,15 @@ kutusu</translation>
     </message>
     <message>
         <source>Wire left for the doors</source>
-        <translation type="unfinished">Kapılar için kablo payı</translation>
+        <translation type="unfinished">Kapılar için iletken payı</translation>
     </message>
     <message>
         <source>Millimetres added to a wire which goes to a door:</source>
-        <translation type="unfinished">Kapıya giden bir tele eklenen milimetre:</translation>
+        <translation type="unfinished">Kapıya giden bir iletkene eklenen milimetre:</translation>
     </message>
     <message>
         <source>Change the wire left for the doors</source>
-        <translation type="unfinished">Kapılar için kablo payını değiştir</translation>
+        <translation type="unfinished">Kapılar için iletken payını değiştir</translation>
     </message>
     <message>
         <source>Mounting plate</source>
@@ -35724,6 +35724,10 @@ Dosyadaki parçayla değiştirilsin mi?</translation>
         <source>Automatic</source>
         <translation type="unfinished">Otomatik</translation>
     </message>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished"> mm</translation>
+    </message>
 </context>
 <context>
     <name>PartPreview</name>
@@ -35983,7 +35987,7 @@ Dosyadaki parçayla değiştirilsin mi?</translation>
     </message>
     <message>
         <source>A door: a wire going to it is left longer for it to open</source>
-        <translation type="unfinished">Kapı: açılabilmesi için oraya giden tel daha uzun bırakılır</translation>
+        <translation type="unfinished">Kapı: açılabilmesi için oraya giden iletken daha uzun bırakılır</translation>
     </message>
     <message>
         <source>Name (click to change it)</source>

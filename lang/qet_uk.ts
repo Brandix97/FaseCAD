@@ -2041,7 +2041,7 @@ If you confirm, the other cable will lose these cores. Do you want to continue?<
     </message>
     <message>
         <source>Wire</source>
-        <translation type="unfinished">Дріт</translation>
+        <translation type="unfinished">Провід</translation>
     </message>
     <message>
         <source>From</source>
@@ -3066,7 +3066,7 @@ Do you want to renumber them too?</source>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="148"/>
         <source>Conductor type :</source>
-        <translation type="unfinished">Тип дроту:</translation>
+        <translation type="unfinished">Тип проводу:</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="158"/>
@@ -8618,7 +8618,7 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="152"/>
         <source>Draw a connected terminal in the color of its conductor</source>
-        <translation type="unfinished">Малювати підключену клему кольором її дроту</translation>
+        <translation type="unfinished">Малювати підключену клему кольором її проводу</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="155"/>
@@ -9006,12 +9006,12 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1037"/>
         <source>texts</source>
-        <translation></translation>
+        <translation type="unfinished">тексти</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1043"/>
         <source>Here you can define the default appearance of the different texts of QElectroTech</source>
-        <translation></translation>
+        <translation type="unfinished">Тут можна задати типовий вигляд різних текстів QElectroTech</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1057"/>
@@ -9117,7 +9117,7 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1380"/>
         <source>The Grid must be active to see the changes.</source>
-        <translation></translation>
+        <translation type="unfinished">Щоб побачити зміни, сітка має бути увімкнена.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1406"/>
@@ -9329,7 +9329,7 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="658"/>
         <source>Czech</source>
-        <translation></translation>
+        <translation type="unfinished">Чеська</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="659"/>
@@ -10236,27 +10236,27 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <name>GraphicsTablePropertiesEditor</name>
     <message>
         <source>Table properties</source>
-        <translation type="vanished">Форма</translation>
+        <translation type="unfinished">Властивості таблиці</translation>
     </message>
     <message>
         <source>Display</source>
-        <translation type="vanished">Вид</translation>
+        <translation type="unfinished">Вид</translation>
     </message>
     <message>
         <source>Table name</source>
-        <translation type="vanished">Назва таблиці</translation>
+        <translation type="unfinished">Назва таблиці</translation>
     </message>
     <message>
         <source>Geometry and lines</source>
-        <translation type="vanished">Геометрія та рядки</translation>
+        <translation type="unfinished">Геометрія та рядки</translation>
     </message>
     <message>
         <source>All</source>
-        <translation type="vanished">Все</translation>
+        <translation type="unfinished">Все</translation>
     </message>
     <message>
         <source>Next table</source>
-        <translation type="vanished">Наступна таблиця</translation>
+        <translation type="unfinished">Наступна таблиця</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="330"/>
@@ -10265,75 +10265,75 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     </message>
     <message>
         <source>Fit table to sheet</source>
-        <translation type="vanished">Підганяти область під аркуш</translation>
+        <translation type="unfinished">Підганяти область під аркуш</translation>
     </message>
     <message>
         <source>Y :</source>
-        <translation type="vanished">Y: </translation>
+        <translation type="unfinished">Y:</translation>
     </message>
     <message>
         <source>X :</source>
-        <translation type="vanished">X: </translation>
+        <translation type="unfinished">X:</translation>
     </message>
     <message>
         <source>Previous table</source>
-        <translation type="vanished">Попередня таблиця</translation>
+        <translation type="unfinished">Попередня таблиця</translation>
     </message>
     <message>
         <source>Apply geometry to all tables linked to this one</source>
-        <translation type="vanished">Застосувати геометрію до всіх таблиць, пов&apos;язаних з цією</translation>
+        <translation type="unfinished">Застосувати геометрію до всіх таблиць, пов'язаних з цією</translation>
     </message>
     <message>
         <source>Previous table :</source>
-        <translation type="vanished">Попередня таблиця: </translation>
+        <translation type="unfinished">Попередня таблиця:</translation>
     </message>
     <message>
         <source>Lines to display :</source>
-        <translation type="vanished">Рядки для відображення: </translation>
+        <translation type="unfinished">Рядки для відображення:</translation>
     </message>
     <message>
         <source>TextLabel</source>
-        <translation type="vanished">Текстова мітка</translation>
+        <translation type="unfinished">Текстова мітка</translation>
     </message>
     <message>
         <source>Header</source>
-        <translation type="vanished">Заголовок</translation>
+        <translation type="unfinished">Заголовок</translation>
     </message>
     <message>
         <source>Margin</source>
-        <translation type="vanished">Поле</translation>
+        <translation type="unfinished">Поле</translation>
     </message>
     <message>
         <source>Alignment :</source>
-        <translation type="vanished">Вирівнювання: </translation>
+        <translation type="unfinished">Вирівнювання:</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="vanished">Вліво</translation>
+        <translation type="unfinished">Вліво</translation>
     </message>
     <message>
         <source>Center</source>
-        <translation type="vanished">По центру</translation>
+        <translation type="unfinished">По центру</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="vanished">Вправо</translation>
+        <translation type="unfinished">Вправо</translation>
     </message>
     <message>
         <source>Font</source>
-        <translation type="vanished">Шрифт</translation>
+        <translation type="unfinished">Шрифт</translation>
     </message>
     <message>
         <source>Table</source>
-        <translation type="vanished">Таблиця</translation>
+        <translation type="unfinished">Таблиця</translation>
     </message>
     <message>
         <source>Alignment:</source>
-        <translation type="vanished">Вирівнювання: </translation>
+        <translation type="unfinished">Вирівнювання:</translation>
     </message>
     <message>
         <source>Content</source>
-        <translation type="vanished">Зміст</translation>
+        <translation type="unfinished">Зміст</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="140"/>
@@ -10695,48 +10695,48 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <name>IndiTextPropertiesWidget</name>
     <message>
         <source>Form</source>
-        <translation type="vanished">Форма</translation>
+        <translation type="unfinished">Форма</translation>
     </message>
     <message>
         <source>X :</source>
-        <translation type="vanished">X: </translation>
+        <translation type="unfinished">X:</translation>
     </message>
     <message>
         <source>Advanced Editor</source>
-        <translation type="vanished">Розширений редактор</translation>
+        <translation type="unfinished">Розширений редактор</translation>
     </message>
     <message>
         <source>Size :</source>
-        <translation type="vanished">Розмір: </translation>
+        <translation type="unfinished">Розмір:</translation>
     </message>
     <message>
         <source>Angle:</source>
-        <translation type="vanished">Кут: </translation>
+        <translation type="unfinished">Кут:</translation>
     </message>
     <message>
         <source>px</source>
-        <translation type="vanished">пікс</translation>
+        <translation type="unfinished">пікс</translation>
     </message>
     <message>
         <source>°</source>
-        <translation type="vanished">°</translation>
+        <translation type="unfinished">°</translation>
     </message>
     <message>
         <source>Y :</source>
-        <translation type="vanished">Y: </translation>
+        <translation type="unfinished">Y:</translation>
     </message>
     <message>
         <source>The contents, the size and the font of the text can not be modified because formatted in html.
 Please use the advanced editor for this.</source>
-        <translation type="vanished">Зміст, розмір та шрифт тексту не можна поміняти, оскількивін в форматі html. Використовуйте, будь ласка, розширений редактор.</translation>
+        <translation type="unfinished">Зміст, розмір та шрифт тексту не можна змінити, оскільки він у форматі html. Використовуйте, будь ласка, розширений редактор.</translation>
     </message>
     <message>
         <source>Click here to cancel html formatting</source>
-        <translation type="vanished">Відмінити форматування HTML</translation>
+        <translation type="unfinished">Відмінити форматування HTML</translation>
     </message>
     <message>
         <source>Text</source>
-        <translation type="vanished">Текст</translation>
+        <translation type="unfinished">Текст</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="421"/>
@@ -12635,7 +12635,7 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="50"/>
         <source>Each row is a potential whose wires have different types. Click a row to select its wires. Types joined on purpose can be declared in the project properties and are not listed.</source>
-        <translation type="unfinished">Кожен рядок — потенціал, дроти якого мають різні типи. Клацніть рядок, щоб вибрати його дроти. Типи, об’єднані навмисно, можна вказати у властивостях проєкту, і вони не показуються.</translation>
+        <translation type="unfinished">Кожен рядок — потенціал, проводи якого мають різні типи. Клацніть рядок, щоб вибрати його проводи. Типи, об’єднані навмисно, можна вказати у властивостях проєкту, і вони не показуються.</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="58"/>
@@ -12645,7 +12645,7 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="58"/>
         <source>Typed wires</source>
-        <translation type="unfinished">Дроти з типом</translation>
+        <translation type="unfinished">Проводи з типом</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="69"/>
@@ -12655,7 +12655,7 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="96"/>
         <source>No potential carries wires of different types.</source>
-        <translation type="unfinished">Жоден потенціал не несе дроти різних типів.</translation>
+        <translation type="unfinished">Жоден потенціал не несе проводи різних типів.</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="97"/>
@@ -12666,15 +12666,15 @@ Import them? The elements will then receive the next numbers, starting from 1. O
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="100"/>
         <source>%n potential(s) carry wires of different types.</source>
         <translation type="unfinished">
-            <numerusform>%n потенціал несе дроти різних типів.</numerusform>
-            <numerusform>%n потенціали несуть дроти різних типів.</numerusform>
-            <numerusform>%n потенціалів несуть дроти різних типів.</numerusform>
+            <numerusform>%n потенціал несе проводи різних типів.</numerusform>
+            <numerusform>%n потенціали несуть проводи різних типів.</numerusform>
+            <numerusform>%n потенціалів несуть проводи різних типів.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="142"/>
         <source>These wires no longer exist. Refresh the results.</source>
-        <translation type="unfinished">Цих дротів більше немає. Оновіть результати.</translation>
+        <translation type="unfinished">Цих проводів більше немає. Оновіть результати.</translation>
     </message>
 </context>
 <context>
@@ -12786,22 +12786,22 @@ The following variables are incompatible:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="51"/>
         <source>Draw conductors from their own style</source>
-        <translation type="unfinished">Малювати дроти їхнім власним стилем</translation>
+        <translation type="unfinished">Малювати проводи їхнім власним стилем</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="52"/>
         <source>Draw conductors from their potential type, chosen on each conductor</source>
-        <translation type="unfinished">Малювати дроти за типами потенціалу, вибраними на кожному дроті</translation>
+        <translation type="unfinished">Малювати проводи за типами потенціалу, вибраними на кожному проводі</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="54"/>
         <source>When a type is used, a conductor whose potential has a type is drawn in that type&apos;s colour, line style and width. The style stored on the conductor is kept, and used again when this is off or the conductor has no type.</source>
-        <translation type="unfinished">Коли використовується тип, дріт, потенціал якого має тип, малюється кольором, стилем лінії і товщиною цього типу. Стиль, збережений у дроті, зберігається і знову використовується, коли це вимкнено або дріт не має типу.</translation>
+        <translation type="unfinished">Коли використовується тип, провід, потенціал якого має тип, малюється кольором, стилем лінії і товщиною цього типу. Стиль, збережений у проводі, зберігається і знову використовується, коли це вимкнено або провід не має типу.</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="59"/>
         <source>Choose a conductor&apos;s type in its properties. The type applies to every conductor on the same potential.</source>
-        <translation type="unfinished">Виберіть тип дроту в його властивостях. Тип діє для всіх дротів того самого потенціалу.</translation>
+        <translation type="unfinished">Виберіть тип проводу в його властивостях. Тип діє для всіх проводів того самого потенціалу.</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="64"/>
@@ -12821,7 +12821,7 @@ The following variables are incompatible:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="64"/>
         <source>Width</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ширина</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="75"/>
@@ -12879,7 +12879,7 @@ The following variables are incompatible:
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="216"/>
         <source>Dashed line</source>
         <comment>conductor style: dashed line</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Штрихова лінія</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="217"/>
@@ -13388,15 +13388,15 @@ Give them another numbering first.</source>
     <name>ProjectDBModelPropertiesWidget</name>
     <message>
         <source>Form</source>
-        <translation type="vanished">Форма</translation>
+        <translation type="unfinished">Форма</translation>
     </message>
     <message>
         <source>Request</source>
-        <translation type="vanished">Запит</translation>
+        <translation type="unfinished">Запит</translation>
     </message>
     <message>
         <source>Reload</source>
-        <translation type="vanished">Перезавантаження</translation>
+        <translation type="unfinished">Перезавантаження</translation>
     </message>
 </context>
 <context>
@@ -13803,12 +13803,12 @@ Give them another numbering first.</source>
     <message>
         <source>Keep a new conductor off the conductors it would lie on</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished">Відводити новий дріт від дротів, на які він ляже</translation>
+        <translation type="unfinished">Відводити новий провід від проводів, на які він ляже</translation>
     </message>
     <message>
         <source>When a conductor is drawn, or an element moved, the middle stretch of an automatic conductor that would lie along another one is moved, one grid step at a time, to where it is free. It keeps that path as one moved by hand. Conductors already drawn are not changed.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished">Коли малюється дріт або переміщується елемент, середня ділянка автоматичного дроту, яка пішла б уздовж іншого, зміщується на один крок сітки за раз туди, де вільно. Це зберігає шлях, ніби його перемістили вручну. Уже намальовані дроти не змінюються.</translation>
+        <translation type="unfinished">Коли малюється провід або переміщується елемент, середня ділянка автоматичного проводу, яка пішла б уздовж іншого, зміщується на один крок сітки за раз туди, де вільно. Це зберігає шлях, ніби його перемістили вручну. Уже намальовані проводи не змінюються.</translation>
     </message>
     <message>
         <source>Show where the other parts of a device are</source>
@@ -14474,7 +14474,7 @@ Do you want to continue?</source>
     <message>
         <location filename="../sources/qetapp.cpp" line="2467"/>
         <source>Defaults for new projects: folio, title block, wires, numbering</source>
-        <translation>Типові значення для нових проєктів: аркуш, основний напис, дроти, нумерація</translation>
+        <translation type="unfinished">Типові значення для нових проєктів: аркуш, основний напис, проводи, нумерація</translation>
     </message>
     <message>
         <location filename="../sources/qetapp.cpp" line="2470"/>
@@ -15246,7 +15246,7 @@ Available options:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="878"/>
         <source>Display or hide the grid of sheet</source>
-        <translation></translation>
+        <translation type="unfinished">Показати або сховати сітку аркуша</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="893"/>
@@ -16698,7 +16698,7 @@ You can also number the cables automatically later: the rule is set at any time 
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="5475"/>
         <source>Placed elements are redrawn and keep their conductors, as long as their terminals have not moved. This action cannot be undone.</source>
-        <translation type="unfinished">Розміщені елементи перемальовуються і зберігають свої дроти, якщо їхні клеми не переміщено. Це не можна скасувати.</translation>
+        <translation type="unfinished">Розміщені елементи перемальовуються і зберігають свої проводи, якщо їхні клеми не переміщено. Це не можна скасувати.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="5487"/>
@@ -16985,7 +16985,7 @@ You can also number the cables automatically later: the rule is set at any time 
         <location filename="../sources/qetdiagrameditor.cpp" line="6409"/>
         <source>Untitled sheet</source>
         <comment>Fallback label when a diagram has no title</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Аркуш без назви</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6413"/>
@@ -17753,11 +17753,11 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     </message>
     <message>
         <source>Number the wires…</source>
-        <translation type="unfinished">Нумерація дротів…</translation>
+        <translation type="unfinished">Нумерація проводів…</translation>
     </message>
     <message>
         <source>Numbers the wires of the project, of the sheet or the selected ones, by an example or a formula of your own</source>
-        <translation type="unfinished">Нумерує дроти проєкту, аркуша або виділення за зразком або вашою формулою</translation>
+        <translation type="unfinished">Нумерує проводи проєкту, аркуша або виділення за зразком або вашою формулою</translation>
     </message>
     <message>
         <source>Calculate sections…</source>
@@ -17765,7 +17765,7 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     </message>
     <message>
         <source>Gives every wire the section IEC 60204-1 asks for, from the protection or the maximum current of the device that feeds it</source>
-        <translation type="unfinished">Задає кожному дроту переріз, якого вимагає IEC 60204-1 за захистом або максимальним струмом пристрою, що його живить</translation>
+        <translation type="unfinished">Задає кожному проводу переріз, якого вимагає IEC 60204-1 за захистом або максимальним струмом пристрою, що його живить</translation>
     </message>
     <message>
         <source>Set version…</source>
@@ -17829,7 +17829,7 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     </message>
     <message>
         <source>Adds after this cabinet sheet a sheet routing the wires of one of its mounting plates through its ducts</source>
-        <translation type="unfinished">Додає після цього аркуша шафи аркуш, що прокладає дроти однієї з монтажних панелей її каналами</translation>
+        <translation type="unfinished">Додає після цього аркуша шафи аркуш, що прокладає проводи однієї з монтажних панелей її каналами</translation>
     </message>
     <message>
         <source>Calculate the routing</source>
@@ -17837,7 +17837,7 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     </message>
     <message>
         <source>Gives each wire of the schematic the shortest way through the ducts between the drawings of its devices</source>
-        <translation type="unfinished">Задає кожному дроту схеми найкоротший шлях каналами між кресленнями його пристроїв</translation>
+        <translation type="unfinished">Задає кожному проводу схеми найкоротший шлях каналами між кресленнями його пристроїв</translation>
     </message>
     <message>
         <source>Export the routing to CSV…</source>
@@ -17845,7 +17845,7 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     </message>
     <message>
         <source>Writes every wire of this routing sheet with its length to a CSV file for a spreadsheet</source>
-        <translation type="unfinished">Записує кожен дріт цього аркуша трасування з довжиною у файл CSV для електронної таблиці</translation>
+        <translation type="unfinished">Записує кожен провід цього аркуша трасування з довжиною у файл CSV для електронної таблиці</translation>
     </message>
     <message>
         <source>Cabinet in 3D…</source>
@@ -17979,7 +17979,7 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     </message>
     <message>
         <source>Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts</source>
-        <translation type="unfinished">Додає після аркуша шафи аркуш, що прокладає дроти його монтажних панелей каналами</translation>
+        <translation type="unfinished">Додає після аркуша шафи аркуш, що прокладає проводи його монтажних панелей каналами</translation>
     </message>
 </context>
 <context>
@@ -18361,31 +18361,31 @@ To make a script of it, ask your AI assistant: the button below copies the reque
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="370"/>
         <source>Unable to save the element</source>
         <comment>message box content</comment>
-        <translation></translation>
+        <translation type="unfinished">Не вдалося зберегти елемент</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="472"/>
         <source>Open a file</source>
         <comment>dialog title</comment>
-        <translation></translation>
+        <translation type="unfinished">Відкрити файл</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="474"/>
         <source>QElectroTech elements (*.elmt);;XML files (*.xml);;All files (*)</source>
         <comment>filetypes allowed when opening an element file</comment>
-        <translation></translation>
+        <translation type="unfinished">Елементи QElectroTech (*.elmt);;Файли XML (*.xml);;Усі файли (*)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="494"/>
         <source>[Changed]</source>
         <comment>window title tag</comment>
-        <translation></translation>
+        <translation type="unfinished">[Змінено]</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="498"/>
         <source> [Read only]</source>
         <comment>window title tag</comment>
-        <translation></translation>
+        <translation type="unfinished"> [Лише для читання]</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="582"/>
@@ -20834,7 +20834,7 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/qetinformation.cpp" line="401"/>
         <source>Conductor type</source>
-        <translation type="unfinished">Тип дроту</translation>
+        <translation type="unfinished">Тип проводу</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="404"/>
@@ -21049,7 +21049,7 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/qetinformation.cpp" line="447"/>
         <source>Wire number</source>
-        <translation type="unfinished">Номер дроту</translation>
+        <translation type="unfinished">Номер проводу</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="452"/>
@@ -23744,7 +23744,7 @@ nothing has been changed.</source>
     <message>
         <location filename="../sources/SearchAndReplace/ui/replaceconductordialog.cpp" line="41"/>
         <source>Replace conductor properties</source>
-        <translation type="unfinished">Змінити властивості дроту</translation>
+        <translation type="unfinished">Змінити властивості проводу</translation>
     </message>
     <message>
         <location filename="../sources/SearchAndReplace/ui/replaceconductordialog.cpp" line="207"/>
@@ -29804,13 +29804,13 @@ The following variables can be used:
         <location filename="../sources/wiringlistexport.cpp" line="461"/>
         <source>Wire color</source>
         <comment>Wiring list CSV header</comment>
-        <translation>Колір дроту</translation>
+        <translation type="unfinished">Колір проводу</translation>
     </message>
     <message>
         <location filename="../sources/wiringlistexport.cpp" line="462"/>
         <source>Wire section</source>
         <comment>Wiring list CSV header</comment>
-        <translation>Переріз дроту</translation>
+        <translation type="unfinished">Переріз проводу</translation>
     </message>
     <message>
         <location filename="../sources/wiringlistexport.cpp" line="463"/>
@@ -30487,7 +30487,7 @@ The following variables can be used:
     </message>
     <message>
         <source>Tell the AI what to do on the open project: "add a contactor -KM1 with its coil and a stop and start button", "number the wires of this folio"... It works on the folio shown, and each change it makes can be undone.</source>
-        <translation type="unfinished">Скажіть ШІ, що зробити у відкритому проєкті: «додай контактор -KM1 з котушкою та кнопками стоп і пуск», «пронумеруй дроти цього аркуша»... Він працює з показаним аркушем, і кожну його зміну можна скасувати.</translation>
+        <translation type="unfinished">Скажіть ШІ, що зробити у відкритому проєкті: «додай контактор -KM1 з котушкою та кнопками стоп і пуск», «пронумеруй проводи цього аркуша»... Він працює з показаним аркушем, і кожну його зміну можна скасувати.</translation>
     </message>
     <message>
         <source>Write an instruction... (Enter sends, Shift+Enter a new line)</source>
@@ -31249,7 +31249,7 @@ The following variables can be used:
     <message>
         <source>Wire</source>
         <comment>routing CSV header</comment>
-        <translation type="unfinished">Дріт</translation>
+        <translation type="unfinished">Провід</translation>
     </message>
     <message>
         <source>From</source>
@@ -31297,7 +31297,7 @@ The following variables can be used:
     </message>
     <message>
         <source>Put a mounting plate on this cabinet sheet first: a routing sheet shows the ways of the wires on one plate.</source>
-        <translation type="unfinished">Спочатку поставте монтажну панель на цей аркуш шафи: аркуш трасування показує шляхи дротів на одній панелі.</translation>
+        <translation type="unfinished">Спочатку поставте монтажну панель на цей аркуш шафи: аркуш трасування показує шляхи проводів на одній панелі.</translation>
     </message>
     <message>
         <source>Plate %1: %2 × %3 mm</source>
@@ -31323,9 +31323,9 @@ The following variables can be used:
     <message numerus="yes">
         <source>%n wire(s) routed on this plate.</source>
         <translation type="unfinished">
-            <numerusform>На цій панелі прокладено %n дріт.</numerusform>
-            <numerusform>На цій панелі прокладено %n дроти.</numerusform>
-            <numerusform>На цій панелі прокладено %n дротів.</numerusform>
+            <numerusform>На цій панелі прокладено %n провід.</numerusform>
+            <numerusform>На цій панелі прокладено %n проводи.</numerusform>
+            <numerusform>На цій панелі прокладено %n проводів.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -31339,17 +31339,17 @@ The following variables can be used:
     <message numerus="yes">
         <source>%n wire(s) with no duct between their devices: a straight line, in red.</source>
         <translation type="unfinished">
-            <numerusform>%n дріт без каналу між пристроями: пряма лінія, червоним.</numerusform>
-            <numerusform>%n дроти без каналу між пристроями: пряма лінія, червоним.</numerusform>
-            <numerusform>%n дротів без каналу між пристроями: пряма лінія, червоним.</numerusform>
+            <numerusform>%n провід без каналу між пристроями: пряма лінія, червоним.</numerusform>
+            <numerusform>%n проводи без каналу між пристроями: пряма лінія, червоним.</numerusform>
+            <numerusform>%n проводів без каналу між пристроями: пряма лінія, червоним.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) left out: one of their ends has no drawing on this plate.</source>
         <translation type="unfinished">
-            <numerusform>Пропущено %n дріт: один з кінців не має креслення на цій панелі.</numerusform>
-            <numerusform>Пропущено %n дроти: один з кінців не має креслення на цій панелі.</numerusform>
-            <numerusform>Пропущено %n дротів: один з кінців не має креслення на цій панелі.</numerusform>
+            <numerusform>Пропущено %n провід: один з кінців не має креслення на цій панелі.</numerusform>
+            <numerusform>Пропущено %n проводи: один з кінців не має креслення на цій панелі.</numerusform>
+            <numerusform>Пропущено %n проводів: один з кінців не має креслення на цій панелі.</numerusform>
         </translation>
     </message>
     <message>
@@ -31370,7 +31370,7 @@ The following variables can be used:
     </message>
     <message>
         <source>Wire %1</source>
-        <translation type="unfinished">Дріт %1</translation>
+        <translation type="unfinished">Провід %1</translation>
     </message>
     <message>
         <source>Length: %1 mm</source>
@@ -31383,14 +31383,14 @@ The following variables can be used:
     <message numerus="yes">
         <source>Reset the position of %n wire(s)</source>
         <translation type="unfinished">
-            <numerusform>Скинути положення %n дроту</numerusform>
-            <numerusform>Скинути положення %n дротів</numerusform>
-            <numerusform>Скинути положення %n дротів</numerusform>
+            <numerusform>Скинути положення %n проводу</numerusform>
+            <numerusform>Скинути положення %n проводів</numerusform>
+            <numerusform>Скинути положення %n проводів</numerusform>
         </translation>
     </message>
     <message>
         <source>Change the way of a wire</source>
-        <translation type="unfinished">Змінити шлях дроту</translation>
+        <translation type="unfinished">Змінити шлях проводу</translation>
     </message>
     <message>
         <source>Cable passage here</source>
@@ -31420,30 +31420,30 @@ The following variables can be used:
     </message>
     <message>
         <source>Put a mounting plate on this cabinet sheet first: a routing sheet shows the ways of the wires on its plates.</source>
-        <translation type="unfinished">Спершу розмістіть монтажну панель на цьому аркуші шафи: аркуш трасування показує шляхи дротів на його панелях.</translation>
+        <translation type="unfinished">Спершу розмістіть монтажну панель на цьому аркуші шафи: аркуш трасування показує шляхи проводів на його панелях.</translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) routed.</source>
         <translation type="unfinished">
-            <numerusform>Прокладено %n дріт.</numerusform>
-            <numerusform>Прокладено %n дроти.</numerusform>
-            <numerusform>Прокладено %n дротів.</numerusform>
+            <numerusform>Прокладено %n провід.</numerusform>
+            <numerusform>Прокладено %n проводи.</numerusform>
+            <numerusform>Прокладено %n проводів.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) going to another plate: an arrow says which.</source>
         <translation type="unfinished">
-            <numerusform>%n дріт іде до іншої панелі: стрілка показує до якої.</numerusform>
-            <numerusform>%n дроти йдуть до іншої панелі: стрілка показує до якої.</numerusform>
-            <numerusform>%n дротів ідуть до іншої панелі: стрілка показує до якої.</numerusform>
+            <numerusform>%n провід іде до іншої панелі: стрілка показує до якої.</numerusform>
+            <numerusform>%n проводи йдуть до іншої панелі: стрілка показує до якої.</numerusform>
+            <numerusform>%n проводів ідуть до іншої панелі: стрілка показує до якої.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) between plates of no common cabinet: the distance between the plates is not counted.</source>
         <translation type="unfinished">
-            <numerusform>%n дріт між панелями без спільної шафи: відстань між панелями не враховано.</numerusform>
-            <numerusform>%n дроти між панелями без спільної шафи: відстань між панелями не враховано.</numerusform>
-            <numerusform>%n дротів між панелями без спільної шафи: відстань між панелями не враховано.</numerusform>
+            <numerusform>%n провід між панелями без спільної шафи: відстань між панелями не враховано.</numerusform>
+            <numerusform>%n проводи між панелями без спільної шафи: відстань між панелями не враховано.</numerusform>
+            <numerusform>%n проводів між панелями без спільної шафи: відстань між панелями не враховано.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -31457,9 +31457,9 @@ The following variables can be used:
     <message numerus="yes">
         <source>%n wire(s) left out: one of their ends has no drawing on this sheet.</source>
         <translation type="unfinished">
-            <numerusform>%n дріт пропущено: один його кінець не має креслення на цьому аркуші.</numerusform>
-            <numerusform>%n дроти пропущено: один кінець не має креслення на цьому аркуші.</numerusform>
-            <numerusform>%n дротів пропущено: один кінець не має креслення на цьому аркуші.</numerusform>
+            <numerusform>%n провід пропущено: один його кінець не має креслення на цьому аркуші.</numerusform>
+            <numerusform>%n проводи пропущено: один кінець не має креслення на цьому аркуші.</numerusform>
+            <numerusform>%n проводів пропущено: один кінець не має креслення на цьому аркуші.</numerusform>
         </translation>
     </message>
     <message>
@@ -31873,7 +31873,7 @@ The following variables can be used:
     </message>
     <message>
         <source>Wire</source>
-        <translation type="unfinished">Дріт</translation>
+        <translation type="unfinished">Провід</translation>
     </message>
     <message>
         <source>From</source>
@@ -32052,9 +32052,9 @@ The following variables can be used:
     <message numerus="yes">
         <source>Delete %n device(s), with their wires?</source>
         <translation type="unfinished">
-            <numerusform>Видалити %n пристрій з дротами?</numerusform>
-            <numerusform>Видалити %n пристрої з дротами?</numerusform>
-            <numerusform>Видалити %n пристроїв з дротами?</numerusform>
+            <numerusform>Видалити %n пристрій з проводами?</numerusform>
+            <numerusform>Видалити %n пристрої з проводами?</numerusform>
+            <numerusform>Видалити %n пристроїв з проводами?</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -32115,7 +32115,7 @@ The following variables can be used:
     </message>
     <message>
         <source>Wire left for the doors...</source>
-        <translation type="unfinished">Запас дроту для дверей...</translation>
+        <translation type="unfinished">Запас проводу для дверей...</translation>
     </message>
     <message>
         <source>Rename the cabinet</source>
@@ -32127,15 +32127,15 @@ The following variables can be used:
     </message>
     <message>
         <source>Wire left for the doors</source>
-        <translation type="unfinished">Запас дроту для дверей</translation>
+        <translation type="unfinished">Запас проводу для дверей</translation>
     </message>
     <message>
         <source>Millimetres added to a wire which goes to a door:</source>
-        <translation type="unfinished">Міліметри, що додаються до дроту, який іде до дверей:</translation>
+        <translation type="unfinished">Міліметри, що додаються до проводу, який іде до дверей:</translation>
     </message>
     <message>
         <source>Change the wire left for the doors</source>
-        <translation type="unfinished">Змінити запас дроту для дверей</translation>
+        <translation type="unfinished">Змінити запас проводу для дверей</translation>
     </message>
     <message>
         <source>Mounting plate</source>
@@ -33480,7 +33480,7 @@ The following variables can be used:
     </message>
     <message>
         <source>&lt;p&gt;Downstream of this device, the cross-section of the wires depends on what is connected to it: the wires it feeds (its outgoing terminals and every wire joined to them) are made for this current.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Calculate sections&lt;/b&gt; (Connections tab) gives every wire of the project the cross-section of the device that feeds it.&lt;/p&gt;</source>
-        <translation type="unfinished">&lt;p&gt;Переріз дротів після цього пристрою залежить від того, що до нього підключено: дроти, які він живить (вихідні клеми й усі дроти, підключені до них), вибираються за цим струмом.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Розрахувати перерізи&lt;/b&gt; (вкладка «З’єднання») задає кожному дроту проєкту переріз пристрою, який його живить.&lt;/p&gt;</translation>
+        <translation type="unfinished">&lt;p&gt;Переріз проводів після цього пристрою залежить від того, що до нього підключено: проводи, які він живить (вихідні клеми й усі проводи, підключені до них), вибираються за цим струмом.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Розрахувати перерізи&lt;/b&gt; (вкладка «З’єднання») задає кожному проводу проєкту переріз пристрою, який його живить.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Maximum current (A)</source>
@@ -33516,7 +33516,7 @@ The following variables can be used:
     </message>
     <message>
         <source>Room to leave free around the device in the cabinet, for the air and the wires.</source>
-        <translation type="unfinished">Місце, яке залишається в шафі навколо пристрою для повітря і дротів.</translation>
+        <translation type="unfinished">Місце, яке залишається в шафі навколо пристрою для повітря і проводів.</translation>
     </message>
     <message>
         <source>Free above (mm)</source>
@@ -33600,7 +33600,7 @@ The following variables can be used:
     </message>
     <message>
         <source>Where the wires go on the real device and what they take. The position is in mm from the top left corner of the front.</source>
-        <translation type="unfinished">Куди йдуть дроти на реальному пристрої і що вони приймають. Положення — у мм від лівого верхнього кута лицьової панелі.</translation>
+        <translation type="unfinished">Куди йдуть проводи на реальному пристрої і що вони приймають. Положення — у мм від лівого верхнього кута лицьової панелі.</translation>
     </message>
     <message>
         <source>Min. section (mm²)</source>
@@ -33612,7 +33612,7 @@ The following variables can be used:
     </message>
     <message>
         <source>Wires</source>
-        <translation type="unfinished">Дроти</translation>
+        <translation type="unfinished">Проводи</translation>
     </message>
     <message>
         <source>Stripping (mm)</source>
@@ -33640,7 +33640,7 @@ The following variables can be used:
     </message>
     <message>
         <source>How many wires the connection point takes</source>
-        <translation type="unfinished">Скільки дротів приймає точка підключення</translation>
+        <translation type="unfinished">Скільки проводів приймає точка підключення</translation>
     </message>
     <message>
         <source>From the functions</source>
@@ -34729,9 +34729,9 @@ Replace it with the part of the file?</source>
     <message numerus="yes">
         <source>Number %n wire(s)</source>
         <translation type="unfinished">
-            <numerusform>Пронумерувати %n дріт</numerusform>
-            <numerusform>Пронумерувати %n дроти</numerusform>
-            <numerusform>Пронумерувати %n дротів</numerusform>
+            <numerusform>Пронумерувати %n провід</numerusform>
+            <numerusform>Пронумерувати %n проводи</numerusform>
+            <numerusform>Пронумерувати %n проводів</numerusform>
         </translation>
     </message>
 </context>
@@ -34739,7 +34739,7 @@ Replace it with the part of the file?</source>
     <name>WireNumberingDialog</name>
     <message>
         <source>Number the wires</source>
-        <translation type="unfinished">Нумерація дротів</translation>
+        <translation type="unfinished">Нумерація проводів</translation>
     </message>
     <message>
         <source>Save as mine…</source>
@@ -34771,11 +34771,11 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>A name for each wire, not one for each potential</source>
-        <translation type="unfinished">Одне ім’я на кожен дріт, а не на кожен потенціал</translation>
+        <translation type="unfinished">Одне ім’я на кожен провід, а не на кожен потенціал</translation>
     </message>
     <message>
         <source>Wires</source>
-        <translation type="unfinished">Дроти</translation>
+        <translation type="unfinished">Проводи</translation>
     </message>
     <message>
         <source>Whole project</source>
@@ -34787,7 +34787,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Selected wires</source>
-        <translation type="unfinished">Вибрані дроти</translation>
+        <translation type="unfinished">Вибрані проводи</translation>
     </message>
     <message>
         <source>Order on a sheet:</source>
@@ -34839,7 +34839,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Nothing to change: every wire already has this name.</source>
-        <translation type="unfinished">Нічого змінювати: кожен дріт уже має це ім’я.</translation>
+        <translation type="unfinished">Нічого змінювати: кожен провід уже має це ім’я.</translation>
     </message>
     <message numerus="yes">
         <source>%n name(s) change:</source>
@@ -34863,9 +34863,9 @@ Replace it with the part of the file?</source>
     <message numerus="yes">
         <source>Give %n wire(s) the section of their protection</source>
         <translation type="unfinished">
-            <numerusform>Задати %n дроту переріз його захисту</numerusform>
-            <numerusform>Задати %n дротам переріз їхнього захисту</numerusform>
-            <numerusform>Задати %n дротам переріз їхнього захисту</numerusform>
+            <numerusform>Задати %n проводу переріз його захисту</numerusform>
+            <numerusform>Задати %n проводам переріз їхнього захисту</numerusform>
+            <numerusform>Задати %n проводам переріз їхнього захисту</numerusform>
         </translation>
     </message>
 </context>
@@ -34877,7 +34877,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>The section IEC 60204-1 (table 6, copper, PVC) asks for the wires each protection feeds, from its rated current, and the wires each device feeds whose part has a maximum current, from it: the wires on its outgoing terminals (2, 4, 6…) and every wire joined to them.</source>
-        <translation type="unfinished">Переріз, якого вимагає IEC 60204-1 (таблиця 6, мідь, ПВХ) для дротів, що живляться кожним захистом, за його номінальним струмом, і для дротів, що живляться кожним пристроєм, деталь якого має максимальний струм, за цим струмом: дроти на вихідних клемах (2, 4, 6…) і всі дроти, підключені до них.</translation>
+        <translation type="unfinished">Переріз, якого вимагає IEC 60204-1 (таблиця 6, мідь, ПВХ) для проводів, що живляться кожним захистом, за його номінальним струмом, і для проводів, що живляться кожним пристроєм, деталь якого має максимальний струм, за цим струмом: проводи на вихідних клемах (2, 4, 6…) і всі проводи, підключені до них.</translation>
     </message>
     <message>
         <source>Installation:</source>
@@ -34921,7 +34921,7 @@ Replace it with the part of the file?</source>
     </message>
     <message>
         <source>Wires</source>
-        <translation type="unfinished">Дроти</translation>
+        <translation type="unfinished">Проводи</translation>
     </message>
     <message>
         <source>Without section</source>
@@ -34950,9 +34950,9 @@ Replace it with the part of the file?</source>
     <message numerus="yes">
         <source>%n wire(s) without a section or with a smaller one than their protection asks for.</source>
         <translation type="unfinished">
-            <numerusform>%n дріт без перерізу або з перерізом, меншим за потрібний захисту.</numerusform>
-            <numerusform>%n дроти без перерізу або з перерізом, меншим за потрібний захисту.</numerusform>
-            <numerusform>%n дротів без перерізу або з перерізом, меншим за потрібний захисту.</numerusform>
+            <numerusform>%n провід без перерізу або з перерізом, меншим за потрібний захисту.</numerusform>
+            <numerusform>%n проводи без перерізу або з перерізом, меншим за потрібний захисту.</numerusform>
+            <numerusform>%n проводів без перерізу або з перерізом, меншим за потрібний захисту.</numerusform>
         </translation>
     </message>
 </context>
@@ -35407,7 +35407,7 @@ analysis</source>
     </message>
     <message>
         <source>Wires</source>
-        <translation type="unfinished">Дроти</translation>
+        <translation type="unfinished">Проводи</translation>
     </message>
     <message>
         <source>Texts</source>
@@ -35607,7 +35607,7 @@ list</source>
     </message>
     <message>
         <source>Wire names</source>
-        <translation type="unfinished">Імена дротів</translation>
+        <translation type="unfinished">Імена проводів</translation>
     </message>
     <message>
         <source>Database</source>
@@ -36114,6 +36114,10 @@ box</source>
         <source>Automatic</source>
         <translation type="unfinished">Автоматично</translation>
     </message>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished"> мм</translation>
+    </message>
 </context>
 <context>
     <name>PartPreview</name>
@@ -36373,7 +36377,7 @@ box</source>
     </message>
     <message>
         <source>A door: a wire going to it is left longer for it to open</source>
-        <translation type="unfinished">Двері: дріт до них лишають довшим, щоб вони відкривалися</translation>
+        <translation type="unfinished">Двері: провід до них лишають довшим, щоб вони відкривалися</translation>
     </message>
     <message>
         <source>Name (click to change it)</source>

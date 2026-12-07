@@ -10266,15 +10266,15 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <name>GraphicsTablePropertiesEditor</name>
     <message>
         <source>Table properties</source>
-        <translation type="vanished">Форма</translation>
+        <translation type="unfinished">Свойства таблицы</translation>
     </message>
     <message>
         <source>Display</source>
-        <translation type="vanished">Вид</translation>
+        <translation type="unfinished">Вид</translation>
     </message>
     <message>
         <source>Table name</source>
-        <translation type="vanished">Имя таблицы</translation>
+        <translation type="unfinished">Имя таблицы</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="330"/>
@@ -10283,87 +10283,87 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     </message>
     <message>
         <source>All</source>
-        <translation type="vanished">Все</translation>
+        <translation type="unfinished">Все</translation>
     </message>
     <message>
         <source>Lines to display :</source>
-        <translation type="vanished">Строки для отображения:</translation>
+        <translation type="unfinished">Строки для отображения:</translation>
     </message>
     <message>
         <source>Y :</source>
-        <translation type="vanished">Y:</translation>
+        <translation type="unfinished">Y:</translation>
     </message>
     <message>
         <source>Next table</source>
-        <translation type="vanished">Следующая таблица</translation>
+        <translation type="unfinished">Следующая таблица</translation>
     </message>
     <message>
         <source>X :</source>
-        <translation type="vanished">X:</translation>
+        <translation type="unfinished">X:</translation>
     </message>
     <message>
         <source>Previous table</source>
-        <translation type="vanished">Предыдущая таблица</translation>
+        <translation type="unfinished">Предыдущая таблица</translation>
     </message>
     <message>
         <source>Previous table :</source>
-        <translation type="vanished">Предыдущая таблица:</translation>
+        <translation type="unfinished">Предыдущая таблица:</translation>
     </message>
     <message>
         <source>Geometry and lines</source>
-        <translation type="vanished">Геометрия и строки</translation>
+        <translation type="unfinished">Геометрия и строки</translation>
     </message>
     <message>
         <source>Apply geometry to all tables linked to this one</source>
-        <translation type="vanished">Применить геометрию ко всем таблицам, связанным с этой</translation>
+        <translation type="unfinished">Применить геометрию ко всем таблицам, связанным с этой</translation>
     </message>
     <message>
         <source>Fit table to sheet</source>
-        <translation type="vanished">Подогнать область по листу</translation>
+        <translation type="unfinished">Подогнать область по листу</translation>
     </message>
     <message>
         <source>TextLabel</source>
-        <translation type="vanished">Текстовая метка</translation>
+        <translation type="unfinished">Текстовая метка</translation>
     </message>
     <message>
         <source>Header</source>
-        <translation type="vanished">Заголовок</translation>
+        <translation type="unfinished">Заголовок</translation>
     </message>
     <message>
         <source>Margin</source>
-        <translation type="vanished">Поле</translation>
+        <translation type="unfinished">Поле</translation>
     </message>
     <message>
         <source>Alignment :</source>
-        <translation type="vanished">Выравнивание:</translation>
+        <translation type="unfinished">Выравнивание:</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="vanished">Влево</translation>
+        <translation type="unfinished">Влево</translation>
     </message>
     <message>
         <source>Center</source>
-        <translation type="vanished">По центру</translation>
+        <translation type="unfinished">По центру</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="vanished">Вправо</translation>
+        <translation type="unfinished">Вправо</translation>
     </message>
     <message>
         <source>Font</source>
-        <translation type="vanished">Шрифт</translation>
+        <translation type="unfinished">Шрифт</translation>
     </message>
     <message>
         <source>Table</source>
-        <translation type="vanished">Таблица</translation>
+        <translation type="unfinished">Таблица</translation>
     </message>
     <message>
         <source>Alignment:</source>
-        <translation type="vanished">Выравнивание:</translation>
+        <translation type="unfinished">Выравнивание:</translation>
     </message>
     <message>
         <source>Content</source>
-        <translation type="vanished">Содержание</translation>
+        <translation type="unfinished">Содержание</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="140"/>
@@ -10725,44 +10725,44 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <name>IndiTextPropertiesWidget</name>
     <message>
         <source>Form</source>
-        <translation type="vanished">Форма</translation>
+        <translation type="unfinished">Форма</translation>
     </message>
     <message>
         <source>X :</source>
-        <translation type="vanished">X:</translation>
+        <translation type="unfinished">X:</translation>
     </message>
     <message>
         <source>Advanced Editor</source>
-        <translation type="vanished">Расширенный редактор</translation>
+        <translation type="unfinished">Расширенный редактор</translation>
     </message>
     <message>
         <source>Size :</source>
-        <translation type="vanished">Размер:</translation>
+        <translation type="unfinished">Размер:</translation>
     </message>
     <message>
         <source>Angle:</source>
-        <translation type="vanished">Угол:</translation>
+        <translation type="unfinished">Угол:</translation>
     </message>
     <message>
         <source>px</source>
-        <translation type="vanished"> пикс</translation>
+        <translation type="unfinished">пикс</translation>
     </message>
     <message>
         <source>°</source>
-        <translation type="vanished">°</translation>
+        <translation type="unfinished">°</translation>
     </message>
     <message>
         <source>Y :</source>
-        <translation type="vanished">Y:</translation>
+        <translation type="unfinished">Y:</translation>
     </message>
     <message>
         <source>The contents, the size and the font of the text can not be modified because formatted in html.
 Please use the advanced editor for this.</source>
-        <translation type="vanished">Содержание, размер и шрифт текста нельзя изменить, поскольку он в формате html. Пожалуйста, используйте для этого расширенный редактор.</translation>
+        <translation type="unfinished">Содержание, размер и шрифт текста нельзя изменить, поскольку он в формате html. Пожалуйста, используйте для этого расширенный редактор.</translation>
     </message>
     <message>
         <source>Text</source>
-        <translation type="vanished">Текст</translation>
+        <translation type="unfinished">Текст</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="421"/>
@@ -10773,7 +10773,7 @@ Please use the advanced editor for this.</source>
     </message>
     <message>
         <source>Click here to cancel html formatting</source>
-        <translation type="vanished">Отменить форматирование HTML</translation>
+        <translation type="unfinished">Отменить форматирование HTML</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="197"/>
@@ -13428,15 +13428,15 @@ Give them another numbering first.</source>
     <name>ProjectDBModelPropertiesWidget</name>
     <message>
         <source>Form</source>
-        <translation type="vanished">Форма</translation>
+        <translation type="unfinished">Форма</translation>
     </message>
     <message>
         <source>Request</source>
-        <translation type="vanished">Запрос</translation>
+        <translation type="unfinished">Запрос</translation>
     </message>
     <message>
         <source>Reload</source>
-        <translation type="vanished">Перезагрузка</translation>
+        <translation type="unfinished">Перезагрузка</translation>
     </message>
 </context>
 <context>
@@ -32759,7 +32759,7 @@ The following variables can be used:
     </message>
     <message>
         <source>Wire end ferrule</source>
-        <translation type="unfinished">Кабельный наконечник</translation>
+        <translation type="unfinished">Втулочный наконечник</translation>
     </message>
     <message>
         <source>Busbar</source>
@@ -36166,6 +36166,10 @@ box</source>
     <message>
         <source>Automatic</source>
         <translation type="unfinished">Автоматически</translation>
+    </message>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished"> мм</translation>
     </message>
 </context>
 <context>

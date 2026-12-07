@@ -26,6 +26,18 @@ public:
 	}
 };
 
+/// A terminal of a terminal strip: its body in its own colour, drawn as it
+/// is (paintAsIs), and a black line beside it, adapted to the dark sheet
+class ColouredBody : public QGraphicsItem {
+public:
+	QColor colour;
+	QRectF boundingRect() const override { return QRectF(0,0,40,40); }
+	void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override {
+		DarkImageRendering::paintAsIs(p, QRectF(0,0,20,30), [&]() { p->fillRect(QRectF(0,0,20,30), colour); });
+		p->fillRect(QRectF(25,0,5,30), Qt::black);
+	}
+};
+
 class tst_darkimagelayers : public QObject {
 	Q_OBJECT
 	static QColor sample(const QImage &image, const PaletteGraphicsView &view, QPointF scene) {
@@ -104,6 +116,29 @@ private slots:
 		QCOMPARE(sample(shown,view,first->mapToScene(QPointF(28,5))),palette.color(QPalette::Base));
 		first->setPos(3,0); scene.update(); QApplication::processEvents();
 		QVERIFY(!view.viewport()->grab().isNull());
+	}
+	// The colours of the terminal menu are drawn the same on a dark sheet
+	// (Brandon, 2026-12-06): Beige #d4b690 was drawn dark brown
+	void terminalColoursAsTheyAre_data() {
+		QTest::addColumn<bool>("dark"); QTest::addColumn<QColor>("colour");
+		for (const char *name : {"#d4b690", "#d32f2f", "#4a90d9", "#ffd800", "#303030"}) {
+			QTest::newRow(qPrintable(QStringLiteral("light %1").arg(name))) << false << QColor(name);
+			QTest::newRow(qPrintable(QStringLiteral("dark %1").arg(name))) << true << QColor(name);
+		}
+	}
+	void terminalColoursAsTheyAre() {
+		QFETCH(bool,dark); QFETCH(QColor,colour);
+		const QPalette palette = dark ? QET::Palette::fusionDark() : QET::Palette::fusionLight();
+		QApplication::setPalette(palette);
+		QGraphicsScene scene(0,0,100,80); scene.setBackgroundBrush(Qt::white);
+		auto *body = new ColouredBody; body->colour = colour; body->setPos(10,10); scene.addItem(body);
+		PaletteGraphicsView view(&scene); setup(view);
+		QVERIFY(QTest::qWaitForWindowExposed(&view));
+		const QImage shown = view.viewport()->grab().toImage();
+		QCOMPARE(sample(shown,view,QPointF(20,25)), colour);
+			// What is not drawn as it is still follows the sheet
+		QCOMPARE(sample(shown,view,QPointF(37,25)), dark ? palette.color(QPalette::Text) : QColor(Qt::black));
+		QCOMPARE(sample(shown,view,QPointF(60,60)), dark ? palette.color(QPalette::Base) : QColor(Qt::white));
 	}
 	void alphaMapping() {
 		QImage image(2,1,QImage::Format_ARGB32_Premultiplied);

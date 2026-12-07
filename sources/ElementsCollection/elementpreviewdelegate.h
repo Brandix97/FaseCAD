@@ -38,6 +38,10 @@ class ElementPreviewDelegate : public QStyledItemDelegate
 
 	public:
 		using QStyledItemDelegate::QStyledItemDelegate;
+			/// An item whose data in this role is true keeps its icon as
+			/// it is on a dark palette: a photo, not line art (the parts
+			/// of the parts collection, Brandon 2026-12-07)
+		static constexpr int KeepIconRole = Qt::UserRole + 40;
 
 	protected:
 		void initStyleOption(QStyleOptionViewItem *option,

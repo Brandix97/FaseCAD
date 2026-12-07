@@ -30,11 +30,13 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminalelement.h"
 #include "qetproject.h"
+#include "qetresult.h"
 #include "terminals/faseterminal.h"
 #include "terminals/terminalsettingswidget.h"
 #include "ui/elementpropertieswidget.h"
 
 #include <QComboBox>
+#include <QTemporaryDir>
 #include <QUndoStack>
 
 /**
@@ -401,6 +403,58 @@ private slots:
 		QVERIFY(first.exist());
 		const ElementsLocation second = FaseTerminal::symbol(m_project);
 		QCOMPARE(second.projectCollectionPath(), first.projectCollectionPath());
+	}
+
+		/// A terminal on a folio not built yet (lazy folios) counts for
+		/// the next number, read without building any folio: a paste
+		/// used to build them all (tst_lazyfolios)
+	void nextNumberBuildsNoFolio()
+	{
+		TerminalElement *element = terminal(
+			QStringLiteral("{891b70f2-2822-41c3-9f94-28efb448b5c4}"));
+		QVERIFY(element);
+		Diagram *source = element->diagram();
+		Diagram *target = nullptr;
+		for (Diagram *diagram : m_project->diagrams()) {
+			if (diagram != source) {
+				target = diagram;
+			}
+		}
+		QVERIFY(target);
+
+			//A copy in no strip, on another folio, which opening will
+			//not build
+		source->clearSelection();
+		element->setSelected(true);
+		QDomDocument copy = source->toXml(false, true);
+		DiagramContent content;
+		QVERIFY(target->fromXml(copy, QPointF(400, 400), false, &content));
+		QCOMPARE(content.m_elements.size(), 1);
+		Element *placed = content.m_elements.first();
+		placed->newUuid();
+		DiagramContext info = placed->elementInformations();
+			//As FaseTerminal::ChangeCommand: no formula over the label
+		info.remove(QStringLiteral("formula"));
+		info.addValue(QStringLiteral("label"), QStringLiteral("-XLAZY:7"));
+		placed->setElementInformations(info);
+		const int index = m_project->folios().indexOf(target);
+
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		m_project->setFilePath(dir.filePath(QStringLiteral("lazy.qet")));
+		QVERIFY(m_project->write().isOk());
+
+		QETProject reopened(dir.filePath(QStringLiteral("lazy.qet")));
+		QCOMPARE(reopened.state(), QETProject::Ok);
+		QVERIFY2(!reopened.folios().at(index)->isLoaded(),
+				 "the folio of the copy must not be built");
+		const int unbuilt = reopened.unloadedFolioCount();
+		QCOMPARE(FaseTerminal::nextNumber(&reopened, QStringLiteral("XLAZY")),
+				 QStringLiteral("8"));
+		QCOMPARE(reopened.unloadedFolioCount(), unbuilt);
+		reopened.folios().at(index)->ensureLoaded();
+		QCOMPARE(FaseTerminal::nextNumber(&reopened, QStringLiteral("XLAZY")),
+				 QStringLiteral("8"));
 	}
 };
 

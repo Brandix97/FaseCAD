@@ -2027,7 +2027,7 @@ Se confirmar, o outro cabo perderá estes fios. Deseja continuar?</numerusform>
     </message>
     <message>
         <source>Wire</source>
-        <translation type="unfinished">Fio</translation>
+        <translation type="unfinished">Condutor</translation>
     </message>
     <message>
         <source>From</source>
@@ -3389,12 +3389,12 @@ Bloqueado pela opção «Mostrar um texto de potencial por folha» desta folha, 
     <message>
         <location filename="../sources/connectionsymbols.cpp" line="54"/>
         <source>T-junction, double wire at the branch, from the left</source>
-        <translation>Derivação em T, fio duplo na derivação, pela esquerda</translation>
+        <translation type="unfinished">Derivação em T, condutor duplo na derivação, pela esquerda</translation>
     </message>
     <message>
         <location filename="../sources/connectionsymbols.cpp" line="56"/>
         <source>T-junction, double wire at the branch, from the right</source>
-        <translation>Derivação em T, fio duplo na derivação, pela direita</translation>
+        <translation type="unfinished">Derivação em T, condutor duplo na derivação, pela direita</translation>
     </message>
     <message>
         <location filename="../sources/connectionsymbols.cpp" line="58"/>
@@ -8702,7 +8702,7 @@ que criar. Também estão disponíveis entradas de
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="348"/>
         <source>A symbol&apos;s text that reads from top to bottom once its symbol is turned is drawn the other way round, in the same place, so that upright texts all read from bottom to top, like the wires&apos; texts. Unticked by default: texts turn with their symbol.</source>
-        <translation>Um texto de símbolo que se lê de cima para baixo depois de o símbolo rodar é desenhado ao contrário, no mesmo lugar, para que todos os textos verticais se leiam de baixo para cima, como os textos dos fios. Desmarcado por predefinição: os textos rodam com o seu símbolo.</translation>
+        <translation type="unfinished">Um texto de símbolo que se lê de cima para baixo depois de o símbolo rodar é desenhado ao contrário, no mesmo lugar, para que todos os textos verticais se leiam de baixo para cima, como os textos dos condutores. Desmarcado por predefinição: os textos rodam com o seu símbolo.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="351"/>
@@ -8752,7 +8752,7 @@ que criar. Também estão disponíveis entradas de
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="398"/>
         <source>A corner or T-junction placed where one already stands takes its place, and its wires go to the new one. Unticked by default: both stay.</source>
-        <translation>Um canto ou derivação em T colocado onde já existe um toma o seu lugar, e os seus fios passam para o novo. Desmarcado por predefinição: ambos ficam.</translation>
+        <translation type="unfinished">Um canto ou derivação em T colocado onde já existe um toma o seu lugar, e os seus condutores passam para o novo. Desmarcado por predefinição: ambos ficam.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="401"/>
@@ -10197,10 +10197,7 @@ Qualquer definição diferente de «Sem arredondamento» pode provocar erros de 
     <name>GraphicsTablePropertiesEditor</name>
     <message>
         <source>Table properties</source>
-        <translation type="obsolete">form
-form
-form
-</translation>
+        <translation type="unfinished">Propriedades da tabela</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="330"/>
@@ -10209,19 +10206,19 @@ form
     </message>
     <message>
         <source>Left</source>
-        <translation type="obsolete">Esquerda</translation>
+        <translation type="unfinished">Esquerda</translation>
     </message>
     <message>
         <source>Center</source>
-        <translation type="obsolete">Centrado</translation>
+        <translation type="unfinished">Centrado</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="obsolete">Direita</translation>
+        <translation type="unfinished">Direita</translation>
     </message>
     <message>
         <source>Alignment:</source>
-        <translation type="obsolete">Alinhamento :</translation>
+        <translation type="unfinished">Alinhamento :</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="140"/>
@@ -10659,22 +10656,19 @@ form
     <name>IndiTextPropertiesWidget</name>
     <message>
         <source>Form</source>
-        <translation type="obsolete">form
-form
-form
-</translation>
+        <translation type="unfinished">Formulário</translation>
     </message>
     <message>
         <source>Angle:</source>
-        <translation type="obsolete">Ângulo:</translation>
+        <translation type="unfinished">Ângulo:</translation>
     </message>
     <message>
         <source>px</source>
-        <translation type="obsolete">px</translation>
+        <translation type="unfinished">px</translation>
     </message>
     <message>
         <source>Text</source>
-        <translation type="obsolete">Texto</translation>
+        <translation type="unfinished">Texto</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="421"/>
@@ -11167,9 +11161,9 @@ Use o editor avançado para isso.</translation>
         <source>A bridge and a wire cannot be joined through these items: what one side carries and what the other carries are two different things.
 
 Connect a bridge to a bridge, or a wire to a wire.</source>
-        <translation>Uma ponte e um fio não podem ser unidos através destes itens: o que um lado transporta e o que o outro transporta são duas coisas diferentes.
+        <translation type="unfinished">Uma ponte e um condutor não podem ser unidos através destes itens: o que um lado transporta e o que o outro transporta são duas coisas diferentes.
 
-Ligue uma ponte a uma ponte, ou um fio a um fio.</translation>
+Ligue uma ponte a uma ponte, ou um condutor a um condutor.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="235"/>
@@ -11234,7 +11228,7 @@ Coloque-as primeiro numa única régua de terminais.</translation>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="589"/>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="600"/>
         <source>N° wire</source>
-        <translation>N.º do fio</translation>
+        <translation type="unfinished">N.º do condutor</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="590"/>
@@ -13327,14 +13321,11 @@ Dê-lhes primeiro outra numeração.</numerusform>
     <name>ProjectDBModelPropertiesWidget</name>
     <message>
         <source>Form</source>
-        <translation type="obsolete">form
-form
-form
-</translation>
+        <translation type="unfinished">Formulário</translation>
     </message>
     <message>
         <source>Reload</source>
-        <translation type="obsolete">Recarregar</translation>
+        <translation type="unfinished">Recarregar</translation>
     </message>
     <message>
         <source>Request</source>
@@ -15060,13 +15051,13 @@ Opções disponiveis:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="733"/>
         <source>Keep texts clear of wires...</source>
-        <translation>Afastar os textos dos fios...</translation>
+        <translation type="unfinished">Afastar os textos dos condutores...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="734"/>
         <source>Move the texts that sit on a wire off it, in one undo step</source>
         <comment>status bar tip</comment>
-        <translation>Mover os textos que estão sobre um fio para fora dele, num único passo de anulação</translation>
+        <translation type="unfinished">Mover os textos que estão sobre um condutor para fora dele, num único passo de anulação</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="796"/>
@@ -15355,7 +15346,7 @@ Mantenha Ctrl premido ao mover para colocar livremente.</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1255"/>
         <source>Export the list of names of wires</source>
-        <translation>Exportar a lista dos nomes dos fios</translation>
+        <translation type="unfinished">Exportar a lista dos nomes dos condutores</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1266"/>
@@ -16623,7 +16614,7 @@ Também pode numerar os cabos automaticamente mais tarde: a regra pode ser defin
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6325"/>
         <source>Wire</source>
-        <translation>Fio</translation>
+        <translation type="unfinished">Condutor</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6327"/>
@@ -17874,7 +17865,7 @@ Remova as pontes e/ou os níveis dos terminais em causa para que possam ser elim
     </message>
     <message>
         <source>Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts</source>
-        <translation type="unfinished">Adiciona após uma folha de quadro uma folha que encaminha os fios das suas placas de montagem pelas suas calhas</translation>
+        <translation type="unfinished">Adiciona após uma folha de quadro uma folha que encaminha os condutores das suas placas de montagem pelas suas calhas</translation>
     </message>
 </context>
 <context>
@@ -21160,12 +21151,12 @@ Pretende substituí-la?</translation>
     <message>
         <location filename="../sources/qetinformation.cpp" line="399"/>
         <source>Wire color</source>
-        <translation>Cor do fio</translation>
+        <translation type="unfinished">Cor do condutor</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="400"/>
         <source>Wire section</source>
-        <translation>Secção do fio</translation>
+        <translation type="unfinished">Secção do condutor</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="403"/>
@@ -27362,7 +27353,7 @@ Os outros campos não são usados.</translation>
     </message>
     <message>
         <source>Terminals of the symbol with the same number are joined: their wires share one value. In a terminal block with "Function separation" off, all of its terminals stay joined.</source>
-        <translation type="unfinished">Os terminais do símbolo com o mesmo número estão unidos: os seus fios partilham um valor. Num borne sem «Separação de função», todos os seus terminais continuam unidos.</translation>
+        <translation type="unfinished">Os terminais do símbolo com o mesmo número estão unidos: os seus condutores partilham um valor. Num borne sem «Separação de função», todos os seus terminais continuam unidos.</translation>
     </message>
     <message>
         <source>Connector:</source>
@@ -28067,7 +28058,7 @@ Faça duplo clique para ir ao elemento</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="601"/>
         <source>Length of a terminal along the wires, in millimeter.</source>
-        <translation>Comprimento de um terminal ao longo dos fios, em milímetros.</translation>
+        <translation type="unfinished">Comprimento de um terminal ao longo dos condutores, em milímetros.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="614"/>
@@ -28174,7 +28165,7 @@ Faça duplo clique para ir ao elemento</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="502"/>
         <source>Number wire</source>
-        <translation>Número do fio</translation>
+        <translation type="unfinished">Número do condutor</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="503"/>
@@ -28301,7 +28292,7 @@ Ctrl+Enter devolve a célula, Escape descarta o texto.</translation>
     <message>
         <location filename="../sources/textclearance.cpp" line="167"/>
         <source>Keep texts clear of wires</source>
-        <translation>Afastar os textos dos fios</translation>
+        <translation type="unfinished">Afastar os textos dos condutores</translation>
     </message>
 </context>
 <context>
@@ -28309,12 +28300,12 @@ Ctrl+Enter devolve a célula, Escape descarta o texto.</translation>
     <message>
         <location filename="../sources/ui/textclearancedialog.cpp" line="38"/>
         <source>Keep texts clear of wires</source>
-        <translation>Afastar os textos dos fios</translation>
+        <translation type="unfinished">Afastar os textos dos condutores</translation>
     </message>
     <message>
         <location filename="../sources/ui/textclearancedialog.cpp" line="42"/>
         <source>Texts that sit on a wire are moved the shortest way that leaves a gap. Texts of wires and texts in a group stay where they are.</source>
-        <translation>Os textos que estão sobre um fio são movidos pelo caminho mais curto que deixa um afastamento. Os textos dos fios e os textos num grupo ficam onde estão.</translation>
+        <translation type="unfinished">Os textos que estão sobre um condutor são movidos pelo caminho mais curto que deixa um afastamento. Os textos dos condutores e os textos num grupo ficam onde estão.</translation>
     </message>
     <message>
         <location filename="../sources/ui/textclearancedialog.cpp" line="49"/>
@@ -28377,9 +28368,9 @@ Ctrl+Enter devolve a célula, Escape descarta o texto.</translation>
     <message numerus="yes">
         <location filename="../sources/ui/textclearancedialog.cpp" line="106"/>
         <source>%n more sit on a wire with no free place in reach.</source>
-        <translation>
-            <numerusform>Mais %n está sobre um fio sem lugar livre ao alcance.</numerusform>
-            <numerusform>Mais %n estão sobre um fio sem lugar livre ao alcance.</numerusform>
+        <translation type="unfinished">
+            <numerusform>Mais %n está sobre um condutor sem lugar livre ao alcance.</numerusform>
+            <numerusform>Mais %n estão sobre um condutor sem lugar livre ao alcance.</numerusform>
         </translation>
     </message>
     <message>
@@ -29525,7 +29516,7 @@ Podem ser usadas as seguintes variáveis:
         <location filename="../sources/ui/wiringlistdialog.cpp" line="66"/>
         <source>Wire</source>
         <comment>column title</comment>
-        <translation>Fio</translation>
+        <translation type="unfinished">Condutor</translation>
     </message>
     <message>
         <location filename="../sources/ui/wiringlistdialog.cpp" line="67"/>
@@ -29645,13 +29636,13 @@ Podem ser usadas as seguintes variáveis:
         <location filename="../sources/wiringlistexport.cpp" line="461"/>
         <source>Wire color</source>
         <comment>Wiring list CSV header</comment>
-        <translation>Cor do fio</translation>
+        <translation type="unfinished">Cor do condutor</translation>
     </message>
     <message>
         <location filename="../sources/wiringlistexport.cpp" line="462"/>
         <source>Wire section</source>
         <comment>Wiring list CSV header</comment>
-        <translation>Secção do fio</translation>
+        <translation type="unfinished">Secção do condutor</translation>
     </message>
     <message>
         <location filename="../sources/wiringlistexport.cpp" line="463"/>
@@ -31919,27 +31910,27 @@ estrutura</translation>
     </message>
     <message>
         <source>Put a mounting plate on this cabinet sheet first: a routing sheet shows the ways of the wires on its plates.</source>
-        <translation type="unfinished">Ponha primeiro uma placa de montagem nesta folha de quadro: uma folha de encaminhamento mostra os caminhos dos fios nas suas placas.</translation>
+        <translation type="unfinished">Ponha primeiro uma placa de montagem nesta folha de quadro: uma folha de encaminhamento mostra os caminhos dos condutores nas suas placas.</translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) routed.</source>
         <translation type="unfinished">
-            <numerusform>%n fio encaminhado.</numerusform>
-            <numerusform>%n fios encaminhados.</numerusform>
+            <numerusform>%n condutor encaminhado.</numerusform>
+            <numerusform>%n condutores encaminhados.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) going to another plate: an arrow says which.</source>
         <translation type="unfinished">
-            <numerusform>%n fio vai para outra placa: uma seta diz qual.</numerusform>
-            <numerusform>%n fios vão para outra placa: uma seta diz qual.</numerusform>
+            <numerusform>%n condutor vai para outra placa: uma seta diz qual.</numerusform>
+            <numerusform>%n condutores vão para outra placa: uma seta diz qual.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n wire(s) between plates of no common cabinet: the distance between the plates is not counted.</source>
         <translation type="unfinished">
-            <numerusform>%n fio entre placas sem um quadro comum: a distância entre as placas não é contada.</numerusform>
-            <numerusform>%n fios entre placas sem um quadro comum: a distância entre as placas não é contada.</numerusform>
+            <numerusform>%n condutor entre placas sem um quadro comum: a distância entre as placas não é contada.</numerusform>
+            <numerusform>%n condutores entre placas sem um quadro comum: a distância entre as placas não é contada.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -31952,8 +31943,8 @@ estrutura</translation>
     <message numerus="yes">
         <source>%n wire(s) left out: one of their ends has no drawing on this sheet.</source>
         <translation type="unfinished">
-            <numerusform>%n fio deixado de fora: uma das suas pontas não tem desenho nesta folha.</numerusform>
-            <numerusform>%n fios deixados de fora: uma das suas pontas não tem desenho nesta folha.</numerusform>
+            <numerusform>%n condutor deixado de fora: uma das suas pontas não tem desenho nesta folha.</numerusform>
+            <numerusform>%n condutores deixados de fora: uma das suas pontas não tem desenho nesta folha.</numerusform>
         </translation>
     </message>
     <message>
@@ -32364,7 +32355,7 @@ estrutura</translation>
     </message>
     <message>
         <source>Wire</source>
-        <translation type="unfinished">Fio</translation>
+        <translation type="unfinished">Condutor</translation>
     </message>
     <message>
         <source>From</source>
@@ -32597,7 +32588,7 @@ estrutura</translation>
     </message>
     <message>
         <source>Wire left for the doors...</source>
-        <translation type="unfinished">Folga de cabo das portas...</translation>
+        <translation type="unfinished">Folga de condutor das portas...</translation>
     </message>
     <message>
         <source>Rename the cabinet</source>
@@ -32609,15 +32600,15 @@ estrutura</translation>
     </message>
     <message>
         <source>Wire left for the doors</source>
-        <translation type="unfinished">Folga de cabo das portas</translation>
+        <translation type="unfinished">Folga de condutor das portas</translation>
     </message>
     <message>
         <source>Millimetres added to a wire which goes to a door:</source>
-        <translation type="unfinished">Milímetros somados a um fio que vai a uma porta:</translation>
+        <translation type="unfinished">Milímetros somados a um condutor que vai a uma porta:</translation>
     </message>
     <message>
         <source>Change the wire left for the doors</source>
-        <translation type="unfinished">Mudar a folga de cabo das portas</translation>
+        <translation type="unfinished">Mudar a folga de condutor das portas</translation>
     </message>
     <message>
         <source>Mounting plate</source>
@@ -35907,6 +35898,10 @@ Substituí-lo pelo artigo do ficheiro?</translation>
         <source>Automatic</source>
         <translation type="unfinished">Automático</translation>
     </message>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished"> mm</translation>
+    </message>
 </context>
 <context>
     <name>PartPreview</name>
@@ -36166,7 +36161,7 @@ Substituí-lo pelo artigo do ficheiro?</translation>
     </message>
     <message>
         <source>A door: a wire going to it is left longer for it to open</source>
-        <translation type="unfinished">Uma porta: o fio que vai a ela fica mais comprido para se poder abrir</translation>
+        <translation type="unfinished">Uma porta: o condutor que vai a ela fica mais comprido para se poder abrir</translation>
     </message>
     <message>
         <source>Name (click to change it)</source>

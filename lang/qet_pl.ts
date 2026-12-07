@@ -3253,7 +3253,7 @@ Zablokowane przez opcję „Pokaż jeden tekst potencjału na arkusz” tego ark
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="365"/>
         <source>cable</source>
-        <translation>Przewód</translation>
+        <translation type="unfinished">Kabel</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="375"/>
@@ -10285,15 +10285,15 @@ Wszelkie wartości inne niż „Brak zaokrąglenia” mogą powodować błędy r
     <name>GraphicsTablePropertiesEditor</name>
     <message>
         <source>Table properties</source>
-        <translation type="vanished">Z</translation>
+        <translation type="unfinished">Właściwości tabeli</translation>
     </message>
     <message>
         <source>Display</source>
-        <translation type="vanished">Widok</translation>
+        <translation type="unfinished">Widok</translation>
     </message>
     <message>
         <source>Table name</source>
-        <translation type="vanished">Nazwa tabeli</translation>
+        <translation type="unfinished">Nazwa tabeli</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="330"/>
@@ -10302,87 +10302,87 @@ Wszelkie wartości inne niż „Brak zaokrąglenia” mogą powodować błędy r
     </message>
     <message>
         <source>All</source>
-        <translation type="vanished">Wszystkie</translation>
+        <translation type="unfinished">Wszystkie</translation>
     </message>
     <message>
         <source>Lines to display :</source>
-        <translation type="vanished">Liczba wyświetlanych wierszy:</translation>
+        <translation type="unfinished">Liczba wyświetlanych wierszy:</translation>
     </message>
     <message>
         <source>Y :</source>
-        <translation type="vanished">Y:</translation>
+        <translation type="unfinished">Y:</translation>
     </message>
     <message>
         <source>Next table</source>
-        <translation type="vanished">Następna tabela</translation>
+        <translation type="unfinished">Następna tabela</translation>
     </message>
     <message>
         <source>X :</source>
-        <translation type="vanished">X:</translation>
+        <translation type="unfinished">X:</translation>
     </message>
     <message>
         <source>Previous table</source>
-        <translation type="vanished">Poprzednia tabela</translation>
+        <translation type="unfinished">Poprzednia tabela</translation>
     </message>
     <message>
         <source>Previous table :</source>
-        <translation type="vanished">Poprzednia tabela:</translation>
+        <translation type="unfinished">Poprzednia tabela:</translation>
     </message>
     <message>
         <source>Geometry and lines</source>
-        <translation type="vanished">Geometria i linie</translation>
+        <translation type="unfinished">Geometria i linie</translation>
     </message>
     <message>
         <source>Apply geometry to all tables linked to this one</source>
-        <translation type="vanished">Zastosuj geometrię do wszystkich powiązanych tabel</translation>
+        <translation type="unfinished">Zastosuj geometrię do wszystkich powiązanych tabel</translation>
     </message>
     <message>
         <source>Fit table to sheet</source>
-        <translation type="vanished">Dopasuj tabelę do arkusza</translation>
+        <translation type="unfinished">Dopasuj tabelę do arkusza</translation>
     </message>
     <message>
         <source>TextLabel</source>
-        <translation type="vanished">Etykieta</translation>
+        <translation type="unfinished">Etykieta</translation>
     </message>
     <message>
         <source>Header</source>
-        <translation type="vanished">Nagłówek</translation>
+        <translation type="unfinished">Nagłówek</translation>
     </message>
     <message>
         <source>Margin</source>
-        <translation type="vanished">Marginesy</translation>
+        <translation type="unfinished">Marginesy</translation>
     </message>
     <message>
         <source>Alignment :</source>
-        <translation type="vanished">Wyrównanie:</translation>
+        <translation type="unfinished">Wyrównanie:</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="vanished">Lewo</translation>
+        <translation type="unfinished">Lewo</translation>
     </message>
     <message>
         <source>Center</source>
-        <translation type="vanished">Środek</translation>
+        <translation type="unfinished">Środek</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="vanished">Prawo</translation>
+        <translation type="unfinished">Prawo</translation>
     </message>
     <message>
         <source>Font</source>
-        <translation type="vanished">Czcionka</translation>
+        <translation type="unfinished">Czcionka</translation>
     </message>
     <message>
         <source>Table</source>
-        <translation type="vanished">Tabela</translation>
+        <translation type="unfinished">Tabela</translation>
     </message>
     <message>
         <source>Alignment:</source>
-        <translation type="vanished">Wyrównanie:</translation>
+        <translation type="unfinished">Wyrównanie:</translation>
     </message>
     <message>
         <source>Content</source>
-        <translation type="vanished">Zawartość</translation>
+        <translation type="unfinished">Zawartość</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.cpp" line="140"/>
@@ -10745,57 +10745,57 @@ Wszelkie wartości inne niż „Brak zaokrąglenia” mogą powodować błędy r
     <name>IndiTextPropertiesWidget</name>
     <message>
         <source>Form</source>
-        <translation type="vanished">Formuła</translation>
+        <translation type="unfinished">Formularz</translation>
     </message>
     <message>
         <source>X :</source>
-        <translation type="vanished">X:</translation>
+        <translation type="unfinished">X:</translation>
     </message>
     <message>
         <source>Advanced Editor</source>
-        <translation type="vanished">Zaawansowany edytor</translation>
+        <translation type="unfinished">Zaawansowany edytor</translation>
     </message>
     <message>
         <source>Size :</source>
-        <translation type="vanished">Rozmiar:</translation>
+        <translation type="unfinished">Rozmiar:</translation>
     </message>
     <message>
         <source>Angle:</source>
-        <translation type="vanished">Kąt:</translation>
+        <translation type="unfinished">Kąt:</translation>
     </message>
     <message>
         <source>px</source>
-        <translation type="vanished">px</translation>
+        <translation type="unfinished">px</translation>
     </message>
     <message>
         <source>°</source>
-        <translation type="vanished">°</translation>
+        <translation type="unfinished">°</translation>
     </message>
     <message>
         <source>Y :</source>
-        <translation type="vanished">Y:</translation>
+        <translation type="unfinished">Y:</translation>
     </message>
     <message>
         <source>Width:</source>
-        <translation type="vanished">Szerokość:</translation>
+        <translation type="unfinished">Szerokość:</translation>
     </message>
     <message>
         <source>Text width; the text wraps at this width. Auto: no automatic line wrap</source>
-        <translation type="vanished">Szerokość tekstu, tekst jest zawijany. Auto: bez automatycznego zawijania wierszy</translation>
+        <translation type="unfinished">Szerokość tekstu, tekst jest zawijany. Auto: bez automatycznego zawijania wierszy</translation>
     </message>
     <message>
         <source>Auto</source>
-        <translation type="vanished">Auto</translation>
+        <translation type="unfinished">Auto</translation>
     </message>
     <message>
         <source>The contents, the size and the font of the text can not be modified because formatted in html.
 Please use the advanced editor for this.</source>
-        <translation type="vanished">Zawartość, rozmiar i atrybuty tekstu nie mogą być modyfikowane, ponieważ są sformatowane w html.
+        <translation type="unfinished">Zawartość, rozmiar i atrybuty tekstu nie mogą być modyfikowane, ponieważ są sformatowane w html.
 Użyj do tego zaawansowanego edytora.</translation>
     </message>
     <message>
         <source>Text</source>
-        <translation type="vanished">Tekst</translation>
+        <translation type="unfinished">Tekst</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="421"/>
@@ -10806,7 +10806,7 @@ Użyj do tego zaawansowanego edytora.</translation>
     </message>
     <message>
         <source>Click here to cancel html formatting</source>
-        <translation type="vanished">Kliknij tutaj aby anulować formatowanie html</translation>
+        <translation type="unfinished">Kliknij tutaj aby anulować formatowanie html</translation>
     </message>
     <message>
         <location filename="../sources/ui/inditextpropertieswidget.cpp" line="197"/>
@@ -12812,7 +12812,7 @@ Przekrój przewodu: %1</translation>
     <message>
         <location filename="../sources/ui/potentialselectordialog.cpp" line="361"/>
         <source>Add to cable: %1</source>
-        <translation>Wstaw przewód: %1</translation>
+        <translation type="unfinished">Dodaj do kabla: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialselectordialog.cpp" line="364"/>
@@ -13444,15 +13444,15 @@ Najpierw nadaj im inną numerację.</numerusform>
     <name>ProjectDBModelPropertiesWidget</name>
     <message>
         <source>Form</source>
-        <translation type="vanished">Forma</translation>
+        <translation type="unfinished">Formularz</translation>
     </message>
     <message>
         <source>Request</source>
-        <translation type="vanished">Konfiguruj</translation>
+        <translation type="unfinished">Zapytanie</translation>
     </message>
     <message>
         <source>Reload</source>
-        <translation type="vanished">Odśwież</translation>
+        <translation type="unfinished">Odśwież</translation>
     </message>
 </context>
 <context>
@@ -17115,7 +17115,7 @@ Kable możesz też ponumerować automatycznie później: regułę ustawia się w
         <location filename="../sources/qetdiagrameditor.cpp" line="6409"/>
         <source>Untitled sheet</source>
         <comment>Fallback label when a diagram has no title</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Arkusz bez tytułu</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6413"/>
@@ -27834,22 +27834,22 @@ Pozostałe pola nie są używane.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="170"/>
         <source>Cable :</source>
-        <translation>Przewód:</translation>
+        <translation type="unfinished">Kabel:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="180"/>
         <source>Name of the cable of the selected terminals</source>
-        <translation>Nazwa przewodu zaznaczonych zacisków</translation>
+        <translation type="unfinished">Nazwa kabla zaznaczonych zacisków</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="187"/>
         <source>Set the cable name to all the selected terminals</source>
-        <translation>Przypisz nazwę przewodu wszystkim zaznaczonym zaciskom</translation>
+        <translation type="unfinished">Przypisz nazwę kabla wszystkim zaznaczonym zaciskom</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="190"/>
         <source>Apply the cable to the selection</source>
-        <translation>Przypisz przewód do zaznaczenia</translation>
+        <translation type="unfinished">Przypisz kabel do zaznaczenia</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="204"/>
@@ -28258,7 +28258,7 @@ Kliknij dwukrotnie, aby przejść do elementu</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="526"/>
         <source>Length of the cable.</source>
-        <translation>Długość przewodu.</translation>
+        <translation type="unfinished">Długość kabla.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="536"/>
@@ -28417,7 +28417,7 @@ Kliknij dwukrotnie, aby przejść do elementu</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="504"/>
         <source>Cable</source>
-        <translation>Przewód</translation>
+        <translation type="unfinished">Kabel</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="505"/>
@@ -32209,7 +32209,7 @@ skojarzenie nazwy &quot;volta&quot; i wartości &quot;1745&quot; spowoduje zast�
     </message>
     <message>
         <source>%1 is already a device of this project.</source>
-        <translation type="unfinished">%1 jest już aparatem tego projektu.</translation>
+        <translation type="unfinished">%1 jest już urządzeniem tego projektu.</translation>
     </message>
     <message>
         <source>Wire left for the doors</source>
@@ -36200,6 +36200,10 @@ struktury</translation>
         <source>Automatic</source>
         <translation type="unfinished">Automatycznie</translation>
     </message>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished"> mm</translation>
+    </message>
 </context>
 <context>
     <name>PartPreview</name>
@@ -36399,7 +36403,7 @@ struktury</translation>
     </message>
     <message>
         <source>Click a part in 3D or in the list. A door in front: hide it. The face you click is the one the devices stand on.</source>
-        <translation type="unfinished">Kliknij część w 3D lub na liście. Drzwi z przodu ukryj. Aparaty stoją po klikniętej stronie.</translation>
+        <translation type="unfinished">Kliknij część w 3D lub na liście. Drzwi z przodu ukryj. Urządzenia stoją po klikniętej stronie.</translation>
     </message>
     <message>
         <source>%1 holds no shape: it cannot be a mounting plate.</source>
@@ -36407,7 +36411,7 @@ struktury</translation>
     </message>
     <message>
         <source>The face of the plate the devices stand on</source>
-        <translation type="unfinished">Strona płyty, na której stoją aparaty</translation>
+        <translation type="unfinished">Strona płyty, na której stoją urządzenia</translation>
     </message>
     <message>
         <source>Hide</source>
