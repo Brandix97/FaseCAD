@@ -19,6 +19,7 @@
 #define ASSISTANTINFO_H
 
 #include <QJsonObject>
+#include <QStandardPaths>
 #include <QString>
 
 /**
@@ -40,6 +41,18 @@
 */
 namespace AssistantInfo
 {
+		//! Where the file is: QET_MCP_INFO_FILE when it is set (the same
+		//! variable the MCP server reads), so a test instance can keep
+		//! its own file and leave the user's one alone; else the
+		//! platform's standard data folder. Inline so a test needs no
+		//! more than this header.
+	inline QString defaultPath()
+	{
+		const QString own = qEnvironmentVariable("QET_MCP_INFO_FILE");
+		if (!own.isEmpty()) return own;
+		return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+				+ QStringLiteral("/qet-assistant.json");
+	}
 	QString path();
 	void watch();
 	void write();

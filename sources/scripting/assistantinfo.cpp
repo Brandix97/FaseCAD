@@ -43,8 +43,7 @@ namespace AssistantInfo {
 
 QString path()
 {
-	return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
-			+ QStringLiteral("/qet-assistant.json");
+	return defaultPath();
 }
 
 /**

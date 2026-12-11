@@ -121,6 +121,7 @@
 #include <QPixmap>
 #include <QTextStream>
 #include <QUndoCommand>
+#include "nextfreelabel.h"
 
 QetScriptApi::QetScriptApi(QETProject *project, DiagramView *view, QObject *parent) :
 	QObject(parent),
@@ -4579,6 +4580,24 @@ int QetScriptApi::renumberElementAutoNum(const QString &name)
 		m_project->undoStack()->push(cmd);
 	}
 	return static_cast<int>(frozen.size());
+}
+
+/**
+	@brief QetScriptApi::nextFreeLabels
+	The next @p count free labels for @p prefix ("-K", "-XE"...) over the
+	whole project: after the highest in use, or from the lowest gap with
+	@p fillGaps. Read from the project database, which holds every
+	symbol's label without building a folio a lazy open left unbuilt.
+*/
+QStringList QetScriptApi::nextFreeLabels(const QString &prefix, int count, bool fillGaps)
+{
+	QStringList used;
+	if (m_project && m_project->dataBase()) {
+		QSqlQuery q = m_project->dataBase()->newQuery(QStringLiteral(
+			"SELECT value FROM element_information WHERE name = 'label'"));
+		while (q.next()) used << q.value(0).toString();
+	}
+	return NextFreeLabel::labels(used, prefix, count, fillGaps);
 }
 
 /**

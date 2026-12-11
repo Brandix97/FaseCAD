@@ -563,6 +563,7 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE bool numberElement(int folioIndex, const QString &elementUuid);
 		Q_INVOKABLE int renumberElementAutoNum(const QString &name);
 		Q_INVOKABLE QVariantList freeElementNumbers(int folioIndex, const QString &elementUuid);
+		Q_INVOKABLE QStringList nextFreeLabels(const QString &prefix, int count = 1, bool fillGaps = false);
 		Q_INVOKABLE bool assignElementNumber(int folioIndex, const QString &elementUuid, int number);
 		Q_INVOKABLE bool assignElementAutoNum(const QString &name, int folioIndex,
 											  const QString &elementUuid, bool overwrite);

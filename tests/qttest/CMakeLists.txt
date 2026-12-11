@@ -955,6 +955,14 @@ set_tests_properties(tst_scriptheader PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=of
 target_include_directories(tst_scriptheader PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_scriptheader PRIVATE Qt::Test Qt::Widgets)
 
+# AssistantInfo::defaultPath() (header-only): QET_MCP_INFO_FILE moves
+# qet-assistant.json, so a test instance leaves the user's file alone.
+add_executable(tst_assistantinfopath tst_assistantinfopath.cpp)
+add_test(NAME tst_assistantinfopath COMMAND tst_assistantinfopath)
+set_tests_properties(tst_assistantinfopath PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+target_include_directories(tst_assistantinfopath PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_assistantinfopath PRIVATE Qt::Test Qt::Core)
+
 # QETSql::execReadOnly() -- read-only enforcement for every project-database
 # query, including the ones a .qet file carries. Compiles sqlreadonly.cpp
 # alone against its own in-memory QSQLITE connection, so the security

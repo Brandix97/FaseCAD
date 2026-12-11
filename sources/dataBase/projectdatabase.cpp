@@ -2602,6 +2602,21 @@ bool projectDataBase::isReadOnlySelect(const QString &query, QString *error)
 QSqlQuery projectDataBase::newQuery(const QString &query, QString *error) {
 	QString reason;
 
+	// First gate: which kind of statement is acceptable here at all. A
+	// textual check is the right tool for that and the wrong tool for
+	// anything else -- see isReadOnlySelect()'s own comment. It is what
+	// keeps ATTACH, BEGIN and PRAGMA out, none of which SQLite itself
+	// considers writes. Checked before anything else is done for the
+	// query: a refused "DELETE FROM shape" must not build every folio
+	// of a lazily opened project first.
+	if (!isReadOnlySelect(query, &reason)) {
+		qWarning().noquote() << "projectDataBase::newQuery: rejected query:" << reason << "--" << query;
+		if (error) {
+			*error = reason;
+		}
+		return QSqlQuery(m_data_base);
+	}
+
 		//Drawing-item rows are rewritten lazily, see drawingItemChanged().
 		//Every read from outside comes through here, so this is the one
 		//place the queue has to be emptied for a reader to see current rows.
@@ -2642,19 +2657,6 @@ QSqlQuery projectDataBase::newQuery(const QString &query, QString *error) {
 			QRegularExpression::CaseInsensitiveOption);
 	if (potential_objects.match(query).hasMatch()) {
 		potentialTypeMismatchesOf(m_data_base);
-	}
-
-	// First gate: which kind of statement is acceptable here at all. A
-	// textual check is the right tool for that and the wrong tool for
-	// anything else -- see isReadOnlySelect()'s own comment. It is what
-	// keeps ATTACH, BEGIN and PRAGMA out, none of which SQLite itself
-	// considers writes.
-	if (!isReadOnlySelect(query, &reason)) {
-		qWarning().noquote() << "projectDataBase::newQuery: rejected query:" << reason << "--" << query;
-		if (error) {
-			*error = reason;
-		}
-		return QSqlQuery(m_data_base);
 	}
 
 	// Second gate, and the one that actually enforces read-only: SQLite

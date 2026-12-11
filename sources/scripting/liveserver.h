@@ -85,6 +85,8 @@ class LiveServer : public QObject
 		QJsonObject runScript(const QString &name, const QString &source);
 		QJsonObject runStored(const QString &id);
 		QJsonObject command(const QString &id);
+		QJsonObject read(const QJsonObject &request);
+		QJsonObject query(const QJsonObject &request);
 		QJsonObject showFolio(int folio);
 		QJsonObject newProject(const QJsonObject &request);
 		QJsonObject openProject(const QString &path);

@@ -23,7 +23,9 @@
 #include "../diagramview.h"
 #include "../qetapp.h"
 #include "../qetdiagrameditor.h"
+#include "../qetgraphicsitem/conductor.h"
 #include "../qetgraphicsitem/element.h"
+#include "../qetgraphicsitem/independenttextitem.h"
 #include "../qetproject.h"
 #include "../utils/fasecadaccount.h"
 #include "../utils/fasecadservices.h"
@@ -110,7 +112,7 @@ QString AssistantSession::systemPrompt()
 		"talks to another.\n"
 		"\n"
 		"Each message of the user starts with the state of FaseCAD (the project, its folios, the "
-		"folio shown, the elements selected) as JSON.\n"
+		"folio shown, the elements, wires and texts selected) as JSON.\n"
 		"\n"
 		"The calls of `qet` (return type, name, parameters):\n");
 	text += QetScriptApi::signatures().join(QLatin1Char('\n'));
@@ -523,14 +525,25 @@ QString AssistantSession::context() const
 	QJsonArray titles;
 	for (int i = 0 ; i < folios.size() && i < 80 ; ++i)
 		titles.append(QJsonObject{{QStringLiteral("index"), i}, {QStringLiteral("title"), folios.at(i)->title()}});
-	QJsonArray selected;
+	QJsonArray selected, selected_wires, selected_texts;
 	if (shown) {
 		for (QGraphicsItem *item : shown->selectedItems()) {
 			if (auto *element = qgraphicsitem_cast<Element *>(item)) {
+				if (selected.size() >= 50) continue;
 				selected.append(QJsonObject{{QStringLiteral("uuid"), element->uuid().toString()},
 											{QStringLiteral("label"), element->actualLabel()},
 											{QStringLiteral("symbol"), element->name()}});
-				if (selected.size() >= 50) break;
+			} else if (auto *wire = qgraphicsitem_cast<Conductor *>(item)) {
+				if (selected_wires.size() >= 50) continue;
+				QJsonObject row{{QStringLiteral("uuid"), wire->uuid().toString()}};
+				const QString num = wire->properties().text;
+				if (!num.isEmpty() && num != QLatin1String("_"))
+					row.insert(QStringLiteral("num"), num);
+				selected_wires.append(row);
+			} else if (auto *text = qgraphicsitem_cast<IndependentTextItem *>(item)) {
+				if (selected_texts.size() >= 50) continue;
+				selected_texts.append(QJsonObject{{QStringLiteral("uuid"), text->uuid().toString()},
+												  {QStringLiteral("text"), text->toPlainText().left(80)}});
 			}
 		}
 	}
@@ -538,6 +551,8 @@ QString AssistantSession::context() const
 	state.insert(QStringLiteral("folios"), titles);
 	state.insert(QStringLiteral("folio_shown"), shown ? int(folios.indexOf(shown)) : -1);
 	state.insert(QStringLiteral("selected_elements"), selected);
+	if (!selected_wires.isEmpty()) state.insert(QStringLiteral("selected_conductors"), selected_wires);
+	if (!selected_texts.isEmpty()) state.insert(QStringLiteral("selected_texts"), selected_texts);
 	state.insert(QStringLiteral("read_only"), project->isReadOnly());
 	return compact(state);
 }

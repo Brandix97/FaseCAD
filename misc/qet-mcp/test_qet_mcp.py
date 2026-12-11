@@ -187,7 +187,7 @@ class ToolRegistry(unittest.TestCase):
         "qet_recording_remove", "qet_layout_check", "qet_live_new_project",
         "qet_live_open_project", "qet_live_switch_project", "qet_live_save_project",
         "qet_live_close_project", "qet_live_print", "qet_live_changes",
-        "qet_live_layout_check"})
+        "qet_live_layout_check", "qet_live_connect", "qet_live_read", "qet_live_edit", "qet_edit_ops", "qet_live_next_free"})
 
 
 class EditValidation(unittest.TestCase):
@@ -3878,7 +3878,7 @@ class AssistantInfoFile(unittest.TestCase):
 
     def test_first_contact_carries_the_instructions(self):
         reply = m.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
-        self.assertIn("qet_about", reply["result"]["instructions"])
+        self.assertIn("qet_live_connect", reply["result"]["instructions"])
 
     def test_default_location_is_next_to_the_default_scripts_folder(self):
         with mock.patch.dict(os.environ, {"QET_MCP_INFO_FILE": "", "XDG_DATA_HOME": "/x"}), \
@@ -4249,7 +4249,7 @@ class Protocol(unittest.TestCase):
                 {"jsonrpc": "2.0", "id": 4, "method": "ping"},
                 workspace=tmp)
         self.assertEqual(replies[1]["result"]["serverInfo"]["name"], "qet-mcp")
-        self.assertEqual(len(replies[2]["result"]["tools"]), len(m.TOOLS))
+        self.assertEqual(len(replies[2]["result"]["tools"]), len(m.listed_tools()))
         body = json.loads(replies[3]["result"]["content"][0]["text"])
         self.assertEqual(body["title"], "Via stdio")
         self.assertEqual(replies[4]["result"], {})
@@ -6725,6 +6725,251 @@ class TestKeepTail(unittest.TestCase):
         self.assertIn('"kind": "save"', kept)
         self.assertEqual(kept.count('"kind": "save"'), 1)
         self.assertEqual(m._parse_script_output(kept).get("missing_methods"), [])
+
+
+class CompactAnswers(unittest.TestCase):
+    """Reads answer compact and paged by default over MCP; compact=False
+    keeps the old format for older callers."""
+
+    QET = ('<project title="T"><diagram title="F1" uuid="{d1}"><elements>'
+           '<element uuid="{11111111-2222-3333-4444-555555555555}" '
+           'type="embed://import/a/coil.elmt" x="10" y="20">'
+           '<elementInformations><elementInformation name="label">-K1</elementInformation>'
+           '<elementInformation name="comment"></elementInformation></elementInformations>'
+           '</element>%s</elements><conductors/></diagram></project>')
+
+    def project(self, tmp, extra=0):
+        more = "".join('<element uuid="{%08d-0000-0000-0000-000000000000}" '
+                       'type="embed://import/a/lamp.elmt" x="0" y="0"/>' % n
+                       for n in range(extra))
+        p = Path(tmp) / "c.qet"
+        p.write_text(self.QET % more)
+        return str(p)
+
+    def test_compact_row_drops_noise(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = m.tool_elements(self.project(tmp), folio=1, compact=True)
+        self.assertEqual(r["elements"][0], {
+            "uuid": "11111111-2222-3333-4444-555555555555", "name": "coil",
+            "x": "10", "y": "20", "label": "-K1"})
+        self.assertNotIn("next", r)
+
+    def test_old_format_unchanged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = m.tool_elements(self.project(tmp))
+        self.assertEqual(set(r), {"count", "truncated", "elements"})
+        self.assertEqual(r["elements"][0]["type"], "embed://import/a/coil.elmt")
+        self.assertEqual(r["elements"][0]["info"], {"label": "-K1", "comment": ""})
+
+    def test_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = self.project(tmp, extra=60)
+            first = m.tool_elements(p, compact=True)
+            second = m.tool_elements(p, compact=True, offset=first["next"])
+        self.assertEqual((first["count"], len(first["elements"]), first["next"]), (61, 50, 50))
+        self.assertEqual(len(second["elements"]), 11)
+        self.assertNotIn("next", second)
+
+    def test_mcp_call_is_compact_by_default(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = self.project(tmp)
+            with mock.patch.dict(os.environ, {"QET_MCP_WORKSPACE": tmp}):
+                reply = m.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                                  "params": {"name": "qet_elements", "arguments": {"path": p}}})
+        text = reply["result"]["content"][0]["text"]
+        self.assertNotIn("\n", text, "answers are sent without indentation")
+        self.assertNotIn("type", json.loads(text)["elements"][0])
+
+
+class ToolProfiles(unittest.TestCase):
+    def test_every_tool_is_in_a_group(self):
+        self.assertEqual(set().union(*m.TOOL_GROUPS.values()), set(m._BY_NAME))
+
+    def test_default_lists_the_live_tools_only(self):
+        with mock.patch.dict(os.environ, {"QET_MCP_TOOLS": ""}):
+            os.environ.pop("QET_MCP_TOOLS")
+            names = {t["name"] for t in m.listed_tools()}
+        self.assertIn("qet_live_connect", names)
+        self.assertNotIn("qet_edit", names)
+
+    def test_all_and_typo_list_everything(self):
+        for value in ("all", "live,nonsense"):
+            with mock.patch.dict(os.environ, {"QET_MCP_TOOLS": value}):
+                self.assertEqual(len(m.listed_tools()), len(m.TOOLS))
+
+    def test_hidden_tool_still_answers(self):
+        with mock.patch.dict(os.environ, {"QET_MCP_TOOLS": "live"}), \
+                mock.patch.object(m, "tool_script_list", return_value={"scripts": []}):
+            m._BY_NAME["qet_script_list"]["handler"] = lambda a: m.tool_script_list()
+            reply = m.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                              "params": {"name": "qet_script_list", "arguments": {}}})
+        self.assertNotIn("isError", reply["result"])
+
+
+class LiveConnect(unittest.TestCase):
+    def test_connected_is_short(self):
+        status = {"ok": True, "scripting": True, "stored_scripts": [{"id": "a"}],
+                  "macro_recorder": {"recording": False, "steps": 0},
+                  "projects": [{"current": True}],
+                  "project": {"title": "P", "path": "", "folios": 3, "folio": 1,
+                              "folio_title": "Power", "selected_elements": ["{11111111-2222-3333-4444-555555555555}"],
+                              "read_only": False, "last_undo": ""}}
+        with mock.patch.object(m, "_live_call", return_value=status), \
+                mock.patch.object(m, "assistant_info", return_value={"house_style": "grid 10"}), \
+                mock.patch.object(m, "standard_symbols", return_value=None):
+            r = m.tool_live_connect()
+        self.assertEqual(r, {"connected": True, "title": "P", "folios": 3, "folio": 1,
+                             "folio_title": "Power", "selected_elements": ["11111111-2222-3333-4444-555555555555"],
+                             "read_only": False, "house_style": "grid 10"})
+
+    def test_not_running_does_not_launch_unless_asked(self):
+        with mock.patch.object(m, "_live_call", side_effect=ValueError("not running")), \
+                mock.patch.object(m, "assistant_info", return_value=None), \
+                mock.patch.object(m, "resolve_binary", return_value=Path("fasecad.exe")), \
+                mock.patch.object(m.subprocess, "Popen") as popen:
+            r = m.tool_live_connect()
+        popen.assert_not_called()
+        self.assertEqual((r["connected"], r["can_launch"]), (False, True))
+
+    def test_launch_when_asked(self):
+        proc = mock.Mock(pid=42)
+        with mock.patch.object(m, "_live_call", side_effect=ValueError("not running")), \
+                mock.patch.object(m, "assistant_info", return_value=None), \
+                mock.patch.object(m, "resolve_binary", return_value=Path("fasecad.exe")), \
+                mock.patch.object(m.subprocess, "Popen", return_value=proc) as popen:
+            r = m.tool_live_connect(launch=True)
+        popen.assert_called_once()
+        self.assertEqual((r["launched"], r["pid"]), (True, 42))
+
+    def test_never_launches_a_second_one(self):
+        with mock.patch.object(m, "_live_call", side_effect=ValueError("live mode is off")), \
+                mock.patch.object(m, "assistant_info", return_value={"running": True, "pid": 7}), \
+                mock.patch.object(m, "_pid_alive", return_value=True), \
+                mock.patch.object(m.subprocess, "Popen") as popen:
+            r = m.tool_live_connect(launch=True)
+        popen.assert_not_called()
+        self.assertTrue(r["fasecad_running"])
+
+    def test_pid_alive_only_looks(self):
+        self.assertTrue(m._pid_alive(os.getpid()))
+        self.assertFalse(m._pid_alive(None))
+        self.assertFalse(m._pid_alive(0))
+
+
+class LiveRead(unittest.TestCase):
+    def test_request_sent(self):
+        with mock.patch.object(m, "_live_call", return_value={"ok": True}) as call:
+            m.tool_live_read(folio=2, selection=True, what="conductors", offset=100)
+        call.assert_called_once_with({"cmd": "read", "selection": True, "info": False,
+                                      "offset": 100, "limit": 100, "folio": 2,
+                                      "what": ["conductors"]})
+
+    def test_default_is_the_folio_shown(self):
+        with mock.patch.object(m, "_live_call", return_value={"ok": True}) as call:
+            m.tool_live_read()
+        self.assertNotIn("folio", call.call_args[0][0])
+
+
+class LiveEdit(unittest.TestCase):
+    OPS = [{"op": "add_element", "folio": 0, "path": "embed://x.elmt", "x": 10, "y": 20, "id": "k"},
+           {"op": "set_label", "folio": 0, "element": "$k", "label": "-K1"}]
+
+    def answer(self, results, ok=True, error=None):
+        log = [m._MARKER + json.dumps({"kind": "capabilities", "missing": []})]
+        for n, r in enumerate(results):
+            log.append(m._MARKER + json.dumps({"kind": "op", "index": n, "op": self.OPS[n]["op"],
+                                               "id": self.OPS[n].get("id"), "result": r}))
+        log.append(m._MARKER + json.dumps({"kind": "save", "result": True, "stopped_early": False}))
+        a = {"ok": ok, "log": log, "undo": "Add -K1"}
+        if error:
+            a["error"] = error
+        return a
+
+    def test_script_does_not_save_and_shows_the_ops(self):
+        with mock.patch.object(m, "_live_call", return_value=self.answer(["{u}", True])) as call:
+            r = m.tool_live_edit(self.OPS, "Add -K1")
+        sent = call.call_args[0][0]
+        self.assertEqual(sent["cmd"], "run_script")
+        self.assertEqual(sent["name"], "Add -K1")
+        self.assertNotIn("qet.save(", sent["source"])
+        self.assertIn("//  2. set_label(folio=0, element=$k, label=-K1)", sent["source"])
+        self.assertEqual(r, {"ok": True, "undo": "Add -K1", "ids": {"k": "{u}"}, "done": 2})
+
+    def test_bare_uuids_get_braces(self):
+        ops = [{"op": "set_label", "folio": 0, "element": "c2180165-8d35-44eb-83c4-100395451915",
+                "label": "-K1"}]
+        with mock.patch.object(m, "_live_call", return_value={"ok": True, "log": []}) as call:
+            m.tool_live_edit(ops)
+        self.assertIn("{c2180165-8d35-44eb-83c4-100395451915}", call.call_args[0][0]["source"])
+
+    def test_failure_names_the_op(self):
+        with mock.patch.object(m, "_live_call", return_value=self.answer(["{u}", False])):
+            r = m.tool_live_edit(self.OPS)
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["failed"]["op"], "set_label")
+
+    def test_refused(self):
+        a = {"ok": False, "error": "refused by the user"}
+        with mock.patch.object(m, "_live_call", return_value=a):
+            r = m.tool_live_edit(self.OPS)
+        self.assertFalse(r["ok"])
+        self.assertIn("declined", r["hint"])
+
+    def test_headless_edit_still_saves(self):
+        self.assertIn("qet.save(", m._build_script(self.OPS, "out.qet"))
+
+    def test_bad_op_is_refused_before_anything_runs(self):
+        with mock.patch.object(m, "_live_call") as call, self.assertRaises(ValueError):
+            m.tool_live_edit([{"op": "explode"}])
+        call.assert_not_called()
+
+    def test_edit_ops_help(self):
+        r = m.tool_edit_ops(["add_conductor", "nope"])
+        self.assertEqual(r["add_conductor"]["args"],
+                         ["folio", "from", "from_terminal", "to", "to_terminal"])
+        self.assertNotIn("Ops:", r["add_conductor"]["doc"])
+        self.assertEqual(r["nope"]["error"], "no such op")
+
+
+class NextFree(unittest.TestCase):
+    def test_after_highest(self):
+        r = m.next_free_numbers(["-K1", "-K3", "-k7", "-KA1", "-K", "-K12.1", "", None], "-K", 2)
+        self.assertEqual(r, {"next": ["-K13", "-K14"], "used": 4, "highest": "-K12"})
+
+    def test_fill_gaps(self):
+        r = m.next_free_numbers(["-K1", "-K3"], "-K", 2, fill_gaps=True)
+        self.assertEqual(r["next"], ["-K2", "-K4"])
+
+    def test_none_used(self):
+        self.assertEqual(m.next_free_numbers(["-Q1"], "-K"), {"next": ["-K1"], "used": 0})
+
+    def test_prefix_is_literal(self):
+        self.assertEqual(m.next_free_numbers(["A.1", "AX1"], "A.")["next"], ["A.2"])
+
+    def test_whole_project_reads_the_database_not_the_folios(self):
+        with mock.patch.object(m, "_live_call", return_value={
+                "ok": True, "columns": ["value"], "rows": [["-K1"], ["-K5"], [None]]}) as c:
+            r = m.tool_live_next_free("-K")
+        self.assertEqual(r["next"], ["-K6"])
+        sent = c.call_args[0][0]
+        self.assertEqual(sent["cmd"], "query")
+        self.assertIn("element_information", sent["sql"])
+
+    def test_one_folio_pages_with_read(self):
+        def call(req):
+            if req["offset"] == 0:
+                return {"ok": True, "elements": [{"label": "-K1"}], "next": 1000}
+            return {"ok": True, "elements": [{"label": "-K7"}, {}]}
+        with mock.patch.object(m, "_live_call", side_effect=call) as c:
+            r = m.tool_live_next_free("-K", folio=3)
+        self.assertEqual(r["next"], ["-K8"])
+        self.assertEqual({x[0][0]["folio"] for x in c.call_args_list}, {3})
+
+    def test_wires_read_numbers(self):
+        with mock.patch.object(m, "_live_call",
+                               return_value={"ok": True, "conductors": [{"num": "101"}, {"num": "103"}]}):
+            r = m.tool_live_next_free("", kind="wire", folio=0)
+        self.assertEqual(r["next"], ["104"])
 
 
 if __name__ == "__main__":

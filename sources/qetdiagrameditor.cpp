@@ -432,6 +432,10 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 	}
 
 	slot_updateActions();
+
+		//Live mode for an AI assistant, if the user turned it on (off by
+		//default: then askAndStart() does nothing at all)
+	LiveServer::instance().askAndStart(this);
 }
 
 /**

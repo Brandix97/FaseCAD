@@ -414,8 +414,52 @@ def tool_project_info(path: str) -> dict:
     }
 
 
+_BRACED_UUID = re.compile(r"\{([0-9a-fA-F-]{36})\}")
+# Item fields the drawing rarely needs and that cost the most per row.
+_NOISE = {"font": None, "rotation": "0"}
+
+
+def _compact(row: dict, drop: tuple = ()) -> dict:
+    """A row with nothing an assistant has to read twice or at all: no empty
+    fields, uuids without braces, no default rotation or font, the folio left
+    out when the caller filtered on it, the label not repeated in info."""
+    out = {}
+    for k, v in row.items():
+        if k in drop or v in ("", None, {}, []):
+            continue
+        if k in _NOISE and (_NOISE[k] is None or v == _NOISE[k]):
+            continue
+        if isinstance(v, str):
+            v = _BRACED_UUID.sub(r"\1", v)
+        elif isinstance(v, dict):
+            v = {ik: iv for ik, iv in v.items() if iv not in ("", None)
+                 and not (k == "info" and ik == "label" and iv == row.get("label"))}
+            if not v:
+                continue
+        out[k] = v
+    return out
+
+
+def _page(rows: list, key: str, offset: int, limit: int | None,
+          compact: bool, old_limit: int, drop: tuple = ()) -> dict:
+    """One page of rows. compact=False keeps the format older clients read
+    ({count, truncated, <key>}); compact gives {count, <key>, next} where
+    next is the offset of the following page, absent on the last one."""
+    offset = max(0, int(offset or 0))
+    if not compact:
+        limit = old_limit if limit is None else limit
+        return {"count": len(rows), "truncated": len(rows) > offset + limit,
+                key: rows[offset:offset + limit]}
+    limit = 50 if limit is None else limit
+    out = {"count": len(rows), key: [_compact(r, drop) for r in rows[offset:offset + limit]]}
+    if len(rows) > offset + limit:
+        out["next"] = offset + limit
+    return out
+
+
 def tool_elements(path: str, folio: int | None = None,
-                  name_contains: str | None = None, limit: int = 200) -> dict:
+                  name_contains: str | None = None, limit: int | None = None,
+                  offset: int = 0, compact: bool = False) -> dict:
     rows = []
     for i, el in _elements(_root(path)):
         if folio is not None and i != folio:
@@ -424,15 +468,15 @@ def tool_elements(path: str, folio: int | None = None,
         if name_contains and name_contains.lower() not in row["name"].lower():
             continue
         rows.append(row)
-    return {"count": len(rows), "truncated": len(rows) > limit,
-            "elements": rows[:limit]}
+    drop = ("type",) + (("folio",) if folio is not None else ())
+    return _page(rows, "elements", offset, limit, compact, 200, drop)
 
 
 ITEM_KINDS = ["text", "shape", "image", "table", "element_text"]
 
 
 def tool_items(path: str, folio: int | None = None, kind: str | None = None,
-               limit: int = 500) -> dict:
+               limit: int | None = None, offset: int = 0, compact: bool = False) -> dict:
     """Every drawn item that is not a symbol or a wire, with its uuid.
 
     Free texts, shapes, pictures, tables and the text fields of symbols --
@@ -455,12 +499,14 @@ def tool_items(path: str, folio: int | None = None, kind: str | None = None,
     rows = [r for r in rows if (folio is None or r["folio"] == folio)
             and (kind is None or r["kind"] == kind)]
     rows.sort(key=lambda r: (r["folio"], ITEM_KINDS.index(r["kind"])))
-    return {"count": len(rows), "truncated": len(rows) > limit, "items": rows[:limit]}
+    return _page(rows, "items", offset, limit, compact, 500,
+                 ("folio",) if folio is not None else ())
 
 
 def tool_conductors(path: str, folio: int | None = None,
                     attribute: str | None = None,
-                    non_empty: bool = False, limit: int = 200) -> dict:
+                    non_empty: bool = False, limit: int | None = None,
+                    offset: int = 0, compact: bool = False) -> dict:
     rows = []
     for i, c, ix in _conductors(_root(path)):
         if folio is not None and i != folio:
@@ -472,8 +518,8 @@ def tool_conductors(path: str, folio: int | None = None,
                 continue
             row["value"] = value
         rows.append(row)
-    return {"count": len(rows), "truncated": len(rows) > limit,
-            "conductors": rows[:limit]}
+    return _page(rows, "conductors", offset, limit, compact, 200,
+                 ("folio",) if folio is not None else ())
 
 
 # No "version": that attribute is the file-format stamp QElectroTech rewrites
@@ -1817,7 +1863,7 @@ def _js(value) -> str:
     return json.dumps(value)
 
 
-def _build_script(operations: list, output: str) -> str:
+def _build_script(operations: list, output: str | None) -> str:
     """Turn the operation list into a script, or raise on a bad operation.
 
     Every op is validated here, before QElectroTech is launched at all: a
@@ -2325,7 +2371,9 @@ def _build_script(operations: list, output: str) -> str:
 
     # Save even after a failed op: a partial result that can be inspected
     # beats no result at all, and the diff is what says how far it got.
-    lines.append(f"  var saved = qet.save({_js(output)});")
+    # output None: the project open in FaseCAD, which the engineer saves.
+    lines.append(f"  var saved = qet.save({_js(output)});" if output is not None
+                 else "  var saved = true;")
     lines.append(f"  qet.log({_js(_MARKER)} + JSON.stringify("
                  "{kind: 'save', result: saved, stopped_early: stop}));")
     lines.append("}")
@@ -4047,31 +4095,20 @@ def scripts_dir() -> Path:
 
 
 SERVER_INSTRUCTIONS = (
-    "This server works with QElectroTech, a free editor for electrical "
-    "diagrams. A project (.qet, or .qetz: the same project zipped) holds "
-    "folios (sheets) of symbols (elements) joined by wires (conductors). "
-    "Every tool takes either; a .qetz is read through QElectroTech, so the "
-    "first read of a big one takes a while. Folio indexes count from 0.\n"
-    "Start with qet_about: where QElectroTech keeps things, what is "
-    "switched on, the stored scripts, and house_style -- this "
-    "installation's own drawing conventions if the user set any. Follow "
-    "house_style when placing or wiring anything.\n"
-    "Two ways of working. HEADLESS (qet_* and qet_script_*): read, check "
-    "and edit .qet files and store script buttons; nothing the user has "
-    "open is touched. To make a button: qet_script_api for the calls, "
-    "qet_script_test on a copy until the diff is right, then "
-    "qet_script_install with test_project set. LIVE (qet_live_*): act on "
-    "the project open in the user's QElectroTech while they watch; only "
-    "when they switched live mode on and accepted its warning at this "
-    "start, each action one undo step, scripts written on the spot shown "
-    "to them first.\n"
-    "MACRO RECORDINGS: the user records something by hand in QElectroTech "
-    "and pastes you a request naming it; qet_recording_read it, write a "
-    "general script, qet_recording_check it until it matches, then "
-    "qet_script_install it.\n"
-    "Verify edits by reading the result (qet_diff, qet_elements), not by "
-    "assuming them. After drawing, run qet_layout_check and apply its fixes: "
-    "a wire is straight only when its two terminals are exactly in line.")
+    "FaseCAD (a QElectroTech fork) draws electrical diagrams: projects of "
+    "folios (sheets) holding symbols (elements) joined by wires (conductors).\n"
+    "To draw or edit a diagram, work on the FaseCAD the engineer has open, "
+    "never on a separate file: call qet_live_connect first (open project, "
+    "folio shown, selection, house_style), read with qet_live_read, then "
+    "change it with qet_live_edit (several ops in one call). Each "
+    "change is shown to the engineer, is one undo step, and they can undo "
+    "it with Ctrl+Z. Saving stays theirs. If FaseCAD is not open, say so; "
+    "start it (qet_live_connect launch=true) only when the user asks.\n"
+    "Follow house_style. Find symbols with qet_element_search. Read only "
+    "what you need: filter by folio, use the selection, page with offset. "
+    "After drawing, run qet_live_layout_check and fix what it reports.\n"
+    "Folio indexes of the live tools count from 0. More tools (files, "
+    "checks, exports, script buttons): set QET_MCP_TOOLS=all.")
 
 
 def standard_symbols_file(info: dict | None = None) -> Path:
@@ -4532,6 +4569,242 @@ def tool_live_status() -> dict:
     return _live_call({"cmd": "status"})
 
 
+def _pid_alive(pid) -> bool:
+    """Whether a process exists. Only looks: never signals or stops it."""
+    try:
+        pid = int(pid)
+    except (TypeError, ValueError):
+        return False
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        import ctypes
+        k32 = ctypes.windll.kernel32
+        handle = k32.OpenProcess(0x1000, False, pid)  # QUERY_LIMITED_INFORMATION
+        if not handle:
+            return False
+        code = ctypes.c_ulong()
+        ok = k32.GetExitCodeProcess(handle, ctypes.byref(code))
+        k32.CloseHandle(handle)
+        return bool(ok) and code.value == 259  # STILL_ACTIVE
+    try:
+        os.kill(pid, 0)  # signal 0 only checks; it is not sent on POSIX
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _launch_fasecad(project: str = "") -> dict:
+    binary = resolve_binary()
+    if binary is None:
+        raise ValueError("FaseCAD was not found: set QET_BINARY to its program")
+    args = [str(binary)] + ([project] if project else [])
+    flags = 0
+    if os.name == "nt":
+        flags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+    proc = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL, creationflags=flags,
+                            start_new_session=os.name != "nt", close_fds=True)
+    return {"launched": True, "pid": proc.pid, "program": str(binary)}
+
+
+def tool_live_connect(launch: bool = False, project: str = "") -> dict:
+    """The FaseCAD the engineer has open, in a few lines; or why there is none.
+
+    Starts FaseCAD only with launch=true and only when none is running. It
+    never closes or stops a running one.
+    """
+    info = assistant_info() or {}
+    try:
+        status = _live_call({"cmd": "status"})
+    except ValueError as exc:
+        running = bool(info.get("running")) and _pid_alive(info.get("pid"))
+        out = {"connected": False, "why": str(exc), "fasecad_running": running}
+        if launch and not running:
+            out.update(_launch_fasecad(project))
+            out["next"] = ("wait until FaseCAD is up and the engineer accepted the "
+                           "live-mode warning, then call qet_live_connect again")
+        elif not running:
+            out["can_launch"] = resolve_binary() is not None
+            out["next"] = ("tell the user; launch=true starts FaseCAD, only if they ask")
+        else:
+            out["next"] = "FaseCAD is running: the user has to do what 'why' says"
+        return out
+    out = {"connected": True}
+    project_state = status.get("project")
+    if project_state:
+        p = dict(project_state)
+        p["selected_elements"] = [_BRACED_UUID.sub(r"\1", u) for u in p.get("selected_elements", [])]
+        out.update({k: v for k, v in p.items() if v not in ("", None, [])})
+    else:
+        out["project"] = None
+    others = [pr for pr in status.get("projects") or [] if not pr.get("current")]
+    if others:
+        out["other_projects"] = len(others)
+    if not status.get("scripting", True):
+        out["scripting"] = False
+    rec = status.get("macro_recorder") or {}
+    if rec.get("recording"):
+        out["recording"] = True
+    if info.get("house_style"):
+        out["house_style"] = info["house_style"]
+    symbols = standard_symbols(info) if info else None
+    if symbols:
+        out["standard_symbols"] = symbols
+    return out
+
+
+def tool_live_read(folio=None, selection: bool = False, what=None, info: bool = False,
+                   offset: int = 0, limit: int = 100) -> dict:
+    request = {"cmd": "read", "selection": bool(selection), "info": bool(info),
+               "offset": int(offset or 0), "limit": int(limit or 100)}
+    if folio is not None:
+        request["folio"] = int(folio)
+    if what:
+        request["what"] = [what] if isinstance(what, str) else list(what)
+    return _live_call(request)
+
+
+def _op_summary(op: dict) -> str:
+    args = ", ".join(f"{k}={v}" for k, v in op.items() if k not in ("op", "id"))
+    return f"{op.get('op')}({args})" + (f" -> ${op['id']}" if op.get("id") else "")
+
+
+def tool_live_edit(operations: list, title: str = "") -> dict:
+    """qet_edit's operations, applied to the project open in FaseCAD.
+
+    The engineer sees what will run and accepts it (unless they chose
+    "always"), it is one undo step named by title, and nothing is saved.
+    The answer is short: the ids the ops produced and, if one failed, which
+    and why.
+    """
+    if not isinstance(operations, list) or not operations:
+        raise ValueError("operations must be a non-empty list")
+    # qet_live_read gives uuids without braces (fewer tokens); the scripting
+    # API compares QUuid::toString(), which has them
+    bare = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+
+    def braced(v):
+        if isinstance(v, str) and bare.fullmatch(v):
+            return "{" + v + "}"
+        if isinstance(v, list):
+            return [braced(x) for x in v]
+        return v
+    operations = [{k: braced(v) for k, v in op.items()} if isinstance(op, dict) else op
+                  for op in operations]
+    script = _build_script(operations, None)
+    # What the engineer reads in the confirmation, above the generated code
+    header = "\n".join(["// " + (title or "Edit"), "// Operations:"]
+                       + [f"//  {i + 1}. {_op_summary(op)}" for i, op in enumerate(operations)])
+    answer = _live_call({"cmd": "run_script", "source": header + "\n" + script,
+                         "name": title or "Edit by the assistant"}, timeout=600)
+    log = answer.get("log") or []
+    parsed = _parse_script_output("\n".join(log))
+    out = {"ok": bool(answer.get("ok")), "undo": answer.get("undo", "")}
+    if answer.get("error"):
+        out["ok"] = False
+        out["error"] = answer["error"]
+        if "refused" in answer["error"]:
+            out["hint"] = "the engineer declined it: nothing changed"
+    if parsed["missing_methods"]:
+        out["ok"] = False
+        out["missing_methods"] = parsed["missing_methods"]
+    ids = {r["id"]: r["result"] for r in parsed["operations"] if r.get("id")}
+    if ids:
+        out["ids"] = ids
+    out["done"] = sum(1 for r in parsed["operations"] if r["succeeded"])
+    failed = next((r for r in parsed["operations"] if not r["succeeded"]), None)
+    if failed:
+        out["ok"] = False
+        out["failed"] = {k: failed[k] for k in ("index", "op", "result", "note") if k in failed}
+        out["hint"] = ("later operations were skipped; the ones before it are applied: "
+                       "Ctrl+Z (qet_live_undo_last) takes them all back")
+    other = [ln for ln in log if _MARKER not in ln]
+    if other:
+        out["log"] = other[-20:]
+    return out
+
+
+def tool_edit_ops(ops: list) -> dict:
+    """Arguments and documentation of the named qet_edit / qet_live_edit ops."""
+    doc = _BY_NAME["qet_edit"]["inputSchema"]["properties"]["operations"]["description"]
+    parts = [p for p in re.split(r"(?<=[;.])\s+", doc) if not p.startswith("Ops:")]
+    out = {}
+    for name in ops or []:
+        if name not in OPS:
+            out[name] = {"error": "no such op", "ops": sorted(OPS)}
+            continue
+        method, spec = OPS[name]
+        out[name] = {"args": [k for k, _ in spec],
+                     "doc": " ".join(p for p in parts if re.search(rf"\b{re.escape(name)}\b", p))[:1500]}
+    return out
+
+
+def next_free_numbers(values, prefix: str, count: int = 1, fill_gaps: bool = False) -> dict:
+    """The next free numbers after @p prefix among @p values ("-K1",
+    "-K12"...). Only a value that is the prefix and a number counts: "-K1"
+    and "-K1.2" use 1, "-KA1" or "-K" nothing. Case is ignored, as the
+    engineer reads labels."""
+    pat = re.compile(re.escape(prefix) + r"(\d+)(?!\d)", re.IGNORECASE)
+    used = set()
+    for v in values:
+        m = pat.match((v or "").strip())
+        if m:
+            used.add(int(m.group(1)))
+    count = max(1, min(int(count), 500))
+    out, n = [], 1 if fill_gaps else (max(used) + 1 if used else 1)
+    while len(out) < count:
+        if n not in used:
+            out.append(f"{prefix}{n}")
+        n += 1
+    res = {"next": out, "used": len(used)}
+    if used:
+        res["highest"] = f"{prefix}{max(used)}"
+    return res
+
+
+def _live_all(kind: str, folios) -> list:
+    """Every row of one kind over the given folios, page by page."""
+    rows = []
+    for f in folios:
+        offset = 0
+        while True:
+            a = _live_call({"cmd": "read", "folio": f, "what": [kind],
+                            "offset": offset, "limit": 1000})
+            if not a.get("ok", True) and a.get("error"):
+                raise ValueError(a["error"])
+            rows += a.get(kind, [])
+            if a.get("next") is None:
+                break
+            offset = a["next"]
+    return rows
+
+
+def tool_live_next_free(prefix: str, count: int = 1, kind: str = "element",
+                        folio=None, fill_gaps: bool = False) -> dict:
+    """Next free labels (kind element: -K, -XE...) or wire numbers (kind
+    wire), over the whole open project or one folio."""
+    if kind not in ("element", "wire"):
+        raise ValueError("kind must be element or wire")
+    if folio is None:
+        # The whole project from its database: reading every folio would
+        # build the ones a lazy open left unbuilt (slow, memory).
+        sql = ("SELECT value FROM element_information WHERE name = 'label'"
+               if kind == "element" else
+               "SELECT value FROM conductor_properties WHERE name = 'num'")
+        a = _live_call({"cmd": "query", "sql": sql, "limit": 10000})
+        if not a.get("ok"):
+            raise ValueError(a.get("error") or "the project database could not be read")
+        values = [row[0] for row in a.get("rows", []) if row]
+    elif kind == "element":
+        values = [r.get("label", "") for r in _live_all("elements", [int(folio)])]
+    else:
+        values = [r.get("num", "") for r in _live_all("conductors", [int(folio)])]
+    return next_free_numbers(values, prefix, count, fill_gaps)
+
+
 def tool_live_run_script(source: str, name: str = "", timeout: int = 300) -> dict:
     _require_script_consent()
     if not isinstance(source, str) or not source.strip():
@@ -4912,12 +5185,16 @@ TOOLS = [
                 "path": {"type": "string"},
                 "folio": {"type": "integer", "description": "folio number counted from 1"},
                 "kind": {"type": "string", "enum": ITEM_KINDS},
-                "limit": {"type": "integer", "default": 500},
+                "limit": {"type": "integer", "description": "default 50 (500 if compact is false)"},
+                "offset": {"type": "integer", "description": "first row; a reply with \"next\" has more"},
+                "compact": {"type": "boolean", "default": True,
+                            "description": "false: the full old format (every field, truncated flag)"},
             },
             "required": ["path"],
         },
         "handler": lambda a: tool_items(a["path"], a.get("folio"), a.get("kind"),
-                                        a.get("limit", 500)),
+                                        a.get("limit"), a.get("offset", 0),
+                                        a.get("compact", True)),
     },
     {
         "name": "qet_elements",
@@ -4930,13 +5207,17 @@ TOOLS = [
                 "path": {"type": "string"},
                 "folio": {"type": "integer", "description": "1-based folio number"},
                 "name_contains": {"type": "string"},
-                "limit": {"type": "integer", "default": 200},
+                "limit": {"type": "integer", "description": "default 50 (200 if compact is false)"},
+                "offset": {"type": "integer", "description": "first row; a reply with \"next\" has more"},
+                "compact": {"type": "boolean", "default": True,
+                            "description": "false: the full old format (every field, truncated flag)"},
             },
             "required": ["path"],
         },
         "handler": lambda a: tool_elements(a["path"], a.get("folio"),
                                            a.get("name_contains"),
-                                           a.get("limit", 200)),
+                                           a.get("limit"), a.get("offset", 0),
+                                           a.get("compact", True)),
     },
     {
         "name": "qet_conductors",
@@ -4953,14 +5234,18 @@ TOOLS = [
                 "attribute": {"type": "string",
                               "description": "an XML attribute of <conductor>, e.g. cable"},
                 "non_empty": {"type": "boolean", "default": False},
-                "limit": {"type": "integer", "default": 200},
+                "limit": {"type": "integer", "description": "default 50 (200 if compact is false)"},
+                "offset": {"type": "integer", "description": "first row; a reply with \"next\" has more"},
+                "compact": {"type": "boolean", "default": True,
+                            "description": "false: the full old format (every field, truncated flag)"},
             },
             "required": ["path"],
         },
         "handler": lambda a: tool_conductors(a["path"], a.get("folio"),
                                              a.get("attribute"),
                                              a.get("non_empty", False),
-                                             a.get("limit", 200)),
+                                             a.get("limit"), a.get("offset", 0),
+                                             a.get("compact", True)),
     },
     {
         "name": "qet_diff",
@@ -5718,6 +6003,96 @@ TOOLS = [
         "handler": lambda a: tool_script_remove(a["id"]),
     },
     {
+        "name": "qet_live_connect",
+        "description": "Start here to draw or edit: connects to the FaseCAD the "
+                       "engineer has open and returns its project, folio shown "
+                       "(from 0), selection, last undo step and house_style. If none is "
+                       "listening, says why. launch=true starts FaseCAD (only when the "
+                       "user asked); it never closes one.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "launch": {"type": "boolean", "default": False},
+                "project": {"type": "string", "description": "project to open when launching"},
+            },
+        },
+        "handler": lambda a: tool_live_connect(a.get("launch", False), a.get("project", "")),
+    },
+    {
+        "name": "qet_live_read",
+        "description": "Read one folio of the open project as the engineer sees it now "
+                       "(unsaved changes included): symbols (uuid, name, label, x, y) and "
+                       "wires (uuid, from/to as label:terminal, fields set). Default the "
+                       "folio shown; selection=true reads only what they selected. Pages "
+                       "with offset; \"next\" means more.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "folio": {"type": "integer", "description": "index from 0"},
+                "selection": {"type": "boolean", "default": False},
+                "what": {"type": "array", "items": {"type": "string",
+                         "enum": ["elements", "conductors"]}},
+                "info": {"type": "boolean", "default": False,
+                         "description": "also the symbols' information fields"},
+                "offset": {"type": "integer"},
+                "limit": {"type": "integer", "default": 100},
+            },
+        },
+        "handler": lambda a: tool_live_read(a.get("folio"), a.get("selection", False),
+                                            a.get("what"), a.get("info", False),
+                                            a.get("offset", 0), a.get("limit", 100)),
+    },
+    {
+        "name": "qet_live_edit",
+        "description": "Change the open project: a list of operations, each {\"op\": name, "
+                       "args..., \"id\"?}, applied in order as ONE undo step after the "
+                       "engineer accepts it. A later op refers to an earlier one's result as "
+                       "\"$id\". Folio = index from 0. Common ops: add_element(folio,path,x,y), "
+                       "add_conductor(folio,from,from_terminal,to,to_terminal), set_label, "
+                       "set_info(key,value), move_element, rotate_element, delete_element, "
+                       "set_conductor. qet_edit_ops gives the arguments of any op.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "operations": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+                "title": {"type": "string",
+                          "description": "the undo step's name, in the engineer's language"},
+            },
+            "required": ["operations"],
+        },
+        "handler": lambda a: tool_live_edit(a["operations"], a.get("title", "")),
+    },
+    {
+        "name": "qet_edit_ops",
+        "description": "Arguments and notes of the named qet_live_edit / qet_edit operations.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"ops": {"type": "array", "items": {"type": "string"}}},
+            "required": ["ops"],
+        },
+        "handler": lambda a: tool_edit_ops(a["ops"]),
+    },
+    {
+        "name": "qet_live_next_free",
+        "description": "Next free label for a prefix (-K, -XE, -Q...) or wire number, "
+                       "over the whole open project (or one folio): after the highest "
+                       "used, or the lowest gap with fill_gaps.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "prefix": {"type": "string", "description": "e.g. -K; for wires the text before the number, often empty"},
+                "count": {"type": "integer", "default": 1},
+                "kind": {"type": "string", "enum": ["element", "wire"], "default": "element"},
+                "folio": {"type": "integer", "description": "index from 0; whole project if left out"},
+                "fill_gaps": {"type": "boolean", "default": False},
+            },
+            "required": ["prefix"],
+        },
+        "handler": lambda a: tool_live_next_free(a["prefix"], a.get("count", 1),
+                                                 a.get("kind", "element"), a.get("folio"),
+                                                 a.get("fill_gaps", False)),
+    },
+    {
         "name": "qet_live_status",
         "description": "LIVE MODE. Ask the QElectroTech the user has open what is on "
                        "screen: the project, the folio shown (index and title), the "
@@ -6016,6 +6391,32 @@ TOOLS = [
 
 _BY_NAME = {t["name"]: t for t in TOOLS}
 
+# Which tools tools/list shows (QET_MCP_TOOLS, comma separated): every
+# listed description is paid for in each conversation, so the default is
+# what drawing with the engineer needs. A tool left out still answers a call.
+TOOL_GROUPS = {
+    "live": {t["name"] for t in TOOLS if t["name"].startswith("qet_live_")}
+            | {"qet_about", "qet_element_search", "qet_element_info", "qet_edit_ops"},
+    "read": {"qet_project_info", "qet_elements", "qet_items", "qet_conductors",
+             "qet_diff", "qet_scan"},
+    "file": {"qet_edit", "qet_project_new", "qet_check", "qet_continuity",
+             "qet_layout_check", "qet_query", "qet_export", "qet_element_build"},
+    "scripts": {t["name"] for t in TOOLS
+                if t["name"].startswith(("qet_script_", "qet_recording_"))},
+}
+
+
+def listed_tools() -> list:
+    want = [g.strip().lower() for g in
+            os.environ.get("QET_MCP_TOOLS", "live").split(",") if g.strip()]
+    if "all" in want:
+        return TOOLS
+    unknown = [g for g in want if g not in TOOL_GROUPS]
+    if unknown or not want:
+        return TOOLS  # a typo must not hide every tool
+    names = set().union(*(TOOL_GROUPS[g] for g in want))
+    return [t for t in TOOLS if t["name"] in names]
+
 
 # --------------------------------------------------------------------------
 # Filesystem policy
@@ -6068,6 +6469,7 @@ _DATA_PATHS = {
     # held to the same workspace as every other file a tool writes.
     "qet_live_new_project": {"write": ("path",)},
     "qet_live_open_project": {"read": ("path",)},
+    "qet_live_connect":      {"read": ("project",)},
     "qet_live_switch_project": {"read": ("path",)},
     "qet_live_save_project": {"write": ("path",)},
     "qet_live_print": {"write": ("output_file",)},
@@ -6342,7 +6744,7 @@ def handle(msg: dict) -> dict | None:
         return _ok(mid, {})
 
     if method == "tools/list":
-        return _ok(mid, {"tools": [_public(t) for t in TOOLS]})
+        return _ok(mid, {"tools": [_public(t) for t in listed_tools()]})
 
     if method == "tools/call":
         params = msg.get("params") or {}
@@ -6360,7 +6762,8 @@ def handle(msg: dict) -> dict | None:
             image = result.pop("_image_png_base64", None) if isinstance(result, dict) else None
             if image:
                 content.append({"type": "image", "data": image, "mimeType": "image/png"})
-            text = json.dumps(result, indent=2, ensure_ascii=False)
+            # No indentation: it is a quarter of the tokens of a big answer.
+            text = json.dumps(result, separators=(",", ":"), ensure_ascii=False)
             content.append({"type": "text", "text": text})
             return _ok(mid, {"content": content})
         except Exception as exc:  # surfaced to the model, not the transport

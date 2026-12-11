@@ -49,7 +49,7 @@ it the `.qetz` itself, and write one when the output path ends in `.qetz`.
 | `qet_check` | **design-rule checks** — duplicate labels, unlabelled masters, unnumbered conductors, empty folios, terminals with more than four wires, folio reports with several wires |
 | `qet_layout_check` | **does the drawing read well?** — a 0–100 score; wires that jog because two symbols are a few pixels out of line, symbols off the grid, wires through symbols, overlaps, crossings, labels over wires, 4-way junction dots, side branches out of line; and the moves that fix them, ready for `qet_edit` |
 | `qet_query` | **ask the project database** — read-only SQL over the views and tables |
-| `qet_about` | **start here** — where QElectroTech keeps things, what is switched on, the stored scripts, the calls a script can make (from `qet-assistant.json`), the installation's standard symbols if it has any, and your house style |
+| `qet_about` | where QElectroTech keeps things, what is switched on, the stored scripts, the calls a script can make (from `qet-assistant.json`), the installation's standard symbols if it has any, and your house style |
 | `qet_script_api` | **what a script can call** — every `qet.*` call of this build, and the header that makes a script a button |
 | `qet_script_test` | **try a script** on a copy of a project: what it would change, what it logged, its errors |
 | `qet_script_install` | **make a button** — store a script (and an SVG icon) where QElectroTech shows it in Project > Scripts and the Scripts toolbar |
@@ -59,6 +59,32 @@ it the `.qetz` itself, and write one when the output path ends in `.qetz`.
 `qet_export` and `qet_edit` launch QElectroTech. Everything else parses the
 file directly, which is faster, needs no display, and cannot be confused by
 a dialog.
+
+`qet_elements`, `qet_items` and `qet_conductors` answer compactly by
+default: no empty fields, uuids without braces, no default font or
+rotation, the folio left out when you filter on it, 50 rows a page. A
+reply with `next` has more: pass it back as `offset`. `compact: false`
+gives the older, complete format. Every answer is sent without
+indentation.
+
+### Which tools an assistant sees: `QET_MCP_TOOLS`
+
+Each tool's description costs the assistant tokens in every conversation,
+so `tools/list` shows only a group of them. `QET_MCP_TOOLS` is a comma
+separated list of groups:
+
+| Group | Tools |
+|---|---|
+| `live` (default) | the `qet_live_*` tools, `qet_edit_ops`, `qet_about`, `qet_element_search`, `qet_element_info` |
+| `read` | `qet_project_info`, `qet_elements`, `qet_items`, `qet_conductors`, `qet_diff`, `qet_scan` |
+| `file` | `qet_edit`, `qet_project_new`, `qet_check`, `qet_continuity`, `qet_layout_check`, `qet_query`, `qet_export`, `qet_element_build` |
+| `scripts` | `qet_script_*`, `qet_recording_*` |
+| `all` | every tool |
+
+The default is what drawing with the engineer needs, about 3,600 tokens
+of descriptions instead of about 14,000 for all of them. A tool left out
+of the list still answers a call, and a group name the server does not
+know lists every tool, so a typo never hides them all.
 
 ## Running it
 
@@ -272,7 +298,10 @@ on Linux, `%APPDATA%\QElectroTech\QElectroTech\` on Windows). It names
 every folder actually in use, even when QElectroTech was started with
 `--data-dir`, which features are on, every call a script can make, and the
 stored scripts. The server reads it instead of guessing; `qet_about` shows
-it. Set `QET_MCP_INFO_FILE` to read it from somewhere else.
+it. Set `QET_MCP_INFO_FILE` to read it from somewhere else. QElectroTech
+reads the same variable and writes the file there instead: a second,
+test instance started with it (and its own `QET_SETTINGS_DIR`) leaves the
+file and the live channel of the one you work in alone.
 
 The server also sends the assistant a short note at first contact: the two
 ways of working (files, or live), the usual order of tools, and to start
@@ -353,7 +382,12 @@ QElectroTech, in front of you, so you can watch, stop or undo:
 
 | | |
 |---|---|
-| `qet_live_status` | what is on screen: project, folio, selection, last undo step, stored scripts |
+| `qet_live_connect` | **start here**: the project, the folio shown, the selected symbols, wires and texts, the last undo step and the house style, in a few lines; or, when no QElectroTech listens, why. `launch: true` starts QElectroTech (only when the user asks); it never closes one |
+| `qet_live_read` | one folio as it is on screen, unsaved changes included: symbols (uuid, name, label, position; `info: true` adds their information) and wires (both ends as `label:terminal`, the fields that are set). Default the folio shown; `selection: true` reads only what is selected; pages with `offset`. Builds only that folio |
+| `qet_live_edit` | **change the open project**: the operations of `qet_edit`, in one call, applied as **one** undo step once you accept them. Saves nothing |
+| `qet_edit_ops` | the arguments and notes of the operations named, instead of the whole `qet_edit` description |
+| `qet_live_next_free` | the next free label for a prefix (`-K`, `-XE`...) or the next wire number, over the whole project (read from its database, so no folio is built) or one folio; after the highest, or the first gap with `fill_gaps` |
+| `qet_live_status` | what is on screen: project, folio, selection, last undo step, stored scripts, open projects |
 | `qet_live_run_script` | run script text on the open project: one undo step named "Assistant: …" |
 | `qet_live_run_stored` | press a stored script's button |
 | `qet_live_command` | an editor command from an allow-list that opens no dialog: selection, zoom, rotate, snap, group, reset wires |
@@ -369,13 +403,20 @@ QElectroTech, in front of you, so you can watch, stop or undo:
 | `qet_live_changes` | the undo history, each step marked assistant or you; `since` gives what changed after a point |
 | `qet_live_layout_check` | `qet_layout_check` on the drawing as it is on screen, unsaved changes included, without saving it |
 
+A typical turn costs little: `qet_live_connect` (about 60 tokens),
+`qet_live_read` of the folio (a few hundred), `qet_live_next_free` (about
+20) and one `qet_live_edit` with every change (about 15 in the answer).
+None of them builds the folios a big project left unbuilt when it opened,
+except the one read or shown.
+
 Every `qet_live_*` call works on the current project. Pages and links
 between pages need no tool of their own: in `qet_live_run_script`,
 `qet.addFolio()` and `qet.setFolioTitle()` add and name folios, and
 `qet.linkElements()` links a folio report arrow, or a coil and its
 contacts, across folios.
 
-A script the assistant writes on the spot is shown to you first, with
+A script the assistant writes on the spot, and each `qet_live_edit` (its
+operations listed in plain words above the code), is shown to you first, with
 *Run*, *Decline* or *Always* (remembered after a restart; untick "Ask
 before running" in the Assistant panel to be asked again); the Assistant
 panel lists everything it did.

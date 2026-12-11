@@ -54,6 +54,9 @@
 #include <QDateTime>
 #include <functional>
 #include <QJsonValue>
+#include <QSqlError>
+#include <QSqlQuery>
+#include <QSqlRecord>
 #include <QDir>
 #include <QFileInfo>
 #include <QMdiSubWindow>
@@ -64,6 +67,11 @@
 #include <QDialogButtonBox>
 #include <QLabel>
 #include "../projectview.h"
+#include "../dataBase/projectdatabase.h"
+#include "../qetgraphicsitem/conductor.h"
+#include "../qetgraphicsitem/element.h"
+#include "../qetgraphicsitem/independenttextitem.h"
+#include "../qetgraphicsitem/terminal.h"
 #include "../shortcutmanager.h"
 
 namespace {
@@ -240,6 +248,9 @@ bool LiveServer::start()
 		{QStringLiteral("socket"), m_server->fullServerName()},
 		{QStringLiteral("token"), m_token},
 		{QStringLiteral("pid"), QCoreApplication::applicationPid()}});
+		//Only now does this FaseCAD write qet-assistant.json and keep it
+		//up to date: with live mode off it writes nothing, as before
+	AssistantInfo::watch();
 
 	connect(m_server, &QLocalServer::newConnection, this, &LiveServer::newConnection);
 	setState(Waiting);
@@ -350,9 +361,23 @@ void LiveServer::handle(const QJsonObject &request, qint64 received_ns)
 			else
 				answer = runScript(name, source);
 		} else if (cmd == QLatin1String("run_stored")) {
-			answer = runStored(request.value(QStringLiteral("script")).toString());
+				//Everything that changes the project is asked first, as a
+				//script the assistant wrote is (live_ask_first)
+			const QString id = request.value(QStringLiteral("script")).toString();
+			if (m_ask_first && !confirm(id, tr("Press the stored script button “%1”.").arg(id)))
+				answer = failure(QStringLiteral("refused by the user"));
+			else
+				answer = runStored(id);
 		} else if (cmd == QLatin1String("command")) {
-			answer = command(request.value(QStringLiteral("action")).toString());
+			const QString action = request.value(QStringLiteral("action")).toString();
+				//Selecting and zooming change nothing in the project
+			const bool changes = !action.startsWith(QLatin1String("diagrameditor.select_"))
+					&& !action.startsWith(QLatin1String("diagrameditor.zoom_"));
+			if (changes && m_ask_first
+			    && !confirm(action, tr("Run the command “%1” on the selection.").arg(action)))
+				answer = failure(QStringLiteral("refused by the user"));
+			else
+				answer = command(action);
 		} else if (cmd == QLatin1String("new_project")) {
 			answer = newProject(request);
 		} else if (cmd == QLatin1String("open_project")) {
@@ -369,10 +394,22 @@ void LiveServer::handle(const QJsonObject &request, qint64 received_ns)
 			answer = snapshot(request.value(QStringLiteral("path")).toString());
 		} else if (cmd == QLatin1String("changes")) {
 			answer = changes(request);
+		} else if (cmd == QLatin1String("query")) {
+			answer = query(request);
+		} else if (cmd == QLatin1String("read")) {
+			answer = read(request);
 		} else if (cmd == QLatin1String("show_folio")) {
 			answer = showFolio(request.value(QStringLiteral("folio")).toInt(-1));
 		} else if (cmd == QLatin1String("undo_last")) {
-			answer = undoLast();
+			QETDiagramEditor *e = editor();
+			QETProject *project = e ? e->currentProject() : nullptr;
+			const QString step = project
+				? project->undoStack()->text(project->undoStack()->index() - 1) : QString();
+			if (m_ask_first && project
+			    && !confirm(tr("Undo"), tr("Undo the step “%1”.").arg(step)))
+				answer = failure(QStringLiteral("refused by the user"));
+			else
+				answer = undoLast();
 		} else if (cmd == QLatin1String("screenshot")) {
 			answer = screenshot();
 		} else {
@@ -420,6 +457,30 @@ void LiveServer::handle(const QJsonObject &request, qint64 received_ns)
 		}
 	}
 	emit handled(request, answer);
+}
+
+namespace {
+	//! A uuid as the assistant writes it back: no braces
+QString shortUuid(const QUuid &uuid)
+{
+	return uuid.toString(QUuid::WithoutBraces);
+}
+
+	//! One end of a wire: "label:terminal", or the symbol's uuid when it
+	//! has no label, so the end can still be named in an edit
+QString wireEnd(const Terminal *t)
+{
+	if (!t) return QString();
+	const Element *e = t->parentElement();
+	QString owner = e ? e->actualLabel() : QString();
+	if (e && owner.isEmpty()) owner = shortUuid(e->uuid());
+	return owner + QLatin1Char(':') + t->name();
+}
+
+void putIfSet(QJsonObject &o, const QString &key, const QString &value)
+{
+	if (!value.isEmpty()) o.insert(key, value);
+}
 }
 
 /**
@@ -472,19 +533,29 @@ QJsonObject LiveServer::status()
 	}
 	DiagramView *view = e->currentDiagramView();
 	Diagram *diagram = view ? view->diagram() : nullptr;
-	QJsonArray selected;
+	QJsonArray selected, selected_wires, selected_texts;
 	if (diagram) {
-		for (QGraphicsItem *item : diagram->selectedItems())
+		for (QGraphicsItem *item : diagram->selectedItems()) {
 			if (item->type() == Element::Type)
 				selected.append(static_cast<Element *>(item)->uuid().toString());
+			else if (item->type() == Conductor::Type)
+				selected_wires.append(shortUuid(static_cast<Conductor *>(item)->uuid()));
+			else if (item->type() == IndependentTextItem::Type)
+				selected_texts.append(shortUuid(static_cast<IndependentTextItem *>(item)->uuid()));
+		}
 	}
 	answer.insert(QStringLiteral("project"), QJsonObject{
 		{QStringLiteral("title"), project->title()},
 		{QStringLiteral("path"), project->filePath()},
-		{QStringLiteral("folios"), int(project->diagrams().count())},
-		{QStringLiteral("folio"), diagram ? int(project->diagrams().indexOf(diagram)) : -1},
+			//folios(), not diagrams(): counting must not build the folios
+			//a lazy open left unbuilt
+		{QStringLiteral("folios"), int(project->folios().count())},
+		{QStringLiteral("unbuilt_folios"), project->unloadedFolioCount()},
+		{QStringLiteral("folio"), diagram ? int(project->folios().indexOf(diagram)) : -1},
 		{QStringLiteral("folio_title"), diagram ? diagram->title() : QString()},
 		{QStringLiteral("selected_elements"), selected},
+		{QStringLiteral("selected_conductors"), selected_wires},
+		{QStringLiteral("selected_texts"), selected_texts},
 		{QStringLiteral("read_only"), project->isReadOnly()},
 		{QStringLiteral("last_undo"), project->undoStack()->text(project->undoStack()->index() - 1)}});
 	return answer;
@@ -577,12 +648,148 @@ QJsonObject LiveServer::command(const QString &id)
 	return {{QStringLiteral("ok"), true}, {QStringLiteral("action"), id}};
 }
 
+/**
+	@brief LiveServer::read
+	What is on one folio of the open project, in as few words as an
+	assistant can work with: symbols (uuid, name, label, position) and
+	wires (uuid, both ends as label:terminal, the fields that are set).
+	Request: "folio" (index from 0, default the one shown), "selection"
+	(true: only what the user selected), "what" (["elements",
+	"conductors"], default both), "info" (true: the symbols' information
+	fields too), "offset" and "limit" (default 100) to page. Changes
+	nothing.
+*/
+QJsonObject LiveServer::read(const QJsonObject &request)
+{
+	QETDiagramEditor *e = editor();
+	ProjectView *pv = e ? e->currentProjectView() : nullptr;
+	if (!pv) return failure(QStringLiteral("no project is open in FaseCAD"));
+	QETProject *project = pv->project();
+	const QList<Diagram *> diagrams = project->folios();
+	DiagramView *view = e->currentDiagramView();
+	int folio = view ? int(diagrams.indexOf(view->diagram())) : -1;
+	if (request.contains(QStringLiteral("folio")))
+		folio = request.value(QStringLiteral("folio")).toInt(-1);
+	if (folio < 0 || folio >= diagrams.count())
+		return failure(QStringLiteral("no folio %1: the project has %2, counted from 0")
+			       .arg(folio).arg(diagrams.count()));
+	Diagram *diagram = diagrams.at(folio);
+		//Only this folio is built, not the whole project (lazy folios)
+	if (!diagram->isLoaded()) project->buildFolioToShow(diagram);
+	const bool selection = request.value(QStringLiteral("selection")).toBool();
+	const bool info = request.value(QStringLiteral("info")).toBool();
+	const int offset = qMax(0, request.value(QStringLiteral("offset")).toInt(0));
+	const int limit = qBound(1, request.value(QStringLiteral("limit")).toInt(100), 1000);
+	QStringList what;
+	for (const QJsonValue &v : request.value(QStringLiteral("what")).toArray())
+		what << v.toString();
+	if (what.isEmpty())
+		what << QStringLiteral("elements") << QStringLiteral("conductors");
+
+	QJsonObject answer{{QStringLiteral("ok"), true}, {QStringLiteral("folio"), folio}};
+	bool more = false;
+	if (what.contains(QLatin1String("elements"))) {
+		QList<Element *> elements;
+		for (Element *el : diagram->elements())
+			if (!selection || el->isSelected()) elements << el;
+		QJsonArray rows;
+		for (int i = offset ; i < elements.size() && i < offset + limit ; ++i) {
+			const Element *el = elements.at(i);
+			QJsonObject row{{QStringLiteral("uuid"), shortUuid(el->uuid())},
+					{QStringLiteral("name"), el->name()},
+					{QStringLiteral("x"), el->pos().x()},
+					{QStringLiteral("y"), el->pos().y()}};
+			putIfSet(row, QStringLiteral("label"), el->actualLabel());
+			if (info) {
+				const DiagramContext context = el->elementInformations();
+				QJsonObject fields;
+				for (const QString &key : context.keys(DiagramContext::None)) {
+					if (key == QLatin1String("label")) continue;
+					putIfSet(fields, key, context.value(key).toString());
+				}
+				if (!fields.isEmpty()) row.insert(QStringLiteral("info"), fields);
+			}
+			rows.append(row);
+		}
+		answer.insert(QStringLiteral("element_count"), int(elements.size()));
+		answer.insert(QStringLiteral("elements"), rows);
+		more = more || elements.size() > offset + limit;
+	}
+	if (what.contains(QLatin1String("conductors"))) {
+		QList<Conductor *> conductors;
+		for (Conductor *c : diagram->conductors())
+			if (!selection || c->isSelected()) conductors << c;
+		QJsonArray rows;
+		for (int i = offset ; i < conductors.size() && i < offset + limit ; ++i) {
+			const Conductor *c = conductors.at(i);
+			const ConductorProperties p = c->properties();
+			QJsonObject row{{QStringLiteral("uuid"), shortUuid(c->uuid())},
+					{QStringLiteral("from"), wireEnd(c->terminal1)},
+					{QStringLiteral("to"), wireEnd(c->terminal2)}};
+			putIfSet(row, QStringLiteral("num"), p.text == QLatin1String("_") ? QString() : p.text);
+			putIfSet(row, QStringLiteral("formula"), p.m_formula);
+			putIfSet(row, QStringLiteral("function"), p.m_function);
+			putIfSet(row, QStringLiteral("cable"), p.m_cable);
+			putIfSet(row, QStringLiteral("bus"), p.m_bus);
+			putIfSet(row, QStringLiteral("color"), p.m_wire_color);
+			putIfSet(row, QStringLiteral("section"), p.m_wire_section);
+			putIfSet(row, QStringLiteral("potential_type"), p.m_potential_type);
+			rows.append(row);
+		}
+		answer.insert(QStringLiteral("conductor_count"), int(conductors.size()));
+		answer.insert(QStringLiteral("conductors"), rows);
+		more = more || conductors.size() > offset + limit;
+	}
+	if (more) answer.insert(QStringLiteral("next"), offset + limit);
+	return answer;
+}
+
+/**
+	@brief LiveServer::query
+	A read-only SELECT on the open project's database (the same check as
+	qet.query()): "sql", and "limit" rows (default 1000, at most 10000).
+	Answers {"columns", "rows"} with rows as arrays. The database is
+	filled from the document, so a query over the whole project builds no
+	folio, except one on the drawing tables (see projectDataBase::newQuery).
+*/
+QJsonObject LiveServer::query(const QJsonObject &request)
+{
+	QETDiagramEditor *e = editor();
+	QETProject *project = e ? e->currentProject() : nullptr;
+	if (!project || !project->dataBase())
+		return failure(QStringLiteral("no project is open in FaseCAD"));
+	const int limit = qBound(1, request.value(QStringLiteral("limit")).toInt(1000), 10000);
+	QString rejection;
+	QSqlQuery q = project->dataBase()->newQuery(
+		request.value(QStringLiteral("sql")).toString(), &rejection);
+	if (!rejection.isEmpty()) return failure(rejection);
+	if (q.lastError().isValid()) return failure(q.lastError().text());
+	QJsonArray columns;
+	const QSqlRecord record = q.record();
+	for (int c = 0 ; c < record.count() ; ++c) columns.append(record.fieldName(c));
+	QJsonArray rows;
+	bool more = false;
+	while (q.next()) {
+		if (rows.size() >= limit) { more = true; break; }
+		QJsonArray row;
+		for (int c = 0 ; c < record.count() ; ++c)
+			row.append(QJsonValue::fromVariant(q.value(c)));
+		rows.append(row);
+	}
+	QJsonObject answer{{QStringLiteral("ok"), true},
+			   {QStringLiteral("columns"), columns},
+			   {QStringLiteral("rows"), rows}};
+	if (more) answer.insert(QStringLiteral("truncated"), true);
+	return answer;
+}
+
 QJsonObject LiveServer::showFolio(int folio)
 {
 	QETDiagramEditor *e = editor();
 	ProjectView *pv = e ? e->currentProjectView() : nullptr;
 	if (!pv) return failure(QStringLiteral("no project is open in FaseCAD"));
-	const QList<Diagram *> diagrams = pv->project()->diagrams();
+		//folios(): showing one folio builds that one, not the project
+	const QList<Diagram *> diagrams = pv->project()->folios();
 	if (folio < 0 || folio >= diagrams.count())
 		return failure(QStringLiteral("no folio %1: the project has %2, counted from 0")
 			       .arg(folio).arg(diagrams.count()));
@@ -665,7 +872,7 @@ QJsonArray LiveServer::openProjects() const
 			{QStringLiteral("index"), i},
 			{QStringLiteral("title"), p->title()},
 			{QStringLiteral("path"), p->filePath()},
-			{QStringLiteral("folios"), int(p->diagrams().count())},
+			{QStringLiteral("folios"), int(p->folios().count())},
 			{QStringLiteral("modified"), p->projectWasModified()},
 			{QStringLiteral("read_only"), p->isReadOnly()},
 			{QStringLiteral("current"), p == current}});
