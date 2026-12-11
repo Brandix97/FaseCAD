@@ -13464,6 +13464,14 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
         <source>Sheet position</source>
         <translation>Position du folio</translation>
     </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Appareil</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Borne</translation>
+    </message>
 </context>
 <context>
     <name>ProjectDBModelPropertiesWidget</name>
@@ -18039,6 +18047,38 @@ Déponter et/ou supprimer les niveaux des bornes concerné afin de pouvoir les s
     <message>
         <source>Adds a function text: plain text, translatable, giving its function to what is over and under it</source>
         <translation type="unfinished">Ajoute un texte de fonction : texte simple, traduisible, qui donne sa fonction à ce qui est au-dessus et au-dessous</translation>
+    </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Dérivation de jeu de barres</translation>
+    </message>
+    <message>
+        <source>Places taps of a busbar: its busbar and phase asked once, a tap at each click</source>
+        <translation type="unfinished">Place des dérivations d'un jeu de barres : jeu de barres et phase demandés une fois, une dérivation à chaque clic</translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Navigateur de jeux de barres</translation>
+    </message>
+    <message>
+        <source>The busbars of the project, their phases, taps and part</source>
+        <translation type="unfinished">Les jeux de barres du projet, leurs phases, dérivations et article</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Nouveau jeu de barres</translation>
+    </message>
+    <message>
+        <source>A new busbar: its name, phases and part, then a tap of each phase placed</source>
+        <translation type="unfinished">Un nouveau jeu de barres : son nom, ses phases et son article, puis une dérivation de chaque phase est placée</translation>
+    </message>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Récapitulatif des jeux de barres</translation>
+    </message>
+    <message>
+        <source>Adds a folio at the end of the project with every tap of every busbar, as a table or drawn, kept up to date</source>
+        <translation type="unfinished">Ajoute à la fin du projet un folio avec toutes les dérivations de tous les jeux de barres, en tableau ou dessinées, toujours à jour</translation>
     </message>
 </context>
 <context>
@@ -22917,6 +22957,11 @@ Pour l&apos;activer : Configurer QElectroTech &gt; Général &gt; Projets, ou d�
     <message>
         <source>Plugin: %1</source>
         <translation type="unfinished">Plugin : %1</translation>
+    </message>
+    <message>
+        <source>Cut the terminal strip on several folios</source>
+        <comment>undo command text</comment>
+        <translation type="unfinished">Couper le bornier sur plusieurs folios</translation>
     </message>
 </context>
 <context>
@@ -31086,6 +31131,14 @@ structure</translation>
         <source>Plugins</source>
         <translation type="unfinished">Plugins</translation>
     </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Dérivation de jeu de barres</translation>
+    </message>
+    <message>
+        <source>Busbars</source>
+        <translation type="unfinished">Jeux de barres</translation>
+    </message>
 </context>
 <context>
     <name>AccountButtons</name>
@@ -31823,6 +31876,38 @@ structure</translation>
         <source>DXF: %1 lines drawn; left out: %2</source>
         <translation type="unfinished">DXF : %1 lignes dessinées ; laissés de côté : %2</translation>
     </message>
+    <message>
+        <source>Bar width:</source>
+        <translation type="unfinished">Largeur de la barre :</translation>
+    </message>
+    <message>
+        <source>Bar thickness:</source>
+        <translation type="unfinished">Épaisseur de la barre :</translation>
+    </message>
+    <message>
+        <source>Bars:</source>
+        <translation type="unfinished">Barres :</translation>
+    </message>
+    <message>
+        <source>Distance between bars:</source>
+        <translation type="unfinished">Distance entre les barres :</translation>
+    </message>
+    <message>
+        <source>Off the plate:</source>
+        <translation type="unfinished">Écart de la platine :</translation>
+    </message>
+    <message>
+        <source>Add a busbar</source>
+        <translation type="unfinished">Ajouter un jeu de barres</translation>
+    </message>
+    <message>
+        <source>Busbar:</source>
+        <translation type="unfinished">Jeu de barres :</translation>
+    </message>
+    <message>
+        <source>Then draw the busbar on the sheet: click where it starts, click again where it ends.</source>
+        <translation type="unfinished">Dessinez ensuite le jeu de barres sur le folio : cliquez où il commence, puis à nouveau où il finit.</translation>
+    </message>
 </context>
 <context>
     <name>CabinetEnclosure</name>
@@ -31922,6 +32007,15 @@ structure</translation>
         <source>%1 · %2 × %3 mm</source>
         <comment>file, width and height of a DXF drawing</comment>
         <translation type="unfinished">%1 · %2 × %3 mm</translation>
+    </message>
+    <message>
+        <source>a busbar</source>
+        <translation type="unfinished">un jeu de barres</translation>
+    </message>
+    <message>
+        <source>%1 · %2×%3 · %4 mm</source>
+        <comment>name, bar width, bar thickness and length of a busbar</comment>
+        <translation type="unfinished">%1 · %2×%3 · %4 mm</translation>
     </message>
 </context>
 <context>
@@ -32220,6 +32314,10 @@ structure</translation>
     <message>
         <source>%1 goes %2 mm through the enclosure %3</source>
         <translation type="unfinished">%1 traverse l'enveloppe de %2 mm %3</translation>
+    </message>
+    <message>
+        <source>the busbar %1</source>
+        <translation type="unfinished">le jeu de barres %1</translation>
     </message>
 </context>
 <context>
@@ -34650,6 +34748,22 @@ Le remplacer par l'article du fichier ?</translation>
         <source>Preview</source>
         <translation type="unfinished">Aperçu</translation>
     </message>
+    <message>
+        <source>The rated current of the busbar is the Current of the General tab.</source>
+        <translation type="unfinished">Le courant assigné du jeu de barres est le Courant de l'onglet Général.</translation>
+    </message>
+    <message>
+        <source>Bar width (mm)</source>
+        <translation type="unfinished">Largeur de la barre (mm)</translation>
+    </message>
+    <message>
+        <source>Bar thickness (mm)</source>
+        <translation type="unfinished">Épaisseur de la barre (mm)</translation>
+    </message>
+    <message>
+        <source>Number of poles</source>
+        <translation type="unfinished">Nombre de pôles</translation>
+    </message>
 </context>
 <context>
     <name>PartsServerDialog</name>
@@ -36410,6 +36524,163 @@ Le remplacer par l'article du fichier ?</translation>
     <message>
         <source>NOT FOUND FUNCTION</source>
         <translation type="unfinished">FONCTION NON TROUVÉE</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarNavigator</name>
+    <message>
+        <source>No part</source>
+        <translation type="unfinished">Aucun article</translation>
+    </message>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>length %1 mm</source>
+        <translation type="unfinished">longueur %1 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pole(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n pôle</numerusform>
+            <numerusform>%n pôles</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Navigateur de jeux de barres</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Appareil</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Borne</translation>
+    </message>
+    <message>
+        <source>Choose part…</source>
+        <translation type="unfinished">Choisir l'article…</translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished">Article</translation>
+    </message>
+    <message>
+        <source>Phases</source>
+        <translation type="unfinished">Phases</translation>
+    </message>
+    <message>
+        <source>Add a phase…</source>
+        <translation type="unfinished">Ajouter une phase…</translation>
+    </message>
+    <message>
+        <source>Places a tap of the new phase on the current folio</source>
+        <translation type="unfinished">Place une dérivation de la nouvelle phase sur le folio actuel</translation>
+    </message>
+    <message>
+        <source>Rename busbar</source>
+        <translation type="unfinished">Renommer le jeu de barres</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1: %n tap(s)</source>
+        <translation type="unfinished">
+            <numerusform>%1 : %n dérivation</numerusform>
+            <numerusform>%1 : %n dérivations</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The name of a busbar cannot be empty.</source>
+        <translation type="unfinished">Le nom d'un jeu de barres ne peut pas être vide.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists.</source>
+        <translation type="unfinished">Un jeu de barres nommé %1 existe déjà.</translation>
+    </message>
+    <message>
+        <source>Add a phase</source>
+        <translation type="unfinished">Ajouter une phase</translation>
+    </message>
+    <message>
+        <source>Phase of busbar %1</source>
+        <translation type="unfinished">Phase du jeu de barres %1</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Nouveau jeu de barres</translation>
+    </message>
+    <message>
+        <source>Then a click on the folio places a tap of each phase, one under the other.</source>
+        <translation type="unfinished">Ensuite, un clic sur le folio place une dérivation de chaque phase, l'une sous l'autre.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists. Add taps to that busbar?</source>
+        <translation type="unfinished">Un jeu de barres nommé %1 existe déjà. Ajouter des dérivations à ce jeu de barres ?</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarRealistic</name>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarSummary</name>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Récapitulatif des jeux de barres</translation>
+    </message>
+    <message>
+        <source>Busbar summary %1</source>
+        <translation type="unfinished">Récapitulatif des jeux de barres %1</translation>
+    </message>
+    <message>
+        <source>Realistic</source>
+        <translation type="unfinished">Réaliste</translation>
+    </message>
+</context>
+<context>
+    <name>Busbars</name>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Dérivation de jeu de barres</translation>
+    </message>
+    <message>
+        <source>%1 (new busbar)</source>
+        <translation type="unfinished">%1 (nouveau jeu de barres)</translation>
+    </message>
+    <message>
+        <source>Every tap of the same busbar and phase is one potential, on any folio.</source>
+        <translation type="unfinished">Toutes les dérivations d'un même jeu de barres et d'une même phase sont un seul potentiel, sur n'importe quel folio.</translation>
+    </message>
+    <message>
+        <source>Rename busbar %1 to %2</source>
+        <translation type="unfinished">Renommer le jeu de barres %1 en %2</translation>
+    </message>
+    <message>
+        <source>Part of busbar %1</source>
+        <translation type="unfinished">Article du jeu de barres %1</translation>
+    </message>
+</context>
+<context>
+    <name>FolioContinuation</name>
+    <message>
+        <source>Continues on folio %1</source>
+        <translation type="unfinished">Suite au folio %1</translation>
+    </message>
+    <message>
+        <source>Comes from folio %1</source>
+        <translation type="unfinished">Vient du folio %1</translation>
     </message>
 </context>
 </TS>

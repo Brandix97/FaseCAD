@@ -13338,6 +13338,14 @@ Give them another numbering first.</source>
         <source>Sheet position</source>
         <translation>图页序号</translation>
     </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">设备</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">端子</translation>
+    </message>
 </context>
 <context>
     <name>ProjectDBModelPropertiesWidget</name>
@@ -17870,6 +17878,38 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <source>Adds a function text: plain text, translatable, giving its function to what is over and under it</source>
         <translation type="unfinished">添加功能文本：可翻译的纯文本，为其上方和下方的内容指定功能</translation>
+    </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">母线分接</translation>
+    </message>
+    <message>
+        <source>Places taps of a busbar: its busbar and phase asked once, a tap at each click</source>
+        <translation type="unfinished">放置母线分接：母线和相线只询问一次，每次单击放置一个分接</translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">母线导航器</translation>
+    </message>
+    <message>
+        <source>The busbars of the project, their phases, taps and part</source>
+        <translation type="unfinished">项目中的母线及其相线、分接和零件</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">新建母线</translation>
+    </message>
+    <message>
+        <source>A new busbar: its name, phases and part, then a tap of each phase placed</source>
+        <translation type="unfinished">新建母线：名称、相线和零件，然后放置每条相线的一个分接</translation>
+    </message>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">母线汇总</translation>
+    </message>
+    <message>
+        <source>Adds a folio at the end of the project with every tap of every busbar, as a table or drawn, kept up to date</source>
+        <translation type="unfinished">在项目末尾添加一个页面，以表格或图形方式列出所有母线的全部分接，并保持更新</translation>
     </message>
 </context>
 <context>
@@ -22697,6 +22737,11 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
     <message>
         <source>Plugin: %1</source>
         <translation type="unfinished">插件：%1</translation>
+    </message>
+    <message>
+        <source>Cut the terminal strip on several folios</source>
+        <comment>undo command text</comment>
+        <translation type="unfinished">将端子排拆分到多个页面</translation>
     </message>
 </context>
 <context>
@@ -30853,6 +30898,14 @@ box</source>
         <source>Plugins</source>
         <translation type="unfinished">插件</translation>
     </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">母线分接</translation>
+    </message>
+    <message>
+        <source>Busbars</source>
+        <translation type="unfinished">母线</translation>
+    </message>
 </context>
 <context>
     <name>AccountButtons</name>
@@ -31587,6 +31640,38 @@ box</source>
         <source>DXF: %1 lines drawn; left out: %2</source>
         <translation type="unfinished">DXF：已绘制 %1 条线；省略：%2</translation>
     </message>
+    <message>
+        <source>Bar width:</source>
+        <translation type="unfinished">母排宽度：</translation>
+    </message>
+    <message>
+        <source>Bar thickness:</source>
+        <translation type="unfinished">母排厚度：</translation>
+    </message>
+    <message>
+        <source>Bars:</source>
+        <translation type="unfinished">母排数：</translation>
+    </message>
+    <message>
+        <source>Distance between bars:</source>
+        <translation type="unfinished">母排间距：</translation>
+    </message>
+    <message>
+        <source>Off the plate:</source>
+        <translation type="unfinished">离板距离：</translation>
+    </message>
+    <message>
+        <source>Add a busbar</source>
+        <translation type="unfinished">添加母线</translation>
+    </message>
+    <message>
+        <source>Busbar:</source>
+        <translation type="unfinished">母线：</translation>
+    </message>
+    <message>
+        <source>Then draw the busbar on the sheet: click where it starts, click again where it ends.</source>
+        <translation type="unfinished">然后在页面上绘制母线：单击起点，再单击终点。</translation>
+    </message>
 </context>
 <context>
     <name>CabinetEnclosure</name>
@@ -31686,6 +31771,15 @@ box</source>
         <source>%1 · %2 × %3 mm</source>
         <comment>file, width and height of a DXF drawing</comment>
         <translation type="unfinished">%1 · %2 × %3 mm</translation>
+    </message>
+    <message>
+        <source>a busbar</source>
+        <translation type="unfinished">一条母线</translation>
+    </message>
+    <message>
+        <source>%1 · %2×%3 · %4 mm</source>
+        <comment>name, bar width, bar thickness and length of a busbar</comment>
+        <translation type="unfinished">%1 · %2×%3 · %4 mm</translation>
     </message>
 </context>
 <context>
@@ -31973,6 +32067,10 @@ box</source>
     <message>
         <source>%1 goes %2 mm through the enclosure %3</source>
         <translation type="unfinished">%1 穿出机柜外壳%3 %2 mm</translation>
+    </message>
+    <message>
+        <source>the busbar %1</source>
+        <translation type="unfinished">母线 %1</translation>
     </message>
 </context>
 <context>
@@ -34380,6 +34478,22 @@ Replace it with the part of the file?</source>
         <source>Preview</source>
         <translation type="unfinished">预览</translation>
     </message>
+    <message>
+        <source>The rated current of the busbar is the Current of the General tab.</source>
+        <translation type="unfinished">母线的额定电流即“常规”选项卡中的电流。</translation>
+    </message>
+    <message>
+        <source>Bar width (mm)</source>
+        <translation type="unfinished">母排宽度 (mm)</translation>
+    </message>
+    <message>
+        <source>Bar thickness (mm)</source>
+        <translation type="unfinished">母排厚度 (mm)</translation>
+    </message>
+    <message>
+        <source>Number of poles</source>
+        <translation type="unfinished">极数</translation>
+    </message>
 </context>
 <context>
     <name>PartsServerDialog</name>
@@ -36129,6 +36243,165 @@ Replace it with the part of the file?</source>
     <message>
         <source>NOT FOUND FUNCTION</source>
         <translation type="unfinished">未找到功能</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarNavigator</name>
+    <message>
+        <source>No part</source>
+        <translation type="unfinished">无零件</translation>
+    </message>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>length %1 mm</source>
+        <translation type="unfinished">长度 %1 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pole(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n 极</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">母线导航器</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">设备</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">端子</translation>
+    </message>
+    <message>
+        <source>Choose part…</source>
+        <translation type="unfinished">选择零件…</translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished">零件</translation>
+    </message>
+    <message>
+        <source>Phases</source>
+        <translation type="unfinished">相线</translation>
+    </message>
+    <message>
+        <source>Add a phase…</source>
+        <translation type="unfinished">添加相线…</translation>
+    </message>
+    <message>
+        <source>Places a tap of the new phase on the current folio</source>
+        <translation type="unfinished">在当前页面放置新相线的一个分接</translation>
+    </message>
+    <message>
+        <source>Rename busbar</source>
+        <translation type="unfinished">重命名母线</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1: %n tap(s)</source>
+        <translation type="unfinished">
+            <numerusform>%1：%n 个分接</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The name of a busbar cannot be empty.</source>
+        <translation type="unfinished">母线名称不能为空。</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists.</source>
+        <translation type="unfinished">已存在名为 %1 的母线。</translation>
+    </message>
+    <message>
+        <source>Add a phase</source>
+        <translation type="unfinished">添加相线</translation>
+    </message>
+    <message>
+        <source>Phase of busbar %1</source>
+        <translation type="unfinished">母线 %1 的相线</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">新建母线</translation>
+    </message>
+    <message>
+        <source>Then a click on the folio places a tap of each phase, one under the other.</source>
+        <translation type="unfinished">然后在页面上单击，即可逐个上下放置每条相线的分接。</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists. Add taps to that busbar?</source>
+        <translation type="unfinished">已存在名为 %1 的母线。要向该母线添加分接吗？</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarRealistic</name>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarSummary</name>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">母线汇总</translation>
+    </message>
+    <message>
+        <source>Busbar summary %1</source>
+        <translation type="unfinished">母线汇总 %1</translation>
+    </message>
+    <message>
+        <source>Realistic</source>
+        <translation type="unfinished">写实</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation type="unfinished">表格</translation>
+    </message>
+</context>
+<context>
+    <name>Busbars</name>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">母线分接</translation>
+    </message>
+    <message>
+        <source>%1 (new busbar)</source>
+        <translation type="unfinished">%1（新母线）</translation>
+    </message>
+    <message>
+        <source>Every tap of the same busbar and phase is one potential, on any folio.</source>
+        <translation type="unfinished">同一母线同一相线的所有分接都是同一电位，无论在哪个页面。</translation>
+    </message>
+    <message>
+        <source>Rename busbar %1 to %2</source>
+        <translation type="unfinished">将母线 %1 重命名为 %2</translation>
+    </message>
+    <message>
+        <source>Part of busbar %1</source>
+        <translation type="unfinished">母线 %1 的零件</translation>
+    </message>
+</context>
+<context>
+    <name>FolioContinuation</name>
+    <message>
+        <source>Continues on folio %1</source>
+        <translation type="unfinished">续接第 %1 页</translation>
+    </message>
+    <message>
+        <source>Comes from folio %1</source>
+        <translation type="unfinished">来自第 %1 页</translation>
     </message>
 </context>
 </TS>

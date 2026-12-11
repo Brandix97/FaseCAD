@@ -13531,6 +13531,14 @@ Najpierw nadaj im inną numerację.</numerusform>
         <source>Sheet position</source>
         <translation>Pozycja arkusza</translation>
     </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Urządzenie</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Zacisk</translation>
+    </message>
 </context>
 <context>
     <name>ProjectDBModelPropertiesWidget</name>
@@ -18126,6 +18134,38 @@ Aby zrobić z niego skrypt, poproś swojego asystenta AI: poniższy przycisk kop
     <message>
         <source>Adds a function text: plain text, translatable, giving its function to what is over and under it</source>
         <translation type="unfinished">Wstawia tekst funkcji: zwykły tekst do przetłumaczenia, nadający funkcję temu, co jest nad nim i pod nim</translation>
+    </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Odgałęzienie szyny zbiorczej</translation>
+    </message>
+    <message>
+        <source>Places taps of a busbar: its busbar and phase asked once, a tap at each click</source>
+        <translation type="unfinished">Wstawia odgałęzienia szyny zbiorczej: szyna i faza pytane raz, odgałęzienie przy każdym kliknięciu</translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Nawigator szyn zbiorczych</translation>
+    </message>
+    <message>
+        <source>The busbars of the project, their phases, taps and part</source>
+        <translation type="unfinished">Szyny zbiorcze projektu, ich fazy, odgałęzienia i część</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Nowa szyna zbiorcza</translation>
+    </message>
+    <message>
+        <source>A new busbar: its name, phases and part, then a tap of each phase placed</source>
+        <translation type="unfinished">Nowa szyna zbiorcza: nazwa, fazy i część, potem wstawiane jest odgałęzienie każdej fazy</translation>
+    </message>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Zestawienie szyn zbiorczych</translation>
+    </message>
+    <message>
+        <source>Adds a folio at the end of the project with every tap of every busbar, as a table or drawn, kept up to date</source>
+        <translation type="unfinished">Dodaje na końcu projektu arkusz ze wszystkimi odgałęzieniami wszystkich szyn zbiorczych, jako tabelę lub rysunek, zawsze aktualny</translation>
     </message>
 </context>
 <context>
@@ -23065,6 +23105,11 @@ Aby ją włączyć: Konfiguracja QElectroTech &gt; Ogólne &gt; Projekty, lub zd
     <message>
         <source>Plugin: %1</source>
         <translation type="unfinished">Wtyczka: %1</translation>
+    </message>
+    <message>
+        <source>Cut the terminal strip on several folios</source>
+        <comment>undo command text</comment>
+        <translation type="unfinished">Podziel listwę zaciskową na kilka arkuszy</translation>
     </message>
 </context>
 <context>
@@ -31333,6 +31378,38 @@ skojarzenie nazwy &quot;volta&quot; i wartości &quot;1745&quot; spowoduje zast�
         <source>DXF: %1 lines drawn; left out: %2</source>
         <translation type="unfinished">DXF: narysowano linii: %1; pominięto: %2</translation>
     </message>
+    <message>
+        <source>Bar width:</source>
+        <translation type="unfinished">Szerokość szyny:</translation>
+    </message>
+    <message>
+        <source>Bar thickness:</source>
+        <translation type="unfinished">Grubość szyny:</translation>
+    </message>
+    <message>
+        <source>Bars:</source>
+        <translation type="unfinished">Szyny:</translation>
+    </message>
+    <message>
+        <source>Distance between bars:</source>
+        <translation type="unfinished">Odstęp między szynami:</translation>
+    </message>
+    <message>
+        <source>Off the plate:</source>
+        <translation type="unfinished">Odsunięcie od płyty:</translation>
+    </message>
+    <message>
+        <source>Add a busbar</source>
+        <translation type="unfinished">Dodaj szynę zbiorczą</translation>
+    </message>
+    <message>
+        <source>Busbar:</source>
+        <translation type="unfinished">Szyna zbiorcza:</translation>
+    </message>
+    <message>
+        <source>Then draw the busbar on the sheet: click where it starts, click again where it ends.</source>
+        <translation type="unfinished">Następnie narysuj szynę zbiorczą na arkuszu: kliknij, gdzie się zaczyna, i ponownie, gdzie się kończy.</translation>
+    </message>
 </context>
 <context>
     <name>CabinetEnclosure</name>
@@ -31432,6 +31509,15 @@ skojarzenie nazwy &quot;volta&quot; i wartości &quot;1745&quot; spowoduje zast�
         <source>%1 · %2 × %3 mm</source>
         <comment>file, width and height of a DXF drawing</comment>
         <translation type="unfinished">%1 · %2 × %3 mm</translation>
+    </message>
+    <message>
+        <source>a busbar</source>
+        <translation type="unfinished">szyna zbiorcza</translation>
+    </message>
+    <message>
+        <source>%1 · %2×%3 · %4 mm</source>
+        <comment>name, bar width, bar thickness and length of a busbar</comment>
+        <translation type="unfinished">%1 · %2×%3 · %4 mm</translation>
     </message>
 </context>
 <context>
@@ -31741,6 +31827,10 @@ skojarzenie nazwy &quot;volta&quot; i wartości &quot;1745&quot; spowoduje zast�
     <message>
         <source>%1 goes %2 mm through the enclosure %3</source>
         <translation type="unfinished">%1 przechodzi %2 mm przez obudowę %3</translation>
+    </message>
+    <message>
+        <source>the busbar %1</source>
+        <translation type="unfinished">szyna zbiorcza %1</translation>
     </message>
 </context>
 <context>
@@ -34194,6 +34284,22 @@ Zastąpić ją częścią z pliku?</translation>
         <source>Preview</source>
         <translation type="unfinished">Podgląd</translation>
     </message>
+    <message>
+        <source>The rated current of the busbar is the Current of the General tab.</source>
+        <translation type="unfinished">Prąd znamionowy szyny zbiorczej to Prąd z karty Ogólne.</translation>
+    </message>
+    <message>
+        <source>Bar width (mm)</source>
+        <translation type="unfinished">Szerokość szyny (mm)</translation>
+    </message>
+    <message>
+        <source>Bar thickness (mm)</source>
+        <translation type="unfinished">Grubość szyny (mm)</translation>
+    </message>
+    <message>
+        <source>Number of poles</source>
+        <translation type="unfinished">Liczba biegunów</translation>
+    </message>
 </context>
 <context>
     <name>PartsServerDialog</name>
@@ -35899,6 +36005,14 @@ struktury</translation>
         <source>Plugins</source>
         <translation type="unfinished">Wtyczki</translation>
     </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Odgałęzienie szyny zbiorczej</translation>
+    </message>
+    <message>
+        <source>Busbars</source>
+        <translation type="unfinished">Szyny zbiorcze</translation>
+    </message>
 </context>
 <context>
     <name>ElementFormatPattern</name>
@@ -36632,6 +36746,165 @@ struktury</translation>
     <message>
         <source>NOT FOUND FUNCTION</source>
         <translation type="unfinished">NIE ZNALEZIONO FUNKCJI</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarNavigator</name>
+    <message>
+        <source>No part</source>
+        <translation type="unfinished">Brak części</translation>
+    </message>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>length %1 mm</source>
+        <translation type="unfinished">długość %1 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pole(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n biegun</numerusform>
+            <numerusform>%n bieguny</numerusform>
+            <numerusform>%n biegunów</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Nawigator szyn zbiorczych</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Urządzenie</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Zacisk</translation>
+    </message>
+    <message>
+        <source>Choose part…</source>
+        <translation type="unfinished">Wybierz część…</translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished">Część</translation>
+    </message>
+    <message>
+        <source>Phases</source>
+        <translation type="unfinished">Fazy</translation>
+    </message>
+    <message>
+        <source>Add a phase…</source>
+        <translation type="unfinished">Dodaj fazę…</translation>
+    </message>
+    <message>
+        <source>Places a tap of the new phase on the current folio</source>
+        <translation type="unfinished">Wstawia odgałęzienie nowej fazy na bieżący arkusz</translation>
+    </message>
+    <message>
+        <source>Rename busbar</source>
+        <translation type="unfinished">Zmień nazwę szyny zbiorczej</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1: %n tap(s)</source>
+        <translation type="unfinished">
+            <numerusform>%1: %n odgałęzienie</numerusform>
+            <numerusform>%1: %n odgałęzienia</numerusform>
+            <numerusform>%1: %n odgałęzień</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The name of a busbar cannot be empty.</source>
+        <translation type="unfinished">Nazwa szyny zbiorczej nie może być pusta.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists.</source>
+        <translation type="unfinished">Szyna zbiorcza o nazwie %1 już istnieje.</translation>
+    </message>
+    <message>
+        <source>Add a phase</source>
+        <translation type="unfinished">Dodaj fazę</translation>
+    </message>
+    <message>
+        <source>Phase of busbar %1</source>
+        <translation type="unfinished">Faza szyny zbiorczej %1</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Nowa szyna zbiorcza</translation>
+    </message>
+    <message>
+        <source>Then a click on the folio places a tap of each phase, one under the other.</source>
+        <translation type="unfinished">Następnie kliknięcie na arkuszu wstawia odgałęzienie każdej fazy, jedno pod drugim.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists. Add taps to that busbar?</source>
+        <translation type="unfinished">Szyna zbiorcza o nazwie %1 już istnieje. Dodać odgałęzienia do tej szyny?</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarRealistic</name>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarSummary</name>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Zestawienie szyn zbiorczych</translation>
+    </message>
+    <message>
+        <source>Busbar summary %1</source>
+        <translation type="unfinished">Zestawienie szyn zbiorczych %1</translation>
+    </message>
+    <message>
+        <source>Realistic</source>
+        <translation type="unfinished">Realistyczny</translation>
+    </message>
+</context>
+<context>
+    <name>Busbars</name>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Odgałęzienie szyny zbiorczej</translation>
+    </message>
+    <message>
+        <source>%1 (new busbar)</source>
+        <translation type="unfinished">%1 (nowa szyna zbiorcza)</translation>
+    </message>
+    <message>
+        <source>Every tap of the same busbar and phase is one potential, on any folio.</source>
+        <translation type="unfinished">Wszystkie odgałęzienia tej samej szyny i fazy to jeden potencjał, na każdym arkuszu.</translation>
+    </message>
+    <message>
+        <source>Rename busbar %1 to %2</source>
+        <translation type="unfinished">Zmień nazwę szyny zbiorczej %1 na %2</translation>
+    </message>
+    <message>
+        <source>Part of busbar %1</source>
+        <translation type="unfinished">Część szyny zbiorczej %1</translation>
+    </message>
+</context>
+<context>
+    <name>FolioContinuation</name>
+    <message>
+        <source>Continues on folio %1</source>
+        <translation type="unfinished">Ciąg dalszy na arkuszu %1</translation>
+    </message>
+    <message>
+        <source>Comes from folio %1</source>
+        <translation type="unfinished">Ciąg z arkusza %1</translation>
     </message>
 </context>
 </TS>

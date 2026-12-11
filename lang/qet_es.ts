@@ -13440,6 +13440,14 @@ Deles primero otra numeración.</numerusform>
         <source>Sheet position</source>
         <translation>Posición del folio</translation>
     </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Dispositivo</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Borne</translation>
+    </message>
 </context>
 <context>
     <name>ProjectDBModelPropertiesWidget</name>
@@ -18048,6 +18056,38 @@ Para convertirla en un script, pídaselo a su asistente de IA: el botón de abaj
     <message>
         <source>Adds a function text: plain text, translatable, giving its function to what is over and under it</source>
         <translation type="unfinished">Añade un texto de función: texto plano, traducible, que da su función a lo que hay encima y debajo</translation>
+    </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Derivación de embarrado</translation>
+    </message>
+    <message>
+        <source>Places taps of a busbar: its busbar and phase asked once, a tap at each click</source>
+        <translation type="unfinished">Coloca derivaciones de un embarrado: su embarrado y su fase se preguntan una vez, una derivación en cada clic</translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Navegador de embarrados</translation>
+    </message>
+    <message>
+        <source>The busbars of the project, their phases, taps and part</source>
+        <translation type="unfinished">Los embarrados del proyecto, sus fases, derivaciones y artículo</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Nuevo embarrado</translation>
+    </message>
+    <message>
+        <source>A new busbar: its name, phases and part, then a tap of each phase placed</source>
+        <translation type="unfinished">Un embarrado nuevo: su nombre, fases y artículo, y después se coloca una derivación de cada fase</translation>
+    </message>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Resumen de embarrados</translation>
+    </message>
+    <message>
+        <source>Adds a folio at the end of the project with every tap of every busbar, as a table or drawn, kept up to date</source>
+        <translation type="unfinished">Añade al final del proyecto un folio con todas las derivaciones de todos los embarrados, como tabla o dibujadas, siempre actualizado</translation>
     </message>
 </context>
 <context>
@@ -22916,6 +22956,11 @@ Para activarla: Configurar QElectroTech &gt; General &gt; Proyectos, o defina la
     <message>
         <source>Plugin: %1</source>
         <translation type="unfinished">Plugin: %1</translation>
+    </message>
+    <message>
+        <source>Cut the terminal strip on several folios</source>
+        <comment>undo command text</comment>
+        <translation type="unfinished">Cortar el bornero en varios folios</translation>
     </message>
 </context>
 <context>
@@ -31092,6 +31137,14 @@ estructura</translation>
         <source>Plugins</source>
         <translation type="unfinished">Plugins</translation>
     </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Derivación de embarrado</translation>
+    </message>
+    <message>
+        <source>Busbars</source>
+        <translation type="unfinished">Embarrados</translation>
+    </message>
 </context>
 <context>
     <name>CabinetItem</name>
@@ -31140,6 +31193,15 @@ estructura</translation>
         <source>%1 · %2 × %3 mm</source>
         <comment>device, width and height of its DXF drawing</comment>
         <translation type="unfinished">%1 · %2 × %3 mm</translation>
+    </message>
+    <message>
+        <source>a busbar</source>
+        <translation type="unfinished">un embarrado</translation>
+    </message>
+    <message>
+        <source>%1 · %2×%3 · %4 mm</source>
+        <comment>name, bar width, bar thickness and length of a busbar</comment>
+        <translation type="unfinished">%1 · %2×%3 · %4 mm</translation>
     </message>
 </context>
 <context>
@@ -31280,6 +31342,38 @@ estructura</translation>
     <message>
         <source>%1 %2 has no STEP model in the parts database: its plate cannot be chosen in 3D.</source>
         <translation type="unfinished">%1 %2 no tiene modelo STEP en la base de artículos: su placa no se puede elegir en 3D.</translation>
+    </message>
+    <message>
+        <source>Bar width:</source>
+        <translation type="unfinished">Ancho de la barra:</translation>
+    </message>
+    <message>
+        <source>Bar thickness:</source>
+        <translation type="unfinished">Espesor de la barra:</translation>
+    </message>
+    <message>
+        <source>Bars:</source>
+        <translation type="unfinished">Barras:</translation>
+    </message>
+    <message>
+        <source>Distance between bars:</source>
+        <translation type="unfinished">Distancia entre barras:</translation>
+    </message>
+    <message>
+        <source>Off the plate:</source>
+        <translation type="unfinished">Separación de la placa:</translation>
+    </message>
+    <message>
+        <source>Add a busbar</source>
+        <translation type="unfinished">Añadir un embarrado</translation>
+    </message>
+    <message>
+        <source>Busbar:</source>
+        <translation type="unfinished">Embarrado:</translation>
+    </message>
+    <message>
+        <source>Then draw the busbar on the sheet: click where it starts, click again where it ends.</source>
+        <translation type="unfinished">Después dibuja el embarrado en el folio: haz clic donde empieza y otra vez donde termina.</translation>
     </message>
 </context>
 <context>
@@ -32364,6 +32458,22 @@ Replace it with the part of the file?</source>
     <message>
         <source>Preview</source>
         <translation type="unfinished">Vista previa</translation>
+    </message>
+    <message>
+        <source>The rated current of the busbar is the Current of the General tab.</source>
+        <translation type="unfinished">La corriente nominal del embarrado es la Corriente de la pestaña General.</translation>
+    </message>
+    <message>
+        <source>Bar width (mm)</source>
+        <translation type="unfinished">Ancho de la barra (mm)</translation>
+    </message>
+    <message>
+        <source>Bar thickness (mm)</source>
+        <translation type="unfinished">Espesor de la barra (mm)</translation>
+    </message>
+    <message>
+        <source>Number of poles</source>
+        <translation type="unfinished">Número de polos</translation>
     </message>
 </context>
 <context>
@@ -34837,6 +34947,10 @@ Replace it with the part of the file?</source>
         <source>%1 goes %2 mm through the enclosure %3</source>
         <translation type="unfinished">%1 se sale %2 mm del armario %3</translation>
     </message>
+    <message>
+        <source>the busbar %1</source>
+        <translation type="unfinished">el embarrado %1</translation>
+    </message>
 </context>
 <context>
     <name>PartsServerDialog</name>
@@ -36559,6 +36673,163 @@ Replace it with the part of the file?</source>
     <message>
         <source>NOT FOUND FUNCTION</source>
         <translation type="unfinished">FUNCIÓN NO ENCONTRADA</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarNavigator</name>
+    <message>
+        <source>No part</source>
+        <translation type="unfinished">Sin artículo</translation>
+    </message>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>length %1 mm</source>
+        <translation type="unfinished">longitud %1 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pole(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n polo</numerusform>
+            <numerusform>%n polos</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Navegador de embarrados</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Dispositivo</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Borne</translation>
+    </message>
+    <message>
+        <source>Choose part…</source>
+        <translation type="unfinished">Elegir artículo…</translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished">Artículo</translation>
+    </message>
+    <message>
+        <source>Phases</source>
+        <translation type="unfinished">Fases</translation>
+    </message>
+    <message>
+        <source>Add a phase…</source>
+        <translation type="unfinished">Añadir una fase…</translation>
+    </message>
+    <message>
+        <source>Places a tap of the new phase on the current folio</source>
+        <translation type="unfinished">Coloca una derivación de la nueva fase en el folio actual</translation>
+    </message>
+    <message>
+        <source>Rename busbar</source>
+        <translation type="unfinished">Cambiar el nombre del embarrado</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1: %n tap(s)</source>
+        <translation type="unfinished">
+            <numerusform>%1: %n derivación</numerusform>
+            <numerusform>%1: %n derivaciones</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The name of a busbar cannot be empty.</source>
+        <translation type="unfinished">El nombre de un embarrado no puede estar vacío.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists.</source>
+        <translation type="unfinished">Ya existe un embarrado llamado %1.</translation>
+    </message>
+    <message>
+        <source>Add a phase</source>
+        <translation type="unfinished">Añadir una fase</translation>
+    </message>
+    <message>
+        <source>Phase of busbar %1</source>
+        <translation type="unfinished">Fase del embarrado %1</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Nuevo embarrado</translation>
+    </message>
+    <message>
+        <source>Then a click on the folio places a tap of each phase, one under the other.</source>
+        <translation type="unfinished">Después, un clic en el folio coloca una derivación de cada fase, una debajo de otra.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists. Add taps to that busbar?</source>
+        <translation type="unfinished">Ya existe un embarrado llamado %1. ¿Añadir derivaciones a ese embarrado?</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarRealistic</name>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarSummary</name>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Resumen de embarrados</translation>
+    </message>
+    <message>
+        <source>Busbar summary %1</source>
+        <translation type="unfinished">Resumen de embarrados %1</translation>
+    </message>
+    <message>
+        <source>Realistic</source>
+        <translation type="unfinished">Realista</translation>
+    </message>
+</context>
+<context>
+    <name>Busbars</name>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Derivación de embarrado</translation>
+    </message>
+    <message>
+        <source>%1 (new busbar)</source>
+        <translation type="unfinished">%1 (embarrado nuevo)</translation>
+    </message>
+    <message>
+        <source>Every tap of the same busbar and phase is one potential, on any folio.</source>
+        <translation type="unfinished">Todas las derivaciones del mismo embarrado y fase son un mismo potencial, en cualquier folio.</translation>
+    </message>
+    <message>
+        <source>Rename busbar %1 to %2</source>
+        <translation type="unfinished">Cambiar el nombre del embarrado %1 a %2</translation>
+    </message>
+    <message>
+        <source>Part of busbar %1</source>
+        <translation type="unfinished">Artículo del embarrado %1</translation>
+    </message>
+</context>
+<context>
+    <name>FolioContinuation</name>
+    <message>
+        <source>Continues on folio %1</source>
+        <translation type="unfinished">Continúa en el folio %1</translation>
+    </message>
+    <message>
+        <source>Comes from folio %1</source>
+        <translation type="unfinished">Viene del folio %1</translation>
     </message>
 </context>
 </TS>

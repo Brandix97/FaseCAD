@@ -13403,6 +13403,14 @@ Dê-lhes primeiro outra numeração.</numerusform>
         <source>Sheet position</source>
         <translation>Posição na folha</translation>
     </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Dispositivo</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Terminal</translation>
+    </message>
 </context>
 <context>
     <name>ProjectDBModelPropertiesWidget</name>
@@ -17968,6 +17976,38 @@ Remova as pontes e/ou os níveis dos terminais em causa para que possam ser elim
     <message>
         <source>Adds a function text: plain text, translatable, giving its function to what is over and under it</source>
         <translation type="unfinished">Adiciona um texto de função: texto simples, traduzível, que dá a sua função ao que está acima e abaixo</translation>
+    </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Derivação de barramento</translation>
+    </message>
+    <message>
+        <source>Places taps of a busbar: its busbar and phase asked once, a tap at each click</source>
+        <translation type="unfinished">Coloca derivações de um barramento: barramento e fase perguntados uma vez, uma derivação em cada clique</translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Navegador de barramentos</translation>
+    </message>
+    <message>
+        <source>The busbars of the project, their phases, taps and part</source>
+        <translation type="unfinished">Os barramentos do projeto, as suas fases, derivações e artigo</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Novo barramento</translation>
+    </message>
+    <message>
+        <source>A new busbar: its name, phases and part, then a tap of each phase placed</source>
+        <translation type="unfinished">Um novo barramento: nome, fases e artigo, e depois é colocada uma derivação de cada fase</translation>
+    </message>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Resumo de barramentos</translation>
+    </message>
+    <message>
+        <source>Adds a folio at the end of the project with every tap of every busbar, as a table or drawn, kept up to date</source>
+        <translation type="unfinished">Adiciona no fim do projeto uma folha com todas as derivações de todos os barramentos, em tabela ou desenhadas, sempre atualizada</translation>
     </message>
 </context>
 <context>
@@ -22832,6 +22872,11 @@ Para a ativar: Configurar o QElectroTech &gt; Geral &gt; Projetos, ou defina a v
     <message>
         <source>Plugin: %1</source>
         <translation type="unfinished">Plugin: %1</translation>
+    </message>
+    <message>
+        <source>Cut the terminal strip on several folios</source>
+        <comment>undo command text</comment>
+        <translation type="unfinished">Dividir a régua de terminais em várias folhas</translation>
     </message>
 </context>
 <context>
@@ -31000,6 +31045,14 @@ estrutura</translation>
         <source>Plugins</source>
         <translation type="unfinished">Plugins</translation>
     </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Derivação de barramento</translation>
+    </message>
+    <message>
+        <source>Busbars</source>
+        <translation type="unfinished">Barramentos</translation>
+    </message>
 </context>
 <context>
     <name>AccountButtons</name>
@@ -31737,6 +31790,38 @@ estrutura</translation>
         <source>DXF: %1 lines drawn; left out: %2</source>
         <translation type="unfinished">DXF: %1 linhas desenhadas; deixados de fora: %2</translation>
     </message>
+    <message>
+        <source>Bar width:</source>
+        <translation type="unfinished">Largura da barra:</translation>
+    </message>
+    <message>
+        <source>Bar thickness:</source>
+        <translation type="unfinished">Espessura da barra:</translation>
+    </message>
+    <message>
+        <source>Bars:</source>
+        <translation type="unfinished">Barras:</translation>
+    </message>
+    <message>
+        <source>Distance between bars:</source>
+        <translation type="unfinished">Distância entre barras:</translation>
+    </message>
+    <message>
+        <source>Off the plate:</source>
+        <translation type="unfinished">Afastamento da placa:</translation>
+    </message>
+    <message>
+        <source>Add a busbar</source>
+        <translation type="unfinished">Adicionar um barramento</translation>
+    </message>
+    <message>
+        <source>Busbar:</source>
+        <translation type="unfinished">Barramento:</translation>
+    </message>
+    <message>
+        <source>Then draw the busbar on the sheet: click where it starts, click again where it ends.</source>
+        <translation type="unfinished">Depois desenhe o barramento na folha: clique onde começa e outra vez onde termina.</translation>
+    </message>
 </context>
 <context>
     <name>CabinetEnclosure</name>
@@ -31836,6 +31921,15 @@ estrutura</translation>
         <source>%1 · %2 × %3 mm</source>
         <comment>file, width and height of a DXF drawing</comment>
         <translation type="unfinished">%1 · %2 × %3 mm</translation>
+    </message>
+    <message>
+        <source>a busbar</source>
+        <translation type="unfinished">um barramento</translation>
+    </message>
+    <message>
+        <source>%1 · %2×%3 · %4 mm</source>
+        <comment>name, bar width, bar thickness and length of a busbar</comment>
+        <translation type="unfinished">%1 · %2×%3 · %4 mm</translation>
     </message>
 </context>
 <context>
@@ -32134,6 +32228,10 @@ estrutura</translation>
     <message>
         <source>%1 goes %2 mm through the enclosure %3</source>
         <translation type="unfinished">%1 atravessa o invólucro %2 mm %3</translation>
+    </message>
+    <message>
+        <source>the busbar %1</source>
+        <translation type="unfinished">o barramento %1</translation>
     </message>
 </context>
 <context>
@@ -34564,6 +34662,22 @@ Substituí-lo pelo artigo do ficheiro?</translation>
         <source>Preview</source>
         <translation type="unfinished">Pré-visualização</translation>
     </message>
+    <message>
+        <source>The rated current of the busbar is the Current of the General tab.</source>
+        <translation type="unfinished">A corrente nominal do barramento é a Corrente do separador Geral.</translation>
+    </message>
+    <message>
+        <source>Bar width (mm)</source>
+        <translation type="unfinished">Largura da barra (mm)</translation>
+    </message>
+    <message>
+        <source>Bar thickness (mm)</source>
+        <translation type="unfinished">Espessura da barra (mm)</translation>
+    </message>
+    <message>
+        <source>Number of poles</source>
+        <translation type="unfinished">Número de polos</translation>
+    </message>
 </context>
 <context>
     <name>PartsServerDialog</name>
@@ -36324,6 +36438,163 @@ Substituí-lo pelo artigo do ficheiro?</translation>
     <message>
         <source>NOT FOUND FUNCTION</source>
         <translation type="unfinished">FUNÇÃO NÃO ENCONTRADA</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarNavigator</name>
+    <message>
+        <source>No part</source>
+        <translation type="unfinished">Sem artigo</translation>
+    </message>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>length %1 mm</source>
+        <translation type="unfinished">comprimento %1 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pole(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n polo</numerusform>
+            <numerusform>%n polos</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Navegador de barramentos</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Dispositivo</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Terminal</translation>
+    </message>
+    <message>
+        <source>Choose part…</source>
+        <translation type="unfinished">Escolher artigo…</translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished">Artigo</translation>
+    </message>
+    <message>
+        <source>Phases</source>
+        <translation type="unfinished">Fases</translation>
+    </message>
+    <message>
+        <source>Add a phase…</source>
+        <translation type="unfinished">Adicionar uma fase…</translation>
+    </message>
+    <message>
+        <source>Places a tap of the new phase on the current folio</source>
+        <translation type="unfinished">Coloca uma derivação da nova fase na folha atual</translation>
+    </message>
+    <message>
+        <source>Rename busbar</source>
+        <translation type="unfinished">Mudar o nome do barramento</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1: %n tap(s)</source>
+        <translation type="unfinished">
+            <numerusform>%1: %n derivação</numerusform>
+            <numerusform>%1: %n derivações</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The name of a busbar cannot be empty.</source>
+        <translation type="unfinished">O nome de um barramento não pode estar vazio.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists.</source>
+        <translation type="unfinished">Já existe um barramento chamado %1.</translation>
+    </message>
+    <message>
+        <source>Add a phase</source>
+        <translation type="unfinished">Adicionar uma fase</translation>
+    </message>
+    <message>
+        <source>Phase of busbar %1</source>
+        <translation type="unfinished">Fase do barramento %1</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Novo barramento</translation>
+    </message>
+    <message>
+        <source>Then a click on the folio places a tap of each phase, one under the other.</source>
+        <translation type="unfinished">Depois, um clique na folha coloca uma derivação de cada fase, uma por baixo da outra.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists. Add taps to that busbar?</source>
+        <translation type="unfinished">Já existe um barramento chamado %1. Adicionar derivações a esse barramento?</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarRealistic</name>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarSummary</name>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Resumo de barramentos</translation>
+    </message>
+    <message>
+        <source>Busbar summary %1</source>
+        <translation type="unfinished">Resumo de barramentos %1</translation>
+    </message>
+    <message>
+        <source>Realistic</source>
+        <translation type="unfinished">Realista</translation>
+    </message>
+</context>
+<context>
+    <name>Busbars</name>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Derivação de barramento</translation>
+    </message>
+    <message>
+        <source>%1 (new busbar)</source>
+        <translation type="unfinished">%1 (novo barramento)</translation>
+    </message>
+    <message>
+        <source>Every tap of the same busbar and phase is one potential, on any folio.</source>
+        <translation type="unfinished">Todas as derivações do mesmo barramento e fase são um só potencial, em qualquer folha.</translation>
+    </message>
+    <message>
+        <source>Rename busbar %1 to %2</source>
+        <translation type="unfinished">Mudar o nome do barramento %1 para %2</translation>
+    </message>
+    <message>
+        <source>Part of busbar %1</source>
+        <translation type="unfinished">Artigo do barramento %1</translation>
+    </message>
+</context>
+<context>
+    <name>FolioContinuation</name>
+    <message>
+        <source>Continues on folio %1</source>
+        <translation type="unfinished">Continua na folha %1</translation>
+    </message>
+    <message>
+        <source>Comes from folio %1</source>
+        <translation type="unfinished">Vem da folha %1</translation>
     </message>
 </context>
 </TS>

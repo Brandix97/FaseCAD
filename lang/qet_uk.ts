@@ -13475,6 +13475,14 @@ Give them another numbering first.</source>
         <source>Sheet position</source>
         <translation>Положення аркуша</translation>
     </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Пристрій</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Клема</translation>
+    </message>
 </context>
 <context>
     <name>ProjectDBModelPropertiesWidget</name>
@@ -18088,6 +18096,38 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <source>Adds a function text: plain text, translatable, giving its function to what is over and under it</source>
         <translation type="unfinished">Додає текст функції: простий текст, що перекладається й задає функцію тому, що над ним і під ним</translation>
+    </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Відвід шини</translation>
+    </message>
+    <message>
+        <source>Places taps of a busbar: its busbar and phase asked once, a tap at each click</source>
+        <translation type="unfinished">Ставить відводи шини: шина й фаза запитуються один раз, відвід за кожним клацанням</translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Навігатор шин</translation>
+    </message>
+    <message>
+        <source>The busbars of the project, their phases, taps and part</source>
+        <translation type="unfinished">Шини проєкту, їхні фази, відводи й деталь</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Нова шина</translation>
+    </message>
+    <message>
+        <source>A new busbar: its name, phases and part, then a tap of each phase placed</source>
+        <translation type="unfinished">Нова шина: назва, фази й деталь, потім ставиться відвід кожної фази</translation>
+    </message>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Зведення шин</translation>
+    </message>
+    <message>
+        <source>Adds a folio at the end of the project with every tap of every busbar, as a table or drawn, kept up to date</source>
+        <translation type="unfinished">Додає в кінець проєкту аркуш з усіма відводами всіх шин, таблицею або рисунком, завжди актуальний</translation>
     </message>
 </context>
 <context>
@@ -22994,6 +23034,11 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
     <message>
         <source>Plugin: %1</source>
         <translation type="unfinished">Плагін: %1</translation>
+    </message>
+    <message>
+        <source>Cut the terminal strip on several folios</source>
+        <comment>undo command text</comment>
+        <translation type="unfinished">Розбити клемник на кілька аркушів</translation>
     </message>
 </context>
 <context>
@@ -31247,6 +31292,38 @@ The following variables can be used:
         <source>DXF: %1 lines drawn; left out: %2</source>
         <translation type="unfinished">DXF: намальовано ліній: %1; пропущено: %2</translation>
     </message>
+    <message>
+        <source>Bar width:</source>
+        <translation type="unfinished">Ширина шини:</translation>
+    </message>
+    <message>
+        <source>Bar thickness:</source>
+        <translation type="unfinished">Товщина шини:</translation>
+    </message>
+    <message>
+        <source>Bars:</source>
+        <translation type="unfinished">Шини:</translation>
+    </message>
+    <message>
+        <source>Distance between bars:</source>
+        <translation type="unfinished">Відстань між шинами:</translation>
+    </message>
+    <message>
+        <source>Off the plate:</source>
+        <translation type="unfinished">Відступ від панелі:</translation>
+    </message>
+    <message>
+        <source>Add a busbar</source>
+        <translation type="unfinished">Додати шину</translation>
+    </message>
+    <message>
+        <source>Busbar:</source>
+        <translation type="unfinished">Шина:</translation>
+    </message>
+    <message>
+        <source>Then draw the busbar on the sheet: click where it starts, click again where it ends.</source>
+        <translation type="unfinished">Потім намалюйте шину на аркуші: клацніть на початку й ще раз у кінці.</translation>
+    </message>
 </context>
 <context>
     <name>CabinetEnclosure</name>
@@ -31346,6 +31423,15 @@ The following variables can be used:
         <source>%1 · %2 × %3 mm</source>
         <comment>file, width and height of a DXF drawing</comment>
         <translation type="unfinished">%1 · %2 × %3 мм</translation>
+    </message>
+    <message>
+        <source>a busbar</source>
+        <translation type="unfinished">шина</translation>
+    </message>
+    <message>
+        <source>%1 · %2×%3 · %4 mm</source>
+        <comment>name, bar width, bar thickness and length of a busbar</comment>
+        <translation type="unfinished">%1 · %2×%3 · %4 мм</translation>
     </message>
 </context>
 <context>
@@ -31655,6 +31741,10 @@ The following variables can be used:
     <message>
         <source>%1 goes %2 mm through the enclosure %3</source>
         <translation type="unfinished">%1 виходить на %2 мм крізь корпус %3</translation>
+    </message>
+    <message>
+        <source>the busbar %1</source>
+        <translation type="unfinished">шина %1</translation>
     </message>
 </context>
 <context>
@@ -34108,6 +34198,22 @@ Replace it with the part of the file?</source>
         <source>Preview</source>
         <translation type="unfinished">Перегляд</translation>
     </message>
+    <message>
+        <source>The rated current of the busbar is the Current of the General tab.</source>
+        <translation type="unfinished">Номінальний струм шини — це Струм на вкладці «Загальні».</translation>
+    </message>
+    <message>
+        <source>Bar width (mm)</source>
+        <translation type="unfinished">Ширина шини (мм)</translation>
+    </message>
+    <message>
+        <source>Bar thickness (mm)</source>
+        <translation type="unfinished">Товщина шини (мм)</translation>
+    </message>
+    <message>
+        <source>Number of poles</source>
+        <translation type="unfinished">Кількість полюсів</translation>
+    </message>
 </context>
 <context>
     <name>PartsServerDialog</name>
@@ -35813,6 +35919,14 @@ box</source>
         <source>Plugins</source>
         <translation type="unfinished">Плагіни</translation>
     </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Відвід шини</translation>
+    </message>
+    <message>
+        <source>Busbars</source>
+        <translation type="unfinished">Шини</translation>
+    </message>
 </context>
 <context>
     <name>ElementFormatPattern</name>
@@ -36546,6 +36660,169 @@ box</source>
     <message>
         <source>NOT FOUND FUNCTION</source>
         <translation type="unfinished">ФУНКЦІЮ НЕ ЗНАЙДЕНО</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarNavigator</name>
+    <message>
+        <source>No part</source>
+        <translation type="unfinished">Немає деталі</translation>
+    </message>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 мм</translation>
+    </message>
+    <message>
+        <source>length %1 mm</source>
+        <translation type="unfinished">довжина %1 мм</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 А</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pole(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n полюс</numerusform>
+            <numerusform>%n полюси</numerusform>
+            <numerusform>%n полюсів</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Навігатор шин</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Пристрій</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Клема</translation>
+    </message>
+    <message>
+        <source>Choose part…</source>
+        <translation type="unfinished">Вибрати деталь…</translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished">Деталь</translation>
+    </message>
+    <message>
+        <source>Phases</source>
+        <translation type="unfinished">Фази</translation>
+    </message>
+    <message>
+        <source>Add a phase…</source>
+        <translation type="unfinished">Додати фазу…</translation>
+    </message>
+    <message>
+        <source>Places a tap of the new phase on the current folio</source>
+        <translation type="unfinished">Ставить відвід нової фази на поточний аркуш</translation>
+    </message>
+    <message>
+        <source>Rename busbar</source>
+        <translation type="unfinished">Перейменувати шину</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1: %n tap(s)</source>
+        <translation type="unfinished">
+            <numerusform>%1: %n відвід</numerusform>
+            <numerusform>%1: %n відводи</numerusform>
+            <numerusform>%1: %n відводів</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The name of a busbar cannot be empty.</source>
+        <translation type="unfinished">Назва шини не може бути порожньою.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists.</source>
+        <translation type="unfinished">Шина з назвою %1 вже існує.</translation>
+    </message>
+    <message>
+        <source>Add a phase</source>
+        <translation type="unfinished">Додати фазу</translation>
+    </message>
+    <message>
+        <source>Phase of busbar %1</source>
+        <translation type="unfinished">Фаза шини %1</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Нова шина</translation>
+    </message>
+    <message>
+        <source>Then a click on the folio places a tap of each phase, one under the other.</source>
+        <translation type="unfinished">Потім клацання на аркуші ставить відвід кожної фази, один під одним.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists. Add taps to that busbar?</source>
+        <translation type="unfinished">Шина з назвою %1 вже існує. Додати відводи до цієї шини?</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished">Назва</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarRealistic</name>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 мм</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 А</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarSummary</name>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Зведення шин</translation>
+    </message>
+    <message>
+        <source>Busbar summary %1</source>
+        <translation type="unfinished">Зведення шин %1</translation>
+    </message>
+    <message>
+        <source>Realistic</source>
+        <translation type="unfinished">Реалістично</translation>
+    </message>
+</context>
+<context>
+    <name>Busbars</name>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Відвід шини</translation>
+    </message>
+    <message>
+        <source>%1 (new busbar)</source>
+        <translation type="unfinished">%1 (нова шина)</translation>
+    </message>
+    <message>
+        <source>Every tap of the same busbar and phase is one potential, on any folio.</source>
+        <translation type="unfinished">Усі відводи однієї шини й фази — один потенціал, на будь-якому аркуші.</translation>
+    </message>
+    <message>
+        <source>Rename busbar %1 to %2</source>
+        <translation type="unfinished">Перейменувати шину %1 на %2</translation>
+    </message>
+    <message>
+        <source>Part of busbar %1</source>
+        <translation type="unfinished">Деталь шини %1</translation>
+    </message>
+</context>
+<context>
+    <name>FolioContinuation</name>
+    <message>
+        <source>Continues on folio %1</source>
+        <translation type="unfinished">Продовження на аркуші %1</translation>
+    </message>
+    <message>
+        <source>Comes from folio %1</source>
+        <translation type="unfinished">Початок на аркуші %1</translation>
     </message>
 </context>
 </TS>

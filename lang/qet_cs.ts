@@ -13474,6 +13474,14 @@ Nejprve jim dejte jiné číslování.</numerusform>
         <source>Sheet position</source>
         <translation>Poloha listu</translation>
     </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Zařízení</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Svorka</translation>
+    </message>
 </context>
 <context>
     <name>ProjectDBModelPropertiesWidget</name>
@@ -18040,6 +18048,38 @@ Chcete-li z něj vytvořit skript, požádejte svého asistenta AI: tlačítko n
     <message>
         <source>Adds a function text: plain text, translatable, giving its function to what is over and under it</source>
         <translation type="unfinished">Přidá text funkce: prostý přeložitelný text, který dává svou funkci tomu, co je nad ním a pod ním</translation>
+    </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Odbočka přípojnice</translation>
+    </message>
+    <message>
+        <source>Places taps of a busbar: its busbar and phase asked once, a tap at each click</source>
+        <translation type="unfinished">Umísťuje odbočky přípojnice: přípojnice a fáze se zadají jednou, odbočka při každém klepnutí</translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Navigátor přípojnic</translation>
+    </message>
+    <message>
+        <source>The busbars of the project, their phases, taps and part</source>
+        <translation type="unfinished">Přípojnice projektu, jejich fáze, odbočky a díl</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Nová přípojnice</translation>
+    </message>
+    <message>
+        <source>A new busbar: its name, phases and part, then a tap of each phase placed</source>
+        <translation type="unfinished">Nová přípojnice: název, fáze a díl, potom se umístí odbočka každé fáze</translation>
+    </message>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Přehled přípojnic</translation>
+    </message>
+    <message>
+        <source>Adds a folio at the end of the project with every tap of every busbar, as a table or drawn, kept up to date</source>
+        <translation type="unfinished">Přidá na konec projektu list se všemi odbočkami všech přípojnic, jako tabulku nebo kresbu, stále aktuální</translation>
     </message>
 </context>
 <context>
@@ -22940,6 +22980,11 @@ Pro její zapnutí: Konfigurovat QElectroTech &gt; Obecné &gt; Projekty, nebo n
     <message>
         <source>Plugin: %1</source>
         <translation type="unfinished">Plugin: %1</translation>
+    </message>
+    <message>
+        <source>Cut the terminal strip on several folios</source>
+        <comment>undo command text</comment>
+        <translation type="unfinished">Rozdělit svorkovnici na více listů</translation>
     </message>
 </context>
 <context>
@@ -31190,6 +31235,38 @@ Přiřazení názvu &quot;volta&quot; a hodnoty &quot;1745&quot; v záhlaví vý
         <source>DXF: %1 lines drawn; left out: %2</source>
         <translation type="unfinished">DXF: nakresleno čar: %1; vynecháno: %2</translation>
     </message>
+    <message>
+        <source>Bar width:</source>
+        <translation type="unfinished">Šířka pasu:</translation>
+    </message>
+    <message>
+        <source>Bar thickness:</source>
+        <translation type="unfinished">Tloušťka pasu:</translation>
+    </message>
+    <message>
+        <source>Bars:</source>
+        <translation type="unfinished">Pasy:</translation>
+    </message>
+    <message>
+        <source>Distance between bars:</source>
+        <translation type="unfinished">Vzdálenost mezi pasy:</translation>
+    </message>
+    <message>
+        <source>Off the plate:</source>
+        <translation type="unfinished">Odsazení od desky:</translation>
+    </message>
+    <message>
+        <source>Add a busbar</source>
+        <translation type="unfinished">Přidat přípojnici</translation>
+    </message>
+    <message>
+        <source>Busbar:</source>
+        <translation type="unfinished">Přípojnice:</translation>
+    </message>
+    <message>
+        <source>Then draw the busbar on the sheet: click where it starts, click again where it ends.</source>
+        <translation type="unfinished">Potom nakreslete přípojnici na list: klepněte, kde začíná, a znovu, kde končí.</translation>
+    </message>
 </context>
 <context>
     <name>CabinetEnclosure</name>
@@ -31289,6 +31366,15 @@ Přiřazení názvu &quot;volta&quot; a hodnoty &quot;1745&quot; v záhlaví vý
         <source>%1 · %2 × %3 mm</source>
         <comment>file, width and height of a DXF drawing</comment>
         <translation type="unfinished">%1 · %2 × %3 mm</translation>
+    </message>
+    <message>
+        <source>a busbar</source>
+        <translation type="unfinished">přípojnice</translation>
+    </message>
+    <message>
+        <source>%1 · %2×%3 · %4 mm</source>
+        <comment>name, bar width, bar thickness and length of a busbar</comment>
+        <translation type="unfinished">%1 · %2×%3 · %4 mm</translation>
     </message>
 </context>
 <context>
@@ -31598,6 +31684,10 @@ Přiřazení názvu &quot;volta&quot; a hodnoty &quot;1745&quot; v záhlaví vý
     <message>
         <source>%1 goes %2 mm through the enclosure %3</source>
         <translation type="unfinished">%1 prochází %2 mm skříní %3</translation>
+    </message>
+    <message>
+        <source>the busbar %1</source>
+        <translation type="unfinished">přípojnice %1</translation>
     </message>
 </context>
 <context>
@@ -34051,6 +34141,22 @@ Nahradit ho dílem ze souboru?</translation>
         <source>Preview</source>
         <translation type="unfinished">Náhled</translation>
     </message>
+    <message>
+        <source>The rated current of the busbar is the Current of the General tab.</source>
+        <translation type="unfinished">Jmenovitý proud přípojnice je Proud na kartě Obecné.</translation>
+    </message>
+    <message>
+        <source>Bar width (mm)</source>
+        <translation type="unfinished">Šířka pasu (mm)</translation>
+    </message>
+    <message>
+        <source>Bar thickness (mm)</source>
+        <translation type="unfinished">Tloušťka pasu (mm)</translation>
+    </message>
+    <message>
+        <source>Number of poles</source>
+        <translation type="unfinished">Počet pólů</translation>
+    </message>
 </context>
 <context>
     <name>PartsServerDialog</name>
@@ -35755,6 +35861,14 @@ struktury</translation>
         <source>Plugins</source>
         <translation type="unfinished">Pluginy</translation>
     </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Odbočka přípojnice</translation>
+    </message>
+    <message>
+        <source>Busbars</source>
+        <translation type="unfinished">Přípojnice</translation>
+    </message>
 </context>
 <context>
     <name>ElementFormatPattern</name>
@@ -36488,6 +36602,165 @@ struktury</translation>
     <message>
         <source>NOT FOUND FUNCTION</source>
         <translation type="unfinished">FUNKCE NENALEZENA</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarNavigator</name>
+    <message>
+        <source>No part</source>
+        <translation type="unfinished">Žádný díl</translation>
+    </message>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>length %1 mm</source>
+        <translation type="unfinished">délka %1 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pole(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n pól</numerusform>
+            <numerusform>%n póly</numerusform>
+            <numerusform>%n pólů</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Navigátor přípojnic</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Zařízení</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Svorka</translation>
+    </message>
+    <message>
+        <source>Choose part…</source>
+        <translation type="unfinished">Vybrat díl…</translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished">Díl</translation>
+    </message>
+    <message>
+        <source>Phases</source>
+        <translation type="unfinished">Fáze</translation>
+    </message>
+    <message>
+        <source>Add a phase…</source>
+        <translation type="unfinished">Přidat fázi…</translation>
+    </message>
+    <message>
+        <source>Places a tap of the new phase on the current folio</source>
+        <translation type="unfinished">Umístí odbočku nové fáze na aktuální list</translation>
+    </message>
+    <message>
+        <source>Rename busbar</source>
+        <translation type="unfinished">Přejmenovat přípojnici</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1: %n tap(s)</source>
+        <translation type="unfinished">
+            <numerusform>%1: %n odbočka</numerusform>
+            <numerusform>%1: %n odbočky</numerusform>
+            <numerusform>%1: %n odboček</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The name of a busbar cannot be empty.</source>
+        <translation type="unfinished">Název přípojnice nesmí být prázdný.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists.</source>
+        <translation type="unfinished">Přípojnice s názvem %1 už existuje.</translation>
+    </message>
+    <message>
+        <source>Add a phase</source>
+        <translation type="unfinished">Přidat fázi</translation>
+    </message>
+    <message>
+        <source>Phase of busbar %1</source>
+        <translation type="unfinished">Fáze přípojnice %1</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Nová přípojnice</translation>
+    </message>
+    <message>
+        <source>Then a click on the folio places a tap of each phase, one under the other.</source>
+        <translation type="unfinished">Potom klepnutí na list umístí odbočku každé fáze, jednu pod druhou.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists. Add taps to that busbar?</source>
+        <translation type="unfinished">Přípojnice s názvem %1 už existuje. Přidat odbočky k této přípojnici?</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarRealistic</name>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarSummary</name>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Přehled přípojnic</translation>
+    </message>
+    <message>
+        <source>Busbar summary %1</source>
+        <translation type="unfinished">Přehled přípojnic %1</translation>
+    </message>
+    <message>
+        <source>Realistic</source>
+        <translation type="unfinished">Realistický</translation>
+    </message>
+</context>
+<context>
+    <name>Busbars</name>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Odbočka přípojnice</translation>
+    </message>
+    <message>
+        <source>%1 (new busbar)</source>
+        <translation type="unfinished">%1 (nová přípojnice)</translation>
+    </message>
+    <message>
+        <source>Every tap of the same busbar and phase is one potential, on any folio.</source>
+        <translation type="unfinished">Všechny odbočky stejné přípojnice a fáze jsou jeden potenciál, na libovolném listu.</translation>
+    </message>
+    <message>
+        <source>Rename busbar %1 to %2</source>
+        <translation type="unfinished">Přejmenovat přípojnici %1 na %2</translation>
+    </message>
+    <message>
+        <source>Part of busbar %1</source>
+        <translation type="unfinished">Díl přípojnice %1</translation>
+    </message>
+</context>
+<context>
+    <name>FolioContinuation</name>
+    <message>
+        <source>Continues on folio %1</source>
+        <translation type="unfinished">Pokračuje na listu %1</translation>
+    </message>
+    <message>
+        <source>Comes from folio %1</source>
+        <translation type="unfinished">Přichází z listu %1</translation>
     </message>
 </context>
 </TS>

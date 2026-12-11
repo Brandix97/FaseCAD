@@ -13397,6 +13397,18 @@ Assegna loro prima un&apos;altra numerazione.</numerusform>
         <source>Sheet position</source>
         <translation>Posizione della pagina</translation>
     </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Dispositivo</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Morsetto</translation>
+    </message>
+    <message>
+        <source>Phase</source>
+        <translation type="unfinished">Fase</translation>
+    </message>
 </context>
 <context>
     <name>ProjectDBModelPropertiesWidget</name>
@@ -17966,6 +17978,38 @@ Tieni premuto Ctrl durante lo spostamento per posizionare liberamente.</translat
     <message>
         <source>Adds a function text: plain text, translatable, giving its function to what is over and under it</source>
         <translation type="unfinished">Aggiunge un testo di funzione: testo semplice, traducibile, che dà la sua funzione a ciò che sta sopra e sotto</translation>
+    </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Derivazione da sbarra</translation>
+    </message>
+    <message>
+        <source>Places taps of a busbar: its busbar and phase asked once, a tap at each click</source>
+        <translation type="unfinished">Posiziona derivazioni di una sbarra: sbarra e fase chieste una volta, una derivazione a ogni clic</translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Navigatore sbarre</translation>
+    </message>
+    <message>
+        <source>The busbars of the project, their phases, taps and part</source>
+        <translation type="unfinished">Le sbarre del progetto, le loro fasi, derivazioni e articolo</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Nuova sbarra</translation>
+    </message>
+    <message>
+        <source>A new busbar: its name, phases and part, then a tap of each phase placed</source>
+        <translation type="unfinished">Una nuova sbarra: nome, fasi e articolo, poi viene posizionata una derivazione di ogni fase</translation>
+    </message>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Riepilogo sbarre</translation>
+    </message>
+    <message>
+        <source>Adds a folio at the end of the project with every tap of every busbar, as a table or drawn, kept up to date</source>
+        <translation type="unfinished">Aggiunge alla fine del progetto un foglio con tutte le derivazioni di tutte le sbarre, in tabella o disegnate, sempre aggiornato</translation>
     </message>
 </context>
 <context>
@@ -22829,6 +22873,11 @@ Per attivarla: Configura QElectroTech &gt; Generale &gt; Progetti, oppure impost
     <message>
         <source>Plugin: %1</source>
         <translation type="unfinished">Plugin: %1</translation>
+    </message>
+    <message>
+        <source>Cut the terminal strip on several folios</source>
+        <comment>undo command text</comment>
+        <translation type="unfinished">Dividi la morsettiera su più fogli</translation>
     </message>
 </context>
 <context>
@@ -30996,6 +31045,14 @@ struttura</translation>
         <source>Plugins</source>
         <translation type="unfinished">Plugin</translation>
     </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Derivazione da sbarra</translation>
+    </message>
+    <message>
+        <source>Busbars</source>
+        <translation type="unfinished">Sbarre</translation>
+    </message>
 </context>
 <context>
     <name>AccountButtons</name>
@@ -31733,6 +31790,38 @@ struttura</translation>
         <source>DXF: %1 lines drawn; left out: %2</source>
         <translation type="unfinished">DXF: %1 linee disegnate; tralasciati: %2</translation>
     </message>
+    <message>
+        <source>Bar width:</source>
+        <translation type="unfinished">Larghezza barra:</translation>
+    </message>
+    <message>
+        <source>Bar thickness:</source>
+        <translation type="unfinished">Spessore barra:</translation>
+    </message>
+    <message>
+        <source>Bars:</source>
+        <translation type="unfinished">Barre:</translation>
+    </message>
+    <message>
+        <source>Distance between bars:</source>
+        <translation type="unfinished">Distanza tra le barre:</translation>
+    </message>
+    <message>
+        <source>Off the plate:</source>
+        <translation type="unfinished">Distanza dalla piastra:</translation>
+    </message>
+    <message>
+        <source>Add a busbar</source>
+        <translation type="unfinished">Aggiungi una sbarra</translation>
+    </message>
+    <message>
+        <source>Busbar:</source>
+        <translation type="unfinished">Sbarra:</translation>
+    </message>
+    <message>
+        <source>Then draw the busbar on the sheet: click where it starts, click again where it ends.</source>
+        <translation type="unfinished">Poi disegna la sbarra sul foglio: fai clic dove inizia e di nuovo dove finisce.</translation>
+    </message>
 </context>
 <context>
     <name>CabinetEnclosure</name>
@@ -31832,6 +31921,15 @@ struttura</translation>
         <source>%1 · %2 × %3 mm</source>
         <comment>file, width and height of a DXF drawing</comment>
         <translation type="unfinished">%1 · %2 × %3 mm</translation>
+    </message>
+    <message>
+        <source>a busbar</source>
+        <translation type="unfinished">una sbarra</translation>
+    </message>
+    <message>
+        <source>%1 · %2×%3 · %4 mm</source>
+        <comment>name, bar width, bar thickness and length of a busbar</comment>
+        <translation type="unfinished">%1 · %2×%3 · %4 mm</translation>
     </message>
 </context>
 <context>
@@ -32130,6 +32228,10 @@ struttura</translation>
     <message>
         <source>%1 goes %2 mm through the enclosure %3</source>
         <translation type="unfinished">%1 attraversa l'involucro di %2 mm %3</translation>
+    </message>
+    <message>
+        <source>the busbar %1</source>
+        <translation type="unfinished">la sbarra %1</translation>
     </message>
 </context>
 <context>
@@ -34560,6 +34662,22 @@ Sostituirlo con l'articolo del file?</translation>
         <source>Preview</source>
         <translation type="unfinished">Anteprima</translation>
     </message>
+    <message>
+        <source>The rated current of the busbar is the Current of the General tab.</source>
+        <translation type="unfinished">La corrente nominale della sbarra è la Corrente della scheda Generale.</translation>
+    </message>
+    <message>
+        <source>Bar width (mm)</source>
+        <translation type="unfinished">Larghezza barra (mm)</translation>
+    </message>
+    <message>
+        <source>Bar thickness (mm)</source>
+        <translation type="unfinished">Spessore barra (mm)</translation>
+    </message>
+    <message>
+        <source>Number of poles</source>
+        <translation type="unfinished">Numero di poli</translation>
+    </message>
 </context>
 <context>
     <name>PartsServerDialog</name>
@@ -36320,6 +36438,167 @@ Sostituirlo con l'articolo del file?</translation>
     <message>
         <source>NOT FOUND FUNCTION</source>
         <translation type="unfinished">FUNZIONE NON TROVATA</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarNavigator</name>
+    <message>
+        <source>No part</source>
+        <translation type="unfinished">Nessun articolo</translation>
+    </message>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>length %1 mm</source>
+        <translation type="unfinished">lunghezza %1 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pole(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n polo</numerusform>
+            <numerusform>%n poli</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Navigatore sbarre</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Dispositivo</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Morsetto</translation>
+    </message>
+    <message>
+        <source>Choose part…</source>
+        <translation type="unfinished">Scegli articolo…</translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished">Articolo</translation>
+    </message>
+    <message>
+        <source>Phases</source>
+        <translation type="unfinished">Fasi</translation>
+    </message>
+    <message>
+        <source>Add a phase…</source>
+        <translation type="unfinished">Aggiungi una fase…</translation>
+    </message>
+    <message>
+        <source>Places a tap of the new phase on the current folio</source>
+        <translation type="unfinished">Posiziona una derivazione della nuova fase sul foglio corrente</translation>
+    </message>
+    <message>
+        <source>Rename busbar</source>
+        <translation type="unfinished">Rinomina sbarra</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1: %n tap(s)</source>
+        <translation type="unfinished">
+            <numerusform>%1: %n derivazione</numerusform>
+            <numerusform>%1: %n derivazioni</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The name of a busbar cannot be empty.</source>
+        <translation type="unfinished">Il nome di una sbarra non può essere vuoto.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists.</source>
+        <translation type="unfinished">Esiste già una sbarra di nome %1.</translation>
+    </message>
+    <message>
+        <source>Add a phase</source>
+        <translation type="unfinished">Aggiungi una fase</translation>
+    </message>
+    <message>
+        <source>Phase of busbar %1</source>
+        <translation type="unfinished">Fase della sbarra %1</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Nuova sbarra</translation>
+    </message>
+    <message>
+        <source>Then a click on the folio places a tap of each phase, one under the other.</source>
+        <translation type="unfinished">Poi un clic sul foglio posiziona una derivazione di ogni fase, una sotto l'altra.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists. Add taps to that busbar?</source>
+        <translation type="unfinished">Esiste già una sbarra di nome %1. Aggiungere derivazioni a quella sbarra?</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarRealistic</name>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarSummary</name>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Riepilogo sbarre</translation>
+    </message>
+    <message>
+        <source>Busbar summary %1</source>
+        <translation type="unfinished">Riepilogo sbarre %1</translation>
+    </message>
+    <message>
+        <source>Realistic</source>
+        <translation type="unfinished">Realistico</translation>
+    </message>
+</context>
+<context>
+    <name>Busbars</name>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Derivazione da sbarra</translation>
+    </message>
+    <message>
+        <source>%1 (new busbar)</source>
+        <translation type="unfinished">%1 (nuova sbarra)</translation>
+    </message>
+    <message>
+        <source>Every tap of the same busbar and phase is one potential, on any folio.</source>
+        <translation type="unfinished">Tutte le derivazioni della stessa sbarra e fase sono un unico potenziale, su qualsiasi foglio.</translation>
+    </message>
+    <message>
+        <source>Rename busbar %1 to %2</source>
+        <translation type="unfinished">Rinomina la sbarra %1 in %2</translation>
+    </message>
+    <message>
+        <source>Part of busbar %1</source>
+        <translation type="unfinished">Articolo della sbarra %1</translation>
+    </message>
+    <message>
+        <source>Phase</source>
+        <translation type="unfinished">Fase</translation>
+    </message>
+</context>
+<context>
+    <name>FolioContinuation</name>
+    <message>
+        <source>Continues on folio %1</source>
+        <translation type="unfinished">Continua al foglio %1</translation>
+    </message>
+    <message>
+        <source>Comes from folio %1</source>
+        <translation type="unfinished">Proviene dal foglio %1</translation>
     </message>
 </context>
 </TS>

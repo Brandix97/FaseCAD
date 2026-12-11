@@ -13462,6 +13462,18 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <source>Sheet position</source>
         <translation>Seite</translation>
     </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Gerät</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Anschluss</translation>
+    </message>
+    <message>
+        <source>Phase</source>
+        <translation type="unfinished">Phase</translation>
+    </message>
 </context>
 <context>
     <name>ProjectDBModelPropertiesWidget</name>
@@ -18019,6 +18031,38 @@ Um daraus ein Skript zu machen, bitten Sie Ihren KI-Assistenten: Die Schaltfläc
     <message>
         <source>Adds a function text: plain text, translatable, giving its function to what is over and under it</source>
         <translation type="unfinished">Fügt einen Funktionstext ein: reiner, übersetzbarer Text, der dem darüber und darunter Liegenden seine Funktion gibt</translation>
+    </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Sammelschienen-Abgriff</translation>
+    </message>
+    <message>
+        <source>Places taps of a busbar: its busbar and phase asked once, a tap at each click</source>
+        <translation type="unfinished">Setzt Abgriffe einer Sammelschiene: Sammelschiene und Phase werden einmal abgefragt, ein Abgriff pro Klick</translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Sammelschienen-Navigator</translation>
+    </message>
+    <message>
+        <source>The busbars of the project, their phases, taps and part</source>
+        <translation type="unfinished">Die Sammelschienen des Projekts, ihre Phasen, Abgriffe und ihr Artikel</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Neue Sammelschiene</translation>
+    </message>
+    <message>
+        <source>A new busbar: its name, phases and part, then a tap of each phase placed</source>
+        <translation type="unfinished">Eine neue Sammelschiene: Name, Phasen und Artikel, danach wird ein Abgriff jeder Phase gesetzt</translation>
+    </message>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Sammelschienen-Übersicht</translation>
+    </message>
+    <message>
+        <source>Adds a folio at the end of the project with every tap of every busbar, as a table or drawn, kept up to date</source>
+        <translation type="unfinished">Fügt am Ende des Projekts eine Seite mit allen Abgriffen aller Sammelschienen hinzu, als Tabelle oder gezeichnet, stets aktuell</translation>
     </message>
 </context>
 <context>
@@ -22895,6 +22939,11 @@ So aktivieren Sie sie: QElectroTech konfigurieren &gt; Allgemein &gt; Projekte, 
     <message>
         <source>Plugin: %1</source>
         <translation type="unfinished">Plugin: %1</translation>
+    </message>
+    <message>
+        <source>Cut the terminal strip on several folios</source>
+        <comment>undo command text</comment>
+        <translation type="unfinished">Klemmleiste auf mehrere Seiten aufteilen</translation>
     </message>
 </context>
 <context>
@@ -31065,6 +31114,14 @@ kasten</translation>
         <source>Plugins</source>
         <translation type="unfinished">Plugins</translation>
     </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Sammelschienen-Abgriff</translation>
+    </message>
+    <message>
+        <source>Busbars</source>
+        <translation type="unfinished">Sammelschienen</translation>
+    </message>
 </context>
 <context>
     <name>AccountButtons</name>
@@ -31802,6 +31859,38 @@ kasten</translation>
         <source>DXF: %1 lines drawn; left out: %2</source>
         <translation type="unfinished">DXF: %1 Linien gezeichnet; ausgelassen: %2</translation>
     </message>
+    <message>
+        <source>Bar width:</source>
+        <translation type="unfinished">Schienenbreite:</translation>
+    </message>
+    <message>
+        <source>Bar thickness:</source>
+        <translation type="unfinished">Schienendicke:</translation>
+    </message>
+    <message>
+        <source>Bars:</source>
+        <translation type="unfinished">Schienen:</translation>
+    </message>
+    <message>
+        <source>Distance between bars:</source>
+        <translation type="unfinished">Abstand zwischen den Schienen:</translation>
+    </message>
+    <message>
+        <source>Off the plate:</source>
+        <translation type="unfinished">Abstand zur Platte:</translation>
+    </message>
+    <message>
+        <source>Add a busbar</source>
+        <translation type="unfinished">Sammelschiene hinzufügen</translation>
+    </message>
+    <message>
+        <source>Busbar:</source>
+        <translation type="unfinished">Sammelschiene:</translation>
+    </message>
+    <message>
+        <source>Then draw the busbar on the sheet: click where it starts, click again where it ends.</source>
+        <translation type="unfinished">Zeichnen Sie dann die Sammelschiene auf die Seite: Klicken Sie, wo sie beginnt, und noch einmal, wo sie endet.</translation>
+    </message>
 </context>
 <context>
     <name>CabinetEnclosure</name>
@@ -31901,6 +31990,15 @@ kasten</translation>
         <source>%1 · %2 × %3 mm</source>
         <comment>file, width and height of a DXF drawing</comment>
         <translation type="unfinished">%1 · %2 × %3 mm</translation>
+    </message>
+    <message>
+        <source>a busbar</source>
+        <translation type="unfinished">eine Sammelschiene</translation>
+    </message>
+    <message>
+        <source>%1 · %2×%3 · %4 mm</source>
+        <comment>name, bar width, bar thickness and length of a busbar</comment>
+        <translation type="unfinished">%1 · %2×%3 · %4 mm</translation>
     </message>
 </context>
 <context>
@@ -32199,6 +32297,10 @@ kasten</translation>
     <message>
         <source>%1 goes %2 mm through the enclosure %3</source>
         <translation type="unfinished">%1 ragt %2 mm durch das Gehäuse %3</translation>
+    </message>
+    <message>
+        <source>the busbar %1</source>
+        <translation type="unfinished">die Sammelschiene %1</translation>
     </message>
 </context>
 <context>
@@ -34629,6 +34731,22 @@ Durch den Artikel der Datei ersetzen?</translation>
         <source>Preview</source>
         <translation type="unfinished">Vorschau</translation>
     </message>
+    <message>
+        <source>The rated current of the busbar is the Current of the General tab.</source>
+        <translation type="unfinished">Der Bemessungsstrom der Sammelschiene ist der Strom der Registerkarte Allgemein.</translation>
+    </message>
+    <message>
+        <source>Bar width (mm)</source>
+        <translation type="unfinished">Schienenbreite (mm)</translation>
+    </message>
+    <message>
+        <source>Bar thickness (mm)</source>
+        <translation type="unfinished">Schienendicke (mm)</translation>
+    </message>
+    <message>
+        <source>Number of poles</source>
+        <translation type="unfinished">Polzahl</translation>
+    </message>
 </context>
 <context>
     <name>PartsServerDialog</name>
@@ -36389,6 +36507,167 @@ Durch den Artikel der Datei ersetzen?</translation>
     <message>
         <source>NOT FOUND FUNCTION</source>
         <translation type="unfinished">FUNKTION NICHT GEFUNDEN</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarNavigator</name>
+    <message>
+        <source>No part</source>
+        <translation type="unfinished">Kein Artikel</translation>
+    </message>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>length %1 mm</source>
+        <translation type="unfinished">Länge %1 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pole(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n Pol</numerusform>
+            <numerusform>%n Pole</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Sammelschienen-Navigator</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Gerät</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Anschluss</translation>
+    </message>
+    <message>
+        <source>Choose part…</source>
+        <translation type="unfinished">Artikel wählen…</translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished">Artikel</translation>
+    </message>
+    <message>
+        <source>Phases</source>
+        <translation type="unfinished">Phasen</translation>
+    </message>
+    <message>
+        <source>Add a phase…</source>
+        <translation type="unfinished">Phase hinzufügen…</translation>
+    </message>
+    <message>
+        <source>Places a tap of the new phase on the current folio</source>
+        <translation type="unfinished">Setzt einen Abgriff der neuen Phase auf die aktuelle Seite</translation>
+    </message>
+    <message>
+        <source>Rename busbar</source>
+        <translation type="unfinished">Sammelschiene umbenennen</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1: %n tap(s)</source>
+        <translation type="unfinished">
+            <numerusform>%1: %n Abgriff</numerusform>
+            <numerusform>%1: %n Abgriffe</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The name of a busbar cannot be empty.</source>
+        <translation type="unfinished">Der Name einer Sammelschiene darf nicht leer sein.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists.</source>
+        <translation type="unfinished">Eine Sammelschiene namens %1 existiert bereits.</translation>
+    </message>
+    <message>
+        <source>Add a phase</source>
+        <translation type="unfinished">Phase hinzufügen</translation>
+    </message>
+    <message>
+        <source>Phase of busbar %1</source>
+        <translation type="unfinished">Phase der Sammelschiene %1</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Neue Sammelschiene</translation>
+    </message>
+    <message>
+        <source>Then a click on the folio places a tap of each phase, one under the other.</source>
+        <translation type="unfinished">Danach setzt ein Klick auf die Seite einen Abgriff jeder Phase, untereinander.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists. Add taps to that busbar?</source>
+        <translation type="unfinished">Eine Sammelschiene namens %1 existiert bereits. Abgriffe zu dieser Sammelschiene hinzufügen?</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarRealistic</name>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarSummary</name>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Sammelschienen-Übersicht</translation>
+    </message>
+    <message>
+        <source>Busbar summary %1</source>
+        <translation type="unfinished">Sammelschienen-Übersicht %1</translation>
+    </message>
+    <message>
+        <source>Realistic</source>
+        <translation type="unfinished">Realistisch</translation>
+    </message>
+</context>
+<context>
+    <name>Busbars</name>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Sammelschienen-Abgriff</translation>
+    </message>
+    <message>
+        <source>%1 (new busbar)</source>
+        <translation type="unfinished">%1 (neue Sammelschiene)</translation>
+    </message>
+    <message>
+        <source>Every tap of the same busbar and phase is one potential, on any folio.</source>
+        <translation type="unfinished">Alle Abgriffe derselben Sammelschiene und Phase sind ein Potenzial, auf jeder Seite.</translation>
+    </message>
+    <message>
+        <source>Rename busbar %1 to %2</source>
+        <translation type="unfinished">Sammelschiene %1 in %2 umbenennen</translation>
+    </message>
+    <message>
+        <source>Part of busbar %1</source>
+        <translation type="unfinished">Artikel der Sammelschiene %1</translation>
+    </message>
+    <message>
+        <source>Phase</source>
+        <translation type="unfinished">Phase</translation>
+    </message>
+</context>
+<context>
+    <name>FolioContinuation</name>
+    <message>
+        <source>Continues on folio %1</source>
+        <translation type="unfinished">Weiter auf Seite %1</translation>
+    </message>
+    <message>
+        <source>Comes from folio %1</source>
+        <translation type="unfinished">Kommt von Seite %1</translation>
     </message>
 </context>
 </TS>

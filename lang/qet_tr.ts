@@ -13360,6 +13360,14 @@ Give them another numbering first.</source>
         <source>Sheet position</source>
         <translation>Sayfa Pozisyonu</translation>
     </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Cihaz</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Klemens</translation>
+    </message>
 </context>
 <context>
     <name>ProjectDBModelPropertiesWidget</name>
@@ -17876,6 +17884,38 @@ Bundan bir betik yapmak için yapay zekâ asistanınıza sorun: aşağıdaki dü
     <message>
         <source>Adds a function text: plain text, translatable, giving its function to what is over and under it</source>
         <translation type="unfinished">Bir fonksiyon metni ekler: üstünde ve altında olana fonksiyonunu veren, çevrilebilir düz metin</translation>
+    </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Bara branşmanı</translation>
+    </message>
+    <message>
+        <source>Places taps of a busbar: its busbar and phase asked once, a tap at each click</source>
+        <translation type="unfinished">Bir baranın branşmanlarını yerleştirir: bara ve faz bir kez sorulur, her tıklamada bir branşman</translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Bara gezgini</translation>
+    </message>
+    <message>
+        <source>The busbars of the project, their phases, taps and part</source>
+        <translation type="unfinished">Projenin baraları, fazları, branşmanları ve parçası</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Yeni bara</translation>
+    </message>
+    <message>
+        <source>A new busbar: its name, phases and part, then a tap of each phase placed</source>
+        <translation type="unfinished">Yeni bir bara: adı, fazları ve parçası, ardından her fazın bir branşmanı yerleştirilir</translation>
+    </message>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Bara özeti</translation>
+    </message>
+    <message>
+        <source>Adds a folio at the end of the project with every tap of every busbar, as a table or drawn, kept up to date</source>
+        <translation type="unfinished">Projenin sonuna tüm baraların tüm branşmanlarını tablo veya çizim olarak gösteren, sürekli güncel bir sayfa ekler</translation>
     </message>
 </context>
 <context>
@@ -22713,6 +22753,11 @@ Etkinleştirmek için: QElectroTech&apos;i yapılandır &gt; Genel &gt; Projeler
     <message>
         <source>Plugin: %1</source>
         <translation type="unfinished">Plugin: %1</translation>
+    </message>
+    <message>
+        <source>Cut the terminal strip on several folios</source>
+        <comment>undo command text</comment>
+        <translation type="unfinished">Klemens dizisini birkaç sayfaya böl</translation>
     </message>
 </context>
 <context>
@@ -30868,6 +30913,14 @@ kutusu</translation>
         <source>Plugins</source>
         <translation type="unfinished">Pluginler</translation>
     </message>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Bara branşmanı</translation>
+    </message>
+    <message>
+        <source>Busbars</source>
+        <translation type="unfinished">Baralar</translation>
+    </message>
 </context>
 <context>
     <name>AccountButtons</name>
@@ -31602,6 +31655,38 @@ kutusu</translation>
         <source>DXF: %1 lines drawn; left out: %2</source>
         <translation type="unfinished">DXF: %1 çizgi çizildi; dışarıda kalan: %2</translation>
     </message>
+    <message>
+        <source>Bar width:</source>
+        <translation type="unfinished">Bara genişliği:</translation>
+    </message>
+    <message>
+        <source>Bar thickness:</source>
+        <translation type="unfinished">Bara kalınlığı:</translation>
+    </message>
+    <message>
+        <source>Bars:</source>
+        <translation type="unfinished">Baralar:</translation>
+    </message>
+    <message>
+        <source>Distance between bars:</source>
+        <translation type="unfinished">Baralar arası mesafe:</translation>
+    </message>
+    <message>
+        <source>Off the plate:</source>
+        <translation type="unfinished">Plakadan uzaklık:</translation>
+    </message>
+    <message>
+        <source>Add a busbar</source>
+        <translation type="unfinished">Bara ekle</translation>
+    </message>
+    <message>
+        <source>Busbar:</source>
+        <translation type="unfinished">Bara:</translation>
+    </message>
+    <message>
+        <source>Then draw the busbar on the sheet: click where it starts, click again where it ends.</source>
+        <translation type="unfinished">Ardından barayı sayfaya çizin: başladığı yere tıklayın, bittiği yere yeniden tıklayın.</translation>
+    </message>
 </context>
 <context>
     <name>CabinetEnclosure</name>
@@ -31701,6 +31786,15 @@ kutusu</translation>
         <source>%1 · %2 × %3 mm</source>
         <comment>file, width and height of a DXF drawing</comment>
         <translation type="unfinished">%1 · %2 × %3 mm</translation>
+    </message>
+    <message>
+        <source>a busbar</source>
+        <translation type="unfinished">bir bara</translation>
+    </message>
+    <message>
+        <source>%1 · %2×%3 · %4 mm</source>
+        <comment>name, bar width, bar thickness and length of a busbar</comment>
+        <translation type="unfinished">%1 · %2×%3 · %4 mm</translation>
     </message>
 </context>
 <context>
@@ -31988,6 +32082,10 @@ kutusu</translation>
     <message>
         <source>%1 goes %2 mm through the enclosure %3</source>
         <translation type="unfinished">%1 muhafazadan %2 mm taşıyor %3</translation>
+    </message>
+    <message>
+        <source>the busbar %1</source>
+        <translation type="unfinished">%1 barası</translation>
     </message>
 </context>
 <context>
@@ -34395,6 +34493,22 @@ Dosyadaki parçayla değiştirilsin mi?</translation>
         <source>Preview</source>
         <translation type="unfinished">Önizleme</translation>
     </message>
+    <message>
+        <source>The rated current of the busbar is the Current of the General tab.</source>
+        <translation type="unfinished">Baranın anma akımı, Genel sekmesindeki Akım değeridir.</translation>
+    </message>
+    <message>
+        <source>Bar width (mm)</source>
+        <translation type="unfinished">Bara genişliği (mm)</translation>
+    </message>
+    <message>
+        <source>Bar thickness (mm)</source>
+        <translation type="unfinished">Bara kalınlığı (mm)</translation>
+    </message>
+    <message>
+        <source>Number of poles</source>
+        <translation type="unfinished">Kutup sayısı</translation>
+    </message>
 </context>
 <context>
     <name>PartsServerDialog</name>
@@ -36144,6 +36258,169 @@ Dosyadaki parçayla değiştirilsin mi?</translation>
     <message>
         <source>NOT FOUND FUNCTION</source>
         <translation type="unfinished">FONKSİYON BULUNAMADI</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarNavigator</name>
+    <message>
+        <source>No part</source>
+        <translation type="unfinished">Parça yok</translation>
+    </message>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>length %1 mm</source>
+        <translation type="unfinished">uzunluk %1 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pole(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n kutup</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Busbar navigator</source>
+        <translation type="unfinished">Bara gezgini</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished">Cihaz</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Klemens</translation>
+    </message>
+    <message>
+        <source>Choose part…</source>
+        <translation type="unfinished">Parça seç…</translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished">Parça</translation>
+    </message>
+    <message>
+        <source>Phases</source>
+        <translation type="unfinished">Fazlar</translation>
+    </message>
+    <message>
+        <source>Add a phase…</source>
+        <translation type="unfinished">Faz ekle…</translation>
+    </message>
+    <message>
+        <source>Places a tap of the new phase on the current folio</source>
+        <translation type="unfinished">Yeni fazın bir branşmanını geçerli sayfaya yerleştirir</translation>
+    </message>
+    <message>
+        <source>Rename busbar</source>
+        <translation type="unfinished">Barayı yeniden adlandır</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1: %n tap(s)</source>
+        <translation type="unfinished">
+            <numerusform>%1: %n branşman</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The name of a busbar cannot be empty.</source>
+        <translation type="unfinished">Bir baranın adı boş olamaz.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists.</source>
+        <translation type="unfinished">%1 adında bir bara zaten var.</translation>
+    </message>
+    <message>
+        <source>Add a phase</source>
+        <translation type="unfinished">Faz ekle</translation>
+    </message>
+    <message>
+        <source>Phase of busbar %1</source>
+        <translation type="unfinished">%1 barasının fazı</translation>
+    </message>
+    <message>
+        <source>New busbar</source>
+        <translation type="unfinished">Yeni bara</translation>
+    </message>
+    <message>
+        <source>Then a click on the folio places a tap of each phase, one under the other.</source>
+        <translation type="unfinished">Ardından sayfaya bir tıklama her fazın bir branşmanını alt alta yerleştirir.</translation>
+    </message>
+    <message>
+        <source>A busbar named %1 already exists. Add taps to that busbar?</source>
+        <translation type="unfinished">%1 adında bir bara zaten var. Bu baraya branşman eklensin mi?</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation type="unfinished">Yeniden adlandır</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished">Ad</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarRealistic</name>
+    <message>
+        <source>%1×%2 mm</source>
+        <translation type="unfinished">%1×%2 mm</translation>
+    </message>
+    <message>
+        <source>%1 A</source>
+        <translation type="unfinished">%1 A</translation>
+    </message>
+</context>
+<context>
+    <name>BusbarSummary</name>
+    <message>
+        <source>Busbar summary</source>
+        <translation type="unfinished">Bara özeti</translation>
+    </message>
+    <message>
+        <source>Busbar summary %1</source>
+        <translation type="unfinished">Bara özeti %1</translation>
+    </message>
+    <message>
+        <source>Realistic</source>
+        <translation type="unfinished">Gerçekçi</translation>
+    </message>
+</context>
+<context>
+    <name>Busbars</name>
+    <message>
+        <source>Busbar tap</source>
+        <translation type="unfinished">Bara branşmanı</translation>
+    </message>
+    <message>
+        <source>%1 (new busbar)</source>
+        <translation type="unfinished">%1 (yeni bara)</translation>
+    </message>
+    <message>
+        <source>Every tap of the same busbar and phase is one potential, on any folio.</source>
+        <translation type="unfinished">Aynı bara ve fazın tüm branşmanları, hangi sayfada olursa olsun, tek bir potansiyeldir.</translation>
+    </message>
+    <message>
+        <source>Rename busbar %1 to %2</source>
+        <translation type="unfinished">%1 barasını %2 olarak yeniden adlandır</translation>
+    </message>
+    <message>
+        <source>Part of busbar %1</source>
+        <translation type="unfinished">%1 barasının parçası</translation>
+    </message>
+</context>
+<context>
+    <name>FolioContinuation</name>
+    <message>
+        <source>Continues on folio %1</source>
+        <translation type="unfinished">%1. sayfada devam ediyor</translation>
+    </message>
+    <message>
+        <source>Comes from folio %1</source>
+        <translation type="unfinished">%1. sayfadan geliyor</translation>
     </message>
 </context>
 </TS>
