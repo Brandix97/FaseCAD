@@ -510,6 +510,9 @@ target_compile_definitions(tst_busbars PRIVATE
 qet_add_app_test(tst_busbarsummary tst_busbarsummary.cpp)
 target_compile_definitions(tst_busbarsummary PRIVATE
   QET_ELEMENTS_DIR="${QET_DIR}/elements")
+# A terminal strip summary wider than its folio goes on on the next
+# folios, in every drawing style (2026-12-11).
+qet_add_app_test(tst_stripcontinuation tst_stripcontinuation.cpp)
 # The busbar navigator: tree, rename and part of a busbar (2026-12-08).
 qet_add_app_test(tst_busbarnavigator tst_busbarnavigator.cpp)
 target_compile_definitions(tst_busbarnavigator PRIVATE

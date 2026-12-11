@@ -165,6 +165,9 @@ class tst_busbarnavigator : public QObject
 				//Renamed: every tap, one step of undo
 			navigator.selectBusbar(QStringLiteral("-XE1"));
 			const int steps = project.undoStack()->count();
+			QVERIFY(!navigator.renameProblem(QStringLiteral("-XE2")).isEmpty());
+			QVERIFY(!navigator.renameProblem(QStringLiteral("  ")).isEmpty());
+			QVERIFY(navigator.renameProblem(QStringLiteral("-XE7")).isEmpty());
 			QVERIFY(!navigator.rename(QStringLiteral("-XE2")));	//taken
 			QVERIFY(navigator.rename(QStringLiteral("-XE7")));
 			QCOMPARE(project.undoStack()->count(), steps + 1);

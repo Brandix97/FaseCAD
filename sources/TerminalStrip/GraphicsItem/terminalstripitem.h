@@ -21,6 +21,7 @@
 #include <QGraphicsObject>
 #include <QList>
 #include <QRectF>
+#include <QStringList>
 #include <QUuid>
 
 #include "terminalstripdrawer.h"
@@ -52,10 +53,19 @@ class TerminalStripItem : public QetGraphicsItem
 		void hoverMoveEvent(QGraphicsSceneHoverEvent *event) override;
 		void hoverLeaveEvent(QGraphicsSceneHoverEvent *event) override;
         void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) override;
+		void mouseReleaseEvent(QGraphicsSceneMouseEvent *event) override;
         void refreshPending();
         void setLayout(QSharedPointer<TerminalStripLayoutPattern> layout);
 		void setDrawStyle(TerminalStripLayoutPattern::DrawStyle style);
 		TerminalStripLayoutPattern::DrawStyle drawStyle() const;
+
+		void setTerminalRange(int first, int count);
+		int firstTerminal() const;
+		int terminalCount() const;
+		void splitOnFolios();
+		void scheduleSplit();
+		QList<TerminalStripItem *> pieces(bool build) const;
+		void relink();
 
 		/**
 		 * @brief The PdfRef struct
@@ -78,12 +88,26 @@ class TerminalStripItem : public QetGraphicsItem
 		QString xrefToolTip(const TerminalStripDrawer::hoverTerminal &terminal) const;
 		void connectStrip(TerminalStrip *strip);
 		void stripChanged();
+		void applyTerminalRange();
+		int terminalsFitting(int first);
+		QStringList linkTexts() const;
+		QRectF drawingRect() const;
 
 	private:
 		QPointer<TerminalStrip> m_strip;
 		QList<QMetaObject::Connection> m_strip_connections;
         TerminalStripDrawer::TerminalStripDrawer m_drawer;
         QUuid m_pending_strip_uuid;
+			///The terminals drawn by this item: @a m_count from
+			///@a m_first, all of them when @a m_count is negative.
+			///An item drawing the terminals which did not fit on the
+			///folio before starts at m_first > 0
+		int m_first{0};
+		int m_count{-1};
+		bool m_split_scheduled{false};
+			///The pieces before and after this one, when cut
+		QPointer<TerminalStripItem> m_previous;
+		QPointer<TerminalStripItem> m_next;
 };
 
 #endif // TERMINALSTRIPITEM_H

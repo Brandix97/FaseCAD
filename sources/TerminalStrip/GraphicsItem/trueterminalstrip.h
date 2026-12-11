@@ -30,7 +30,8 @@ namespace TerminalStripDrawer
 	class TrueTerminalStrip : public AbstractTerminalStripInterface
 	{
 		public:
-			TrueTerminalStrip(TerminalStrip *strip);
+			TrueTerminalStrip(TerminalStrip *strip, int first = 0,
+							  int count = -1);
 
 			QString installation() const override;
 			QString location() const override;
@@ -39,6 +40,10 @@ namespace TerminalStripDrawer
 
 		private:
 			QPointer<TerminalStrip> m_strip;
+				///The terminals drawn: @a m_count from @a m_first, all
+				///when @a m_count is negative
+			int m_first{0};
+			int m_count{-1};
 	};
 
 	class TruePhysicalTerminal : public AbstractPhysicalTerminalInterface

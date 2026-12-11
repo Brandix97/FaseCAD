@@ -101,6 +101,13 @@ QDomElement TerminalStripItemXml::toXml(TerminalStripItem *item, QDomDocument &d
 									 TerminalStripLayoutPattern::drawStyleToString(item->drawStyle()));
 		}
 
+			//Part of a strip cut on several folios, not saved for a
+			//whole strip
+		if (item->firstTerminal() > 0 || item->terminalCount() >= 0) {
+			dom_element.setAttribute(QStringLiteral("first_terminal"), item->firstTerminal());
+			dom_element.setAttribute(QStringLiteral("terminal_count"), item->terminalCount());
+		}
+
 		return dom_element;
 	} else {
 		return QDomElement();
@@ -144,6 +151,13 @@ bool TerminalStripItemXml::fromXml(TerminalStripItem *item, QETProject *project,
 		item->setDrawStyle(TerminalStripLayoutPattern::drawStyleFromString(
 							   xml_elmt.attribute(QStringLiteral("draw_style")),
 							   TerminalStripLayoutPattern::DrawStyle::Schematic));
+
+			//Item saved before the strips cut on several folios : the
+			//whole strip
+		item->setTerminalRange(xml_elmt.attribute(QStringLiteral("first_terminal"),
+												  QStringLiteral("0")).toInt(),
+							   xml_elmt.attribute(QStringLiteral("terminal_count"),
+												  QStringLiteral("-1")).toInt());
 
 		return (a && b);
 	}

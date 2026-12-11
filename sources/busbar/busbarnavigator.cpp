@@ -38,6 +38,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMessageBox>
 #include <QLocale>
 #include <QPushButton>
 #include <QSplitter>
@@ -115,6 +116,15 @@ BusbarNavigator *BusbarNavigator::instance(QETProject *project, QWidget *parent,
 	if (!navigator) {
 		navigator = new BusbarNavigator(project, parent, std::move(current_view));
 		navigator->setAttribute(Qt::WA_DeleteOnClose);
+			//A closed project takes its navigator with it, so a new
+			//project at the same address never gets an old dialog
+		QPointer<BusbarNavigator> created = navigator;
+		QObject::connect(project, &QObject::destroyed, created, [project, created]() {
+			s_navigators.remove(project);
+			if (created) {
+				created->deleteLater();
+			}
+		});
 	}
 	navigator->refresh();
 	return navigator;
@@ -171,7 +181,14 @@ BusbarNavigator::BusbarNavigator(QETProject *project, QWidget *parent,
 	connect(m_tree, &QTreeWidget::itemDoubleClicked, this, [this](QTreeWidgetItem *item) {
 		showTap(item);
 	});
-	connect(m_rename, &QPushButton::clicked, this, [this]() {rename(m_name->text());});
+	connect(m_rename, &QPushButton::clicked, this, [this]() {
+		const QString problem = renameProblem(m_name->text());
+		if (!problem.isEmpty()) {
+			QMessageBox::warning(this, tr("Rename busbar"), problem);
+			return;
+		}
+		rename(m_name->text());
+	});
 	connect(m_choose_part, &QPushButton::clicked, this, &BusbarNavigator::choosePart);
 	connect(m_add_phase, &QPushButton::clicked, this, &BusbarNavigator::addPhase);
 	if (m_project) {
@@ -318,6 +335,23 @@ void BusbarNavigator::updatePanel()
 	for (auto it = counts.constBegin() ; it != counts.constEnd() ; ++it) {
 		m_phases->addItem(tr("%1: %n tap(s)", nullptr, it.value()).arg(it.key()));
 	}
+}
+
+/**
+	@return why the chosen busbar cannot be renamed @p name, empty when
+	it can (or when the name does not change)
+*/
+QString BusbarNavigator::renameProblem(const QString &name) const
+{
+	const QString new_name = name.trimmed();
+	if (new_name.isEmpty()) {
+		return tr("The name of a busbar cannot be empty.");
+	}
+	if (new_name != currentBusbar()
+			&& Busbars::busbarNames(m_project).contains(new_name)) {
+		return tr("A busbar named %1 already exists.").arg(new_name);
+	}
+	return QString();
 }
 
 bool BusbarNavigator::rename(const QString &name)
@@ -476,6 +510,14 @@ void BusbarCreation::newBusbar(DiagramView *view, QWidget *parent)
 	}
 	const QString busbar = name->text().trimmed();
 	if (busbar.isEmpty() || phases.isEmpty()) {
+		return;
+	}
+		//Taps added to an existing busbar only when the user says so
+	if (Busbars::busbarNames(project).contains(busbar)
+			&& QMessageBox::question(parent, BusbarNavigator::tr("New busbar"),
+									 BusbarNavigator::tr("A busbar named %1 already exists."
+														 " Add taps to that busbar?").arg(busbar))
+			!= QMessageBox::Yes) {
 		return;
 	}
 	view->placeBusbarTaps(busbar, phases, part);

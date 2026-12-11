@@ -40,6 +40,8 @@ void AddTerminalStripItemDialog::openDialog(Diagram *diagram, QWidget *parent)
 			item_->setPos(50, 50);
 
 			diagram->project()->undoStack()->push(new AddGraphicsObjectCommand(item_, diagram, QPointF{50, 50}));
+				//What does not fit goes on the next folios
+			item_->splitOnFolios();
 		}
 	}
 }

@@ -57,6 +57,7 @@ class BusbarNavigator : public QDialog
 		void refresh();
 		QString currentBusbar() const;
 		void selectBusbar(const QString &busbar);
+		QString renameProblem(const QString &name) const;
 		bool rename(const QString &name);
 		void showTap(QTreeWidgetItem *item);
 
