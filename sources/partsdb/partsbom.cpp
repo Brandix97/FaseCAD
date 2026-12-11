@@ -21,6 +21,7 @@
 #include "partsdatabase.h"
 #include "partslinks.h"
 #include "../bomexport.h"
+#include "../busbar/busbars.h"
 #include "../dataBase/projectdatabase.h"
 #include "../qet.h"
 #include "../qetproject.h"
@@ -224,7 +225,37 @@ QList<PartsBom::Device> PartsBom::devices(QETProject *project)
 								.toString())) {
 			continue;
 		}
+			//A busbar tap counts nothing: the busbar counts once, below
+		if (QET::infoFlagIsTrue(device.information
+								.value(Busbars::tapInfo()).toString())) {
+			continue;
+		}
 		device.label = query.value(1).toString().trimmed();
+		result << device;
+	}
+		//The busbars (Brandon, 2026-12-11): one line per busbar, with
+		//the part chosen for it (on its taps), not one per tap
+	QStringList busbars;
+	QMap<QString, QString> parts;
+	for (const Busbars::TapRow &tap : Busbars::taps(project))
+	{
+		if (tap.busbar.isEmpty()) continue;
+		if (!busbars.contains(tap.busbar)) busbars << tap.busbar;
+		if (!tap.part.isEmpty() && !parts.contains(tap.busbar))
+			parts.insert(tap.busbar, tap.part);
+	}
+	for (const QString &busbar : std::as_const(busbars))
+	{
+		const QString part = parts.value(busbar);
+		const int tab = part.indexOf(QLatin1Char('	'));
+		PartsLinks::Link link;
+		link.manufacturer = tab < 0 ? QString() : part.left(tab);
+		link.order_number = tab < 0 ? part : part.mid(tab + 1);
+		if (link.order_number.isEmpty()) continue;
+		link.units = 1;
+		Device device;
+		device.label = busbar;
+		device.information.addValue(PartsLinks::infoKey(), PartsLinks::encode({link}));
 		result << device;
 	}
 		//The cabinets (Brandon, 2026-12-03)

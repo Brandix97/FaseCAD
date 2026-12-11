@@ -21,7 +21,9 @@
 #include "busbar/busbarsummary.h"
 #include "cabinet/cabinetitem.h"
 #include "dataBase/projectdatabase.h"
+#include "dataBase/ui/summaryquerywidget.h"
 #include "foliocontinuation.h"
+#include "partsdb/partsbom.h"
 #include "titleblockproperties.h"
 #include "qetgraphicsitem/ViewItem/qetgraphicsheaderitem.h"
 #include "qetgraphicsitem/ViewItem/projectdbmodel.h"
@@ -202,6 +204,34 @@ class tst_busbarsummary : public QObject
 			QTRY_COMPARE(model->index(0, 5).data().toString(), QStringLiteral("500 mm"));
 		}
 
+			//The bill of materials (Brandon, 2026-12-11): one line per
+			//busbar with its part, whatever its taps
+		void oneBomLinePerBusbar()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			Element *a = tap(folio, QStringLiteral("-XE1"), QStringLiteral("L1"));
+			Element *b = tap(folio, QStringLiteral("-XE1"), QStringLiteral("L2"));
+			Element *c = tap(folio, QStringLiteral("-XE1"), QStringLiteral("L3"));
+			Element *d = tap(folio, QStringLiteral("-XE2"), QStringLiteral("L1"));
+			QVERIFY(a && b && c && d);
+				//An article on a tap counts nothing either
+			DiagramContext information = d->elementInformations();
+			information.addValue(QStringLiteral("manufacturer_reference"), QStringLiteral("TAP-ART"));
+			d->setElementInformations(information);
+			project.dataBase()->updateDB();
+			QVERIFY(Busbars::setBusbarPart(&project, QStringLiteral("-XE1"),
+										   QStringLiteral("ACME"), QStringLiteral("BAR-30x10")));
+			project.dataBase()->updateDB();
+
+			const auto rows = PartsBom::rows(PartsBom::devices(&project), nullptr);
+			QCOMPARE(rows.size(), 1);
+			QCOMPARE(rows.first().value(QStringLiteral("order_number")), QStringLiteral("BAR-30x10"));
+			QCOMPARE(rows.first().value(QStringLiteral("manufacturer")), QStringLiteral("ACME"));
+			QCOMPARE(rows.first().value(QStringLiteral("quantity")), QStringLiteral("1"));
+			QVERIFY(rows.first().value(QStringLiteral("devices")).contains(QStringLiteral("-XE1")));
+		}
+
 			//A summary made before the length column keeps its six
 			//columns, and is still a busbar summary
 		void anOldSummaryKeepsItsColumns()
@@ -216,6 +246,7 @@ class tst_busbarsummary : public QObject
 
 			auto *model = new ProjectDBModel(&project, &project);
 			model->setQuery(BusbarSummary::legacyQuery());
+			model->setIdentifier(SummaryQueryWidget::modelIdentifier());
 			auto *table = new QetGraphicsTableItem();
 			table->setModel(model);
 			folio->addItem(table);
