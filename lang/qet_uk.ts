@@ -507,6 +507,14 @@
         <source>Terminal diagram</source>
         <translation type="unfinished">Схема клем</translation>
     </message>
+    <message>
+        <source>Show cross references and functions</source>
+        <translation type="unfinished">Показати перехресні посилання та функції</translation>
+    </message>
+    <message>
+        <source>Over each terminal, where it is in the schematic; under it, the function text that applies to it</source>
+        <translation type="unfinished">Над кожною клемою — її місце на схемі; під нею — відповідний текст функції</translation>
+    </message>
 </context>
 <context>
     <name>AiAssistantDialog</name>
@@ -1611,6 +1619,34 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
         <location filename="../sources/bridge/bridgecreatedialog.cpp" line="520"/>
         <source>The %1 terminal(s) join this bridge, drawn as another line of it.</source>
         <translation>%1 клем(и) приєднуються до цієї перемички й малюються як ще одна її лінія.</translation>
+    </message>
+    <message numerus="yes">
+        <source>The bridge over %n terminal(s)</source>
+        <translation type="unfinished">
+            <numerusform>Перемичка на %n клемі</numerusform>
+            <numerusform>Перемичка на %n клемах</numerusform>
+            <numerusform>Перемичка на %n клемах</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n terminal(s) recognized</source>
+        <translation type="unfinished">
+            <numerusform>Розпізнано %n клему</numerusform>
+            <numerusform>Розпізнано %n клеми</numerusform>
+            <numerusform>Розпізнано %n клем</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n terminal(s) on this bridge</source>
+        <translation type="unfinished">
+            <numerusform>%n клема на цій перемичці</numerusform>
+            <numerusform>%n клеми на цій перемичці</numerusform>
+            <numerusform>%n клем на цій перемичці</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 terminals, %2</source>
+        <translation type="unfinished">%1 клем, %2</translation>
     </message>
 </context>
 <context>
@@ -3379,6 +3415,14 @@ Locked by this sheet&apos;s “Show one potential text per sheet” option, in S
         <comment>conductor style: dashed and dotted line</comment>
         <translation>Штрих-пунктирна лінія</translation>
     </message>
+    <message>
+        <source>Show the text at both ends</source>
+        <translation type="unfinished">Показувати текст на обох кінцях</translation>
+    </message>
+    <message>
+        <source>The text is drawn twice, next to each end of the conductor</source>
+        <translation type="unfinished">Текст малюється двічі, біля кожного кінця провідника</translation>
+    </message>
 </context>
 <context>
     <name>ConfigSaveLoaderWidget</name>
@@ -3893,6 +3937,22 @@ Continue?</source>
         <location filename="../sources/diagramevent/diagrameventaddbridge.cpp" line="492"/>
         <source>A bridge lies across one terminal strip: the line would take terminals of %1.</source>
         <translation>Перемичка лежить на одній клемній колодці: лінія захопила б клеми з %1.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Left click or release: finish the line (%n terminal(s) recognized)</source>
+        <translation type="unfinished">
+            <numerusform>Лівий клік або відпускання: завершити лінію (розпізнано %n клему)</numerusform>
+            <numerusform>Лівий клік або відпускання: завершити лінію (розпізнано %n клеми)</numerusform>
+            <numerusform>Лівий клік або відпускання: завершити лінію (розпізнано %n клем)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n terminal(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n клема</numerusform>
+            <numerusform>%n клеми</numerusform>
+            <numerusform>%n клем</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4572,6 +4632,14 @@ Hold Shift and drag to move this text on its own</source>
         <source>Lock the texts</source>
         <comment>context menu action</comment>
         <translation type="unfinished">Закріпити тексти</translation>
+    </message>
+    <message>
+        <source>Show cross references and functions</source>
+        <translation type="unfinished">Показати перехресні посилання та функції</translation>
+    </message>
+    <message>
+        <source>Over each terminal of the summary, where it is in the schematic; under it, the function text that applies to it</source>
+        <translation type="unfinished">Над кожною клемою зведення — її місце на схемі; під нею — відповідний текст функції</translation>
     </message>
 </context>
 <context>
@@ -10829,6 +10897,14 @@ Please use the advanced editor for this.</source>
         <source>Make a plain text</source>
         <translation type="unfinished">Зробити звичайним текстом</translation>
     </message>
+    <message>
+        <source>%1 in other languages</source>
+        <translation type="unfinished">%1 іншими мовами</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">Мова</translation>
+    </message>
 </context>
 <context>
     <name>IntegrationMoveTitleBlockTemplatesHandler</name>
@@ -11414,6 +11490,22 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
         <location filename="../sources/scripting/liveserver.cpp" line="1040"/>
         <source>&amp;Always</source>
         <translation>&amp;Завжди</translation>
+    </message>
+    <message>
+        <source>Press the stored script button “%1”.</source>
+        <translation type="unfinished">Натиснути кнопку збереженого скрипта «%1».</translation>
+    </message>
+    <message>
+        <source>Run the command “%1” on the selection.</source>
+        <translation type="unfinished">Виконати команду «%1» для виділення.</translation>
+    </message>
+    <message>
+        <source>Undo the step “%1”.</source>
+        <translation type="unfinished">Скасувати крок «%1».</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation type="unfinished">Скасувати</translation>
     </message>
 </context>
 <context>
@@ -13558,6 +13650,14 @@ Give them another numbering first.</source>
             <numerusform>З бази деталей взято %n переклад.</numerusform>
             <numerusform>З бази деталей взято %n переклади.</numerusform>
             <numerusform>З бази деталей взято %n перекладів.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n translation(s) of the version changes added.</source>
+        <translation type="unfinished">
+            <numerusform>Додано %n переклад змін версії.</numerusform>
+            <numerusform>Додано %n переклади змін версії.</numerusform>
+            <numerusform>Додано %n перекладів змін версії.</numerusform>
         </translation>
     </message>
 </context>
@@ -17980,6 +18080,14 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <source>Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts</source>
         <translation type="unfinished">Додає після аркуша шафи аркуш, що прокладає проводи його монтажних панелей каналами</translation>
+    </message>
+    <message>
+        <source>Add function text</source>
+        <translation type="unfinished">Додати текст функції</translation>
+    </message>
+    <message>
+        <source>Adds a function text: plain text, translatable, giving its function to what is over and under it</source>
+        <translation type="unfinished">Додає текст функції: простий текст, що перекладається й задає функцію тому, що над ним і під ним</translation>
     </message>
 </context>
 <context>
@@ -36383,12 +36491,61 @@ box</source>
         <source>Name (click to change it)</source>
         <translation type="unfinished">Назва (клацніть, щоб змінити)</translation>
     </message>
+    <message>
+        <source>Front panel</source>
+        <translation type="unfinished">Лицьова панель</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished">Тип</translation>
+    </message>
+    <message>
+        <source>A front panel: its devices are built in, their front outside</source>
+        <translation type="unfinished">Лицьова панель: її пристрої вбудовані, лицьовим боком назовні</translation>
+    </message>
+    <message>
+        <source>Add as a front panel</source>
+        <translation type="unfinished">Додати як лицьову панель</translation>
+    </message>
+    <message>
+        <source>Add a mounting plate first: the first plate is always the mounting plate</source>
+        <translation type="unfinished">Спочатку додайте монтажну панель: перша панель завжди монтажна</translation>
+    </message>
 </context>
 <context>
     <name>CabinetPlates</name>
     <message>
         <source>Place a mounting plate</source>
         <translation type="unfinished">Розмістити монтажну панель</translation>
+    </message>
+    <message>
+        <source>Front panel</source>
+        <translation type="unfinished">Лицьова панель</translation>
+    </message>
+</context>
+<context>
+    <name>FunctionTextItem</name>
+    <message>
+        <source>Translate a function text</source>
+        <translation type="unfinished">Перекласти текст функції</translation>
+    </message>
+</context>
+<context>
+    <name>ShowXrefFunctionCommand</name>
+    <message>
+        <source>Show cross references and functions</source>
+        <translation type="unfinished">Показати перехресні посилання та функції</translation>
+    </message>
+    <message>
+        <source>Hide cross references and functions</source>
+        <translation type="unfinished">Сховати перехресні посилання та функції</translation>
+    </message>
+</context>
+<context>
+    <name>TerminalFunctions</name>
+    <message>
+        <source>NOT FOUND FUNCTION</source>
+        <translation type="unfinished">ФУНКЦІЮ НЕ ЗНАЙДЕНО</translation>
     </message>
 </context>
 </TS>

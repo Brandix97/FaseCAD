@@ -507,6 +507,14 @@
         <source>Terminal diagram</source>
         <translation type="unfinished">Schéma svorek</translation>
     </message>
+    <message>
+        <source>Show cross references and functions</source>
+        <translation type="unfinished">Zobrazit křížové odkazy a funkce</translation>
+    </message>
+    <message>
+        <source>Over each terminal, where it is in the schematic; under it, the function text that applies to it</source>
+        <translation type="unfinished">Nad každou svorkou její místo ve schématu; pod ní platný text funkce</translation>
+    </message>
 </context>
 <context>
     <name>AiAssistantDialog</name>
@@ -1611,6 +1619,34 @@ Poznámka: tyto volby automatické číslování ani NEPOVOLÍ ani nezakáží, 
         <location filename="../sources/bridge/bridgecreatedialog.cpp" line="520"/>
         <source>The %1 terminal(s) join this bridge, drawn as another line of it.</source>
         <translation type="unfinished">%1 svorek se připojí k této propojce, nakreslených jako její další čára.</translation>
+    </message>
+    <message numerus="yes">
+        <source>The bridge over %n terminal(s)</source>
+        <translation type="unfinished">
+            <numerusform>Propojka přes %n svorku</numerusform>
+            <numerusform>Propojka přes %n svorky</numerusform>
+            <numerusform>Propojka přes %n svorek</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n terminal(s) recognized</source>
+        <translation type="unfinished">
+            <numerusform>Rozpoznána %n svorka</numerusform>
+            <numerusform>Rozpoznány %n svorky</numerusform>
+            <numerusform>Rozpoznáno %n svorek</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n terminal(s) on this bridge</source>
+        <translation type="unfinished">
+            <numerusform>%n svorka na této propojce</numerusform>
+            <numerusform>%n svorky na této propojce</numerusform>
+            <numerusform>%n svorek na této propojce</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 terminals, %2</source>
+        <translation type="unfinished">%1 svorek, %2</translation>
     </message>
 </context>
 <context>
@@ -3379,6 +3415,14 @@ Uzamčeno volbou „Zobrazit jeden text potenciálu na list“ tohoto listu ve v
         <source>Style:</source>
         <translation>Styl:</translation>
     </message>
+    <message>
+        <source>Show the text at both ends</source>
+        <translation type="unfinished">Zobrazit text na obou koncích</translation>
+    </message>
+    <message>
+        <source>The text is drawn twice, next to each end of the conductor</source>
+        <translation type="unfinished">Text se kreslí dvakrát, u každého konce vodiče</translation>
+    </message>
 </context>
 <context>
     <name>ConfigSaveLoaderWidget</name>
@@ -3893,6 +3937,22 @@ Pokračovat?</translation>
         <location filename="../sources/diagramevent/diagrameventaddbridge.cpp" line="492"/>
         <source>A bridge lies across one terminal strip: the line would take terminals of %1.</source>
         <translation type="unfinished">Propojka leží přes jednu svorkovnici: čára by zabrala svorky z %1.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Left click or release: finish the line (%n terminal(s) recognized)</source>
+        <translation type="unfinished">
+            <numerusform>Levé klepnutí nebo uvolnění: dokončit čáru (rozpoznána %n svorka)</numerusform>
+            <numerusform>Levé klepnutí nebo uvolnění: dokončit čáru (rozpoznány %n svorky)</numerusform>
+            <numerusform>Levé klepnutí nebo uvolnění: dokončit čáru (rozpoznáno %n svorek)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n terminal(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n svorka</numerusform>
+            <numerusform>%n svorky</numerusform>
+            <numerusform>%n svorek</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4571,6 +4631,14 @@ Hold Shift and drag to move this text on its own</source>
         <source>Lock the texts</source>
         <comment>context menu action</comment>
         <translation type="unfinished">Zamknout texty</translation>
+    </message>
+    <message>
+        <source>Show cross references and functions</source>
+        <translation type="unfinished">Zobrazit křížové odkazy a funkce</translation>
+    </message>
+    <message>
+        <source>Over each terminal of the summary, where it is in the schematic; under it, the function text that applies to it</source>
+        <translation type="unfinished">Nad každou svorkou přehledu její místo ve schématu; pod ní platný text funkce</translation>
     </message>
 </context>
 <context>
@@ -10826,6 +10894,14 @@ K tomu, prosím, použijte pokročilý editor.</translation>
         <source>Make a plain text</source>
         <translation type="unfinished">Udělat obyčejným textem</translation>
     </message>
+    <message>
+        <source>%1 in other languages</source>
+        <translation type="unfinished">%1 v jiných jazycích</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">Jazyk</translation>
+    </message>
 </context>
 <context>
     <name>IntegrationMoveTitleBlockTemplatesHandler</name>
@@ -11411,6 +11487,22 @@ Toto nastavení najdete v Konfigurovat QElectroTech &gt; Obecné &gt; Projekty.<
         <location filename="../sources/scripting/liveserver.cpp" line="1040"/>
         <source>&amp;Always</source>
         <translation>&amp;Vždy</translation>
+    </message>
+    <message>
+        <source>Press the stored script button “%1”.</source>
+        <translation type="unfinished">Stisknout tlačítko uloženého skriptu „%1“.</translation>
+    </message>
+    <message>
+        <source>Run the command “%1” on the selection.</source>
+        <translation type="unfinished">Spustit příkaz „%1“ na výběr.</translation>
+    </message>
+    <message>
+        <source>Undo the step “%1”.</source>
+        <translation type="unfinished">Vrátit zpět krok „%1“.</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation type="unfinished">Zpět</translation>
     </message>
 </context>
 <context>
@@ -13557,6 +13649,14 @@ Nejprve jim dejte jiné číslování.</numerusform>
             <numerusform>Z databáze dílů převzat %n překlad.</numerusform>
             <numerusform>Z databáze dílů převzaty %n překlady.</numerusform>
             <numerusform>Z databáze dílů převzato %n překladů.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n translation(s) of the version changes added.</source>
+        <translation type="unfinished">
+            <numerusform>Přidán %n překlad změn verze.</numerusform>
+            <numerusform>Přidány %n překlady změn verze.</numerusform>
+            <numerusform>Přidáno %n překladů změn verze.</numerusform>
         </translation>
     </message>
 </context>
@@ -17932,6 +18032,14 @@ Chcete-li z něj vytvořit skript, požádejte svého asistenta AI: tlačítko n
     <message>
         <source>Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts</source>
         <translation type="unfinished">Přidá za list rozvaděče list, který vede vodiče jeho montážních desek kanály</translation>
+    </message>
+    <message>
+        <source>Add function text</source>
+        <translation type="unfinished">Přidat text funkce</translation>
+    </message>
+    <message>
+        <source>Adds a function text: plain text, translatable, giving its function to what is over and under it</source>
+        <translation type="unfinished">Přidá text funkce: prostý přeložitelný text, který dává svou funkci tomu, co je nad ním a pod ním</translation>
     </message>
 </context>
 <context>
@@ -36325,12 +36433,61 @@ struktury</translation>
         <source>Name (click to change it)</source>
         <translation type="unfinished">Název (kliknutím změníte)</translation>
     </message>
+    <message>
+        <source>Front panel</source>
+        <translation type="unfinished">Čelní panel</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished">Typ</translation>
+    </message>
+    <message>
+        <source>A front panel: its devices are built in, their front outside</source>
+        <translation type="unfinished">Čelní panel: jeho zařízení jsou vestavěná, čelem ven</translation>
+    </message>
+    <message>
+        <source>Add as a front panel</source>
+        <translation type="unfinished">Přidat jako čelní panel</translation>
+    </message>
+    <message>
+        <source>Add a mounting plate first: the first plate is always the mounting plate</source>
+        <translation type="unfinished">Nejprve přidejte montážní desku: první deska je vždy montážní deska</translation>
+    </message>
 </context>
 <context>
     <name>CabinetPlates</name>
     <message>
         <source>Place a mounting plate</source>
         <translation type="unfinished">Umístit montážní desku</translation>
+    </message>
+    <message>
+        <source>Front panel</source>
+        <translation type="unfinished">Čelní panel</translation>
+    </message>
+</context>
+<context>
+    <name>FunctionTextItem</name>
+    <message>
+        <source>Translate a function text</source>
+        <translation type="unfinished">Přeložit text funkce</translation>
+    </message>
+</context>
+<context>
+    <name>ShowXrefFunctionCommand</name>
+    <message>
+        <source>Show cross references and functions</source>
+        <translation type="unfinished">Zobrazit křížové odkazy a funkce</translation>
+    </message>
+    <message>
+        <source>Hide cross references and functions</source>
+        <translation type="unfinished">Skrýt křížové odkazy a funkce</translation>
+    </message>
+</context>
+<context>
+    <name>TerminalFunctions</name>
+    <message>
+        <source>NOT FOUND FUNCTION</source>
+        <translation type="unfinished">FUNKCE NENALEZENA</translation>
     </message>
 </context>
 </TS>

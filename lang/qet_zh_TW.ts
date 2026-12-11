@@ -507,6 +507,14 @@
         <source>Terminal diagram</source>
         <translation type="unfinished">端子圖</translation>
     </message>
+    <message>
+        <source>Show cross references and functions</source>
+        <translation type="unfinished">顯示交叉參照和功能</translation>
+    </message>
+    <message>
+        <source>Over each terminal, where it is in the schematic; under it, the function text that applies to it</source>
+        <translation type="unfinished">每個端子上方顯示其在電路圖中的位置；下方顯示適用的功能文字</translation>
+    </message>
 </context>
 <context>
     <name>AiAssistantDialog</name>
@@ -1583,6 +1591,28 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
         <location filename="../sources/bridge/bridgecreatedialog.cpp" line="520"/>
         <source>The %1 terminal(s) join this bridge, drawn as another line of it.</source>
         <translation>這 %1 個端子併入此跨接，畫成它的另一條線。</translation>
+    </message>
+    <message numerus="yes">
+        <source>The bridge over %n terminal(s)</source>
+        <translation type="unfinished">
+            <numerusform>跨接 %n 個端子</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n terminal(s) recognized</source>
+        <translation type="unfinished">
+            <numerusform>已識別 %n 個端子</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n terminal(s) on this bridge</source>
+        <translation type="unfinished">
+            <numerusform>此跨接上有 %n 個端子</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 terminals, %2</source>
+        <translation type="unfinished">%1 個端子，%2</translation>
     </message>
 </context>
 <context>
@@ -3319,6 +3349,14 @@ Locked by this sheet&apos;s “Show one potential text per sheet” option, in S
         <comment>conductor style: dashed and dotted line</comment>
         <translation>點劃線</translation>
     </message>
+    <message>
+        <source>Show the text at both ends</source>
+        <translation type="unfinished">在兩端顯示文字</translation>
+    </message>
+    <message>
+        <source>The text is drawn twice, next to each end of the conductor</source>
+        <translation type="unfinished">文字繪製兩次，分別位於導線兩端旁</translation>
+    </message>
 </context>
 <context>
     <name>ConfigSaveLoaderWidget</name>
@@ -3825,6 +3863,18 @@ Continue?</source>
         <location filename="../sources/diagramevent/diagrameventaddbridge.cpp" line="492"/>
         <source>A bridge lies across one terminal strip: the line would take terminals of %1.</source>
         <translation>一個跨接只能位於一個端子排上：該線會取到 %1 的端子。</translation>
+    </message>
+    <message numerus="yes">
+        <source>Left click or release: finish the line (%n terminal(s) recognized)</source>
+        <translation type="unfinished">
+            <numerusform>左鍵或鬆開：完成該線（已識別 %n 個端子）</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n terminal(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n 個端子</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4497,6 +4547,14 @@ Hold Shift and drag to move this text on its own</source>
         <source>Lock the texts</source>
         <comment>context menu action</comment>
         <translation type="unfinished">鎖定文字</translation>
+    </message>
+    <message>
+        <source>Show cross references and functions</source>
+        <translation type="unfinished">顯示交叉參照和功能</translation>
+    </message>
+    <message>
+        <source>Over each terminal of the summary, where it is in the schematic; under it, the function text that applies to it</source>
+        <translation type="unfinished">彙總中每個端子上方顯示其在電路圖中的位置；下方顯示適用的功能文字</translation>
     </message>
 </context>
 <context>
@@ -10752,6 +10810,14 @@ Please use the advanced editor for this.</source>
         <source>Make a plain text</source>
         <translation type="unfinished">設為普通文字</translation>
     </message>
+    <message>
+        <source>%1 in other languages</source>
+        <translation type="unfinished">其他語言的%1</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">語言</translation>
+    </message>
 </context>
 <context>
     <name>IntegrationMoveTitleBlockTemplatesHandler</name>
@@ -11333,6 +11399,22 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
         <location filename="../sources/scripting/liveserver.cpp" line="1040"/>
         <source>&amp;Always</source>
         <translation>總是（&amp;A）</translation>
+    </message>
+    <message>
+        <source>Press the stored script button “%1”.</source>
+        <translation type="unfinished">按下已儲存腳本按鈕「%1」。</translation>
+    </message>
+    <message>
+        <source>Run the command “%1” on the selection.</source>
+        <translation type="unfinished">對所選內容執行命令「%1」。</translation>
+    </message>
+    <message>
+        <source>Undo the step “%1”.</source>
+        <translation type="unfinished">復原步驟「%1」。</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation type="unfinished">復原</translation>
     </message>
 </context>
 <context>
@@ -13425,6 +13507,12 @@ Give them another numbering first.</source>
         <source>%n translation(s) taken from the parts database.</source>
         <translation type="unfinished">
             <numerusform>已從零件資料庫獲取 %n 條翻譯。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n translation(s) of the version changes added.</source>
+        <translation type="unfinished">
+            <numerusform>已添加 %n 個版本變更的翻譯。</numerusform>
         </translation>
     </message>
 </context>
@@ -17774,6 +17862,14 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <source>Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts</source>
         <translation type="unfinished">在機櫃圖紙之後添加一張圖紙,使其安裝板的導線沿線槽布線</translation>
+    </message>
+    <message>
+        <source>Add function text</source>
+        <translation type="unfinished">新增功能文字</translation>
+    </message>
+    <message>
+        <source>Adds a function text: plain text, translatable, giving its function to what is over and under it</source>
+        <translation type="unfinished">新增功能文字：可翻譯的純文字，為其上方和下方的內容指定功能</translation>
     </message>
 </context>
 <context>
@@ -35978,12 +36074,61 @@ box</source>
         <source>Name (click to change it)</source>
         <translation type="unfinished">名稱（單擊可更改）</translation>
     </message>
+    <message>
+        <source>Front panel</source>
+        <translation type="unfinished">前面板</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished">型別</translation>
+    </message>
+    <message>
+        <source>A front panel: its devices are built in, their front outside</source>
+        <translation type="unfinished">前面板：其設備嵌入安裝，正面朝外</translation>
+    </message>
+    <message>
+        <source>Add as a front panel</source>
+        <translation type="unfinished">添加為前面板</translation>
+    </message>
+    <message>
+        <source>Add a mounting plate first: the first plate is always the mounting plate</source>
+        <translation type="unfinished">請先新增安裝板：第一塊板始終是安裝板</translation>
+    </message>
 </context>
 <context>
     <name>CabinetPlates</name>
     <message>
         <source>Place a mounting plate</source>
         <translation type="unfinished">放置安裝板</translation>
+    </message>
+    <message>
+        <source>Front panel</source>
+        <translation type="unfinished">前面板</translation>
+    </message>
+</context>
+<context>
+    <name>FunctionTextItem</name>
+    <message>
+        <source>Translate a function text</source>
+        <translation type="unfinished">翻譯功能文字</translation>
+    </message>
+</context>
+<context>
+    <name>ShowXrefFunctionCommand</name>
+    <message>
+        <source>Show cross references and functions</source>
+        <translation type="unfinished">顯示交叉參照和功能</translation>
+    </message>
+    <message>
+        <source>Hide cross references and functions</source>
+        <translation type="unfinished">隱藏交叉參照和功能</translation>
+    </message>
+</context>
+<context>
+    <name>TerminalFunctions</name>
+    <message>
+        <source>NOT FOUND FUNCTION</source>
+        <translation type="unfinished">未找到功能</translation>
     </message>
 </context>
 </TS>

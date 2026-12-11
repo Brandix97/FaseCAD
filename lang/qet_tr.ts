@@ -507,6 +507,14 @@
         <source>Terminal diagram</source>
         <translation type="unfinished">Klemens şeması</translation>
     </message>
+    <message>
+        <source>Show cross references and functions</source>
+        <translation type="unfinished">Çapraz referansları ve fonksiyonları göster</translation>
+    </message>
+    <message>
+        <source>Over each terminal, where it is in the schematic; under it, the function text that applies to it</source>
+        <translation type="unfinished">Her klemensin üstünde şemadaki yeri; altında geçerli fonksiyon metni</translation>
+    </message>
 </context>
 <context>
     <name>AiAssistantDialog</name>
@@ -1586,6 +1594,28 @@ Not: Bu durum &quot;Otomatik Numaralandırma&quot;&apos;ya engel koymaz veya izi
         <location filename="../sources/bridge/bridgecreatedialog.cpp" line="520"/>
         <source>The %1 terminal(s) join this bridge, drawn as another line of it.</source>
         <translation type="unfinished">%1 klemens, bu köprüye ait ek bir çizgiyle köprüye bağlanır.</translation>
+    </message>
+    <message numerus="yes">
+        <source>The bridge over %n terminal(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n klemensi kapsayan köprü</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n terminal(s) recognized</source>
+        <translation type="unfinished">
+            <numerusform>%n klemens algılandı</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n terminal(s) on this bridge</source>
+        <translation type="unfinished">
+            <numerusform>Bu köprüye bağlı %n klemens</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 terminals, %2</source>
+        <translation type="unfinished">%1 klemens, %2</translation>
     </message>
 </context>
 <context>
@@ -3323,6 +3353,14 @@ Bu sayfanın Sayfa özelliklerindeki “Sayfa başına bir potansiyel metni gös
         <comment>conductor style: dashed and dotted line</comment>
         <translation>Kesik ve noktalı çizgi</translation>
     </message>
+    <message>
+        <source>Show the text at both ends</source>
+        <translation type="unfinished">Metni iki uçta da göster</translation>
+    </message>
+    <message>
+        <source>The text is drawn twice, next to each end of the conductor</source>
+        <translation type="unfinished">Metin iki kez, iletkenin her ucunun yanına çizilir</translation>
+    </message>
 </context>
 <context>
     <name>ConfigSaveLoaderWidget</name>
@@ -3830,6 +3868,18 @@ Devam edilsin mi?</translation>
         <location filename="../sources/diagramevent/diagrameventaddbridge.cpp" line="492"/>
         <source>A bridge lies across one terminal strip: the line would take terminals of %1.</source>
         <translation type="unfinished">Bir köprü tek bir klemens dizisini kapsar: çizgi %1 üzerindeki klemensleri kapsayacak.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Left click or release: finish the line (%n terminal(s) recognized)</source>
+        <translation type="unfinished">
+            <numerusform>Sol tıklama veya bırakma: çizgiyi tamamla (%n klemens algılandı)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n terminal(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n klemens</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4505,6 +4555,14 @@ Bu metni tek başına taşımak için Shift tuşunu basılı tutup sürükleyin<
         <source>Lock the texts</source>
         <comment>context menu action</comment>
         <translation type="unfinished">Metinleri kilitle</translation>
+    </message>
+    <message>
+        <source>Show cross references and functions</source>
+        <translation type="unfinished">Çapraz referansları ve fonksiyonları göster</translation>
+    </message>
+    <message>
+        <source>Over each terminal of the summary, where it is in the schematic; under it, the function text that applies to it</source>
+        <translation type="unfinished">Özetteki her klemensin üstünde şemadaki yeri; altında geçerli fonksiyon metni</translation>
     </message>
 </context>
 <context>
@@ -10761,6 +10819,14 @@ Lütfen bunun için gelişmiş editörü kullanın.</translation>
         <source>Make a plain text</source>
         <translation type="unfinished">Düz metin yap</translation>
     </message>
+    <message>
+        <source>%1 in other languages</source>
+        <translation type="unfinished">Diğer dillerde %1</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">Dil</translation>
+    </message>
 </context>
 <context>
     <name>IntegrationMoveTitleBlockTemplatesHandler</name>
@@ -11344,6 +11410,22 @@ Bu ayar QElectroTech&apos;i yapılandır &gt; Genel &gt; Projeler bölümündedi
         <location filename="../sources/scripting/liveserver.cpp" line="1040"/>
         <source>&amp;Always</source>
         <translation>&amp;Her zaman</translation>
+    </message>
+    <message>
+        <source>Press the stored script button “%1”.</source>
+        <translation type="unfinished">Kayıtlı betik düğmesine bas: “%1”.</translation>
+    </message>
+    <message>
+        <source>Run the command “%1” on the selection.</source>
+        <translation type="unfinished">“%1” komutunu seçim üzerinde çalıştır.</translation>
+    </message>
+    <message>
+        <source>Undo the step “%1”.</source>
+        <translation type="unfinished">“%1” adımını geri al.</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation type="unfinished">Geri al</translation>
     </message>
 </context>
 <context>
@@ -13447,6 +13529,12 @@ Give them another numbering first.</source>
         <source>%n translation(s) taken from the parts database.</source>
         <translation type="unfinished">
             <numerusform>Parça veritabanından %n çeviri alındı.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n translation(s) of the version changes added.</source>
+        <translation type="unfinished">
+            <numerusform>Sürüm değişikliklerinin %n çevirisi eklendi.</numerusform>
         </translation>
     </message>
 </context>
@@ -17780,6 +17868,14 @@ Bundan bir betik yapmak için yapay zekâ asistanınıza sorun: aşağıdaki dü
     <message>
         <source>Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts</source>
         <translation type="unfinished">Bir pano sayfasından sonra, montaj plakalarının iletkenlerini kanallardan yönlendiren bir sayfa ekler</translation>
+    </message>
+    <message>
+        <source>Add function text</source>
+        <translation type="unfinished">Fonksiyon metni ekle</translation>
+    </message>
+    <message>
+        <source>Adds a function text: plain text, translatable, giving its function to what is over and under it</source>
+        <translation type="unfinished">Bir fonksiyon metni ekler: üstünde ve altında olana fonksiyonunu veren, çevrilebilir düz metin</translation>
     </message>
 </context>
 <context>
@@ -35993,12 +36089,61 @@ Dosyadaki parçayla değiştirilsin mi?</translation>
         <source>Name (click to change it)</source>
         <translation type="unfinished">Ad (değiştirmek için tıklayın)</translation>
     </message>
+    <message>
+        <source>Front panel</source>
+        <translation type="unfinished">Ön panel</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished">Tip</translation>
+    </message>
+    <message>
+        <source>A front panel: its devices are built in, their front outside</source>
+        <translation type="unfinished">Bir ön panel: cihazları gömülüdür, ön yüzleri dışarıdadır</translation>
+    </message>
+    <message>
+        <source>Add as a front panel</source>
+        <translation type="unfinished">Ön panel olarak ekle</translation>
+    </message>
+    <message>
+        <source>Add a mounting plate first: the first plate is always the mounting plate</source>
+        <translation type="unfinished">Önce bir montaj plakası ekleyin: ilk plaka her zaman montaj plakasıdır</translation>
+    </message>
 </context>
 <context>
     <name>CabinetPlates</name>
     <message>
         <source>Place a mounting plate</source>
         <translation type="unfinished">Montaj plakası yerleştir</translation>
+    </message>
+    <message>
+        <source>Front panel</source>
+        <translation type="unfinished">Ön panel</translation>
+    </message>
+</context>
+<context>
+    <name>FunctionTextItem</name>
+    <message>
+        <source>Translate a function text</source>
+        <translation type="unfinished">Bir fonksiyon metnini çevir</translation>
+    </message>
+</context>
+<context>
+    <name>ShowXrefFunctionCommand</name>
+    <message>
+        <source>Show cross references and functions</source>
+        <translation type="unfinished">Çapraz referansları ve fonksiyonları göster</translation>
+    </message>
+    <message>
+        <source>Hide cross references and functions</source>
+        <translation type="unfinished">Çapraz referansları ve fonksiyonları gizle</translation>
+    </message>
+</context>
+<context>
+    <name>TerminalFunctions</name>
+    <message>
+        <source>NOT FOUND FUNCTION</source>
+        <translation type="unfinished">FONKSİYON BULUNAMADI</translation>
     </message>
 </context>
 </TS>

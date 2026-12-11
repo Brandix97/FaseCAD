@@ -507,6 +507,14 @@
         <source>Terminal diagram</source>
         <translation type="unfinished">Schema morsetti</translation>
     </message>
+    <message>
+        <source>Show cross references and functions</source>
+        <translation type="unfinished">Mostra riferimenti incrociati e funzioni</translation>
+    </message>
+    <message>
+        <source>Over each terminal, where it is in the schematic; under it, the function text that applies to it</source>
+        <translation type="unfinished">Sopra ogni morsetto, dove si trova nello schema; sotto, il testo di funzione che si applica</translation>
+    </message>
 </context>
 <context>
     <name>AiAssistantDialog</name>
@@ -1597,6 +1605,31 @@ Nota: queste opzioni non consentono attivare o disattivare la numerazione automa
         <location filename="../sources/bridge/bridgecreatedialog.cpp" line="520"/>
         <source>The %1 terminal(s) join this bridge, drawn as another line of it.</source>
         <translation>I %1 morsetti si uniscono a questo ponticello, disegnati come un&apos;altra sua linea.</translation>
+    </message>
+    <message numerus="yes">
+        <source>The bridge over %n terminal(s)</source>
+        <translation type="unfinished">
+            <numerusform>Il ponticello su %n morsetto</numerusform>
+            <numerusform>Il ponticello su %n morsetti</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n terminal(s) recognized</source>
+        <translation type="unfinished">
+            <numerusform>%n morsetto riconosciuto</numerusform>
+            <numerusform>%n morsetti riconosciuti</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n terminal(s) on this bridge</source>
+        <translation type="unfinished">
+            <numerusform>%n morsetto su questo ponticello</numerusform>
+            <numerusform>%n morsetti su questo ponticello</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 terminals, %2</source>
+        <translation type="unfinished">%1 morsetti, %2</translation>
     </message>
 </context>
 <context>
@@ -3349,6 +3382,14 @@ Bloccato dall&apos;opzione “Mostra un solo testo di potenziale per pagina” d
         <comment>conductor style: dashed and dotted line</comment>
         <translation>Tratto e punto</translation>
     </message>
+    <message>
+        <source>Show the text at both ends</source>
+        <translation type="unfinished">Mostra il testo a entrambe le estremità</translation>
+    </message>
+    <message>
+        <source>The text is drawn twice, next to each end of the conductor</source>
+        <translation type="unfinished">Il testo viene disegnato due volte, accanto a ciascuna estremità del conduttore</translation>
+    </message>
 </context>
 <context>
     <name>ConfigSaveLoaderWidget</name>
@@ -3859,6 +3900,20 @@ Continuare?</translation>
         <location filename="../sources/diagramevent/diagrameventaddbridge.cpp" line="492"/>
         <source>A bridge lies across one terminal strip: the line would take terminals of %1.</source>
         <translation>Un ponticello si estende su una sola morsettiera: la linea prenderebbe morsetti di %1.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Left click or release: finish the line (%n terminal(s) recognized)</source>
+        <translation type="unfinished">
+            <numerusform>Clic sinistro o rilascio: termina la linea (%n morsetto riconosciuto)</numerusform>
+            <numerusform>Clic sinistro o rilascio: termina la linea (%n morsetti riconosciuti)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n terminal(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n morsetto</numerusform>
+            <numerusform>%n morsetti</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4535,6 +4590,14 @@ Tieni premuto Maiusc e trascina per spostare solo questo testo</translation>
         <source>Lock the texts</source>
         <comment>context menu action</comment>
         <translation type="unfinished">Blocca i testi</translation>
+    </message>
+    <message>
+        <source>Show cross references and functions</source>
+        <translation type="unfinished">Mostra riferimenti incrociati e funzioni</translation>
+    </message>
+    <message>
+        <source>Over each terminal of the summary, where it is in the schematic; under it, the function text that applies to it</source>
+        <translation type="unfinished">Sopra ogni morsetto del riepilogo, dove si trova nello schema; sotto, il testo di funzione che si applica</translation>
     </message>
 </context>
 <context>
@@ -10780,6 +10843,14 @@ Si prega di utilizzare l'editor avanzato per questo.</translation>
         <source>Make a plain text</source>
         <translation type="unfinished">Rendi testo semplice</translation>
     </message>
+    <message>
+        <source>%1 in other languages</source>
+        <translation type="unfinished">%1 in altre lingue</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">Lingua</translation>
+    </message>
 </context>
 <context>
     <name>IntegrationMoveTitleBlockTemplatesHandler</name>
@@ -11363,6 +11434,22 @@ Questa impostazione si trova in Configura QElectroTech &gt; Generale &gt; Proget
         <location filename="../sources/scripting/liveserver.cpp" line="1040"/>
         <source>&amp;Always</source>
         <translation>&amp;Sempre</translation>
+    </message>
+    <message>
+        <source>Press the stored script button “%1”.</source>
+        <translation type="unfinished">Premere il pulsante dello script salvato «%1».</translation>
+    </message>
+    <message>
+        <source>Run the command “%1” on the selection.</source>
+        <translation type="unfinished">Eseguire il comando «%1» sulla selezione.</translation>
+    </message>
+    <message>
+        <source>Undo the step “%1”.</source>
+        <translation type="unfinished">Annullare il passo «%1».</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation type="unfinished">Annulla</translation>
     </message>
 </context>
 <context>
@@ -13482,6 +13569,13 @@ Assegna loro prima un&apos;altra numerazione.</numerusform>
         <translation type="unfinished">
             <numerusform>%n traduzione presa dal database articoli.</numerusform>
             <numerusform>%n traduzioni prese dal database articoli.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n translation(s) of the version changes added.</source>
+        <translation type="unfinished">
+            <numerusform>%n traduzione delle modifiche di versione aggiunta.</numerusform>
+            <numerusform>%n traduzioni delle modifiche di versione aggiunte.</numerusform>
         </translation>
     </message>
 </context>
@@ -17864,6 +17958,14 @@ Tieni premuto Ctrl durante lo spostamento per posizionare liberamente.</translat
     <message>
         <source>Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts</source>
         <translation type="unfinished">Aggiunge dopo un foglio di quadro un foglio che instrada i conduttori delle sue piastre di montaggio nelle loro canaline</translation>
+    </message>
+    <message>
+        <source>Add function text</source>
+        <translation type="unfinished">Aggiungi testo di funzione</translation>
+    </message>
+    <message>
+        <source>Adds a function text: plain text, translatable, giving its function to what is over and under it</source>
+        <translation type="unfinished">Aggiunge un testo di funzione: testo semplice, traducibile, che dà la sua funzione a ciò che sta sopra e sotto</translation>
     </message>
 </context>
 <context>
@@ -36163,12 +36265,61 @@ Sostituirlo con l'articolo del file?</translation>
         <source>Name (click to change it)</source>
         <translation type="unfinished">Nome (clic per cambiarlo)</translation>
     </message>
+    <message>
+        <source>Front panel</source>
+        <translation type="unfinished">Pannello frontale</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished">Tipo</translation>
+    </message>
+    <message>
+        <source>A front panel: its devices are built in, their front outside</source>
+        <translation type="unfinished">Un pannello frontale: i suoi dispositivi sono incassati, con il fronte all'esterno</translation>
+    </message>
+    <message>
+        <source>Add as a front panel</source>
+        <translation type="unfinished">Aggiungi come pannello frontale</translation>
+    </message>
+    <message>
+        <source>Add a mounting plate first: the first plate is always the mounting plate</source>
+        <translation type="unfinished">Aggiungi prima una piastra di montaggio: la prima piastra è sempre la piastra di montaggio</translation>
+    </message>
 </context>
 <context>
     <name>CabinetPlates</name>
     <message>
         <source>Place a mounting plate</source>
         <translation type="unfinished">Posiziona una piastra di montaggio</translation>
+    </message>
+    <message>
+        <source>Front panel</source>
+        <translation type="unfinished">Pannello frontale</translation>
+    </message>
+</context>
+<context>
+    <name>FunctionTextItem</name>
+    <message>
+        <source>Translate a function text</source>
+        <translation type="unfinished">Traduci un testo di funzione</translation>
+    </message>
+</context>
+<context>
+    <name>ShowXrefFunctionCommand</name>
+    <message>
+        <source>Show cross references and functions</source>
+        <translation type="unfinished">Mostra riferimenti incrociati e funzioni</translation>
+    </message>
+    <message>
+        <source>Hide cross references and functions</source>
+        <translation type="unfinished">Nascondi riferimenti incrociati e funzioni</translation>
+    </message>
+</context>
+<context>
+    <name>TerminalFunctions</name>
+    <message>
+        <source>NOT FOUND FUNCTION</source>
+        <translation type="unfinished">FUNZIONE NON TROVATA</translation>
     </message>
 </context>
 </TS>
