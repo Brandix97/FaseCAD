@@ -160,7 +160,7 @@ void DiagramEventAddBridge::updateHint() const
 	}
 	editor->statusBar()->showMessage(tr(
 		"Left click or release: finish the line "
-		"(%n Klemme(n) recognized)",
+		"(%n terminal(s) recognized)",
 		"how many terminals the line being drawn already crosses",
 		klemmen));
 }
@@ -307,7 +307,7 @@ void DiagramEventAddBridge::updatePreview(const QPointF &scene_pos)
 			++klemmen;
 		}
 	}
-	QString counted = tr("%n Klemme(n)", "counted while the line is pulled", klemmen);
+	QString counted = tr("%n terminal(s)", "counted while the line is pulled", klemmen);
 	if (references) {
 		counted += tr(", %n sheet reference(s)", "the way to the next sheet", references);
 	}

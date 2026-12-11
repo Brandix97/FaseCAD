@@ -65,10 +65,10 @@ BridgeCreateDialog::BridgeCreateDialog(Diagram *diagram,
 			++klemmen;
 		}
 	}
-	setWindowTitle(tr("The bridge over %n Klemme(n)", "window title", klemmen));
+	setWindowTitle(tr("The bridge over %n terminal(s)", "window title", klemmen));
 
 	auto *layout = new QVBoxLayout(this);
-	QString counted = tr("%n Klemme(n) recognized", "how many terminals the line crossed", klemmen);
+	QString counted = tr("%n terminal(s) recognized", "how many terminals the line crossed", klemmen);
 	if (references) {
 		counted += tr(", %n sheet reference(s) on the way to the next sheet",
 					  "the way to the next sheet", references);
@@ -187,7 +187,7 @@ BridgeCreateDialog::BridgeCreateDialog(Bridge *bridge, QWidget *parent) :
 	setWindowTitle(tr("The bridge"));
 
 	auto *layout = new QVBoxLayout(this);
-	QString counted = tr("%n Klemme(n) on this bridge", "how many terminals the bridge lands on",
+	QString counted = tr("%n terminal(s) on this bridge", "how many terminals the bridge lands on",
 						 bridge ? bridge->terminalCount() : 0);
 	if (bridge && !bridge->references().isEmpty()) {
 		counted += tr(", %n sheet reference(s) on the way to the next sheet",
@@ -470,7 +470,7 @@ void BridgeCreateDialog::rebuildList()
 			  + (location.isEmpty() ? QString() : QStringLiteral(" \u2013 %1").arg(location));
 		lines << (bridge->tensionText().isEmpty() ? tr("no voltage") : bridge->tensionText())
 			  + QStringLiteral(" \u2013 ")
-			  + tr("%1 Klemmen, %2", "how much a bridge holds and what is left of it")
+			  + tr("%1 terminals, %2", "how much a bridge holds and what is left of it")
 				.arg(bridge->klemmCount()).arg(places);
 		auto *item = new QListWidgetItem(lines.join(QLatin1Char('\n')), m_list);
 		item->setIcon(swatch(bridge->color()));

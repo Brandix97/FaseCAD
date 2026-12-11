@@ -122,6 +122,9 @@ set(QET_RES_FILES
   ${QET_DIR}/sources/ui/thirdpartybinaryinstalldialog.ui
   ${QET_DIR}/sources/ui/titleblockpropertieswidget.ui
   ${QET_DIR}/sources/ui/xrefpropertieswidget.ui
+  ${QET_DIR}/sources/ui/inditextpropertieswidget.ui
+  ${QET_DIR}/sources/qetgraphicsitem/ViewItem/ui/graphicstablepropertieseditor.ui
+  ${QET_DIR}/sources/qetgraphicsitem/ViewItem/ui/projectdbmodelpropertieswidget.ui
   ${QET_DIR}/sources/ui/configpage/generalconfigurationpage.ui
   )
 set(QET_SRC_FILES
