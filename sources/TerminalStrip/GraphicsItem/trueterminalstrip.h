@@ -72,6 +72,7 @@ namespace TerminalStripDrawer
 			QString catalogEntry() const override;
 			bool hasSeparatorAfter() const override;
 			DiagramColumn diagramColumn() const override;
+			QString function() const override;
 
 		private:
 			QSharedPointer<RealTerminal> m_real;

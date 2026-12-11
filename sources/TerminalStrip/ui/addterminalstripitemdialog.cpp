@@ -26,6 +26,7 @@
 #include "../../qet.h"
 
 #include <algorithm>
+#include <QCheckBox>
 void AddTerminalStripItemDialog::openDialog(Diagram *diagram, QWidget *parent)
 {
 	AddTerminalStripItemDialog d(diagram->project(), parent);
@@ -36,6 +37,7 @@ void AddTerminalStripItemDialog::openDialog(Diagram *diagram, QWidget *parent)
 		{
 			auto item_ = new TerminalStripItem(strip_);
 			item_->setDrawStyle(static_cast<TerminalStripLayoutPattern::DrawStyle>(d.selectedDrawStyle()));
+			item_->setShowXrefFunction(d.m_xref_function_cb->isChecked());
 			diagram->addItem(item_);
 			item_->setPos(50, 50);
 
@@ -50,6 +52,12 @@ AddTerminalStripItemDialog::AddTerminalStripItemDialog(QETProject *project, QWid
 	ui{new Ui::AddTerminalStripItemDialog}
 {
 	ui->setupUi(this);
+		//Rows of cross references and functions, on for a new summary
+	m_xref_function_cb = new QCheckBox(tr("Show cross references and functions"), this);
+	m_xref_function_cb->setObjectName(QStringLiteral("m_xref_function_cb"));
+	m_xref_function_cb->setToolTip(tr("Over each terminal, where it is in the schematic; under it, the function text that applies to it"));
+	m_xref_function_cb->setChecked(true);
+	ui->verticalLayout->insertWidget(ui->verticalLayout->count() - 1, m_xref_function_cb);
 	QET::trackDialogGeometry(this);
 	fillComboBox();
 }

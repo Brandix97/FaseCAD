@@ -88,6 +88,7 @@
 #include "ui/multielementinfowidget.h"
 #include "ui/projectlanguagesdialog.h"
 #include "ui/textdestinationdialog.h"
+#include "qetgraphicsitem/functiontextitem.h"
 #include "qetgraphicsitem/independenttextitem.h"
 #include "QPropertyUndoCommand/qpropertyundocommand.h"
 #include "ui/projectpropertiesdialog.h"
@@ -2110,6 +2111,7 @@ void QETDiagramEditor::setUpActions()
 	// off" to mean anything at the QAction level at all.
 	m_add_item_actions_group.setExclusionPolicy(QActionGroup::ExclusionPolicy::ExclusiveOptional);
 	QAction *add_text      = m_add_item_actions_group.addAction(QET::Icons::PartTextField, tr("Add a textfield"));
+	QAction *add_function_text = m_add_item_actions_group.addAction(FunctionTextItem::icon(), tr("Add function text"));
 	QAction *add_image	   = m_add_item_actions_group.addAction(QET::Icons::adding_image,  tr("Add a picture"));
 #ifdef QET_HAS_QTPDF
 	QAction *add_pdf	   = m_add_item_actions_group.addAction(QET::Icons::adding_pdf,   tr("Add a PDF"));
@@ -2136,6 +2138,7 @@ void QETDiagramEditor::setUpActions()
 	QAction *add_dxf = m_add_item_actions_group.addAction(CabinetDialogs::dxfIcon(), tr("Insert a DXF…"));
 
 	add_text     ->setStatusTip(tr("Adds a text field to the current sheet"));
+	add_function_text->setStatusTip(tr("Adds a function text: plain text, translatable, giving its function to what is over and under it"));
 	add_image    ->setStatusTip(tr("Add an image to the current sheet"));
 #ifdef QET_HAS_QTPDF
 	add_pdf      ->setStatusTip(tr("Adds a PDF page to the current sheet"));
@@ -2156,6 +2159,7 @@ void QETDiagramEditor::setUpActions()
 	add_dxf         ->setStatusTip(tr("Reads the lines of a DXF drawing in millimetres and places them on the current sheet"));
 
 	add_text     ->setData(QStringLiteral("text"));
+	add_function_text->setData(QStringLiteral("function_text"));
 	add_image    ->setData(QStringLiteral("image"));
 #ifdef QET_HAS_QTPDF
 	add_pdf      ->setData(QStringLiteral("pdf"));
@@ -2176,6 +2180,7 @@ void QETDiagramEditor::setUpActions()
 	add_dxf         ->setData(QStringLiteral("dxf"));
 
 	add_text->setCheckable(true);
+	add_function_text->setCheckable(true);
 	add_line->setCheckable(true);
 	add_rectangle->setCheckable(true);
 	add_ellipse->setCheckable(true);
@@ -3931,6 +3936,10 @@ void QETDiagramEditor::addItemGroupTriggered(QAction *action)
 	else if (value == "text")
 	{
 		diagram_event = new DiagramEventAddText(d);
+	}
+	else if (value == QLatin1String("function_text"))
+	{
+		diagram_event = new DiagramEventAddText(d, true);
 	}
 	else if (value == QLatin1String("dxf"))
 	{

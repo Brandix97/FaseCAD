@@ -42,7 +42,8 @@ namespace TerminalStripDrawer
 				   const TerminalStripLayoutPattern &pattern,
 				   bool preview_draw = false,
 				   const QPointF &hover_pos = QPointF(),
-				   QVector<XrefRect> *xref_rects = nullptr);
+				   QVector<XrefRect> *xref_rects = nullptr,
+				   bool function_texts = false);
 	}
 }
 

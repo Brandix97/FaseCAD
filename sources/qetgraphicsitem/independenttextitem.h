@@ -76,6 +76,10 @@ class IndependentTextItem : public DiagramTextItem
 			//under it, within its width, has this function, unless it has
 			//one of its own (FunctionTexts)
 		bool isFunctionText() const {return m_function_text;}
+			//The words saved and listed in the project database: the
+			//text, but for a function text while its translation is typed
+			//in (FunctionTextItem)
+		virtual QString sourceText() const {return toPlainText();}
 		void setFunctionText(bool function_text);
 		
 	protected:

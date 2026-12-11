@@ -18,6 +18,7 @@
 
 #include "qetproject.h"
 #include "branding/projectextensions.h"
+#include "TerminalStrip/terminalfunctions.h"
 #include "TerminalStrip/terminalstriplabels.h"
 #include "container/qetcontainer.h"
 #include "container/qetcontainerdb.h"
@@ -5441,6 +5442,8 @@ void QETProject::setLanguages(const ProjectLanguages &languages)
 		return;
 	}
 	m_languages = languages;
+		//The function texts in the terminal strip summaries
+	TerminalFunctions::notifier()->invalidate();
 	storeSettings();
 	setModified(true);
 		//The title blocks show the titles in the language shown

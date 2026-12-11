@@ -21,6 +21,7 @@
 #include "../terminalsides.h"
 #include "../terminalstrip.h"
 #include "../terminalstripbridge.h"
+#include "../terminalfunctions.h"
 #include "../../autoNum/assignvariables.h"
 #include "../../cable/cable.h"
 #include "../../conductorproperties.h"
@@ -137,6 +138,20 @@ namespace TerminalStripDrawer
 		}
 	}
 
+	/**
+	 * @brief TrueRealTerminal::function
+	 * The function text over the terminal in the schematic, else the
+	 * nearest one to its left, else "NOT FOUND FUNCTION"
+	 * (TerminalFunctions)
+	 */
+	QString TrueRealTerminal::function() const
+	{
+		if (m_real && m_real->isElement()) {
+			return TerminalFunctions::functionOf(m_real->element());
+		}
+		return QString();
+	}
+
 	ElementData::TerminalType TrueRealTerminal::type() const
 	{
 		return m_real ? m_real->type() : ElementData::TTGeneric;
@@ -208,6 +223,10 @@ namespace TerminalStripDrawer
 				? m_real->element() : nullptr;
 		if (!terminal_element) {
 			return column;
+		}
+		const QString function = TerminalFunctions::functionOf(terminal_element);
+		if (function != TerminalFunctions::notFound()) {
+			column.function_of_text = function;
 		}
 		QETProject *project = terminal_element->diagram()
 				? terminal_element->diagram()->project() : nullptr;

@@ -56,6 +56,12 @@ class TerminalStripItem : public QetGraphicsItem
         void setLayout(QSharedPointer<TerminalStripLayoutPattern> layout);
 		void setDrawStyle(TerminalStripLayoutPattern::DrawStyle style);
 		TerminalStripLayoutPattern::DrawStyle drawStyle() const;
+			//Rows of cross references and functions (Programador 1)
+		void setShowXrefFunction(bool show);
+		bool showXrefFunction() const;
+	private:
+		QMetaObject::Connection m_functions_changed;
+	public:
 
 		/**
 		 * @brief The PdfRef struct

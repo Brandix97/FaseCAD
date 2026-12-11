@@ -3881,11 +3881,12 @@ bool projectDataBase::writeDrawingItem(QObject *object)
 	else if (auto text = qobject_cast<IndependentTextItem *>(object))
 	{
 		query = &m_insert_independent_text_query;
-		query->bindValue(QStringLiteral(":text"), text->toPlainText());
+		query->bindValue(QStringLiteral(":text"), text->sourceText());
 		query->bindValue(QStringLiteral(":rotation"), text->rotation());
 			//NULL for the automatic width
 		query->bindValue(QStringLiteral(":text_width"), text->textWidth() > 0
 						 ? QVariant(text->textWidth()) : QVariant());
+		query->bindValue(QStringLiteral(":function"), text->isFunctionText() ? 1 : 0);
 	}
 	else if (auto image = qobject_cast<DiagramImageItem *>(object))
 	{
@@ -4559,6 +4560,8 @@ bool projectDataBase::createDataBase()
 				"FOREIGN KEY (diagram_uuid) REFERENCES diagram (uuid))",
 			QStringLiteral("CREATE TABLE independent_text (") + drawing_columns +
 				"text TEXT, rotation REAL, text_width REAL, "
+					//1 for a function text (FunctionTextItem)
+				"function INTEGER NOT NULL DEFAULT 0, "
 				"FOREIGN KEY (diagram_uuid) REFERENCES diagram (uuid))",
 			QStringLiteral("CREATE TABLE image (") + drawing_columns +
 				"pixel_width INTEGER, pixel_height INTEGER, "
@@ -8282,8 +8285,8 @@ void projectDataBase::prepareQuery()
 								 ", :type, :color, :fill)");
 	m_insert_independent_text_query = QSqlQuery(m_data_base);
 	m_insert_independent_text_query.prepare("INSERT OR REPLACE INTO independent_text (" + drawing_columns +
-											", text, rotation, text_width) VALUES (" + drawing_values +
-											", :text, :rotation, :text_width)");
+											", text, rotation, text_width, function) VALUES (" + drawing_values +
+											", :text, :rotation, :text_width, :function)");
 	m_insert_image_query = QSqlQuery(m_data_base);
 	m_insert_image_query.prepare("INSERT OR REPLACE INTO image (" + drawing_columns +
 								 ", pixel_width, pixel_height) VALUES (" + drawing_values +

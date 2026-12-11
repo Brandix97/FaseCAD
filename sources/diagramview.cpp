@@ -16,6 +16,8 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "diagramview.h"
+#include "TerminalStrip/GraphicsItem/terminalstripitem.h"
+#include "TerminalStrip/UndoCommand/showxreffunctioncommand.h"
 #include "itemdescription.h"
 #include "shownkinds.h"
 #include "autoNum/ui/pastenumberingimport.h"
@@ -170,6 +172,18 @@ DiagramView::DiagramView(Diagram *diagram, QWidget *parent) :
 		//Setup the action to generate cabinet placement thumbnails (discussion #602)
 	m_unlock_texts = new QAction(tr("Unlock the texts", "context menu action"), this);
 	connect(m_unlock_texts, &QAction::triggered, this, &DiagramView::toggleTextsLock);
+	m_xref_function = new QAction(tr("Show cross references and functions", "context menu action"), this);
+	m_xref_function->setCheckable(true);
+	m_xref_function->setStatusTip(tr("Over each terminal of the summary, where it is in the schematic; under it, the function text that applies to it"));
+	connect(m_xref_function, &QAction::triggered, this, [this](bool show) {
+		QVector<TerminalStripItem *> summaries;
+		for (QGraphicsItem *item : m_diagram->selectedItems())
+			if (auto *summary = qgraphicsitem_cast<TerminalStripItem *>(item))
+				summaries << summary;
+		if (!summaries.isEmpty() && m_diagram->project())
+			m_diagram->project()->undoStack()->push(
+						new ShowXrefFunctionCommand(summaries, show));
+	});
 
 	m_generate_cabinet_thumbnail = new QAction(tr("Make a cabinet thumbnail", "context menu action"), this);
 	connect(m_generate_cabinet_thumbnail, &QAction::triggered, this, &DiagramView::generateCabinetThumbnails);
@@ -3088,6 +3102,17 @@ QList<QAction *> DiagramView::contextMenuActions() const
 											 : tr("Unlock the texts", "context menu action"));
 			m_unlock_texts->setEnabled(!with_texts.isEmpty() && !m_diagram->isReadOnly());
 			list << m_unlock_texts;
+				//Terminal strip summaries: their rows of cross references
+				//and functions, checked when every one shows them
+			bool any_summary = false, all_show = true;
+			for (QGraphicsItem *qgi : selected_items)
+				if (auto *summary = qgraphicsitem_cast<TerminalStripItem *>(qgi)) {
+					any_summary = true;
+					all_show = all_show && summary->showXrefFunction();
+				}
+			m_xref_function->setEnabled(any_summary && !m_diagram->isReadOnly());
+			m_xref_function->setChecked(any_summary && all_show);
+			list << m_xref_function;
 			list << qde->m_conductor_reset;
 			list << m_separators.at(1);
 			list << qde->m_selection_actions_group.actions();

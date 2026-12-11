@@ -22,6 +22,8 @@
 
 #include <QPointer>
 class IndependentTextItem;
+class QAction;
+class QDialog;
 
 namespace Ui {
 	class IndiTextPropertiesWidget;
@@ -45,16 +47,20 @@ class IndiTextPropertiesWidget : public PropertiesEditorWidget
 		void apply() override;
 		bool setLiveEdit(bool live_edit) override;
 		QUndoCommand* associatedUndo() const override;
+			/// For a function text: the window with its translation in
+			/// each language, one row each; accepting it gives them to
+			/// the project in one step of undo. Deleted when closed
+		QDialog *translationsDialog();
 		
 	private slots:
 		void on_m_advanced_editor_pb_clicked();	
 		void on_m_break_html_pb_clicked();
 		void on_m_font_pb_clicked();
+		void editTranslations();
 
 	private:
-		void setUpFunctionBox();
-		void applyFunctionText(bool function_text);
 		void setUpEditConnection();
+		QString shownText() const;
 		void updateUi() override;
 		
 	private:
@@ -64,8 +70,9 @@ class IndiTextPropertiesWidget : public PropertiesEditorWidget
 		QList <QMetaObject::Connection> m_connect_list,
 										m_edit_connection;
 		QFont m_selected_font;
-		class QCheckBox *m_function_cb = nullptr;
 		bool m_font_is_selected = false;
+			/// The icon in the text field of a function text
+		QAction *m_translate = nullptr;
 };
 
 #endif // INDITEXTPROPERTIESWIDGET_H

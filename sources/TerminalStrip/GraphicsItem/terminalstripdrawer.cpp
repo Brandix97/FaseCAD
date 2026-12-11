@@ -19,6 +19,7 @@
 #include "terminalstripdrawerhelpers.h"
 #include "realisticterminalstripdrawer.h"
 #include "terminaldiagramdrawer.h"
+#include "../terminalfunctions.h"
 
 #include <QPainter>
 #include <QPolygonF>
@@ -33,6 +34,12 @@ namespace TerminalStripDrawer {
 	//The cells of a cable drawing live with the helpers, so both drawing
 	//styles build the same thing and pass it to Helpers::drawCables()
 using Helpers::CableCell;
+
+	//The rows of cross references over the terminals and of functions
+	//under them: their height and their distance from the strip
+const qreal xref_function_row = 110;
+const qreal xref_function_gap = 4;
+const int xref_function_font_px = 9;
 
 /**
  * @brief TerminalStripDrawer::TerminalStripDrawer
@@ -1279,6 +1286,58 @@ qreal Helpers::cableBoxesExtraDepth(const QVector<CableCell> &cells,
  */
 void TerminalStripDrawer::paint(QPainter *painter)
 {
+	m_columns.clear();
+		//The style lower in the item when a row is drawn over it: the
+		//item starts at 0 (the folio frame, the cut on several folios)
+	const qreal shift = styleShift();
+	const QPointF hover = m_mouse_hover_pos;
+	if (shift != 0) {
+		m_mouse_hover_pos -= QPointF(0, shift);
+		painter->save();
+		painter->translate(0, shift);
+	}
+	paintStyle(painter);
+	if (shift != 0) {
+		painter->restore();
+		m_mouse_hover_pos = hover;
+		for (auto &rect : m_xref_rects) rect.rect.translate(0, shift);
+		for (auto &rect : m_columns) rect.rect.translate(0, shift);
+		m_united_xref_text_rect.translate(0, shift);
+		m_hovered_xref = hoverTerminal{};
+		for (const auto &rect : std::as_const(m_xref_rects)) {
+			if (!m_mouse_hover_pos.isNull() && rect.rect.contains(m_mouse_hover_pos)) {
+				m_hovered_xref.physical = rect.physical;
+				m_hovered_xref.real = rect.real;
+				break;
+			}
+		}
+	}
+	if (m_show_xref_function && m_strip && m_pattern) {
+		paintXrefFunction(painter);
+	}
+}
+
+/**
+ * @brief TerminalStripDrawer::styleShift
+ * How much lower than the top of the item the style is drawn: the room
+ * of the row of cross references over a realistic style
+ */
+qreal TerminalStripDrawer::styleShift() const
+{
+	if (!m_show_xref_function || !m_pattern
+			|| m_draw_style == TerminalStripLayoutPattern::DrawStyle::Schematic
+			|| m_draw_style == TerminalStripLayoutPattern::DrawStyle::TerminalDiagram) {
+		return 0;
+	}
+	return xref_function_row + xref_function_gap - styleRect().top();
+}
+
+/**
+ * @brief TerminalStripDrawer::paintStyle
+ * Draw the strip in its style (schematic, realistic...)
+ */
+void TerminalStripDrawer::paintStyle(QPainter *painter)
+{
 	if (m_strip && m_pattern && m_draw_style != TerminalStripLayoutPattern::DrawStyle::Schematic)
 	{
 			//The realistic styles don't write the xrefs, but each terminal
@@ -1288,7 +1347,7 @@ void TerminalStripDrawer::paint(QPainter *painter)
 		m_hovered_xref = hoverTerminal{};
 		if (m_draw_style == TerminalStripLayoutPattern::DrawStyle::TerminalDiagram) {
 			Diagram::paint(painter, *m_strip, *m_pattern, m_preview_draw,
-						   m_mouse_hover_pos, &m_xref_rects);
+						   m_mouse_hover_pos, &m_xref_rects, m_show_xref_function);
 		} else {
 			Realistic::paint(painter, *m_strip, *m_pattern, m_draw_style, m_preview_draw,
 						     m_mouse_hover_pos, &m_xref_rects);
@@ -1609,6 +1668,8 @@ void TerminalStripDrawer::paint(QPainter *painter)
 				}
 
 				auto xref_string = shared_real_terminal->xref();
+				m_columns.append({QRectF(x_offset, 0, terminal_rect.width(), 1),
+								  physical_index, i});
 
 				const auto mapped_xref_text_rect = transform.mapRect(painter->boundingRect(xref_rect, xref_string, xref_text_option));
 				if (!xref_string.isEmpty()) {
@@ -1721,7 +1782,103 @@ void TerminalStripDrawer::paint(QPainter *painter)
 	}
 }
 
+/**
+ * @brief TerminalStripDrawer::boundingRect
+ * The strip as its style draws it, with the rows of cross references
+ * and functions when they are shown
+ */
 QRectF TerminalStripDrawer::boundingRect() const
+{
+	QRectF rect_ = styleRect();
+	if (!m_show_xref_function || !m_pattern
+			|| m_draw_style == TerminalStripLayoutPattern::DrawStyle::TerminalDiagram) {
+		return rect_;
+	}
+		//The schematic style writes its own xrefs: only the row of
+		//functions under it
+	if (m_draw_style != TerminalStripLayoutPattern::DrawStyle::Schematic) {
+		rect_.translate(0, styleShift());
+		rect_.setTop(0);
+	}
+	rect_.setBottom(rect_.bottom() + xref_function_gap + xref_function_row);
+	return rect_;
+}
+
+/**
+ * @brief TerminalStripDrawer::paintXrefFunction
+ * Over each terminal its cross reference (the realistic styles, the
+ * schematic one writes its own) and under it its function, "=" when it
+ * is the same as the one of the terminal before (TerminalFunctions)
+ */
+void TerminalStripDrawer::paintXrefFunction(QPainter *painter)
+{
+	if (m_draw_style == TerminalStripLayoutPattern::DrawStyle::TerminalDiagram) {
+		return;
+	}
+	const bool schematic = m_draw_style == TerminalStripLayoutPattern::DrawStyle::Schematic;
+	QVector<XrefRect> columns = schematic ? m_columns : m_xref_rects;
+	std::sort(columns.begin(), columns.end(), [](const XrefRect &a, const XrefRect &b) {
+		return a.rect.left() < b.rect.left();
+	});
+	const auto physicals = m_strip->physicalTerminal();
+	QVector<QSharedPointer<AbstractRealTerminalInterface>> terminals;
+	QStringList functions;
+	for (const XrefRect &column : std::as_const(columns)) {
+		QSharedPointer<AbstractRealTerminalInterface> real_t;
+		if (column.physical >= 0 && column.physical < physicals.size()) {
+			const auto reals = physicals.at(column.physical)->realTerminals();
+			if (column.real >= 0 && column.real < reals.size()) {
+				real_t = reals.at(column.real);
+			}
+		}
+		terminals << real_t;
+		functions << (real_t ? real_t->function() : QString());
+	}
+	functions = TerminalFunctions::withRepeats(functions);
+
+	const QRectF frame = styleRect().translated(0, styleShift());
+	painter->save();
+	QPen pen_{painter->pen()};
+	pen_.setColor(Qt::black);
+	painter->setPen(pen_);
+		//One font, in pixels of the drawing, to measure and to draw: a
+		//size in points measures with one resolution and draws with
+		//another
+	QFont font = m_pattern->font();
+	font.setPixelSize(xref_function_font_px);
+	painter->setFont(font);
+	const QFontMetricsF metrics(font);
+	auto vertical = [painter, &metrics](const QRectF &cell, const QString &text, Qt::Alignment align) {
+		if (text.isEmpty()) {
+			return;
+		}
+		painter->save();
+		painter->translate(cell.bottomLeft());
+		painter->rotate(270);
+		const QRectF turned(0, 0, cell.height(), cell.width());
+		const QString shown = metrics.elidedText(text, Qt::ElideRight, turned.width() - 2);
+		painter->drawText(turned, align | Qt::AlignVCenter | Qt::TextSingleLine, shown);
+		painter->restore();
+	};
+	for (int i = 0; i < columns.size(); ++i) {
+		const QRectF &rect = columns.at(i).rect;
+		if (!schematic && terminals.at(i)) {
+			const QRectF over(rect.left(), frame.top() - xref_function_gap - xref_function_row,
+							  rect.width(), xref_function_row);
+			vertical(over, terminals.at(i)->xref(), Qt::AlignLeft);
+		}
+		const QRectF under(rect.left(), frame.bottom() + xref_function_gap,
+						   rect.width(), xref_function_row);
+		vertical(under, functions.at(i), Qt::AlignRight);
+	}
+	painter->restore();
+}
+
+/**
+ * @brief TerminalStripDrawer::styleRect
+ * The strip as its style draws it
+ */
+QRectF TerminalStripDrawer::styleRect() const
 {
 	if (m_pattern && m_draw_style != TerminalStripLayoutPattern::DrawStyle::Schematic) {
 		if (m_draw_style == TerminalStripLayoutPattern::DrawStyle::TerminalDiagram) {
@@ -1787,6 +1944,14 @@ QRectF TerminalStripDrawer::boundingRect() const
 	}
 
 	return rect_;
+}
+
+void TerminalStripDrawer::setShowXrefFunction(bool show) {
+	m_show_xref_function = show;
+}
+
+bool TerminalStripDrawer::showXrefFunction() const {
+	return m_show_xref_function;
 }
 
 void TerminalStripDrawer::setLayout(QSharedPointer<TerminalStripLayoutPattern> layout)

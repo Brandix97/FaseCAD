@@ -22,6 +22,7 @@
 #include <QPointer>
 
 class Diagram;
+class QCheckBox;
 class QETDiagramEditor;
 class QETProject;
 class TerminalStrip;
@@ -47,6 +48,7 @@ class AddTerminalStripItemDialog : public QDialog
 	private:
 		QPointer<QETProject> m_project;
 		Ui::AddTerminalStripItemDialog *ui;
+		QCheckBox *m_xref_function_cb = nullptr;
 };
 
 #endif // ADDTERMINALSTRIPITEMDIALOG_H

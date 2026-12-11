@@ -20,6 +20,7 @@
 
 #include "../diagram.h"
 #include "../undocommand/addgraphicsobjectcommand.h"
+#include "../qetgraphicsitem/functiontextitem.h"
 #include "../qetgraphicsitem/independenttextitem.h"
 
 /**
@@ -27,8 +28,9 @@
 	Default constructor
 	@param diagram : the diagram where this event must operate
 */
-DiagramEventAddText::DiagramEventAddText(Diagram *diagram) :
-	DiagramEventInterface(diagram)
+DiagramEventAddText::DiagramEventAddText(Diagram *diagram, bool function) :
+	DiagramEventInterface(diagram),
+	m_function(function)
 {
 		//The tool is armed from the moment it is attached: the next left
 		//click places a text. DiagramView::keyPressEvent() asks
@@ -52,7 +54,8 @@ void DiagramEventAddText::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {
 	if (event->button() == Qt::LeftButton)
 	{
-		IndependentTextItem *text = new IndependentTextItem();
+		IndependentTextItem *text = m_function ? new FunctionTextItem()
+											   : new IndependentTextItem();
 		m_diagram->undoStack().push(new AddGraphicsObjectCommand(
 										text,
 										m_diagram,

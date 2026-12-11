@@ -669,6 +669,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/qetgraphicsitem/element.h
   ${QET_DIR}/sources/qetgraphicsitem/elementtextitemgroup.cpp
   ${QET_DIR}/sources/qetgraphicsitem/elementtextitemgroup.h
+  ${QET_DIR}/sources/qetgraphicsitem/functiontextitem.cpp
+  ${QET_DIR}/sources/qetgraphicsitem/functiontextitem.h
   ${QET_DIR}/sources/qetgraphicsitem/independenttextitem.cpp
   ${QET_DIR}/sources/qetgraphicsitem/independenttextitem.h
   ${QET_DIR}/sources/qetgraphicsitem/masterelement.cpp
@@ -784,6 +786,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/TerminalStrip/realterminal.h
   ${QET_DIR}/sources/TerminalStrip/terminalcatalog.h
   ${QET_DIR}/sources/TerminalStrip/terminalstripbridge.cpp
+  ${QET_DIR}/sources/TerminalStrip/terminalfunctions.cpp
+  ${QET_DIR}/sources/TerminalStrip/UndoCommand/showxreffunctioncommand.cpp
+  ${QET_DIR}/sources/TerminalStrip/UndoCommand/showxreffunctioncommand.h
+  ${QET_DIR}/sources/TerminalStrip/terminalfunctions.h
   ${QET_DIR}/sources/TerminalStrip/terminalstripbridge.h
   ${QET_DIR}/sources/TerminalStrip/terminalstrip.cpp
   ${QET_DIR}/sources/TerminalStrip/terminalstrip.h

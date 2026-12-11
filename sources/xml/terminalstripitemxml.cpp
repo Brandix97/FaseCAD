@@ -100,6 +100,11 @@ QDomElement TerminalStripItemXml::toXml(TerminalStripItem *item, QDomDocument &d
 			dom_element.setAttribute(QStringLiteral("draw_style"),
 									 TerminalStripLayoutPattern::drawStyleToString(item->drawStyle()));
 		}
+			//Rows of cross references and functions: always saved, an
+			//item saved before them has none and shows none
+		dom_element.setAttribute(QStringLiteral("xref_function"),
+								 item->showXrefFunction() ? QStringLiteral("true")
+														  : QStringLiteral("false"));
 
 		return dom_element;
 	} else {
@@ -144,6 +149,8 @@ bool TerminalStripItemXml::fromXml(TerminalStripItem *item, QETProject *project,
 		item->setDrawStyle(TerminalStripLayoutPattern::drawStyleFromString(
 							   xml_elmt.attribute(QStringLiteral("draw_style")),
 							   TerminalStripLayoutPattern::DrawStyle::Schematic));
+		item->setShowXrefFunction(xml_elmt.attribute(QStringLiteral("xref_function"))
+								  == QLatin1String("true"));
 
 		return (a && b);
 	}

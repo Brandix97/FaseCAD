@@ -170,7 +170,7 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 				small(editor("redo"), tr("Redo"))}},
 			{tr("Text"), {
 				menu(QStringLiteral("menu.text"), tr("Insert"), Size::Small,
-					 {editor("add_text"), editor("place_symbol_texts"),
+					 {editor("add_text"), editor("add_function_text"), editor("place_symbol_texts"),
 					  editor("text_destination")}),
 				small(editor("rotate_texts"), tr("Rotate")),
 				small(editor("group_selected_texts"), tr("Group"))}},

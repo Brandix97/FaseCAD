@@ -501,6 +501,9 @@ endfunction()
 qet_add_app_test(tst_connectionsymbols tst_connectionsymbols.cpp)
 target_compile_definitions(tst_connectionsymbols PRIVATE
   QET_ELEMENTS_DIR="${QET_DIR}/elements")
+qet_add_app_test(tst_terminalfunctions tst_terminalfunctions.cpp)
+target_compile_definitions(tst_terminalfunctions PRIVATE
+  QET_ELEMENTS_DIR="${QET_DIR}/elements")
 # Connectivity-aware duplicate labels and clickable occurrences, through the
 # real application.
 qet_add_app_test(tst_duplicatelabels tst_duplicatelabels.cpp)
@@ -693,6 +696,7 @@ qet_add_app_test(tst_partsbom tst_partsbom.cpp)
 # The terminal diagram style of a terminal strip: core colour and device
 # of each terminal, the style saved by name, one column per terminal.
 qet_add_app_test(tst_terminaldiagram tst_terminaldiagram.cpp)
+qet_add_app_test(tst_terminalsummaryrows tst_terminalsummaryrows.cpp)
 
 # The terminal of the toolbar: label strip:number, its settings in the
 # terminal manager fields and its strip, one step of undo.
@@ -2529,6 +2533,7 @@ qet_add_app_test(tst_partsmanager tst_partsmanager.cpp)
 qet_add_app_test(tst_elementscatalog tst_elementscatalog.cpp)
 qet_add_app_test(tst_partsdefaults tst_partsdefaults.cpp)
 qet_add_app_test(tst_pasteddevices tst_pasteddevices.cpp)
+qet_add_app_test(tst_functiontext tst_functiontext.cpp)
 qet_add_app_test(tst_conductortextends tst_conductortextends.cpp)
 target_compile_definitions(tst_conductortextends PRIVATE
   QET_ELEMENTS_DIR="${QET_DIR}/elements")

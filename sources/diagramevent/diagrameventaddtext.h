@@ -31,10 +31,14 @@ class DiagramEventAddText : public DiagramEventInterface
 		Q_OBJECT
 
 		public:
-		DiagramEventAddText(Diagram *diagram);
+			/// @p function: a function text (FunctionTextItem)
+		DiagramEventAddText(Diagram *diagram, bool function = false);
 		~DiagramEventAddText() override;
 
 		void mousePressEvent (QGraphicsSceneMouseEvent *event) override;
+
+	private:
+		bool m_function = false;
 };
 
 #endif // DIAGRAMEVENTADDTEXT_H

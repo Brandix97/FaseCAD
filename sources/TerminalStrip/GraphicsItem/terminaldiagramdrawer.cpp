@@ -149,7 +149,8 @@ void paint(QPainter *painter,
 		   const TerminalStripLayoutPattern &pattern,
 		   bool preview_draw,
 		   const QPointF &hover_pos,
-		   QVector<XrefRect> *xref_rects)
+		   QVector<XrefRect> *xref_rects,
+		   bool function_texts)
 {
 	const QVector<Column> list = columns(strip);
 	const QRectF bounds = boundingRect(&strip, pattern);
@@ -311,13 +312,17 @@ void paint(QPainter *painter,
 		const qreal x = header_width + i * column_width;
 		const qreal center = x + column_width / 2;
 		const DiagramColumn &data = column.data;
+			//With the functions shown: the function text over the
+			//terminal first, else what the device tells
+		const QString own = function_texts && !data.function_of_text.isEmpty()
+				? data.function_of_text : data.function_text;
 
 			//The same function as the terminal before is written "="
 		const QString function = has_previous
-				&& !data.function_text.isEmpty()
-				&& data.function_text == previous_function
-				? QStringLiteral("=") : data.function_text;
-		previous_function = data.function_text;
+				&& !own.isEmpty()
+				&& own == previous_function
+				? QStringLiteral("=") : own;
+		previous_function = own;
 		has_previous = true;
 		drawVerticalText(painter, QRectF(x, 0, column_width, function_height),
 						 function, Qt::AlignLeft | Qt::AlignVCenter);

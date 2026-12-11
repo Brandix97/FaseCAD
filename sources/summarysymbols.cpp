@@ -180,7 +180,7 @@ QString SummarySymbols::functionTextAt(Diagram *folio, const QRectF &rect)
 							 : rect.top() > span.bottom() ? rect.top() - span.bottom()
 							 : 0.0;
 		if (found.isNull() || distance < nearest) {
-			found = text->toPlainText().simplified();
+			found = text->sourceText().simplified();
 			nearest = distance;
 		}
 	}

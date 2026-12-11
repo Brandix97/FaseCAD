@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "terminalstripitem.h"
+#include "../terminalfunctions.h"
 #include "../../qetproject.h"
 
 #include "../diagram.h"
@@ -257,6 +258,32 @@ void TerminalStripItem::setDrawStyle(TerminalStripLayoutPattern::DrawStyle style
 
 TerminalStripLayoutPattern::DrawStyle TerminalStripItem::drawStyle() const {
 	return m_drawer.drawStyle();
+}
+
+/**
+ * @brief TerminalStripItem::setShowXrefFunction
+ * A row of cross references over the terminals and a row of their
+ * functions under them (TerminalFunctions)
+ */
+void TerminalStripItem::setShowXrefFunction(bool show)
+{
+	if (show == m_drawer.showXrefFunction()) {
+		return;
+	}
+	prepareGeometryChange();
+	m_drawer.setShowXrefFunction(show);
+		//A function text changed: draw the functions again
+	QObject::disconnect(m_functions_changed);
+	if (show) {
+		m_functions_changed = connect(TerminalFunctions::notifier(),
+									  &TerminalFunctionsNotifier::changed,
+									  this, [this]() { update(); });
+	}
+	update();
+}
+
+bool TerminalStripItem::showXrefFunction() const {
+	return m_drawer.showXrefFunction();
 }
 
 /**

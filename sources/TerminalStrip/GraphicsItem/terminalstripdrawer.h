@@ -64,6 +64,9 @@ namespace TerminalStripDrawer
 	struct DiagramColumn{
 		//Function text of the device on the outer side
 		QString function_text;
+		//The function text over the terminal in the schematic, empty
+		//when there is none (TerminalFunctions)
+		QString function_of_text;
 		//PLC address of the device on the inner side
 		QString plc_designation;
 		//Name of the pin the inner wire lands on
@@ -146,6 +149,9 @@ namespace TerminalStripDrawer
 			virtual bool hasSeparatorAfter() const { return false; }
 			//What the terminal diagram style draws for this terminal
 			virtual DiagramColumn diagramColumn() const { return DiagramColumn(); }
+			//Its function: the function text over it in the schematic
+			//(TerminalFunctions), in the active language of the project
+			virtual QString function() const { return QString(); }
     };
 
 	class AbstractPhysicalTerminalInterface
@@ -191,8 +197,16 @@ namespace TerminalStripDrawer
 			hoverTerminal hoveredXref() const;
 			hoverTerminal xrefAt(const QPointF &pos) const;
 			QVector<XrefRect> xrefRects() const;
+				//A row of cross references over the terminals and a row of
+				//their functions under them (off: as before)
+			void setShowXrefFunction(bool show);
+			bool showXrefFunction() const;
 
         private:
+			void paintStyle(QPainter *painter);
+			QRectF styleRect() const;
+			qreal styleShift() const;
+			void paintXrefFunction(QPainter *painter);
             qreal height() const;
             qreal width() const;
 
@@ -206,6 +220,10 @@ namespace TerminalStripDrawer
 			bool m_last_mouse_pos_in_xrefs_rect{false};
 			hoverTerminal m_hovered_xref;
 			QVector<XrefRect> m_xref_rects;
+			bool m_show_xref_function{false};
+				//The column of every terminal drawn by the last call of
+				//paint(), for the rows of cross references and functions
+			QVector<XrefRect> m_columns;
     };
 }
 

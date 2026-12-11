@@ -17,6 +17,8 @@
 */
 #include "inditextpropertieswidget.h"
 
+#include "../qetgraphicsitem/functiontextitem.h"
+
 #include "../QPropertyUndoCommand/qpropertyundocommand.h"
 #include <QCheckBox>
 #include <QLayout>
@@ -27,7 +29,13 @@
 #include "../qetgraphicsitem/independenttextitem.h"
 #include "../ui_inditextpropertieswidget.h"
 
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QHeaderView>
+#include <QLabel>
 #include <QLineEdit>
+#include <QTableWidget>
+#include <QVBoxLayout>
 #include <QtGlobal>
 
 /**
@@ -51,7 +59,14 @@ IndiTextPropertiesWidget::IndiTextPropertiesWidget(IndependentTextItem *text, QW
 	ui(new Ui::IndiTextPropertiesWidget)
 {
 	ui->setupUi(this);
-	setUpFunctionBox();
+		//A function text: its translations written from its own field,
+		//as in the parts manager (Brandon, 2026-12-07)
+	m_translate = ui->m_line_edit->addAction(QIcon(QStringLiteral(":/ico/translate.svg")),
+											 QLineEdit::TrailingPosition);
+	m_translate->setObjectName(QStringLiteral("function_text_translations"));
+	m_translate->setToolTip(tr("%1 in other languages").arg(tr("Function text")));
+	m_translate->setVisible(false);
+	connect(m_translate, &QAction::triggered, this, &IndiTextPropertiesWidget::editTranslations);
 	if (text) {
 		setText(text);
 	}
@@ -69,51 +84,20 @@ IndiTextPropertiesWidget::IndiTextPropertiesWidget(
 	ui(new Ui::IndiTextPropertiesWidget)
 {
 	ui->setupUi(this);
-	setUpFunctionBox();
 	setText(text_list);
 }
 
 /**
-	@brief IndiTextPropertiesWidget::setUpFunctionBox
-	The box making the text a function text (Brandon, 2026-11-28)
+	@brief IndiTextPropertiesWidget::shownText
+	@return the words of the edited text as the folio shows them: a
+	function text in the active language
 */
-void IndiTextPropertiesWidget::setUpFunctionBox()
+QString IndiTextPropertiesWidget::shownText() const
 {
-	m_function_cb = new QCheckBox(tr("Function text"), this);
-	m_function_cb->setToolTip(tr("What is drawn over and under this text, within its width, has this "
-								 "text as function, unless it has a function of its own"));
-	layout()->addWidget(m_function_cb);
-	connect(m_function_cb, &QCheckBox::clicked, this, &IndiTextPropertiesWidget::applyFunctionText);
-}
-
-/**
-	@brief IndiTextPropertiesWidget::applyFunctionText
-	Make the edited texts function texts, or plain texts, in one step of undo
-*/
-void IndiTextPropertiesWidget::applyFunctionText(bool function_text)
-{
-	QList<IndependentTextItem *> texts;
-	if (m_text) {
-		texts << m_text.data();
-	}
-	for (const auto &text : std::as_const(m_text_list)) {
-		if (text) texts << text.data();
-	}
-	if (texts.isEmpty() || !texts.first()->diagram()) {
-		return;
-	}
-	auto *undo = new QUndoCommand(function_text ? tr("Make a function text")
-												: tr("Make a plain text"));
-	for (IndependentTextItem *text : std::as_const(texts)) {
-		if (text->isFunctionText() != function_text) {
-			new QPropertyUndoCommand(text, "functionText", text->isFunctionText(), function_text, undo);
-		}
-	}
-	if (undo->childCount()) {
-		texts.first()->diagram()->undoStack().push(undo);
-	} else {
-		delete undo;
-	}
+	if (!m_text) return QString();
+	if (auto *function = qobject_cast<FunctionTextItem *>(m_text.data()))
+		return function->shownText();
+	return m_text->toPlainText();
 }
 
 /**
@@ -254,7 +238,15 @@ QUndoCommand *IndiTextPropertiesWidget::associatedUndo() const
 				undo->setAnimated(true, false);
 				undo->setText(tr("Rotate a text field"));
 			}
-			if (ui->m_line_edit->text() != m_text->toPlainText()) {
+				//A function text in another language than the source one:
+				//its translation (Brandon, 2026-12-07)
+			auto *function = qobject_cast<FunctionTextItem *>(m_text.data());
+			QUndoCommand *translation = function && ui->m_line_edit->text() != function->shownText()
+					? function->translationCommand(ui->m_line_edit->text()) : nullptr;
+			if (translation) {
+				return translation;
+			}
+			if (ui->m_line_edit->text() != shownText()) {
 				undo = new QPropertyUndoCommand(m_text.data(), "plainText", m_text->toPlainText(), ui->m_line_edit->text());
 				undo->setText(tr("Edit the text field"));
 			}
@@ -378,8 +370,11 @@ QUndoCommand *IndiTextPropertiesWidget::associatedUndo() const
 		if(ui->m_angle_sb->value() != m_text->rotation()) {
 			new QPropertyUndoCommand(m_text.data(), "rotation", QVariant(m_text->rotation()), QVariant(ui->m_angle_sb->value()), undo);
 		}
-		if (ui->m_line_edit->text() != m_text->toPlainText()) {
-			new ChangeDiagramTextCommand(m_text.data(), m_text->toHtml(), ui->m_line_edit->text(), undo);
+		if (ui->m_line_edit->text() != shownText()) {
+			auto *function = qobject_cast<FunctionTextItem *>(m_text.data());
+			if (!function || !function->translationCommand(ui->m_line_edit->text(), undo)) {
+				new ChangeDiagramTextCommand(m_text.data(), m_text->toHtml(), ui->m_line_edit->text(), undo);
+			}
 		}
 		if (ui->m_size_sb->value() != m_text->font().pointSize())
 		{
@@ -447,24 +442,30 @@ void IndiTextPropertiesWidget::updateUi()
 	}
 	m_edit_connection.clear();
 	
-	if (m_function_cb) {
-		bool all = true;
-		if (m_text) all = m_text->isFunctionText();
-		for (const auto &text : std::as_const(m_text_list)) {
-			all = all && text && text->isFunctionText();
-		}
-		m_function_cb->setChecked(all);
-	}
 	ui->m_x_sb->setEnabled(m_text_list.isEmpty() ? true : false);
 	ui->m_y_sb->setEnabled(m_text_list.isEmpty() ? true : false);
 	ui->m_line_edit->setEnabled(m_text_list.isEmpty() ? true : false);
 	ui->m_advanced_editor_pb->setEnabled(m_text_list.isEmpty() ? true : false);
+		//A function text is plain text (Brandon, 2026-12-06): no rich editor
+	ui->m_advanced_editor_pb->setVisible(!(m_text && m_text->isFunctionText()));
+		//Plain text with no frills (Brandon, 2026-12-07): only its field,
+		//drawn in the standard font of the folio texts
+	const bool function = m_text_list.isEmpty() && m_text && m_text->isFunctionText();
+	if (m_translate) m_translate->setVisible(function);
+	if (function) {
+		for (QWidget *widget : findChildren<QWidget *>(QString(), Qt::FindDirectChildrenOnly))
+			if (widget != ui->m_line_edit && widget != ui->m_width_sb && widget != ui->label_5)
+				widget->setVisible(false);
+	} else {
+		for (QWidget *widget : findChildren<QWidget *>(QString(), Qt::FindDirectChildrenOnly))
+			if (widget != ui->m_advanced_editor_pb) widget->setVisible(true);
+	}
 	
 	if (m_text_list.isEmpty())
 	{
 		ui->m_x_sb->setValue(m_text->pos().x());
 		ui->m_y_sb->setValue(m_text->pos().y());
-		ui->m_line_edit->setText(m_text->toPlainText());
+		ui->m_line_edit->setText(shownText());
 		ui->m_angle_sb->setValue(m_text->rotation());
 		ui->m_size_sb->setValue(m_text->font().pointSize());
 		ui->m_width_sb->setValue(spinBoxWidth(m_text->textWidth()));
@@ -566,4 +567,60 @@ void IndiTextPropertiesWidget::on_m_font_pb_clicked()
 		ui->m_font_pb->setText(tr("Font"));
 		m_font_is_selected = false;
 	}
+}
+
+/**
+	@brief IndiTextPropertiesWidget::translationsDialog
+	The translations of a function text, one row per language: those of
+	the project, or with none, those of the parts. Accepted, they go into
+	the languages of the project in one step of undo; a language the
+	project has not is added to it.
+*/
+QDialog *IndiTextPropertiesWidget::translationsDialog()
+{
+	auto *function = qobject_cast<FunctionTextItem *>(m_text.data());
+	if (!function || !function->diagram()) return nullptr;
+	auto *dialog = new QDialog(this);
+	dialog->setAttribute(Qt::WA_DeleteOnClose);
+	dialog->setObjectName(QStringLiteral("function_text_translations_dialog"));
+	dialog->setWindowTitle(tr("%1 in other languages").arg(function->sourceText()));
+	auto *layout = new QVBoxLayout(dialog);
+	const QMap<QString, QString> texts = function->translations();
+	auto *table = new QTableWidget(int(texts.size()), 2, dialog);
+	table->setHorizontalHeaderLabels({tr("Language"), tr("Function text")});
+	table->verticalHeader()->hide();
+	table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
+	int row = 0;
+	for (auto it = texts.cbegin() ; it != texts.cend() ; ++it, ++row) {
+		auto *language = new QTableWidgetItem(it.key());
+		language->setData(Qt::UserRole, it.key());
+		language->setFlags(Qt::ItemIsEnabled);
+		table->setItem(row, 0, language);
+		table->setItem(row, 1, new QTableWidgetItem(it.value()));
+	}
+	table->resizeColumnToContents(0);
+	layout->addWidget(table, 1);
+	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, dialog);
+	connect(buttons, &QDialogButtonBox::accepted, dialog, &QDialog::accept);
+	connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
+	layout->addWidget(buttons);
+	connect(dialog, &QDialog::accepted, this, [this, table]() {
+		auto *text = qobject_cast<FunctionTextItem *>(m_text.data());
+		if (!text || !text->diagram()) return;
+		QMap<QString, QString> typed;
+		for (int i = 0 ; i < table->rowCount() ; ++i)
+			typed.insert(table->item(i, 0)->data(Qt::UserRole).toString(),
+						 table->item(i, 1)->text());
+		if (QUndoCommand *command = text->translationsCommand(typed)) {
+			text->diagram()->undoStack().push(command);
+			updateUi();
+		}
+	});
+	dialog->resize(480, 320);
+	return dialog;
+}
+
+void IndiTextPropertiesWidget::editTranslations()
+{
+	if (QDialog *dialog = translationsDialog()) dialog->exec();
 }

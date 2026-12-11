@@ -48,6 +48,7 @@
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/elementtextitemgroup.h"
+#include "qetgraphicsitem/functiontextitem.h"
 #include "qetgraphicsitem/independenttextitem.h"
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "qetgraphicsitem/dimensionitem.h"
@@ -2606,7 +2607,10 @@ bool Diagram::fromXml(QDomElement &document,
 	for (auto text_xml : QET::findInDomElement(root,
 											   QStringLiteral("inputs"),
 											   QStringLiteral("input"))) {
-		IndependentTextItem *iti = new IndependentTextItem();
+			//A function text is one of its own kind (Brandon, 2026-12-06)
+		IndependentTextItem *iti = text_xml.attribute(QStringLiteral("function_text"))
+				== QLatin1String("true") ? new FunctionTextItem()
+										 : new IndependentTextItem();
 		iti -> fromXml(text_xml);
 		settle_uuid(iti, text_xml, QStringLiteral("input"), added_texts.size());
 		ItemGroups::setGroup(iti, ItemGroups::read(text_xml));
