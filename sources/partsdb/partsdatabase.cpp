@@ -92,7 +92,11 @@ const NumberColumn number_columns[] = {
 	{"clearance_right", &Part::clearance_right},
 	{"clearance_front", &Part::clearance_front},
 	{"clearance_rear", &Part::clearance_rear},
-	{"max_current", &Part::max_current}
+	{"max_current", &Part::max_current},
+	{"bar_width", &Part::bar_width},
+	{"bar_thickness", &Part::bar_thickness},
+	{"bar_length", &Part::bar_length},
+	{"bar_poles", &Part::bar_poles}
 };
 
 	///The text columns a search looks into.
@@ -418,7 +422,7 @@ QString PartsDatabase::path()
 */
 int PartsDatabase::schemaVersion()
 {
-	return 6;
+	return 7;
 }
 
 /**
@@ -951,6 +955,8 @@ bool PartsDatabase::createSchema(QString *error)
 					   "clearance_left REAL, clearance_right REAL, "
 					   "clearance_front REAL, clearance_rear REAL, "
 					   "max_current REAL, "
+					   "bar_width REAL, bar_thickness REAL, "
+					   "bar_length REAL, bar_poles REAL, "
 					   "translations TEXT NOT NULL DEFAULT '', "
 					   "created TEXT NOT NULL, modified TEXT NOT NULL)"),
 			//The manufacturer and the order number identify a part, as
@@ -1054,6 +1060,14 @@ bool PartsDatabase::upgradeSchema(int version, QString *error)
 		statements << QStringLiteral("ALTER TABLE part ADD COLUMN max_current REAL")
 				   << QStringLiteral("ALTER TABLE part ADD COLUMN "
 									 "translations TEXT NOT NULL DEFAULT ''");
+	}
+		//Version 7 : the sizes of a busbar
+	if (version < 7) {
+		for (const char *column : {"bar_width", "bar_thickness",
+								   "bar_length", "bar_poles"}) {
+			statements << QStringLiteral("ALTER TABLE part ADD COLUMN %1 REAL")
+						  .arg(QLatin1String(column));
+		}
 	}
 	statements << categoryTable() << poseTable() << plateTable() << categoryTextTable()
 			   << QStringLiteral("UPDATE meta SET value = '%1' "

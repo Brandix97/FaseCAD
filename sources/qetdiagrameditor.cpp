@@ -82,6 +82,8 @@
 #include "elementspanelwidget.h"
 #include "factory/elementpicturefactory.h"
 #include "factory/folioindex.h"
+#include "busbar/busbarsummary.h"
+#include "busbar/busbarnavigator.h"
 #include "factory/qetgraphicstablefactory.h"
 #include "print/projectprintwindow.h"
 #include "project/projectpropertieshandler.h"
@@ -1318,6 +1320,46 @@ void QETDiagramEditor::setUpActions()
 		}
 		if (Diagram *index = FolioIndex::create(view->project())) {
 			view->showDiagram(index);
+		}
+	});
+
+		//The busbars as the terminals (Brandon, 2026-12-08)
+	m_add_busbar_tap = new QAction(QIcon(QStringLiteral(":/ico/busbar-tap.svg")), tr("Busbar tap"), this);
+	m_add_busbar_tap->setStatusTip(tr("Places taps of a busbar: its busbar and phase asked once, a tap at each click"));
+	ShortcutManager::instance().registerAction(m_add_busbar_tap, "diagrameditor.add_busbar_tap", tr("Diagram editors"), QKeySequence());
+	connect(m_add_busbar_tap, &QAction::triggered, this, [this]() {
+		if (DiagramView *view = currentDiagramView()) {
+			view->addBusbarTap();
+		}
+	});
+	m_busbar_dialog = new QAction(QIcon(QStringLiteral(":/ico/busbar-navigator.svg")), tr("Busbar navigator"), this);
+	m_busbar_dialog->setStatusTip(tr("The busbars of the project, their phases, taps and part"));
+	ShortcutManager::instance().registerAction(m_busbar_dialog, "diagrameditor.busbar_dialog", tr("Diagram editors"), QKeySequence());
+	connect(m_busbar_dialog, &QAction::triggered, this, [this]() {
+		if (QETProject *project = currentProject()) {
+			BusbarNavigator *navigator = BusbarNavigator::instance(
+					project, this, [this]() {return currentDiagramView();});
+			navigator->show();
+			navigator->raise();
+		}
+	});
+	m_add_busbar = new QAction(QIcon(QStringLiteral(":/ico/busbar.svg")), tr("New busbar"), this);
+	m_add_busbar->setStatusTip(tr("A new busbar: its name, phases and part, then a tap of each phase placed"));
+	ShortcutManager::instance().registerAction(m_add_busbar, "diagrameditor.add_busbar", tr("Diagram editors"), QKeySequence());
+	connect(m_add_busbar, &QAction::triggered, this, [this]() {
+		BusbarCreation::newBusbar(currentDiagramView(), this);
+	});
+
+	m_add_busbar_summary = new QAction(QIcon(QStringLiteral(":/ico/busbar.svg")), tr("Busbar summary"), this);
+	ShortcutManager::instance().registerAction(m_add_busbar_summary, "diagrameditor.add_busbar_summary", tr("Diagram editors"), QKeySequence());
+	m_add_busbar_summary->setStatusTip(tr("Adds a folio at the end of the project with every tap of every busbar, as a table or drawn, kept up to date"));
+	connect(m_add_busbar_summary, &QAction::triggered, this, [this]() {
+		ProjectView *view = currentProjectView();
+		if (!view || !view->project()) {
+			return;
+		}
+		if (Diagram *summary = BusbarSummary::createAsked(view->project(), this)) {
+			view->showDiagram(summary);
 		}
 	});
 
@@ -2775,6 +2817,7 @@ void QETDiagramEditor::setUpMenu()
 		//project menu, the cable list's among them.
 	menu_lists -> addAction(m_add_summary);
 	menu_lists -> addAction(m_add_folio_index);
+	menu_lists -> addAction(m_add_busbar_summary);
 	menu_lists -> addAction(m_add_nomenclature);
 	menu_lists -> addAction(m_add_parts_bom);
 	menu_lists -> addSeparator();
@@ -4457,6 +4500,10 @@ void QETDiagramEditor::slot_updateActions()
 	m_clean_project               -> setEnabled(editable_project);
 	m_add_summary                 -> setEnabled(editable_project);
 	m_add_folio_index             -> setEnabled(editable_project);
+	m_add_busbar_summary          -> setEnabled(editable_project);
+	m_add_busbar_tap              -> setEnabled(editable_project);
+	m_add_busbar                  -> setEnabled(editable_project);
+	m_busbar_dialog               -> setEnabled(opened_project);
 	m_add_structure_box           -> setEnabled(editable_project);
 	m_add_nomenclature            -> setEnabled(editable_project);
 	m_csv_export                  -> setEnabled(editable_project);

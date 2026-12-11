@@ -130,6 +130,13 @@ PartPickerDialog::PartPickerDialog(PartsDatabase *database, QWidget *parent,
 				index = i;
 		}
 	}
+		//A busbar: a category with the busbar icon, the first time
+	if (!saved.isValid() && purpose == QLatin1String("busbar") && database) {
+		for (int i = 1 ; i < m_category->count() && index <= 0 ; ++i) {
+			if (PartCategoryIcons::isBusbarCategory(*database, m_category->itemData(i).toString()))
+				index = i;
+		}
+	}
 	if (index > 0) {
 		m_category->setCurrentIndex(index);
 	}

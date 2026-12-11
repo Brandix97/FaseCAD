@@ -15,6 +15,8 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech. If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../../busbar/busbarrealistic.h"
+#include "../../busbar/busbarsummary.h"
 #include "qetgraphicstableitem.h"
 #include "../../shownkinds.h"
 #include "../../qetproject.h"
@@ -67,6 +69,12 @@ void QetGraphicsTableItem::adjustTableToFolio(
 		--size_.rwidth();
 	}
 	table->setSize(size_);
+
+		//Realistic: its rows are columns across the width of the folio
+	if (table->isRealistic()) {
+		table->setDisplayNRow(BusbarRealistic::columnsIn(size_.width()));
+		return;
+	}
 
 		//Calculate the maximum row to display to fit the nomenclature into diagram
 	auto available_height = drawable_rect.height() - table->pos().y();
@@ -247,6 +255,11 @@ void QetGraphicsTableItem::paint(
 	Q_UNUSED(option)
 	Q_UNUSED(widget)
 
+	if (m_realistic) {
+		BusbarRealistic::paint(this, painter, QRectF(0, 0, size().width(), m_current_size.height()));
+		return;
+	}
+
 	painter->save();
 
 	QPen pen;
@@ -387,6 +400,16 @@ QSize QetGraphicsTableItem::minimumSize() const
 	if (m_number_of_row_to_display > 0)
 		row_count = std::min(row_count, m_number_of_row_to_display);
 
+		//Realistic: one height, a column per row
+	if (m_realistic) {
+		QSize realistic(BusbarRealistic::columnWidth() * std::max(row_count, 1)
+						+ BusbarRealistic::labelWidth(),
+						BusbarRealistic::height());
+		while (realistic.width()%10) {
+			realistic.rwidth()++;
+		}
+		return realistic;
+	}
 
 		//m_minimum_column_width already take in count the minimum size of header
 	QSize size_(
@@ -611,6 +634,23 @@ int QetGraphicsTableItem::minimumRowHeight() const
 }
 
 /**
+	@brief QetGraphicsTableItem::setRealistic
+	The busbar summary drawn as busbars (Brandon, 2026-12-06): no header,
+	a picture of its rows (BusbarRealistic)
+*/
+void QetGraphicsTableItem::setRealistic(bool realistic)
+{
+	if (m_realistic == realistic) {
+		return;
+	}
+	prepareGeometryChange();
+	m_realistic = realistic;
+	m_header_item->setVisible(!realistic);
+	setToMinimumHeight();
+	emit changed();
+}
+
+/**
 	@brief QetGraphicsTableItem::toXml
 	Save the table to xml
 	@param dom_document : parent document
@@ -626,6 +666,9 @@ QDomElement QetGraphicsTableItem::toXml(QDomDocument &dom_document) const
 	dom_table.setAttribute("uuid", m_uuid.toString());
 	dom_table.setAttribute("name", m_name);
 	dom_table.setAttribute("display_n_row", QString::number(m_number_of_row_to_display));
+	if (m_realistic) {
+		dom_table.setAttribute("draw_style", QStringLiteral("realistic"));
+	}
 
 		//Add the header xml
 	dom_table.appendChild(m_header_item->toXml(dom_document));
@@ -699,6 +742,7 @@ void QetGraphicsTableItem::fromXml(const QDomElement &dom_element)
 					"uuid",
 					QUuid::createUuid().toString()));
 	m_name = dom_element.attribute("name");
+	setRealistic(dom_element.attribute("draw_style") == QLatin1String("realistic"));
 	m_number_of_row_to_display = dom_element.attribute(
 				"display_n_row",
 				QString::number(0)).toInt();
@@ -938,6 +982,8 @@ void QetGraphicsTableItem::modelReseted()
 			//The folio index takes more folios instead of warning
 		if (FolioIndex::isIndex(this)) {
 			FolioIndex::scheduleGrow(this);
+		} else if (BusbarSummary::isSummary(this)) {
+			BusbarSummary::scheduleGrow(this);
 		} else {
 			checkInsufficientRowsCount(this);
 		}

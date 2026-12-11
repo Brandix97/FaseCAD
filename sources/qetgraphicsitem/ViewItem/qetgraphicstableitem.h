@@ -93,6 +93,11 @@ class QetGraphicsTableItem : public QetGraphicsItem
 		QUuid previousTableUuid() const;
 		QUuid uuid() const {return m_uuid;}
 		int minimumRowHeight() const;
+			/// Drawn as a picture of its rows instead of a grid of
+			/// texts: the busbar summary, style realistic (Brandon,
+			/// 2026-12-06). Each row is then a column of the picture
+		void setRealistic(bool realistic);
+		bool isRealistic() const {return m_realistic;}
 
 		QDomElement toXml(QDomDocument &dom_document) const;
 		void fromXml(const QDomElement &dom_element);
@@ -152,6 +157,7 @@ class QetGraphicsTableItem : public QetGraphicsItem
 		m_next_table;
 
 		QString m_name;
+		bool m_realistic = false;
 		QUuid
 		m_uuid = QUuid::createUuid(),
 		m_pending_previous_table_uuid;

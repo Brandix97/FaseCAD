@@ -133,6 +133,25 @@ QByteArray PartCategoryIcons::builtinData(const QString &id)
 	return file.readAll();
 }
 
+bool PartCategoryIcons::isBusbarCategory(const PartsDatabase &database, const QString &path)
+{
+	if (path.isEmpty()) {
+		return false;
+	}
+	const QByteArray busbar_icon = builtinData(QStringLiteral("busbar"));
+	if (busbar_icon.isEmpty()) {
+		return false;
+	}
+	const QList<PartCategory> categories = database.categoryList();
+	for (const PartCategory &category : categories) {
+		if (category.icon == busbar_icon
+				&& PartCategoryPath::isWithin(path, category.name)) {
+			return true;
+		}
+	}
+	return false;
+}
+
 PartCategoriesDialog::PartCategoriesDialog(PartsDatabase &database, QWidget *parent) :
 	QDialog(parent),
 	m_db(database)

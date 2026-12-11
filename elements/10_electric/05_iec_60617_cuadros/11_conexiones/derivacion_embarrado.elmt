@@ -1,0 +1,35 @@
+<definition height="40" hotspot_x="25" hotspot_y="15" link_type="simple" type="element" version="0.200.1" width="50">
+    <uuid uuid="{d5f3d9a3-db57-47bd-aa90-013f3a85e54d}"/>
+    <names>
+        <name lang="de">Sammelschienenabgang</name>
+        <name lang="en">Busbar tap</name>
+        <name lang="es">Derivación de embarrado</name>
+        <name lang="fr">Dérivation de jeu de barres</name>
+        <name lang="it">Derivazione da sbarra</name>
+        <name lang="pt">Derivação de barramento</name>
+        <name lang="tr">Bara çıkışı</name>
+        <name lang="zh">母线分接</name>
+    </names>
+    <kindInformations>
+        <kindInformation name="type">simple</kindInformation>
+    </kindInformations>
+    <elementInformations>
+        <elementInformation name="label" show="1">-XE</elementInformation>
+        <elementInformation name="busbar_tap" show="0">1</elementInformation>
+        <elementInformation name="busbar_phase" show="1">L1</elementInformation>
+    </elementInformations>
+    <informations>Author: FaseCAD. One tap of one busbar: every tap of the same name and phase is one potential, on any folio.
+License: see ELEMENTS.LICENSE (CC-BY 3.0).</informations>
+    <description>
+        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" uuid="{5bf6d888-6bd1-4a47-a61f-27f22e89e5c8}" x1="-20" x2="20" y1="0" y2="0"/>
+        <ellipse antialias="true" height="10" style="line-style:normal;line-weight:normal;filling:none;color:black" uuid="{1356484a-10e0-402a-bb94-6f379e81bab8}" width="10" x="-5" y="-5"/>
+        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" uuid="{5fe68d31-0186-48e7-8bd8-2416527750d6}" x1="0" x2="0" y1="5" y2="20"/>
+        <dynamic_text Halignment="AlignLeft" Valignment="AlignTop" font="Liberation Sans,9,-1,5,50,0,0,0,0,0,Regular" frame="false" keep_visual_rotation="false" rotation="0" rotation_point_center="false" text_from="CompositeText" text_width="-1" uuid="{cf1e7fb3-ce9d-4105-b171-5379a9336105}" x="4" y="-16" z="5">
+            <text></text>
+            <composite_text>%{label}:%{busbar_phase}</composite_text>
+        </dynamic_text>
+        <terminal name="1" orientation="w" type="Generic" potential="1" uuid="{dad5a1db-497a-46c5-bdc1-4a4872e6f89c}" x="-20" y="0" show_name="false"/>
+        <terminal name="2" orientation="e" type="Generic" potential="1" uuid="{da8efb45-82d5-421f-9a48-8983b2491b7b}" x="20" y="0" show_name="false"/>
+        <terminal name="3" orientation="s" type="Generic" potential="1" uuid="{5839f455-c674-4e64-9959-e87eb893ca26}" x="0" y="20" show_name="false"/>
+    </description>
+</definition>

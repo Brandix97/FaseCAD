@@ -326,6 +326,10 @@ class QETDiagramEditor : public QETMainWindow
 		*m_add_nomenclature,		///< Add nomenclature graphics item;
 		*m_add_summary,			///<Add summary graphics item
 		*m_add_folio_index,		///<Add the automatic folio index
+		*m_add_busbar_summary,	///<Add the busbar summary (table)
+		*m_add_busbar_tap,		///<Place busbar taps
+		*m_add_busbar,			///<A new busbar
+		*m_busbar_dialog,		///<The busbar navigator
 		*m_add_structure_box,	///<Add a structure box
 		*m_terminal_strip_dialog = nullptr, ///<Launch terminal strip dialog
 		*m_project_terminalBloc,	///< generate terminal block

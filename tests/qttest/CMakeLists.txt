@@ -504,6 +504,22 @@ target_compile_definitions(tst_connectionsymbols PRIVATE
 qet_add_app_test(tst_terminalfunctions tst_terminalfunctions.cpp)
 target_compile_definitions(tst_terminalfunctions PRIVATE
   QET_ELEMENTS_DIR="${QET_DIR}/elements")
+# The taps of a busbar: one busbar and phase is one potential on any folio;
+# folios not built are built only when they hold such a tap (2026-12-06).
+qet_add_app_test(tst_busbars tst_busbars.cpp)
+target_compile_definitions(tst_busbars PRIVATE
+  QET_ELEMENTS_DIR="${QET_DIR}/elements")
+# The busbar summary as a table: a row per tap, more folios when needed.
+qet_add_app_test(tst_busbarsummary tst_busbarsummary.cpp)
+target_compile_definitions(tst_busbarsummary PRIVATE
+  QET_ELEMENTS_DIR="${QET_DIR}/elements")
+# A terminal strip summary wider than its folio goes on on the next
+# folios, in every drawing style (2026-12-11).
+qet_add_app_test(tst_stripcontinuation tst_stripcontinuation.cpp)
+# The busbar navigator: tree, rename and part of a busbar (2026-12-08).
+qet_add_app_test(tst_busbarnavigator tst_busbarnavigator.cpp)
+target_compile_definitions(tst_busbarnavigator PRIVATE
+  QET_ELEMENTS_DIR="${QET_DIR}/elements")
 # Connectivity-aware duplicate labels and clickable occurrences, through the
 # real application.
 qet_add_app_test(tst_duplicatelabels tst_duplicatelabels.cpp)

@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../busbar/busbars.h"
 #include "../qetgraphicsitem/terminal.h"
 #include "../ElementsCollection/terminaluuids.h"
 #include "../qet.h"
@@ -1272,6 +1273,12 @@ QList<Terminal *> relatedPotentialTerminal (
 		{
 			return (elmt_list.first()->terminals());
 		}
+	}
+	// A busbar tap: every tap of its busbar and phase, on any folio
+	// (Brandon, 2026-12-06)
+	else if (Busbars::isTap(terminal->parentElement()))
+	{
+		return Busbars::relatedTerminals(terminal, all_diagram);
 	}
 	// If terminal parent element is a Terminal element.
 	else if (terminal -> parentElement() -> linkType() & Element::Terminale)

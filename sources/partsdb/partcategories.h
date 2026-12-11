@@ -58,6 +58,10 @@ namespace PartCategoryIcons
 	QList<Builtin> builtins();
 		/// The file of the icon @p id FaseCAD brings, empty when unknown
 	QByteArray builtinData(const QString &id);
+		/// Whether @p path of @p database is a busbar category, or within
+		/// one: a category with the built-in icon "busbar", whatever name
+		/// the user gave it (Brandon, 2026-12-06)
+	bool isBusbarCategory(const PartsDatabase &database, const QString &path);
 }
 
 /**

@@ -869,6 +869,69 @@ private slots:
 								   + sep + QStringLiteral("X"), &error));
 	}
 
+	void busbarSizesAndVersionSixUpgraded()
+	{
+			//The sizes of a busbar (Brandon, 2026-12-06, schema 7)
+		const QString path = newPath(QStringLiteral("v7.sqlite"));
+		qint64 id = 0;
+		{
+			PartsDatabase db;
+			QString error;
+			QVERIFY2(db.open(path, &error), qPrintable(error));
+			Part bar;
+			bar.manufacturer = QStringLiteral("Acme");
+			bar.order_number = QStringLiteral("CU-30x5");
+			bar.current = QStringLiteral("400");
+			bar.bar_width = 30;
+			bar.bar_thickness = 5;
+			bar.bar_length = 1000;
+			bar.bar_poles = 4;
+			id = db.addPart(bar, &error);
+			QVERIFY2(id, qPrintable(error));
+			const Part read = *db.part(id);
+			QVERIFY(read.bar_width == std::optional<double>(30));
+			QVERIFY(read.bar_thickness == std::optional<double>(5));
+			QVERIFY(read.bar_length == std::optional<double>(1000));
+			QVERIFY(read.bar_poles == std::optional<double>(4));
+			QCOMPARE(read.current, QStringLiteral("400"));
+				//Kept in a .faspart too
+			const Part json = PartsDatabase::fromJson(PartsDatabase::toJson(read));
+			QVERIFY(json.bar_width == std::optional<double>(30));
+			QVERIFY(json.bar_poles == std::optional<double>(4));
+		}
+		{
+				//Take the file back to what version 6 wrote
+			QSqlDatabase raw = QSqlDatabase::addDatabase(
+						QStringLiteral("QSQLITE"), QStringLiteral("v6up"));
+			raw.setDatabaseName(path);
+			QVERIFY(raw.open());
+			QSqlQuery query(raw);
+			for (const char *column : {"bar_width", "bar_thickness",
+									   "bar_length", "bar_poles"}) {
+				QVERIFY2(query.exec(QStringLiteral("ALTER TABLE part DROP COLUMN %1")
+									.arg(QLatin1String(column))),
+						 qPrintable(query.lastError().text()));
+			}
+			QVERIFY(query.exec(QStringLiteral(
+					"UPDATE meta SET value = '6' WHERE key = 'schema_version'")));
+			raw.close();
+		}
+		QSqlDatabase::removeDatabase(QStringLiteral("v6up"));
+
+		PartsDatabase db;
+		QString error;
+		QVERIFY2(db.open(path, &error), qPrintable(error));
+		Part bar = *db.part(id);
+		QCOMPARE(bar.order_number, QStringLiteral("CU-30x5"));
+		QVERIFY(!bar.bar_width);
+		QVERIFY(!bar.bar_poles);
+		bar.bar_width = 40;
+		bar.bar_poles = 3;
+		QVERIFY2(db.updatePart(bar, &error), qPrintable(error));
+		QVERIFY(db.part(id)->bar_width == std::optional<double>(40));
+		QVERIFY(db.part(id)->bar_poles == std::optional<double>(3));
+	}
+
 	void versionTwoIsUpgraded()
 	{
 		const QString path = newPath(QStringLiteral("v2.sqlite"));
@@ -898,6 +961,8 @@ private slots:
 			QVERIFY(query.exec(QStringLiteral("DROP TABLE part_symbol")));
 			for (const char *column : {"gtin", "code_letter",
 									   "power_loss", "max_current", "translations",
+									   "bar_width", "bar_thickness",
+									   "bar_length", "bar_poles",
 									   "clearance_top", "clearance_bottom",
 									   "clearance_left", "clearance_right",
 									   "clearance_front", "clearance_rear"}) {
@@ -968,6 +1033,11 @@ private slots:
 			QVERIFY(query.exec(QStringLiteral("DROP TABLE part_symbol")));
 			QVERIFY(query.exec(QStringLiteral("ALTER TABLE part DROP COLUMN max_current")));
 			QVERIFY(query.exec(QStringLiteral("ALTER TABLE part DROP COLUMN translations")));
+			for (const char *column : {"bar_width", "bar_thickness",
+									   "bar_length", "bar_poles"}) {
+				QVERIFY(query.exec(QStringLiteral("ALTER TABLE part DROP COLUMN %1")
+								   .arg(QLatin1String(column))));
+			}
 			QVERIFY2(query.exec(QStringLiteral(
 					"ALTER TABLE part ADD COLUMN symbol TEXT NOT NULL DEFAULT ''")),
 					 qPrintable(query.lastError().text()));

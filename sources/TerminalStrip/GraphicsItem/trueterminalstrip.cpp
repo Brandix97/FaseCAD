@@ -34,6 +34,8 @@
 
 #include "terminalstripdrawer.h"
 
+#include <algorithm>
+
 namespace TerminalStripDrawer
 {
 	/**
@@ -41,8 +43,11 @@ namespace TerminalStripDrawer
 	 * Constructor, this class don't take ownership of @a strip
 	 * @param strip
 	 */
-	TrueTerminalStrip::TrueTerminalStrip(TerminalStrip *strip) :
-		m_strip { strip }
+	TrueTerminalStrip::TrueTerminalStrip(TerminalStrip *strip, int first,
+										 int count) :
+		m_strip { strip },
+		m_first { first },
+		m_count { count }
 	{}
 
 
@@ -77,8 +82,11 @@ namespace TerminalStripDrawer
 	{
 		QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> vector_;
 		if (m_strip) {
-			for (const auto &phy : m_strip->physicalTerminal()) {
-				vector_.append(QSharedPointer<AbstractPhysicalTerminalInterface>{ new TruePhysicalTerminal(phy) });
+			const auto physicals_{m_strip->physicalTerminal()};
+			const int end_ = m_count < 0 ? physicals_.size()
+										 : std::min<int>(physicals_.size(), m_first + m_count);
+			for (int i = std::max(0, m_first) ; i < end_ ; ++i) {
+				vector_.append(QSharedPointer<AbstractPhysicalTerminalInterface>{ new TruePhysicalTerminal(physicals_.at(i)) });
 			}
 		}
 
