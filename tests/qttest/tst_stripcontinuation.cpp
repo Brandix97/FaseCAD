@@ -86,6 +86,9 @@ class tst_stripcontinuation : public QObject
 				const qreal right = item->diagram()->border_and_titleblock.insideBorderRect().right();
 				QVERIFY2(item->sceneBoundingRect().right() - 5 <= right + 0.5,
 						 qPrintable(QStringLiteral("item %1 goes past the frame").arg(i)));
+				const qreal bottom = item->diagram()->border_and_titleblock.insideBorderRect().bottom();
+				QVERIFY2(item->sceneBoundingRect().bottom() - 5 <= bottom + 0.5,
+						 qPrintable(QStringLiteral("item %1 goes under the frame").arg(i)));
 			}
 		}
 		QCOMPARE(next, total);
@@ -109,19 +112,28 @@ private slots:
 	void cutOnFolios_data()
 	{
 		QTest::addColumn<int>("style");
-		QTest::newRow("schematic") << int(TerminalStripLayoutPattern::DrawStyle::Schematic);
-		QTest::newRow("push in") << int(TerminalStripLayoutPattern::DrawStyle::RealisticPushIn);
-		QTest::newRow("screw") << int(TerminalStripLayoutPattern::DrawStyle::RealisticScrew);
-		QTest::newRow("diagram") << int(TerminalStripLayoutPattern::DrawStyle::TerminalDiagram);
+		QTest::addColumn<bool>("xref_function");
+		const QList<QPair<const char *, TerminalStripLayoutPattern::DrawStyle>> styles{
+			{"schematic", TerminalStripLayoutPattern::DrawStyle::Schematic},
+			{"push in", TerminalStripLayoutPattern::DrawStyle::RealisticPushIn},
+			{"screw", TerminalStripLayoutPattern::DrawStyle::RealisticScrew},
+			{"diagram", TerminalStripLayoutPattern::DrawStyle::TerminalDiagram}};
+		for (const auto &style : styles) {
+			QTest::newRow(style.first) << int(style.second) << false;
+			QTest::newRow(qPrintable(QStringLiteral("%1, xref and function").arg(style.first)))
+					<< int(style.second) << true;
+		}
 	}
 
 	void cutOnFolios()
 	{
 		QFETCH(int, style);
+		QFETCH(bool, xref_function);
 		QETProject project(QFINDTESTDATA("fixtures/strip_77_terminals.edrwz"));
 		TerminalStripItem *head = headItem(project);
 		QVERIFY(head);
 		head->setDrawStyle(static_cast<TerminalStripLayoutPattern::DrawStyle>(style));
+		head->setShowXrefFunction(xref_function);
 		head->splitOnFolios();
 
 		auto items = chain(project, head);
@@ -131,6 +143,7 @@ private slots:
 			QCOMPARE(project.folioIndex(items.at(i)->diagram()),
 					 project.folioIndex(items.at(i - 1)->diagram()) + 1);
 			QCOMPARE(items.at(i)->drawStyle(), head->drawStyle());
+			QCOMPARE(items.at(i)->showXrefFunction(), xref_function);
 		}
 
 			//Further right, less fits: more items. Back, the extra

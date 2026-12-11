@@ -744,6 +744,7 @@ void TerminalStripItem::splitOnFolios()
 			}
 			next_ = new TerminalStripItem(m_strip);
 			next_->setDrawStyle(drawStyle());
+			next_->setShowXrefFunction(showXrefFunction());
 			next_->m_first = first_;
 			next_->applyTerminalRange();
 			folio_->addItem(next_);
