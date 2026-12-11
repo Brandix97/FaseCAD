@@ -154,7 +154,7 @@ bool CabinetPlates::take(QETProject *project, const Cabinet &cabinet, int index,
 				  QCoreApplication::translate("CabinetPlates", "Place a mounting plate"));
 }
 
-int CabinetPlates::takeBySize(QETProject *project)
+int CabinetPlates::takeBySize(QETProject *project, QUndoCommand *parent)
 {
 	const QList<Cabinet> all = cabinets(project);
 	const QHash<QUuid, Place> drawn = places(project);
@@ -195,14 +195,16 @@ int CabinetPlates::takeBySize(QETProject *project)
 			++here;
 		}
 		if (here && change(project, cabinet, enclosure,
-						   QCoreApplication::translate("CabinetPlates", "Place a mounting plate")))
+						   QCoreApplication::translate("CabinetPlates", "Place a mounting plate"),
+						   parent))
 			taken += here;
 	}
 	return taken;
 }
 
 bool CabinetPlates::change(QETProject *project, const Cabinet &cabinet,
-						   const CabinetEnclosure::Enclosure &enclosure, const QString &text)
+						   const CabinetEnclosure::Enclosure &enclosure, const QString &text,
+						   QUndoCommand *parent)
 {
 	CabinetItem *item = plateItem(project, cabinet.plate, true);
 	auto *folio = item ? qobject_cast<Diagram *>(item->scene()) : nullptr;
@@ -217,10 +219,40 @@ bool CabinetPlates::change(QETProject *project, const Cabinet &cabinet,
 		CabinetItem *plate = plateItem(project, other.item, true);
 		if (!plate) continue;
 		CabinetItem::Properties named = plate->properties();
-		named.plate_label = plateText(enclosure, other.name);
+		named.plate_label = plateText(enclosure, other.front && other.name.isEmpty()
+				? QCoreApplication::translate("CabinetPlates", "Front panel") : other.name);
 		if (named != plate->properties()) changes << qMakePair(plate, named);
 	}
+		//A plate no longer one of the others: its name goes
+	for (const CabinetEnclosure::OtherPlate &old : cabinet.enclosure.others)
+	{
+		if (old.item.isNull()) continue;
+		bool still = false;
+		for (const CabinetEnclosure::OtherPlate &other : enclosure.others)
+			if (other.item == old.item) still = true;
+		if (still) continue;
+		CabinetItem *plate = plateItem(project, old.item, true);
+		if (!plate || plate->properties().plate_label.isEmpty()) continue;
+		CabinetItem::Properties named = plate->properties();
+		named.plate_label.clear();
+		changes << qMakePair(plate, named);
+	}
+		//Every folio changed must be writable, or nothing is done
+	for (const auto &each : std::as_const(changes)) {
+		auto *on = qobject_cast<Diagram *>(each.first->scene());
+		if (!on || on->isReadOnly()) return false;
+	}
 	if (changes.isEmpty()) return true;
+	if (parent) {
+			//Done now, where the user is (no jump to the cabinet sheet),
+			//not again when the parent is pushed
+		for (const auto &each : std::as_const(changes)) {
+			auto *command = new ChangeCabinetItemCommand(each.first, each.second, parent);
+			each.first->setProperties(each.second);
+			command->setDone();
+		}
+		return true;
+	}
 	folio->undoStack().beginMacro(text);
 	for (const auto &each : std::as_const(changes))
 		folio->undoStack().push(new ChangeCabinetItemCommand(each.first, each.second));
@@ -262,4 +294,30 @@ bool CabinetPlates::place(const Cabinet &cabinet, int index, Diagram *folio)
 		//After: the folio deletes the tool when it finishes
 	folio->setEventInterface(tool);
 	return true;
+}
+
+QList<CabinetPlates::FrontDevice> CabinetPlates::frontDevices(QETProject *project,
+															 const Cabinet &cabinet, int index)
+{
+	QList<FrontDevice> result;
+	if (index < 0 || index >= cabinet.enclosure.others.size()
+			|| !cabinet.enclosure.others.at(index).front) return result;
+	CabinetItem *panel = plateItem(project, cabinet.enclosure.others.at(index).item, true);
+	if (!panel || !panel->scene() || panel->pixelsPerMm() <= 0) return result;
+	const QRectF area = panel->sceneRect();
+	for (QGraphicsItem *each : panel->scene()->items(area))
+	{
+		auto *item = dynamic_cast<CabinetItem *>(each);
+		if (!item || !item->isDevice() || !area.contains(item->sceneRect().center())) continue;
+		FrontDevice device;
+		device.device = item->properties().device;
+		device.label = item->properties().device_label;
+		device.centre = (item->sceneRect().center() - area.topLeft()) / panel->pixelsPerMm();
+		result << device;
+	}
+	std::sort(result.begin(), result.end(), [](const FrontDevice &a, const FrontDevice &b) {
+		return a.centre.y() != b.centre.y() ? a.centre.y() < b.centre.y()
+											: a.centre.x() < b.centre.x();
+	});
+	return result;
 }

@@ -38,11 +38,15 @@ class ChangeCabinetItemCommand : public QUndoCommand
 
 		void undo() override;
 		void redo() override;
+			/// Already done by its maker, without showing the folio: the
+			/// first redo (the push) does nothing
+		void setDone() { m_done = true; }
 
 	private:
 		QPointer<CabinetItem> m_item;
 		CabinetItem::Properties m_old;
 		CabinetItem::Properties m_new;
+		bool m_done = false;
 };
 
 /**

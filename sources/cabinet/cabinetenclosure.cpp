@@ -64,7 +64,7 @@ namespace
 		of the model. The top is y, or z for a plate facing along y.
 	*/
 	QMatrix4x4 baseTurn(const CabinetStep::Model &model, int plate, const QString &face,
-						QVector3D &front)
+						QVector3D &front, bool outwards = false)
 	{
 		const CabinetStep::Node &node = model.nodes.at(plate);
 		const QVector3D size = node.max - node.min;
@@ -76,6 +76,8 @@ namespace
 		const QVector3D middle = (model.min + model.max) / 2;
 		const QVector3D plate_middle = (node.min + node.max) / 2;
 		float sign = middle[thin] >= plate_middle[thin] ? 1.0f : -1.0f;
+			//A front panel looks out of the enclosure
+		if (outwards) sign = -sign;
 			//The face the user chose
 		if (face.size() == 2) {
 			const int axis = QStringLiteral("xyz").indexOf(face.at(1));
@@ -105,7 +107,8 @@ namespace
 	{
 		QMatrix4x4 quarter;
 		quarter.rotate(90.0f * float(((enclosure.quarter_turns % 4) + 4) % 4), 0, 0, 1);
-		return quarter * baseTurn(model, plate, enclosure.plate_face, front);
+		return quarter * baseTurn(model, plate, enclosure.plate_face, front,
+								enclosure.plate_front);
 	}
 }
 
@@ -135,17 +138,20 @@ bool Enclosure::placed() const
 QString Enclosure::plateText() const
 {
 		//A name the user gave: nothing in it stands for a separator
-	auto text = [](const QString &node, const QString &face, const QString &name) {
+	auto text = [](const QString &node, const QString &face, const QString &name,
+				   bool front = false) {
 		QString result = node;
-		if (!face.isEmpty() || !name.isEmpty()) result += QLatin1Char('|') + face;
-		if (!name.isEmpty())
+		if (!face.isEmpty() || !name.isEmpty() || front) result += QLatin1Char('|') + face;
+		if (!name.isEmpty() || front)
 			result += QLatin1Char('|') + QString::fromLatin1(QUrl::toPercentEncoding(name));
+			//A front panel: a fourth field; none, a mounting plate
+		if (front) result += QStringLiteral("|front");
 		return result;
 	};
 	QStringList plates;
 	if (!plate.isEmpty()) plates << text(plate, plate_face, plate_name);
 	for (const OtherPlate &other : others)
-		plates << text(other.node, other.face, other.name);
+		plates << text(other.node, other.face, other.name, other.front);
 	for (const QString &door : doors)
 		plates << QStringLiteral("door:") + door;
 	return plates.join(QLatin1Char(';'));
@@ -178,6 +184,7 @@ void Enclosure::setPlateText(const QString &text)
 		other.node = node;
 		other.face = face;
 		other.name = name;
+		other.front = plates.at(i).section(QLatin1Char('|'), 3, 3) == QLatin1String("front");
 		others << other;
 	}
 }
@@ -201,7 +208,8 @@ void describePlates(Enclosure &enclosure, const CabinetStep::Model &model)
 	{
 		const int node = model.node(other.node);
 		if (node < 0) continue;
-		if (other.name.isEmpty()) other.name = model.nodes.at(node).name;
+			//A front panel without a name of its own is called so
+		if (other.name.isEmpty() && !other.front) other.name = model.nodes.at(node).name;
 		const QSizeF size = plateSize(model, asPlate(enclosure, other), Cabinet3d::Solid());
 		other.width = size.width();
 		other.height = size.height();
@@ -214,6 +222,7 @@ Enclosure asPlate(const Enclosure &enclosure, const OtherPlate &other)
 	result.plate = other.node;
 	result.plate_face = other.face;
 	result.quarter_turns = other.quarter_turns;
+	result.plate_front = other.front;
 	return result;
 }
 
@@ -279,6 +288,7 @@ QString Enclosure::toString() const
 			if (!other.item.isNull())
 				each.insert(QStringLiteral("item"), other.item.toString(QUuid::WithoutBraces));
 			if (!other.face.isEmpty()) each.insert(QStringLiteral("face"), other.face);
+			if (other.front) each.insert(QStringLiteral("front"), true);
 			if (other.quarter_turns % 4) each.insert(QStringLiteral("quarter_turns"), other.quarter_turns % 4);
 			plates.append(each);
 		}
@@ -350,6 +360,7 @@ Enclosure Enclosure::fromString(const QString &text)
 		other.height = each.value(QStringLiteral("height")).toDouble();
 		other.face = each.value(QStringLiteral("face")).toString();
 		other.quarter_turns = each.value(QStringLiteral("quarter_turns")).toInt();
+		other.front = each.value(QStringLiteral("front")).toBool();
 		enclosure.others << other;
 	}
 	enclosure.quarter_turns = object.value(QStringLiteral("quarter_turns")).toInt();

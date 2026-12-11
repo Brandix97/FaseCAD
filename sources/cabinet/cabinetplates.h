@@ -35,6 +35,8 @@ class QETProject;
 	its label (-U1) and its other plates, placed on any cabinet sheet or
 	still to place. Sheets not built are read without building them.
 */
+class QUndoCommand;
+
 namespace CabinetPlates
 {
 	struct Cabinet
@@ -53,6 +55,16 @@ namespace CabinetPlates
 		int folio_number = 0;
 	};
 
+		/// A device of a front panel
+	struct FrontDevice
+	{
+		QUuid device;
+		QString label;
+			/// Its centre, mm from the top left corner of the panel
+			/// seen from the front
+		QPointF centre;
+	};
+
 		/// The enclosures of @p project, by their label
 	QList<Cabinet> cabinets(QETProject *project);
 		/// The one plate @p plate belongs to
@@ -64,9 +76,13 @@ namespace CabinetPlates
 	QSet<QString> labels(QETProject *project);
 		/// The first "-U" label nothing carries
 	QString nextLabel(QETProject *project);
-		/// Give the enclosure of @p cabinet @p enclosure, one step of undo
+		/// Give the enclosure of @p cabinet @p enclosure, one step of undo;
+		/// with @p parent, done now as children of @p parent, which the
+		/// caller pushes. False, and nothing done, when a folio it would
+		/// change is read only
 	bool change(QETProject *project, const Cabinet &cabinet,
-				const CabinetEnclosure::Enclosure &enclosure, const QString &text);
+				const CabinetEnclosure::Enclosure &enclosure, const QString &text,
+				QUndoCommand *parent = nullptr);
 		/// What is written on a plate called @p name: "-U1 · Left side"
 	QString plateText(const CabinetEnclosure::Enclosure &enclosure, const QString &name);
 		/// Take plate @p plate, drawn already and of no cabinet, for other
@@ -75,10 +91,13 @@ namespace CabinetPlates
 		/// Take, for the other plates no sheet shows yet, the plates drawn
 		/// of no cabinet and of their size, when there is no doubt which
 		/// @return how many were taken
-	int takeBySize(QETProject *project);
+	int takeBySize(QETProject *project, QUndoCommand *parent = nullptr);
 		/// Let the user put other plate @p index of @p cabinet down on
 		/// @p folio, a cabinet sheet
 	bool place(const Cabinet &cabinet, int index, Diagram *folio);
+		/// The devices drawn on other plate @p index of @p cabinet when it
+		/// is a front panel, taken from its sheet; empty otherwise
+	QList<FrontDevice> frontDevices(QETProject *project, const Cabinet &cabinet, int index);
 }
 
 #endif // CABINETPLATES_H

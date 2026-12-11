@@ -17,6 +17,7 @@
 */
 #include "autoNum/elementautonumschemecommand.h"
 #include "cabinet/cabinet3d.h"
+#include "cabinet/cabinetenclosure.h"
 #include "cabinet/cabinet3dview.h"
 #include "cabinet/cabinetitem.h"
 #include "cabinet/cabinetplates.h"
@@ -28,12 +29,20 @@
 #include "diagramevent/diagrameventinterface.h"
 #include "factory/elementfactory.h"
 #include "partsdb/partsbom.h"
+#include "partsdb/stepplatedialog.h"
 #include "qetapptest.h"
+#include <QUndoCommand>
+#include <QUndoStack>
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 
+#include <QCheckBox>
+#include <QComboBox>
+#include <QMenu>
+#include <QPushButton>
+#include <QTableWidget>
 #include <QGraphicsSceneMouseEvent>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -214,6 +223,62 @@ class tst_cabinetplates : public QObject
 			QCOMPARE(item->properties().plate_label, QStringLiteral("-U1 · Left side"));
 		}
 
+		/// Plates joined by their size within one step of undo of the
+		/// caller (the routing); a plate left out of the cabinet loses
+		/// its name; nothing on a read-only project
+		void joinedLeftOutAndReadOnly()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewCabinetDiagram();
+			CabinetItem *plate = add(folio, CabinetItem::Kind::MountingPlate, 400, 400, {20, 20});
+			CabinetItem *loose = add(folio, CabinetItem::Kind::MountingPlate, 300, 200, {600, 20});
+			CabinetEnclosure::Enclosure enclosure;
+			enclosure.source = CabinetEnclosure::Enclosure::Source::Parts;
+			enclosure.order_number = QStringLiteral("BOX-1");
+			enclosure.label = QStringLiteral("-U1");
+			enclosure.setPlateText(QStringLiteral("a||Back;b|-x|Left%20side"));
+			enclosure.others[0].width = 300;
+			enclosure.others[0].height = 200;
+			CabinetItem::Properties properties = plate->properties();
+			properties.enclosure = enclosure.toString();
+			plate->setProperties(properties);
+
+				//Joined by its size, as children of the caller's step
+			auto *parent = new QUndoCommand(QStringLiteral("Calculate"));
+			QCOMPARE(CabinetPlates::takeBySize(&project, parent), 1);
+			QVERIFY(parent->childCount() > 0);
+			QCOMPARE(CabinetPlates::cabinetOf(&project, loose->uuid()).plate, plate->uuid());
+			QCOMPARE(loose->properties().plate_label, QStringLiteral("-U1 · Left side"));
+				//Pushed as the routing does: done once, one step of undo
+			QUndoStack stack;
+			stack.push(parent);
+			QCOMPARE(loose->properties().plate_label, QStringLiteral("-U1 · Left side"));
+			stack.undo();
+			QVERIFY(CabinetPlates::cabinetOf(&project, loose->uuid()).plate != plate->uuid());
+			QVERIFY(loose->properties().plate_label.isEmpty());
+			stack.redo();
+			QCOMPARE(loose->properties().plate_label, QStringLiteral("-U1 · Left side"));
+			QCOMPARE(CabinetPlates::cabinetOf(&project, loose->uuid()).plate, plate->uuid());
+
+				//Left out of the cabinet: its name goes, one step of undo
+			CabinetPlates::Cabinet cabinet = CabinetPlates::cabinetOf(&project, plate->uuid());
+			CabinetEnclosure::Enclosure without = cabinet.enclosure;
+			without.others[0].item = QUuid();
+			QVERIFY(CabinetPlates::change(&project, cabinet, without, QStringLiteral("x")));
+			QVERIFY(loose->properties().plate_label.isEmpty());
+			folio->undoStack().undo();
+			QCOMPARE(loose->properties().plate_label, QStringLiteral("-U1 · Left side"));
+
+				//Read only: nothing changes
+			project.setReadOnly(true);
+			cabinet = CabinetPlates::cabinetOf(&project, plate->uuid());
+			CabinetEnclosure::Enclosure renamed = cabinet.enclosure;
+			renamed.label = QStringLiteral("-U9");
+			QVERIFY(!CabinetPlates::change(&project, cabinet, renamed, QStringLiteral("x")));
+			QCOMPARE(loose->properties().plate_label, QStringLiteral("-U1 · Left side"));
+			project.setReadOnly(false);
+		}
+
 		/// QET_FASECAD_EXE=<fasecad.exe> QET_STEP_SAMPLE=<file.stp>: a
 		/// program that falls down twice reads it the third time; the log
 		/// says what happened
@@ -350,6 +415,204 @@ class tst_cabinetplates : public QObject
 			const QList<CabinetRouting::Route> same = CabinetRouting::calculate(back, {}, false);
 			QCOMPARE(same.size(), 1);
 			QVERIFY(qAbs(same.first().length() - routes.first().length()) < 3);
+		}
+		void aFrontPanelIsKeptInThePlateText()
+		{
+			CabinetEnclosure::Enclosure enclosure;
+			enclosure.setPlateText(QStringLiteral("p1|+z;d1||Door|front;s1|-x|Side"));
+			QCOMPARE(enclosure.others.size(), 2);
+			QVERIFY(enclosure.others.at(0).front);
+			QVERIFY(!enclosure.others.at(1).front);
+			QCOMPARE(enclosure.plateText(), QStringLiteral("p1|+z;d1||Door|front;s1|-x|Side"));
+				//Without a name: the fourth field still there
+			enclosure.others[0].name.clear();
+			QCOMPARE(enclosure.plateText(), QStringLiteral("p1|+z;d1|||front;s1|-x|Side"));
+				//An older text: mounting plates only, written the same
+			for (const QString &old : {QStringLiteral("p1;d1|-z"), QStringLiteral("p1|+z;d1|-z|Door;door:d1")}) {
+				CabinetEnclosure::Enclosure read;
+				read.setPlateText(old);
+				QVERIFY(!read.others.first().front);
+				QCOMPARE(read.plateText(), old);
+			}
+				//Kept as JSON too
+			enclosure.source = CabinetEnclosure::Enclosure::Source::File;
+			const CabinetEnclosure::Enclosure back
+					= CabinetEnclosure::Enclosure::fromString(enclosure.toString());
+			QCOMPARE(back.others.size(), 2);
+			QVERIFY(back.others.first().front);
+			QVERIFY(!back.others.last().front);
+			QVERIFY(CabinetEnclosure::asPlate(back, back.others.first()).plate_front);
+		}
+
+		void aFrontPanelLooksOutAndHoldsItsDevicesBuiltIn()
+		{
+			QFile file(m_step);
+			QVERIFY(file.open(QIODevice::ReadOnly));
+			const CabinetStep::Model model = CabinetStep::read(file.readAll());
+			CabinetEnclosure::Enclosure enclosure;
+			enclosure.source = CabinetEnclosure::Enclosure::Source::File;
+			enclosure.path = m_step;
+			enclosure.plate = m_plate;
+			Cabinet3d::Solid sheet;
+			sheet.kind = Cabinet3d::Solid::Kind::Plate;
+			sheet.min = QVector3D(0, 0, -2);
+			sheet.max = QVector3D(1000, 1000, 0);
+				//The automatic face of the door: into the enclosure (-z);
+				//of a front panel, out of it (+z)
+			CabinetEnclosure::OtherPlate door;
+			door.node = m_door;
+			bool ok = false;
+			QMatrix4x4 place = CabinetEnclosure::placement(model, CabinetEnclosure::asPlate(enclosure, door), sheet, &ok);
+			QVERIFY(ok);
+			QVERIFY(place.mapVector(QVector3D(0, 0, 1)).z() < -0.9f);
+			door.front = true;
+			place = CabinetEnclosure::placement(model, CabinetEnclosure::asPlate(enclosure, door), sheet, &ok);
+			QVERIFY(place.mapVector(QVector3D(0, 0, 1)).z() > 0.9f);
+
+				//In 3D: a device of 40 mm, its front on the outer face
+				//(z 300), its body into the enclosure
+			Cabinet3d::Solid main = sheet;
+			main.item = QUuid::createUuid();
+			main.max = QVector3D(900, 900, 0);
+			Cabinet3d::Solid panel = sheet;
+			panel.item = QUuid::createUuid();
+			panel.min = QVector3D(2000, 0, -2);
+			panel.max = QVector3D(3000, 1000, 0);
+			Cabinet3d::Solid device;
+			device.kind = Cabinet3d::Solid::Kind::Device;
+			device.min = QVector3D(2400, 400, 0);
+			device.max = QVector3D(2500, 500, 40);
+			door.item = panel.item;
+			enclosure.others << door;
+			Cabinet3dView view;
+			view.setSolids({main, panel, device});
+			view.setEnclosure(0, enclosure, model);
+			QVERIFY(view.isFramed(2));
+			const QMatrix4x4 world = view.enclosurePlacement().inverted();
+			const QVector3D outer = (world * view.sheetFrame(1)).map(QVector3D(2450, 450, 0));
+			const QVector3D front = (world * view.sheetFrame(2)).map(QVector3D(2450, 450, 40));
+			const QVector3D back = (world * view.sheetFrame(2)).map(QVector3D(2450, 450, 0));
+			QVERIFY2(qAbs(outer.z() - 300) < 0.5f, qPrintable(QString::number(outer.z())));
+			QVERIFY((front - outer).length() < 0.5f);
+			QVERIFY2(qAbs(back.z() - 260) < 0.5f, qPrintable(QString::number(back.z())));
+
+		}
+
+		void theDevicesOfAFrontPanel()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewCabinetDiagram();
+			CabinetItem *plate = add(folio, CabinetItem::Kind::MountingPlate, 900, 900, {50, 50});
+			Diagram *second = project.addNewCabinetDiagram();
+			CabinetItem *panel = add(second, CabinetItem::Kind::MountingPlate, 600, 800, {30, 30});
+			CabinetItem *s2 = add(second, CabinetItem::Kind::Drawing, 40, 40, {130, 230}, QStringLiteral("-S2"));
+			CabinetItem *s1 = add(second, CabinetItem::Kind::Drawing, 40, 40, {80, 80}, QStringLiteral("-S1"));
+			add(second, CabinetItem::Kind::Drawing, 40, 40, {900, 900}, QStringLiteral("-S9"));
+			CabinetEnclosure::Enclosure enclosure;
+			enclosure.source = CabinetEnclosure::Enclosure::Source::File;
+			enclosure.path = m_step;
+			enclosure.plate = m_plate;
+			enclosure.label = QStringLiteral("-U1");
+			CabinetEnclosure::OtherPlate door;
+			door.item = panel->uuid();
+			door.node = m_door;
+			enclosure.others << door;
+			CabinetItem::Properties properties = plate->properties();
+			properties.enclosure = enclosure.toString();
+			plate->setProperties(properties);
+			CabinetPlates::Cabinet cabinet = CabinetPlates::cabinetOf(&project, plate->uuid());
+			QVERIFY(!cabinet.isNull());
+				//A mounting plate: none
+			QVERIFY(CabinetPlates::frontDevices(&project, cabinet, 0).isEmpty());
+			cabinet.enclosure.others[0].front = true;
+			const QList<CabinetPlates::FrontDevice> devices = CabinetPlates::frontDevices(&project, cabinet, 0);
+			QCOMPARE(devices.size(), 2);
+			QCOMPARE(devices.at(0).label, QStringLiteral("-S1"));
+				//From the top left corner of the panel, in mm
+			auto mm = [panel](CabinetItem *item) {
+				return (item->sceneRect().center() - panel->sceneRect().topLeft()) / panel->pixelsPerMm();
+			};
+			QVERIFY((devices.at(0).centre - mm(s1)).manhattanLength() < 0.01);
+			QCOMPARE(devices.at(1).label, QStringLiteral("-S2"));
+			QVERIFY((devices.at(1).centre - mm(s2)).manhattanLength() < 0.01);
+				//Its name on the sheet: "Front panel"
+			QVERIFY(CabinetPlates::change(&project, cabinet, cabinet.enclosure, QStringLiteral("Front")));
+			QCOMPARE(panel->properties().plate_label, QStringLiteral("-U1 · Front panel"));
+		}
+		void theDialogMakesAFrontPanel()
+		{
+			QFile file(m_step);
+			QVERIFY(file.open(QIODevice::ReadOnly));
+			const QByteArray step = file.readAll();
+				//No mounting plate yet: no front panel, and it says why
+			{
+				StepPlateDialog empty(step, QString());
+				QMenu first;
+				empty.addPartActions(&first, m_door);
+				for (QAction *action : first.actions())
+					if (action->text() == QLatin1String("Add as a front panel")) {
+						QVERIFY(!action->isEnabled());
+						QVERIFY(!action->toolTip().isEmpty());
+					}
+			}
+			StepPlateDialog dialog(step, m_plate);
+				//The menu of a part: a front panel
+			QMenu menu;
+			dialog.addPartActions(&menu, m_door);
+			QAction *front = nullptr;
+			for (QAction *action : menu.actions())
+				if (action->text() == QLatin1String("Add as a front panel")) front = action;
+			QVERIFY(front);
+			front->trigger();
+			CabinetEnclosure::Enclosure enclosure;
+			enclosure.setPlateText(dialog.plate());
+			QCOMPARE(enclosure.others.size(), 1);
+			QVERIFY(enclosure.others.first().front);
+
+				//The columns: Name, Type, Size, Mounting face, It opens, Remove
+			auto *table = dialog.findChild<QTableWidget *>(QStringLiteral("plates"));
+			QCOMPARE(table->columnCount(), 6);
+			QCOMPARE(table->horizontalHeaderItem(1)->text(), QStringLiteral("Type"));
+			QCOMPARE(table->horizontalHeaderItem(3)->text(), QStringLiteral("Mounting face"));
+			QCOMPARE(table->horizontalHeaderItem(4)->text(), QStringLiteral("It opens"));
+			auto *first_type = qobject_cast<QComboBox *>(table->cellWidget(0, 1));
+			auto *type = qobject_cast<QComboBox *>(table->cellWidget(1, 1));
+			QVERIFY(first_type && type);
+				//The first plate is always a mounting plate
+			QVERIFY(!first_type->isEnabled());
+			QVERIFY(!first_type->currentData().toBool());
+			QVERIFY(type->isEnabled());
+			QVERIFY(type->currentData().toBool());
+			QVERIFY(table->item(1, 2)->text().endsWith(QStringLiteral("mm")));
+			QVERIFY(qobject_cast<QComboBox *>(table->cellWidget(1, 3)));
+			QVERIFY(qobject_cast<QCheckBox *>(table->cellWidget(1, 4)));
+			QVERIFY(qobject_cast<QPushButton *>(table->cellWidget(1, 5)));
+
+				//Name, face and door still go where they did; front stays
+			table->item(1, 0)->setText(QStringLiteral("Front door"));
+			dialog.addPlate(m_door, QStringLiteral("+z"));
+			qobject_cast<QCheckBox *>(table->cellWidget(1, 4))->setChecked(true);
+			QCoreApplication::processEvents();
+			enclosure.setPlateText(dialog.plate());
+			QCOMPARE(enclosure.others.first().name, QStringLiteral("Front door"));
+			QCOMPARE(enclosure.others.first().face, QStringLiteral("+z"));
+			QVERIFY(enclosure.others.first().front);
+			QCOMPARE(enclosure.doors, QStringList{m_door});
+			QCOMPARE(qobject_cast<QComboBox *>(table->cellWidget(1, 3))->currentData().toString(),
+					 QStringLiteral("+z"));
+
+				//Back to a mounting plate
+			dialog.setFront(m_door, false);
+			enclosure.setPlateText(dialog.plate());
+			QVERIFY(!enclosure.others.first().front);
+				//Removing the first plate: the next one is a mounting plate
+			dialog.setFront(m_door, true);
+			dialog.removePlate(m_plate);
+			enclosure.setPlateText(dialog.plate());
+			QCOMPARE(enclosure.plate, m_door);
+			dialog.addPlate(m_plate);
+			enclosure.setPlateText(dialog.plate());
+			QVERIFY(!enclosure.others.first().front);
 		}
 };
 

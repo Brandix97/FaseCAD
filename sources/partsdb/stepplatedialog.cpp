@@ -55,9 +55,9 @@ StepPlateDialog::StepPlateDialog(const QByteArray &step, const QString &plates, 
 	row->addWidget(m_hide);
 	row->addWidget(show_all);
 
-	m_table = new QTableWidget(0, 5, this);
+	m_table = new QTableWidget(0, 6, this);
 	m_table->setObjectName(QStringLiteral("plates"));
-	m_table->setHorizontalHeaderLabels({tr("Name (click to change it)"), tr("Size"), tr("Mounting face"), tr("It opens"), QString()});
+	m_table->setHorizontalHeaderLabels({tr("Name (click to change it)"), tr("Type"), tr("Size"), tr("Mounting face"), tr("It opens"), QString()});
 		//Every edge is dragged; until the user drags one, what is written
 		//in each column fits and the name takes the rest
 	m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
@@ -118,7 +118,7 @@ StepPlateDialog::StepPlateDialog(const QByteArray &step, const QString &plates, 
 	m_doors = kept.doors;
 	if (!kept.plate.isEmpty()) m_plates << Plate{kept.plate, kept.plate_face, kept.plate_name};
 	for (const CabinetEnclosure::OtherPlate &other : std::as_const(kept.others))
-		m_plates << Plate{other.node, other.face, other.name};
+		m_plates << Plate{other.node, other.face, other.name, other.front};
 
 	connect(m_tree, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem *item) {
 		if (!m_filling)
@@ -137,13 +137,7 @@ StepPlateDialog::StepPlateDialog(const QByteArray &step, const QString &plates, 
 	auto partMenu = [this](const QString &id, const QPoint &global) {
 		if (id.isEmpty()) return;
 		QMenu menu(this);
-		menu.addAction(tr("Add as a mounting plate"), this, [this, id]() {addPlate(id, m_clicked_face);});
-		const bool hidden = m_hidden.contains(QStringLiteral("node:") + id);
-		menu.addAction(hidden ? tr("Show") : tr("Hide"), this, [this, id, hidden]() {setHidden(id, !hidden);});
-		QAction *door = menu.addAction(tr("It opens (a door)"));
-		door->setCheckable(true);
-		door->setChecked(m_doors.contains(id));
-		connect(door, &QAction::triggered, this, [this, id](bool on) {setDoor(id, on);});
+		addPartActions(&menu, id);
 		menu.exec(global);
 	};
 	connect(m_tree, &QWidget::customContextMenuRequested, this, [this, partMenu](const QPoint &point) {
@@ -208,10 +202,19 @@ QString StepPlateDialog::plate() const
 		other.node = m_plates.at(i).id;
 		other.face = m_plates.at(i).face;
 		other.name = m_plates.at(i).name;
+		other.front = m_plates.at(i).front;
 		enclosure.others << other;
 	}
 	enclosure.doors = m_doors;
 	return enclosure.plateText();
+}
+
+void StepPlateDialog::setFront(const QString &id, bool front)
+{
+	for (int i = 1 ; i < m_plates.size() ; ++i)
+		if (m_plates.at(i).id == id) m_plates[i].front = front;
+	fillPlates();
+	showEnclosure(false);
 }
 
 QString StepPlateDialog::current() const
@@ -243,6 +246,7 @@ void StepPlateDialog::addPlate(const QString &id, const QString &face)
 void StepPlateDialog::removePlate(const QString &id)
 {
 	m_plates.removeIf([&id](const Plate &plate) {return plate.id == id;});
+	if (!m_plates.isEmpty()) m_plates[0].front = false;
 	fillPlates();
 	showEnclosure(false);
 }
@@ -304,9 +308,20 @@ void StepPlateDialog::fillPlates()
 		name->setData(Qt::UserRole, plate.id);
 		name->setToolTip(own);
 		m_table->setItem(i, 0, name);
-		m_table->setItem(i, 1, new QTableWidgetItem(QStringLiteral("%1 × %2 mm").arg(
+		auto *type = new QComboBox(m_table);
+		type->addItem(tr("Mounting plate"), false);
+		type->addItem(tr("Front panel"), true);
+		type->setCurrentIndex(plate.front ? 1 : 0);
+			//The first plate is always a mounting plate
+		type->setEnabled(i > 0);
+		type->setToolTip(tr("A front panel: its devices are built in, their front outside"));
+		connect(type, &QComboBox::activated, this, [this, type, id = plate.id]() {
+			setFront(id, type->currentData().toBool());
+		}, Qt::QueuedConnection);
+		m_table->setCellWidget(i, 1, type);
+		m_table->setItem(i, 2, new QTableWidgetItem(QStringLiteral("%1 × %2 mm").arg(
 				QLocale().toString(size.width(), 'f', 0), QLocale().toString(size.height(), 'f', 0))));
-		m_table->item(i, 1)->setFlags(Qt::ItemIsEnabled);
+		m_table->item(i, 2)->setFlags(Qt::ItemIsEnabled);
 		auto *face = new QComboBox(m_table);
 		face->addItem(tr("Automatic"), QString());
 		for (const char *each : {"+x", "-x", "+y", "-y", "+z", "-z"})
@@ -316,16 +331,16 @@ void StepPlateDialog::fillPlates()
 		connect(face, &QComboBox::activated, this, [this, face, id = plate.id]() {
 			addPlate(id, face->currentData().toString());
 		}, Qt::QueuedConnection);
-		m_table->setCellWidget(i, 2, face);
+		m_table->setCellWidget(i, 3, face);
 		auto *remove = new QPushButton(tr("Remove"), m_table);
 		connect(remove, &QPushButton::clicked, this, [this, id = plate.id]() {removePlate(id);},
 				Qt::QueuedConnection);
-		m_table->setCellWidget(i, 4, remove);
+		m_table->setCellWidget(i, 5, remove);
 		auto *opens = new QCheckBox(m_table);
 		opens->setChecked(m_doors.contains(plate.id));
 		opens->setToolTip(tr("A door: a wire going to it is left longer for it to open"));
 		connect(opens, &QCheckBox::toggled, this, [this, id = plate.id](bool on) {setDoor(id, on);}, Qt::QueuedConnection);
-		m_table->setCellWidget(i, 3, opens);
+		m_table->setCellWidget(i, 4, opens);
 	}
 	m_filling = filling;
 	fitColumns();
@@ -386,6 +401,7 @@ void StepPlateDialog::showEnclosure(bool fit)
 				other.item = plate.item;
 				other.node = m_plates.at(i).id;
 				other.face = m_plates.at(i).face;
+				other.front = m_plates.at(i).front;
 				enclosure.others << other;
 			}
 		}
@@ -405,4 +421,31 @@ void StepPlateDialog::showEnclosure(bool fit)
 	m_view->setEnclosure(0, enclosure, m_model);
 	m_view->setHidden(m_hidden);
 	if (fit) m_view->fit();
+}
+
+/**
+	@brief StepPlateDialog::addPartActions
+	What the menu of part @p id offers: a mounting plate, a front panel,
+	hide it, a door
+*/
+void StepPlateDialog::addPartActions(QMenu *menu, const QString &id)
+{
+	QMenu &m = *menu;
+	m.addAction(tr("Add as a mounting plate"), this, [this, id]() {addPlate(id, m_clicked_face);});
+	QAction *front = m.addAction(tr("Add as a front panel"), this, [this, id]() {
+		addPlate(id, m_clicked_face);
+		setFront(id, true);
+	});
+		//The first plate is always the mounting plate
+	if (m_plates.isEmpty() || (m_plates.size() == 1 && m_plates.first().id == id)) {
+		front->setEnabled(false);
+		front->setToolTip(tr("Add a mounting plate first: the first plate is always the mounting plate"));
+		m.setToolTipsVisible(true);
+	}
+	const bool hidden = m_hidden.contains(QStringLiteral("node:") + id);
+	m.addAction(hidden ? tr("Show") : tr("Hide"), this, [this, id, hidden]() {setHidden(id, !hidden);});
+	QAction *door = m.addAction(tr("It opens (a door)"));
+	door->setCheckable(true);
+	door->setChecked(m_doors.contains(id));
+	connect(door, &QAction::triggered, this, [this, id](bool on) {setDoor(id, on);});
 }

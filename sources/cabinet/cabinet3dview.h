@@ -189,6 +189,8 @@ class Cabinet3dView : public QOpenGLWidget, protected QOpenGLFunctions
 			/// The frames of the other plates, and the one of each solid
 		QList<QMatrix4x4> m_frames;
 		QHash<int, int> m_frame_of;
+			/// How far a device of a front panel goes into it, mm
+		QHash<int, float> m_built_in;
 		QSet<int> m_other_plates;
 			/// Vertices of m_opaque of each part of the enclosure drawn
 		QHash<int, QPair<int, int>> m_node_ranges;

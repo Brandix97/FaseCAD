@@ -521,7 +521,9 @@ namespace
 			const CabinetRouter::Route way = router.route(centre, passage, rect, QRectF());
 			consider(way.points, way.through_ducts);
 		}
-		if (!passages.isEmpty()) return best;
+			//A passage that gives no way (it stands on the centre of the
+			//device and nothing leads off it): as if there were none
+		if (!best.points.isEmpty()) return best;
 		const qreal width = plane.size.width();
 		const qreal height = plane.size.height();
 		for (const CabinetRouter::Duct &duct : plane.ducts)
@@ -945,10 +947,18 @@ QList<CabinetRouting::Route> CabinetRouting::calculate(Diagram *routing,
 				return measured ? steps(a.plane.at(exit), b.plane.at(rect_b.center()))
 					: QLineF(exit + a.at, rect_b.center() + b.at).length();
 			});
+				//Where the way on a ends: its centre when it found none
+			const QPointF end_a = way_a.points.isEmpty() ? rect_a.center()
+														 : way_a.points.last();
 			const Leave way_b = leave(b.plane, b.router, rect_b, [&](const QPointF &exit) {
-				return measured ? steps(b.plane.at(exit), a.plane.at(way_a.points.last()))
-					: QLineF(exit + b.at, way_a.points.last() + a.at).length();
+				return measured ? steps(b.plane.at(exit), a.plane.at(end_a))
+					: QLineF(exit + b.at, end_a + a.at).length();
 			});
+			if (way_a.points.size() < 2 || way_b.points.size() < 2) {
+					//No way out of one of the plates: not drawn
+				++count.off_plate;
+				continue;
+			}
 			Route one = placed(a, way_a.points, way_a.through_ducts);
 			Route two = placed(b, way_b.points, way_b.through_ducts);
 			one.arrow = b.plane.name;
@@ -1213,8 +1223,6 @@ void CabinetRouting::calculateWithDialog(QWidget *parent, Diagram *routing)
 							 tr("The mounting plate of this routing sheet is no longer on its cabinet sheet."));
 		return;
 	}
-		//The plates drawn without saying of which cabinet they are
-	const int taken = CabinetPlates::takeBySize(routing->project());
 	const QList<Route> current = routesOf(routing);
 	int by_hand = 0;
 	for (const Route &route : current) {
@@ -1233,12 +1241,19 @@ void CabinetRouting::calculateWithDialog(QWidget *parent, Diagram *routing)
 		keep = answer == QMessageBox::Yes;
 	}
 
+		//One step of undo: the plates joined by their size and the ways
+	auto *command = new QUndoCommand(tr("Calculate the routing"));
+		//The plates drawn without saying of which cabinet they are
+	const int taken = CabinetPlates::takeBySize(routing->project(), command);
 	Summary summary;
 	const QList<Route> routes = calculate(routing, current, keep, &summary);
 	if (routes != current) {
-		auto *command = new SetCableRoutesCommand(routing, current, routes);
-		command->setText(tr("Calculate the routing"));
+		new SetCableRoutesCommand(routing, current, routes, command);
+	}
+	if (command->childCount()) {
 		routing->undoStack().push(command);
+	} else {
+		delete command;
 	}
 
 	QStringList lines;

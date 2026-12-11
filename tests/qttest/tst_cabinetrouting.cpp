@@ -325,6 +325,57 @@ private slots:
 		with an arrow naming the other plate; each plate where it is on
 		the cabinet sheet (Brandon, 2026-12-03)
 	*/
+	void aPassageOnTheCentreOfTheDevice_data()
+	{
+		QTest::addColumn<QString>("moved_label");
+		QTest::addColumn<QPointF>("other_at");
+			//F1: -K1 on the plate without ducts (it was a crash when that
+			//end is the first one); F2: -K2 there (it was a way of no point)
+		QTest::newRow("K1 there") << QStringLiteral("-K1") << QPointF(400, 100);
+		QTest::newRow("K2 there") << QStringLiteral("-K2") << QPointF();
+	}
+
+	void aPassageOnTheCentreOfTheDevice()
+	{
+		QFETCH(QString, moved_label);
+		QFETCH(QPointF, other_at);
+		QETProject project;
+		Diagram *cabinet = build(project);
+		QVERIFY(cabinet);
+		CabinetItem *plate2 = part(cabinet, CabinetItem::Kind::MountingPlate, 300, 400, {800, 0});
+		for (QGraphicsItem *item : cabinet->items()) {
+			auto *each = qgraphicsitem_cast<CabinetItem *>(item);
+			if (!each) continue;
+			if (each->properties().device_label == moved_label)
+				each->placeAt(QPointF(900, 100) * cabinet->pixelsPerMm());
+			else if (!other_at.isNull() && each->properties().device_label == QLatin1String("-K2"))
+				each->placeAt(other_at * cabinet->pixelsPerMm());
+		}
+			//A cable passage right on the centre of the device on plate 2
+		auto properties = plate2->properties();
+		properties.passages = {QPointF(122.5, 145)};
+		plate2->setProperties(properties);
+		Diagram *routing = CabinetRouting::addRoutingSheet(nullptr, cabinet);
+		QVERIFY(routing);
+			//QET_SAVE_CASE_F=<file.qet>: the case saved before calculating,
+			//to try "Calculate the routing" in the program
+		const QString save = qEnvironmentVariable("QET_SAVE_CASE_F");
+		if (!save.isEmpty() && moved_label == QLatin1String("-K2")) {
+			project.setFilePath(save);
+			QVERIFY(project.write().isOk());
+		}
+		CabinetRouting::Summary summary;
+		const QList<CabinetRouting::Route> routes = CabinetRouting::calculate(routing, {}, true, &summary);
+		QCOMPARE(routes.size(), 2);
+		for (const auto &route : routes)
+			QVERIFY(route.points.size() >= 2);
+			//Straight to the nearest side, as with no passage
+		bool to_side = false;
+		for (const auto &route : routes)
+			if (route.points == QVector<QPointF>{{922.5, 145}, {800, 145}}) to_side = true;
+		QVERIFY(to_side);
+	}
+
 	void anArrowToTheOtherPlate()
 	{
 		QETProject project;

@@ -105,7 +105,7 @@ namespace
 					if (id <= 0) continue;
 					const std::optional<Part> part = m_database->part(id);
 					if (!part) continue;
-					solid.part = QStringLiteral("%1 %2").arg(link.manufacturer, link.order_number).trimmed();
+					solid.part = QStringLiteral("%1 %2").arg(link.manufacturer, PartsDatabase::shownOrder(link.order_number)).trimmed();
 					solid.clearance.top = float(part->clearance_top.value_or(0));
 					solid.clearance.bottom = float(part->clearance_bottom.value_or(0));
 					solid.clearance.left = float(part->clearance_left.value_or(0));
@@ -277,7 +277,7 @@ QList<Solid> solidsOf(Diagram *cabinet, bool with_parts)
 			solid.item = each.symbol;
 			solid.name = each.label;
 			solid.color = QColor(226, 226, 220);
-			solid.part = QStringLiteral("%1 %2").arg(each.manufacturer, each.order_number).trimmed();
+			solid.part = QStringLiteral("%1 %2").arg(each.manufacturer, PartsDatabase::shownOrder(each.order_number)).trimmed();
 			solid.mounted = i;
 			if (with_parts) solid.step = stepOfPart(each.manufacturer, each.order_number, &solid.step_name, &solid.pose);
 			solids << solid;

@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with FaseCAD.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../partsdb/partsdatabase.h"
 #include "cabinetthermal.h"
 
 #include "cabinetenclosure.h"
@@ -185,7 +186,7 @@ QList<CabinetThermal::Device> CabinetThermal::devicesOf(Diagram *folio)
 		QStringList names;
 		bool every_known = !links.isEmpty();
 		for (const PartsLinks::Link &link : links) {
-			names << QStringLiteral("%1 %2").arg(link.manufacturer, link.order_number).trimmed();
+			names << QStringLiteral("%1 %2").arg(link.manufacturer, PartsDatabase::shownOrder(link.order_number)).trimmed();
 			const std::optional<Part> part = parts.part(link);
 			if (part && part->power_loss) {
 				device.watts += *part->power_loss * std::max(1.0, link.units);

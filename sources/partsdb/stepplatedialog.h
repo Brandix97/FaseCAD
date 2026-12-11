@@ -25,6 +25,7 @@
 
 class Cabinet3dView;
 class QLabel;
+class QMenu;
 class QPushButton;
 class QTableWidget;
 class QTreeWidget;
@@ -47,12 +48,17 @@ class StepPlateDialog : public QDialog
 			/// Add part @p id, its face @p face, or change its face
 		void addPlate(const QString &id, const QString &face = QString());
 		void removePlate(const QString &id);
+			/// Make plate @p id a front panel, or a mounting plate; the
+			/// first plate is always a mounting plate
+		void setFront(const QString &id, bool front);
 		void setHidden(const QString &id, bool hidden);
 			/// What plate @p id is called
 		void setName(const QString &id, const QString &name);
 			/// Say that part @p id opens: a door
 		void setDoor(const QString &id, bool door);
 		Cabinet3dView *view() const {return m_view;}
+			/// The actions of the menu of part @p id
+		void addPartActions(QMenu *menu, const QString &id);
 
 	private:
 		bool eventFilter(QObject *watched, QEvent *event) override;
@@ -60,7 +66,7 @@ class StepPlateDialog : public QDialog
 		bool m_fitting = false;
 		bool m_columns_dragged = false;
 
-		struct Plate {QString id; QString face; QString name;};
+		struct Plate {QString id; QString face; QString name; bool front = false;};
 		QString current() const;
 		void fillPlates();
 		void showEnclosure(bool fit);

@@ -323,7 +323,11 @@ QMatrix4x4 Cabinet3dView::frameOf(const CabinetEnclosure::Mounted &mounted) cons
 QMatrix4x4 Cabinet3dView::sheetFrame(int index) const
 {
 	const int frame = m_frame_of.value(index, -1);
-	return frame >= 0 && frame < m_frames.size() ? m_frames.at(frame) : QMatrix4x4();
+	if (frame < 0 || frame >= m_frames.size()) return QMatrix4x4();
+	QMatrix4x4 result = m_frames.at(frame);
+		//Built into a front panel: its front on the outer face
+	if (m_built_in.contains(index)) result.translate(0, 0, -m_built_in.value(index));
+	return result;
 }
 
 QMatrix4x4 Cabinet3dView::mountedWorld(int solid, bool *ok) const
@@ -435,6 +439,7 @@ void Cabinet3dView::setSolids(const QList<Cabinet3d::Solid> &solids)
 	m_enclosure_placed = false;
 	m_frames.clear();
 	m_frame_of.clear();
+	m_built_in.clear();
 	m_other_plates.clear();
 	build();
 	m_dirty = true;
@@ -489,7 +494,10 @@ void Cabinet3dView::setEnclosure(int plate, const Enclosure &enclosure, const Ca
 				const QVector3D middle = on.center();
 				if (middle.x() >= sheet.min.x() && middle.x() <= sheet.max.x()
 						&& middle.y() >= sheet.min.y() && middle.y() <= sheet.max.y())
+				{
 					m_frame_of.insert(i, frame);
+					if (other.front) m_built_in.insert(i, on.max.z() - on.min.z());
+				}
 			}
 		}
 		if (!ok) {
@@ -1666,7 +1674,7 @@ void Cabinet3dWindow::fillNavigator()
 		{
 			const Cabinet3d::Unplaced &device = m_unplaced.at(i);
 			QString name = device.label;
-			const QString part = QStringLiteral("%1 %2").arg(device.manufacturer, device.order_number).trimmed();
+			const QString part = QStringLiteral("%1 %2").arg(device.manufacturer, PartsDatabase::shownOrder(device.order_number)).trimmed();
 			if (!part.isEmpty()) name += QStringLiteral("  ·  ") + part;
 			auto *item = row(parent, name, QString(), -1, -1);
 			item->setData(0, UnplacedRole, i);

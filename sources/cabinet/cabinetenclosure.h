@@ -88,6 +88,9 @@ namespace CabinetEnclosure
 		QString name;
 		double width = 0;
 		double height = 0;
+			/// A front panel: its devices are built in, their front on its
+			/// outer face; its automatic face looks out of the enclosure
+		bool front = false;
 	};
 
 	struct Enclosure
@@ -112,6 +115,8 @@ namespace CabinetEnclosure
 			/// "+y"... in the axes of the model; empty: the one looking at
 			/// the middle of the enclosure (Brandon, 2026-12-03)
 		QString plate_face;
+		/// Set by asPlate() for a front panel (OtherPlate::front); not saved
+		bool plate_front = false;
 			/// The device the enclosure is (Brandon, 2026-12-03): "-U1"
 		QString label;
 			/// What its plate is called

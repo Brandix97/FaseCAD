@@ -40,6 +40,10 @@ void ChangeCabinetItemCommand::undo()
 
 void ChangeCabinetItemCommand::redo()
 {
+	if (m_done) {
+		m_done = false;
+		return;
+	}
 	if (!m_item) return;
 	if (m_item->diagram()) m_item->diagram()->showMe();
 	m_item->setProperties(m_new);
