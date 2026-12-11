@@ -18,6 +18,8 @@
 */
 #include "projectlanguages.h"
 #include "projectlanguagesdialog.h"
+
+#include "../projectversions.h"
 #include "../partsdb/partsdatabase.h"
 
 #include <QComboBox>
@@ -198,10 +200,14 @@ void ProjectLanguagesDialog::collectTexts()
 		m_languages.addPhrase(text);
 	added = m_languages.phrases().size() - before;
 	const int from_parts = fillFromParts(m_languages);
+		//The sheets of the changes of a version: FaseCAD's own words
+	const int from_versions = ProjectVersions::fillTranslations(m_languages);
 	fillTable();
 	QString message = tr("%n new text(s) added.", nullptr, added);
 	if (from_parts > 0)
 		message += QLatin1Char(' ') + tr("%n translation(s) taken from the parts database.", nullptr, from_parts);
+	if (from_versions > 0)
+		message += QLatin1Char(' ') + tr("%n translation(s) of the version changes added.", nullptr, from_versions);
 	QMessageBox::information(this, tr("Collect texts"), message);
 }
 

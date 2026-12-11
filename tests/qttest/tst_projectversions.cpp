@@ -21,6 +21,8 @@
 #include "diagram.h"
 #include "factory/elementfactory.h"
 #include "projectversions.h"
+#include "properties/projectlanguages.h"
+#include "qetapp.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/independenttextitem.h"
@@ -29,7 +31,11 @@
 #include "qetproject.h"
 #include "titleblockproperties.h"
 
+#include <QDateTime>
 #include <QDomDocument>
+#include <QFile>
+#include <QRegularExpression>
+#include <QTranslator>
 
 /**
 	Set version (Brandon, 2026-11-27): the first version is where the
@@ -90,14 +96,20 @@ class tst_projectversions : public QObject
 		return nullptr;
 	}
 
-	static QString sheetText(Diagram *sheet)
+		/// The texts of @p sheet, one a line, from the top
+	static QStringList sheetLines(Diagram *sheet)
 	{
-		QString text;
+		QMultiMap<qreal, QString> lines;
 		for (QGraphicsItem *item : sheet->items()) {
 			if (auto *independent = dynamic_cast<IndependentTextItem *>(item))
-				text += independent->toPlainText();
+				lines.insert(independent->pos().y(), independent->toPlainText());
 		}
-		return text;
+		return lines.values();
+	}
+
+	static QString sheetText(Diagram *sheet)
+	{
+		return sheetLines(sheet).join(QLatin1Char('\n'));
 	}
 
 private slots:
@@ -180,6 +192,107 @@ private slots:
 		const ProjectVersions::History read = ProjectVersions::fromXml(saved);
 		QVERIFY(read == project.versionHistory());
 		QCOMPARE(read.versions.size(), 5);
+	}
+	void theSheetsAreTranslated()
+	{
+		QTranslator spanish;
+			//The .qm files of the build, next to the program
+		const QString built = QCoreApplication::applicationDirPath() + QStringLiteral("/../../lang");
+		if (!QFile::exists(QETApp::languagesPath() + QStringLiteral("/qet_es.qm"))
+				&& QFile::exists(built + QStringLiteral("/qet_es.qm")))
+			QETApp::overrideLangDir(built);
+		if (!spanish.load(QStringLiteral("qet_es"), QETApp::languagesPath()))
+			QSKIP("no qet_es.qm next to the tests");
+		auto es = [&spanish](const char *key, int n = -1) {
+			QString text = spanish.translate("ProjectVersions", key, nullptr, n);
+			if (n >= 0) text.replace(QStringLiteral("%n"), QString::number(n));
+			return text;
+		};
+		if (es("Devices added (%n)", 2).isEmpty() || es("Changes of version %1").isEmpty())
+			QSKIP("qet_es.qm without the words of the versions yet");
+
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Element *supply = place(folio, QStringLiteral("-X1"), {200, 60});
+		QVERIFY(supply);
+		ProjectLanguages languages;
+		QVERIFY(languages.addLanguage(QStringLiteral("es")));
+			//A translation the user wrote stays
+		languages.addPhrase(QStringLiteral("No device was added, removed or rewired."));
+		languages.setTranslation(QStringLiteral("No device was added, removed or rewired."),
+								 QStringLiteral("es"), QStringLiteral("Nada cambió"));
+		project.setLanguages(languages);
+
+		QVERIFY(ProjectVersions::setVersion(&project).isEmpty());
+		QList<Diagram *> sheets = ProjectVersions::setVersion(&project);
+		QCOMPARE(sheets.size(), 1);
+		QStringList lines = sheetLines(sheets.first());
+			//In the source language, a text a line, the date without words
+		QCOMPARE(lines.value(0), QStringLiteral("Changes from version 1 to version 2"));
+		QVERIFY2(QDateTime::fromString(lines.value(1), QStringLiteral("yyyy-MM-dd HH:mm")).isValid(), qPrintable(lines.value(1)));
+		QCOMPARE(lines.value(2), QStringLiteral("No device was added, removed or rewired."));
+		QCOMPARE(project.languages().translation(lines.value(2), QStringLiteral("es")),
+				 QStringLiteral("Nada cambió"));
+
+			//Shown in Spanish: phrases with their numbers, and the title
+		languages = project.languages();
+		languages.setActiveLanguage(QStringLiteral("es"));
+		project.setLanguages(languages);
+		QString expected = spanish.translate("ProjectVersions", "Changes from version %1 to version %2");
+		QCOMPARE(project.languages().translate(lines.value(0)), expected.arg(1).arg(2));
+		QCOMPARE(project.languages().translate(sheets.first()->border_and_titleblock.exportTitleBlock().title),
+				 es("Changes of version %1").arg(2));
+
+			//Two devices added: the plural
+		place(folio, QStringLiteral("-H1"), {400, 200});
+		place(folio, QStringLiteral("-H2"), {500, 200});
+		sheets = ProjectVersions::setVersion(&project);
+		QCOMPARE(sheets.size(), 1);
+		lines = sheetLines(sheets.first());
+		QVERIFY2(lines.contains(QStringLiteral("Devices added (2)")), qPrintable(lines.join(QLatin1Char('|'))));
+		QCOMPARE(project.languages().translate(QStringLiteral("Devices added (2)")),
+				 es("Devices added (%n)", 2));
+
+			//A language added later: Collect texts fills it in
+		languages = project.languages();
+		QVERIFY(languages.addLanguage(QStringLiteral("de")));
+		QTranslator german;
+		const bool has_german = german.load(QStringLiteral("qet_de"), QETApp::languagesPath())
+				&& !german.translate("ProjectVersions", "Devices added (%n)", nullptr, 2).isEmpty();
+		const int filled = ProjectVersions::fillTranslations(languages);
+		if (has_german) {
+			QVERIFY(filled > 0);
+			QCOMPARE(languages.translation(QStringLiteral("Devices added (2)"), QStringLiteral("de")),
+					 german.translate("ProjectVersions", "Devices added (%n)", nullptr, 2)
+					 .replace(QStringLiteral("%n"), QStringLiteral("2")));
+		}
+			//The user's words, again, kept
+		QCOMPARE(languages.translation(QStringLiteral("No device was added, removed or rewired."),
+									   QStringLiteral("es")), QStringLiteral("Nada cambió"));
+	}
+
+	void aWireLineKeepsItsText()
+	{
+		ProjectLanguages languages;
+		QVERIFY(languages.addLanguage(QStringLiteral("es")));
+		const QString line = QStringLiteral("      + 1 → -X1:2");
+		languages.addPhrase(line);
+		if (!languages.phrases().contains(line)) QSKIP("a wire line is no phrase");
+		ProjectVersions::fillTranslations(languages);
+		QCOMPARE(languages.translation(line, QStringLiteral("es")), line);
+	}
+
+	void withoutLanguagesAsBefore()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(place(folio, QStringLiteral("-X1"), {200, 60}));
+		ProjectVersions::setVersion(&project);
+		const QList<Diagram *> sheets = ProjectVersions::setVersion(&project);
+		QCOMPARE(sheets.size(), 1);
+		QCOMPARE(sheetLines(sheets.first()).value(2),
+				 QCoreApplication::translate("ProjectVersions", "No device was added, removed or rewired."));
+		QCOMPARE(project.languages().phrases(), QStringList());
 	}
 };
 

@@ -39,6 +39,8 @@ class QETProject;
 	(over folio reports too), so redrawing a wire the same way is no change
 	either. The project keeps the picture of the last version only.
 */
+class ProjectLanguages;
+
 namespace ProjectVersions
 {
 
@@ -84,8 +86,14 @@ namespace ProjectVersions
 	Snapshot snapshot(QETProject *project);
 	Changes compare(const Snapshot &before, const Snapshot &after);
 		/// The lines of the sheet of the changes from @p from to @p to
+		/// in @p language (a code; empty: the language of the program)
 	QStringList report(const Changes &changes, const Snapshot &before, const Snapshot &after,
-					   int from, int to);
+					   int from, int to, const QString &language = QString());
+		/// The translations missing in @p languages of the phrases of the
+		/// sheets of the changes, from FaseCAD's own in each language, and
+		/// of their devices from the parts; a translation written is kept.
+		/// @return how many were written
+	int fillTranslations(ProjectLanguages &languages);
 
 	QDomElement toXml(const History &history, QDomDocument &document);
 	History fromXml(const QDomElement &element);
