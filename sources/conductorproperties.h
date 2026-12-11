@@ -136,6 +136,9 @@ class ConductorProperties
 			/// start (0 to 1), so it keeps its place when the conductor
 			/// gets longer or shorter; -1 is the middle of its longest
 			/// stretch
+			/// The text drawn twice, next to each end, near its
+			/// terminal (Brandon, 2026-12-06); off: as before
+		bool m_text_at_both_ends = false;
 		bool m_definition_mark = false;
 		qreal m_definition_mark_at = -1;
 			/// The stroke stands in for the conductor's own text

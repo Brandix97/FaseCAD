@@ -22,6 +22,8 @@
 #include "../qtextorientationspinboxwidget.h"
 #include "ui_conductorpropertieswidget.h"
 
+#include <QCheckBox>
+#include <QGridLayout>
 #include <QIcon>
 #include <QPainter>
 #include <QPixmap>
@@ -105,6 +107,7 @@ void ConductorPropertiesWidget::setProperties(
 	ui->m_cond_size_sb          -> setValue   (m_properties.cond_size);
 	ui->m_show_text_cb          -> setChecked (m_properties.m_show_text);
 	ui->m_one_text_per_folio_cb -> setChecked (m_properties.m_one_text_per_folio);
+	m_both_ends_cb->setChecked(m_properties.m_text_at_both_ends);
 	ui->m_definition_mark_cb    -> setChecked (m_properties.m_definition_mark);
 	ui->m_definition_mark_hides_text_cb -> setChecked (m_properties.m_definition_mark_hides_text);
 	ui->m_definition_mark_at_sb -> setValue  (m_properties.m_definition_mark_at < 0
@@ -194,6 +197,7 @@ ConductorProperties ConductorPropertiesWidget::properties() const
 	properties_.cond_size               = ui -> m_cond_size_sb -> value();
 	properties_.m_show_text             = ui -> m_show_text_cb -> isChecked();
 	properties_.m_one_text_per_folio    = ui -> m_one_text_per_folio_cb -> isChecked();
+	properties_.m_text_at_both_ends     = m_both_ends_cb->isChecked();
 	properties_.m_definition_mark       = ui -> m_definition_mark_cb -> isChecked();
 	properties_.m_definition_mark_hides_text = ui -> m_definition_mark_hides_text_cb -> isChecked();
 	const int at_percent = ui->m_definition_mark_at_sb->value();
@@ -382,6 +386,15 @@ void ConductorPropertiesWidget::initWidget()
 		//Shown by setPotentialTypes(), for a project that draws from them
 	ui->m_potential_type_cb->hide();
 	ui->m_potential_type_label->hide();
+		//The text at both ends (Brandon, 2026-12-06), under the one per
+		//sheet potential
+	m_both_ends_cb = new QCheckBox(tr("Show the text at both ends"), this);
+	m_both_ends_cb->setObjectName(QStringLiteral("m_text_at_both_ends_cb"));
+	m_both_ends_cb->setToolTip(tr("The text is drawn twice, next to each end of the conductor"));
+	if (auto *grid = qobject_cast<QGridLayout *>(ui->m_one_text_per_folio_cb->parentWidget()->layout()))
+		grid->addWidget(m_both_ends_cb, grid->rowCount(), 0, 1, 3);
+	else if (QLayout *layout = ui->m_one_text_per_folio_cb->parentWidget()->layout())
+		layout->addWidget(m_both_ends_cb);
 	m_verti_select = QETApp::createTextOrientationSpinBoxWidget();
 	ui -> m_text_angle_gl -> addWidget(m_verti_select, 2, 0, Qt::AlignHCenter);
 	m_horiz_select = QETApp::createTextOrientationSpinBoxWidget();

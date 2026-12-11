@@ -15,6 +15,8 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include <QGraphicsSimpleTextItem>
+#include <QTransform>
 #include "../qetgraphicsitem/conductor.h"
 #include "../palettegraphicsview.h"
 #include "../shownkinds.h"
@@ -39,6 +41,7 @@
 #include "../wirehops.h"
 
 #include <QMultiHash>
+#include <QSet>
 #include <QtDebug>
 
 #include <cmath>
@@ -1942,6 +1945,7 @@ void Conductor::updateTextVisibility()
 						   && !hidesPlaceholder()
 						   && !markReplacesText()
 						   && !isCableCore());
+	if (m_end_text_item) m_end_text_item->setVisible(m_text_item->isVisibleTo(this));
 }
 
 /**
@@ -1980,8 +1984,19 @@ void Conductor::calculateTextItemPosition()
 	updateDefinitionMark();
 	const TextAnchor anchor = m_text_anchor;
 	m_text_anchor = TextAnchor();
-	if (!m_text_item || !diagram() || m_properties.type != ConductorProperties::Multi)
+	if (!m_text_item || !diagram() || m_properties.type != ConductorProperties::Multi) {
+		if (m_end_text_item) m_end_text_item->setVisible(false);
 		return;
+	}
+		//The text at both ends: one next to each terminal
+	if (m_properties.m_text_at_both_ends) {
+		placeTextAtBothEnds();
+		return;
+	}
+	if (m_end_text_item) {
+		delete m_end_text_item;
+		m_end_text_item = nullptr;
+	}
 
 	if (diagram() -> defaultConductorProperties.m_one_text_per_folio == true &&
 		relatedPotentialConductors(false).size() > 0)
@@ -2248,6 +2263,8 @@ void Conductor::refreshText()
 			m_text_item->setPlainText(m_properties.text);
 		}
 	}
+	if (m_end_text_item && m_properties.m_text_at_both_ends && m_properties.type == ConductorProperties::Multi)
+		placeTextAtBothEnds();
 }
 
 void Conductor::setPath(const QPainterPath &path)
@@ -3286,4 +3303,188 @@ void Conductor::setFreezeLabel(bool freeze)
 		QString f = m_properties.m_formula;
 		setUpConnectionForFormula(f,f);
 	}
+}
+
+/**
+	@brief Conductor::placeTextAtBothEnds
+	"Show the text at both ends" (Brandon, 2026-12-06): the text next to
+	the first end, unless the user moved it, and a copy of it, in the same
+	size, colour and rotation, next to the second end.
+*/
+void Conductor::placeTextAtBothEnds()
+{
+	if (!m_end_text_item) {
+		m_end_text_item = new QGraphicsSimpleTextItem(this);
+		m_end_text_item->setAcceptedMouseButtons(Qt::NoButton);
+		m_end_text_item->setAcceptHoverEvents(false);
+	}
+	m_end_text_item->setText(m_text_item->toPlainText());
+	m_end_text_item->setFont(m_text_item->font());
+	m_end_text_item->setBrush(m_text_item->defaultTextColor());
+	if (!m_text_item->wasMovedByUser())
+		placeNextToEnd(m_text_item, true);
+	placeNextToEnd(m_end_text_item, false);
+	m_end_text_item->setVisible(m_text_item->isVisibleTo(this));
+
+		//The conductors placed after this one keep off its texts: place
+		//those around again, once, in their order (only the first call
+		//does it, so it never runs away)
+	static bool placing_others = false;
+	if (!diagram() || placing_others) return;
+	const QRectF mine = m_text_item->sceneBoundingRect()
+			.united(m_end_text_item->sceneBoundingRect());
+	QList<Conductor *> after;
+	for (QGraphicsItem *item : diagram()->items(mine.adjusted(-20, -20, 20, 20))) {
+		auto *other = qgraphicsitem_cast<Conductor *>(item);
+		if (other && other != this && uuid() < other->uuid()
+				&& other->m_properties.m_text_at_both_ends
+				&& other->m_end_text_item
+				&& other->m_properties.type == ConductorProperties::Multi
+				&& !after.contains(other))
+			after << other;
+	}
+	std::sort(after.begin(), after.end(),
+			  [](const Conductor *a, const Conductor *b) { return a->uuid() < b->uuid(); });
+	placing_others = true;
+	for (Conductor *other : after)
+		other->placeTextAtBothEnds();
+	placing_others = false;
+}
+
+/**
+	@brief Conductor::placeNextToEnd
+	Put @p text beside the stretch of the conductor at its first end
+	(@p first) or its last one, a little away from the terminal: above a
+	horizontal stretch or left of a vertical one, as the alignment of the
+	properties says, turned as the conductor's text is
+*/
+void Conductor::placeNextToEnd(QGraphicsItem *text, bool first) const
+{
+	QList<QPointF> points = segmentsToPoints();
+	if (points.size() < 2) return;
+	if (!first) std::reverse(points.begin(), points.end());
+		//From the end: drop a point that repeats the one before it
+	for (int i = points.size() - 1; i > 0; --i)
+		if (points.at(i) == points.at(i - 1)) points.removeAt(i);
+	if (points.size() < 2) return;
+	const QPointF end = points.at(0);
+	const QPointF next = points.at(1);
+	const bool vertical = qAbs(next.x() - end.x()) < qAbs(next.y() - end.y());
+	const bool user_turned = text == m_text_item && m_text_item->wasRotatedByUser();
+	if (!user_turned)
+		text->setRotation(vertical ? m_properties.verti_rotate_text : m_properties.horiz_rotate_text);
+		//Where the turned text stands, around its own origin
+	QTransform turn;
+	turn.rotate(text->rotation());
+	const QRectF shape = turn.mapRect(text->boundingRect());
+	const qreal gap = 4;
+		//How far along the conductor the text may go from its end: the
+		//search for a free place, and what is looked at, stay near it
+	const qreal reach = 150;
+
+		//The symbol of the terminal at this end and its texts: the
+		//text keeps off them
+	QList<QRectF> obstacles;
+	const Terminal *terminal = first ? terminal1 : terminal2;
+	if (const Element *element = terminal ? terminal->parentElement() : nullptr) {
+		obstacles << mapRectFromScene(element->mapRectToScene(element->drawingRect()));
+		for (QGraphicsItem *child : element->childItems())
+			if (child->isVisible() && !qgraphicsitem_cast<Terminal *>(child))
+				obstacles << mapRectFromScene(child->sceneBoundingRect());
+	}
+		//The texts of the other conductors around: a text that does
+		//not move to keep off others, and the texts at both ends of
+		//a conductor placed before this one. "Before" is the order of
+		//the uuids, kept in the project: the same at every opening,
+		//whatever order the conductors are placed in.
+	if (diagram()) {
+		const qreal margin = reach + qMax(shape.width(), shape.height()) + gap;
+		const QPointF at = mapToScene(end);
+		const QRectF around(at.x() - margin, at.y() - margin, 2 * margin, 2 * margin);
+		QSet<const Conductor *> seen;
+		for (QGraphicsItem *item : diagram()->items(around)) {
+			const Conductor *other = qgraphicsitem_cast<Conductor *>(item);
+			if (!other && item->parentItem())
+				other = qgraphicsitem_cast<Conductor *>(item->parentItem());
+			if (!other || other == this || seen.contains(other)) continue;
+			seen.insert(other);
+			const bool both = other->m_properties.m_text_at_both_ends;
+			if (both && !(other->uuid() < uuid())) continue;
+			if (other->m_text_item && other->m_text_item->isVisible())
+				obstacles << mapRectFromScene(other->m_text_item->sceneBoundingRect());
+			if (both && other->m_end_text_item && other->m_end_text_item->isVisible())
+				obstacles << mapRectFromScene(other->m_end_text_item->sceneBoundingRect());
+		}
+	}
+		//The text at the other end of this conductor
+	if (text == m_end_text_item && m_text_item->isVisible())
+		obstacles << m_text_item->mapRectToParent(m_text_item->boundingRect());
+	auto clear = [&obstacles](const QRectF &rect) {
+		for (const QRectF &obstacle : obstacles)
+			if (obstacle.adjusted(0.5, 0.5, -0.5, -0.5).intersects(rect)) return false;
+		return true;
+	};
+		//The turned text on a vertical or a horizontal stretch
+	auto shapeFor = [&](bool upright) {
+		QTransform t;
+		t.rotate(user_turned ? text->rotation()
+							 : (upright ? m_properties.verti_rotate_text
+										: m_properties.horiz_rotate_text));
+		return t.mapRect(text->boundingRect());
+	};
+		//A place @p along the stretch from @p from to @p to, on the
+		//side the alignment asks for or (@p other) on the other one
+	auto place = [&](const QPointF &from, const QPointF &to, qreal along,
+					 bool other, const QRectF &turned) {
+		const bool upright = qAbs(to.x() - from.x()) < qAbs(to.y() - from.y());
+		QRectF target(QPointF(), turned.size());
+		if (upright) {
+			const qreal way = to.y() > from.y() ? 1 : -1;
+			const qreal middle = from.y() + way * (along + turned.height() / 2);
+			const bool right = (m_properties.m_vertical_alignment == Qt::AlignRight) != other;
+			const qreal x = right ? from.x() + 1 : from.x() - turned.width() - 1;
+			target.moveTopLeft(QPointF(x, middle - turned.height() / 2));
+		} else {
+			const qreal way = to.x() > from.x() ? 1 : -1;
+			const qreal middle = from.x() + way * (along + turned.width() / 2);
+			const bool below = (m_properties.m_horizontal_alignment == Qt::AlignBottom) != other;
+			const qreal y = below ? from.y() + 1 : from.y() - turned.height() - 1;
+			target.moveTopLeft(QPointF(middle - turned.width() / 2, y));
+		}
+		return target;
+	};
+	QRectF target = place(end, next, gap, false, shape);
+	QRectF target_shape = shape;
+	if (!clear(target)) {
+			//The other side, else further along the conductor, up to
+			//reach from its end: past a short stub at the terminal and
+			//round a corner, turned as a text on that stretch is
+		bool found = false;
+		qreal walked = 0;
+		for (int i = 0; !found && i + 1 < points.size() && walked <= reach; ++i) {
+			const QPointF from = points.at(i), to = points.at(i + 1);
+			const bool upright = qAbs(to.x() - from.x()) < qAbs(to.y() - from.y());
+			const QRectF turned = shapeFor(upright);
+			const qreal size = upright ? turned.height() : turned.width();
+			const qreal step = qMax<qreal>(2, size / 4);
+			const qreal length = QLineF(from, to).length();
+			for (qreal along = gap;
+				 !found && along + size <= length && walked + along <= reach;
+				 along += step)
+				for (bool other : {false, true}) {
+					const QRectF candidate = place(from, to, along, other, turned);
+					if (clear(candidate)) {
+						target = candidate;
+						target_shape = turned;
+						found = true;
+						if (!user_turned)
+							text->setRotation(upright ? m_properties.verti_rotate_text
+													  : m_properties.horiz_rotate_text);
+						break;
+					}
+				}
+			walked += length;
+		}
+	}
+	text->setPos(target.topLeft() - target_shape.topLeft());
 }

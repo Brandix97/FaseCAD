@@ -348,6 +348,8 @@ QList<QPair<QString, QString>> ConductorProperties::attributes() const
 	add("condsize", QString::number(cond_size));
 	add("displaytext", QString::number(m_show_text));
 	add("onetextperfolio", QString::number(m_one_text_per_folio));
+		//Only written when on: a project which does not use it stays as it was
+	if (m_text_at_both_ends) add("text_at_both_ends", QStringLiteral("1"));
 	add("vertirotatetext", QString::number(verti_rotate_text));
 	add("horizrotatetext", QString::number(horiz_rotate_text));
 		//Only written when shown: a project without marks stays as it was
@@ -428,6 +430,7 @@ void ConductorProperties::fromXml(QDomElement &e)
 	cond_size            = e.attribute("condsize", QString::number(1)).toDouble();
 	m_show_text          = e.attribute("displaytext", QString::number(1)).toInt();
 	m_one_text_per_folio = e.attribute("onetextperfolio", QString::number(0)).toInt();
+	m_text_at_both_ends  = e.attribute("text_at_both_ends").toInt();
 	verti_rotate_text    = e.attribute("vertirotatetext").toDouble();
 	horiz_rotate_text    = e.attribute("horizrotatetext").toDouble();
 	m_definition_mark    = e.attribute("definition_mark").toInt();
@@ -485,6 +488,7 @@ void ConductorProperties::toSettings(QSettings &settings, const QString &prefix)
 	settings.setValue(prefix + "size", QString::number(cond_size));
 	settings.setValue(prefix + "displaytext", m_show_text);
 	settings.setValue(prefix + "onetextperfolio", m_one_text_per_folio);
+	settings.setValue(prefix + "text_at_both_ends", m_text_at_both_ends);
 	settings.setValue(prefix + "vertirotatetext", QString::number(verti_rotate_text));
 	settings.setValue(prefix + "horizrotatetext", QString::number(horiz_rotate_text));
 	settings.setValue(prefix + "definition_mark", m_definition_mark);
@@ -543,6 +547,7 @@ void ConductorProperties::fromSettings(QSettings &settings, const QString &prefi
 	if (!qIsFinite(cond_size) || cond_size <= 0) cond_size = 1;
 	m_show_text          = settings.value(prefix + "displaytext", true).toBool();
 	m_one_text_per_folio = settings.value(prefix + "onetextperfolio", false).toBool();
+	m_text_at_both_ends  = settings.value(prefix + "text_at_both_ends", false).toBool();
 	verti_rotate_text    = settings.value((prefix + "vertirotatetext"), "270").toDouble();
 	horiz_rotate_text    = settings.value((prefix + "horizrotatetext"), "0").toDouble();
 	m_definition_mark    = settings.value(prefix + "definition_mark", false).toBool();
@@ -604,6 +609,7 @@ void ConductorProperties::applyForEqualAttributes(QList<ConductorProperties> lis
 		cond_size            = cp.cond_size;
 		m_show_text          = cp.m_show_text;
 		m_one_text_per_folio = cp.m_one_text_per_folio;
+		m_text_at_both_ends  = cp.m_text_at_both_ends;
 		verti_rotate_text    = cp.verti_rotate_text;
 		horiz_rotate_text    = cp.horiz_rotate_text;
 		m_vertical_alignment = cp.m_vertical_alignment;
@@ -893,6 +899,17 @@ void ConductorProperties::applyForEqualAttributes(QList<ConductorProperties> lis
 		m_one_text_per_folio = b_value;
 	equal = true;
 
+		//The text at both ends
+	b_value = clist.first().m_text_at_both_ends;
+	for (const ConductorProperties &cp : clist)
+	{
+		if (cp.m_text_at_both_ends != b_value)
+			equal = false;
+	}
+	if (equal)
+		m_text_at_both_ends = b_value;
+	equal = true;
+
 		//Text rotation for vertical conducor
 	d_value = clist.first().verti_rotate_text;
 	for(ConductorProperties cp : clist)
@@ -983,6 +1000,7 @@ void ConductorProperties::applyChanges(const ConductorProperties &before,
 	take(verti_rotate_text,      before.verti_rotate_text,      after.verti_rotate_text);
 	take(horiz_rotate_text,      before.horiz_rotate_text,      after.horiz_rotate_text);
 	take(m_one_text_per_folio,   before.m_one_text_per_folio,   after.m_one_text_per_folio);
+	take(m_text_at_both_ends,    before.m_text_at_both_ends,    after.m_text_at_both_ends);
 	take(m_horizontal_alignment, before.m_horizontal_alignment, after.m_horizontal_alignment);
 	take(m_vertical_alignment,   before.m_vertical_alignment,   after.m_vertical_alignment);
 	take(m_definition_mark,      before.m_definition_mark,      after.m_definition_mark);
@@ -1074,6 +1092,7 @@ bool ConductorProperties::operator==(const ConductorProperties &other) const
 		other.horiz_rotate_text == horiz_rotate_text &&\
 		other.singleLineProperties == singleLineProperties &&\
 		other.m_one_text_per_folio == m_one_text_per_folio &&\
+		other.m_text_at_both_ends == m_text_at_both_ends &&\
 		other.m_horizontal_alignment == m_horizontal_alignment &&\
 		other.m_vertical_alignment == m_vertical_alignment &&\
 		other.m_definition_mark == m_definition_mark &&\

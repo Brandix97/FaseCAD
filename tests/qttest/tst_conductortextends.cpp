@@ -1,0 +1,305 @@
+/*
+	Copyright 2026 The FaseCAD Team
+	This file is part of FaseCAD.
+
+	FaseCAD is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	FaseCAD is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with FaseCAD.  If not, see <http://www.gnu.org/licenses/>.
+*/
+#include "qetapptest.h"
+#include "conductorproperties.h"
+#include "diagram.h"
+#include "factory/elementfactory.h"
+#include "qetgraphicsitem/conductor.h"
+#include "qetgraphicsitem/conductortextitem.h"
+#include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/terminal.h"
+#include "qetmessagebox.h"
+#include "ui/conductorpropertieswidget.h"
+
+#include <QCheckBox>
+#include <QDomDocument>
+#include <QGraphicsRectItem>
+#include <QGraphicsSimpleTextItem>
+#include <QSettings>
+#include <QTemporaryDir>
+
+/**
+	"Show the text at both ends" (Brandon, 2026-12-06): the text of a
+	conductor drawn twice, next to each terminal; off by default, so a
+	project looks as it did.
+*/
+class tst_conductortextends : public QObject
+{
+	Q_OBJECT
+
+	Conductor *m_conductor = nullptr;
+
+	static qreal distance(const QRectF &rect, const QPointF &point)
+	{
+		const qreal dx = qMax(qMax(rect.left() - point.x(), 0.0), point.x() - rect.right());
+		const qreal dy = qMax(qMax(rect.top() - point.y(), 0.0), point.y() - rect.bottom());
+		return std::hypot(dx, dy);
+	}
+
+private slots:
+	void initTestCase()
+	{
+		QET::QetMessageBox::setNonInteractive(true);
+		Diagram *diagram = QetAppTest::diagram();
+		QVERIFY(diagram);
+		const ElementsLocation location(
+			QStringLiteral("common://10_electric/10_allpole/114_connections/corner.elmt"));
+		int state = 0;
+		Element *a = ElementFactory::Instance()->createElement(location, nullptr, &state);
+		Element *b = ElementFactory::Instance()->createElement(location, nullptr, &state);
+		QVERIFY(a && b);
+		diagram->addItem(a);
+		diagram->addItem(b);
+		a->setPos(100, 100);
+		b->setPos(500, 300);
+		m_conductor = new Conductor(a->terminals().first(), b->terminals().first());
+		diagram->addItem(m_conductor);
+		QVERIFY(m_conductor->isValid());
+		ConductorProperties properties = m_conductor->properties();
+		properties.type = ConductorProperties::Multi;
+		properties.text = QStringLiteral("W12");
+		properties.m_show_text = true;
+		m_conductor->setProperties(properties);
+	}
+
+	void offByDefaultAndKeptInXml()
+	{
+		ConductorProperties properties;
+		QVERIFY(!properties.m_text_at_both_ends);
+		QDomDocument document;
+		QDomElement off = document.createElement(QStringLiteral("conductor"));
+		properties.toXml(off);
+			//Off: nothing new written
+		QVERIFY(!off.hasAttribute(QStringLiteral("text_at_both_ends")));
+		properties.m_text_at_both_ends = true;
+		QDomElement on = document.createElement(QStringLiteral("conductor"));
+		properties.toXml(on);
+		ConductorProperties read;
+		read.fromXml(on);
+		QVERIFY(read.m_text_at_both_ends);
+		ConductorProperties plain = properties;
+		plain.m_text_at_both_ends = false;
+		QVERIFY(plain != properties);
+		read.fromXml(off);
+		QVERIFY(!read.m_text_at_both_ends);
+
+			//The default properties of new conductors
+		QTemporaryDir dir;
+		QSettings settings(dir.filePath(QStringLiteral("s.ini")), QSettings::IniFormat);
+		properties.toSettings(settings, QStringLiteral("conductors"));
+		ConductorProperties stored;
+		stored.fromSettings(settings, QStringLiteral("conductors"));
+		QVERIFY(stored.m_text_at_both_ends);
+	}
+
+	void twoTextsNextToTheEnds()
+	{
+		QVERIFY(!m_conductor->endTextItem());
+		ConductorProperties properties = m_conductor->properties();
+		properties.m_text_at_both_ends = true;
+		m_conductor->setProperties(properties);
+		QGraphicsSimpleTextItem *end = m_conductor->endTextItem();
+		QVERIFY(end);
+		QVERIFY(end->isVisibleTo(m_conductor));
+		QCOMPARE(end->text(), QStringLiteral("W12"));
+		ConductorTextItem *start = m_conductor->textItem();
+		QCOMPARE(end->font().pointSize(), start->font().pointSize());
+
+		const QPointF first = m_conductor->mapFromScene(m_conductor->terminal1->dockConductor());
+		const QPointF last = m_conductor->mapFromScene(m_conductor->terminal2->dockConductor());
+		const QRectF start_rect = start->mapRectToParent(start->boundingRect());
+		const QRectF end_rect = end->mapRectToParent(end->boundingRect());
+		QVERIFY2(distance(start_rect, first) < 15, qPrintable(QString::number(distance(start_rect, first))));
+		QVERIFY2(distance(end_rect, last) < 15, qPrintable(QString::number(distance(end_rect, last))));
+		QVERIFY(distance(start_rect, last) > 100);
+
+			//The text follows a change
+		properties = m_conductor->properties();
+		properties.text = QStringLiteral("W13");
+		m_conductor->setProperties(properties);
+		QCOMPARE(m_conductor->endTextItem()->text(), QStringLiteral("W13"));
+
+			//Off again: one text
+		properties.m_text_at_both_ends = false;
+		m_conductor->setProperties(properties);
+		QVERIFY(!m_conductor->endTextItem());
+	}
+
+	void horizontalKeepsOffTheSymbolAndFollowsTheText()
+	{
+		Diagram *diagram = QetAppTest::diagram();
+		const ElementsLocation location(
+			QStringLiteral("common://10_electric/10_allpole/114_connections/corner.elmt"));
+		int state = 0;
+		Element *a = ElementFactory::Instance()->createElement(location, nullptr, &state);
+		Element *b = ElementFactory::Instance()->createElement(location, nullptr, &state);
+		QVERIFY(a && b);
+		diagram->addItem(a);
+		diagram->addItem(b);
+		a->setPos(100, 600);
+		b->setPos(500, 600);
+		Terminal *ta = nullptr, *tb = nullptr;
+			//The terminals facing each other: a horizontal wire
+		for (Terminal *t : a->terminals())
+			if (!ta || t->dockConductor().x() > ta->dockConductor().x()) ta = t;
+		for (Terminal *t : b->terminals())
+			if (!tb || t->dockConductor().x() < tb->dockConductor().x()) tb = t;
+		auto *conductor = new Conductor(ta, tb);
+		diagram->addItem(conductor);
+		QVERIFY(conductor->isValid());
+		ConductorProperties properties = conductor->properties();
+		properties.type = ConductorProperties::Multi;
+		properties.text = QStringLiteral("X1");
+		properties.m_show_text = true;
+		properties.m_text_at_both_ends = true;
+		properties.text_color = Qt::red;
+		conductor->setProperties(properties);
+		QGraphicsSimpleTextItem *end = conductor->endTextItem();
+		QVERIFY(end);
+
+			//The same colour as the text of the conductor
+		QCOMPARE(end->brush().color(), conductor->textItem()->defaultTextColor());
+
+			//A longer text is placed again, still next to its end
+		properties.text = QStringLiteral("A MUCH LONGER TEXT");
+		conductor->setProperties(properties);
+		const QPointF last = conductor->mapFromScene(conductor->terminal2->dockConductor());
+		QRectF end_rect = end->mapRectToParent(end->boundingRect());
+		QVERIFY2(distance(end_rect, last) < 15, qPrintable(QString::number(distance(end_rect, last))));
+
+			//Something of the symbol where the text would stand: the
+			//text moves off it
+		auto *block = new QGraphicsRectItem(b);
+		block->setRect(b->mapRectFromScene(conductor->mapRectToScene(end_rect)).adjusted(-2, -1, 2, 0));
+		properties.text = QStringLiteral("A MUCH LONGER TEXT.");
+		conductor->setProperties(properties);
+		end_rect = end->mapRectToParent(end->boundingRect());
+		QVERIFY(!conductor->mapRectFromScene(block->sceneBoundingRect()).adjusted(0.5, 0.5, -0.5, -0.5).intersects(end_rect));
+		QVERIFY(!conductor->mapRectFromScene(b->mapRectToScene(b->drawingRect())).adjusted(0.5, 0.5, -0.5, -0.5).intersects(end_rect));
+		delete block;
+	}
+
+	void neighboursDoNotOverlapInAnyOrder()
+	{
+		Diagram *diagram = QetAppTest::diagram();
+		const ElementsLocation location(
+			QStringLiteral("common://10_electric/10_allpole/114_connections/corner.elmt"));
+		int state = 0;
+		auto make = [&](const QPointF &pos) {
+			Element *e = ElementFactory::Instance()->createElement(location, nullptr, &state);
+			diagram->addItem(e);
+			e->setPos(pos);
+			return e;
+		};
+			//Two parallel horizontal wires 6 px apart, arriving from the
+			//left at two terminals next to each other
+		Element *a1 = make(QPointF(100, 1500));
+		Element *b1 = make(QPointF(500, 1500));
+		Element *a2 = make(QPointF(100, 1506));
+		Element *b2 = make(QPointF(500, 1506));
+		auto facing = [](Element *e, bool right) {
+			Terminal *found = nullptr;
+			for (Terminal *t : e->terminals())
+				if (!found || (right ? t->dockConductor().x() > found->dockConductor().x()
+									 : t->dockConductor().x() < found->dockConductor().x()))
+					found = t;
+			return found;
+		};
+		auto *x = new Conductor(facing(a1, true), facing(b1, false));
+		auto *y = new Conductor(facing(a2, true), facing(b2, false));
+		diagram->addItem(x);
+		diagram->addItem(y);
+		QVERIFY(x->isValid() && y->isValid());
+		auto set = [](Conductor *c, const QString &text, bool both) {
+			ConductorProperties p = c->properties();
+			p.type = ConductorProperties::Multi;
+			p.text = text;
+			p.m_show_text = true;
+			p.m_text_at_both_ends = both;
+			c->setProperties(p);
+		};
+		auto rects = [](Conductor *c) {
+			return QList<QRectF>{c->textItem()->sceneBoundingRect(),
+								 c->endTextItem()->sceneBoundingRect()};
+		};
+		auto overlap = [](const QList<QRectF> &a, const QList<QRectF> &b) {
+			for (const QRectF &r : a)
+				for (const QRectF &q : b)
+					if (r.adjusted(0.5, 0.5, -0.5, -0.5).intersects(q)) return true;
+			return false;
+		};
+
+			//Each alone, where it would stand without the other: they
+			//would overlap
+		set(y, QStringLiteral("L1-3"), false);
+		set(x, QStringLiteral("L1-1"), true);
+		const QList<QRectF> alone_x = rects(x);
+		set(x, QStringLiteral("L1-1"), false);
+		set(y, QStringLiteral("L1-3"), true);
+		const QList<QRectF> alone_y = rects(y);
+		QVERIFY2(overlap(alone_x, alone_y), "the case does not make the texts meet");
+
+			//Both: they keep off each other
+		set(x, QStringLiteral("L1-1"), true);
+		const QList<QRectF> first_x = rects(x), first_y = rects(y);
+		QVERIFY(!overlap(first_x, first_y));
+
+			//Placed the other way round: the same places
+		set(x, QStringLiteral("L1-1"), false);
+		set(y, QStringLiteral("L1-3"), false);
+		set(y, QStringLiteral("L1-3"), true);
+		set(x, QStringLiteral("L1-1"), true);
+		QCOMPARE(rects(x), first_x);
+		QCOMPARE(rects(y), first_y);
+	}
+
+	void theEditorHasTheOption()
+	{
+		ConductorProperties properties;
+		properties.m_text_at_both_ends = true;
+		ConductorPropertiesWidget widget(properties);
+		auto *box = widget.findChild<QCheckBox *>(QStringLiteral("m_text_at_both_ends_cb"));
+		QVERIFY(box);
+		QVERIFY(box->isChecked());
+		box->setChecked(false);
+		QVERIFY(!widget.properties().m_text_at_both_ends);
+	}
+};
+
+int main(int argc, char **argv)
+{
+	QStandardPaths::setTestModeEnabled(true);
+	QApplication app(argc, argv);
+	QCoreApplication::setOrganizationName("FaseCAD");
+	QCoreApplication::setApplicationName("FaseCAD");
+	QTemporaryDir home;
+	if (!home.isValid())
+		return 1;
+	QSettings::setDefaultFormat(QSettings::IniFormat);
+	QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, home.filePath("settings"));
+	QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, home.filePath("settings"));
+	QETApp::applyDirectoryArguments(QETArguments(QList<QString>{
+		"--config-dir=" + home.filePath("config"),
+		"--data-dir=" + home.filePath("data"),
+		QStringLiteral("--common-elements-dir=" QET_ELEMENTS_DIR "/")}));
+	QETApp qetapp;
+	QCoreApplication::processEvents();
+	tst_conductortextends test;
+	return QTest::qExec(&test, argc, argv);
+}
+#include "tst_conductortextends.moc"

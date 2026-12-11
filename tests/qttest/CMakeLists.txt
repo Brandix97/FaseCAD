@@ -2529,6 +2529,9 @@ qet_add_app_test(tst_partsmanager tst_partsmanager.cpp)
 qet_add_app_test(tst_elementscatalog tst_elementscatalog.cpp)
 qet_add_app_test(tst_partsdefaults tst_partsdefaults.cpp)
 qet_add_app_test(tst_pasteddevices tst_pasteddevices.cpp)
+qet_add_app_test(tst_conductortextends tst_conductortextends.cpp)
+target_compile_definitions(tst_conductortextends PRIVATE
+  QET_ELEMENTS_DIR="${QET_DIR}/elements")
 qet_add_app_test(tst_cabinetplates tst_cabinetplates.cpp)
 
 # A symbol file kept in the parts database for a part: its location, put in

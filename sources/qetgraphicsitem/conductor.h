@@ -29,6 +29,7 @@
 
 #include <climits>
 
+class QGraphicsSimpleTextItem;
 class QUndoCommand;
 
 class ConductorProfile;
@@ -88,6 +89,8 @@ class Conductor : public QGraphicsObject
 		int type() const override { return Type; }
 		Diagram *diagram() const;
 		ConductorTextItem *textItem() const;
+			/// The text at the second end, nullptr when the text is shown once
+		QGraphicsSimpleTextItem *endTextItem() const {return m_end_text_item;}
 		QUuid uuid() const {return m_uuid;}
 		void newUuid();	//create new uuid for this conductor
 		void setUuid(const QUuid &uuid);	//saved from now on
@@ -177,6 +180,10 @@ class Conductor : public QGraphicsObject
 		void setProfiles(const ConductorProfilesGroup &);
 		ConductorProfilesGroup profiles() const;
 		void calculateTextItemPosition();
+	private:
+		void placeTextAtBothEnds();
+		void placeNextToEnd(QGraphicsItem *text, bool first) const;
+	public:
 		void updateDefinitionMark();
 		QList<Conductor *> cornerChain();
 		void updateTextVisibility();
@@ -271,6 +278,9 @@ class Conductor : public QGraphicsObject
 		ConductorProperties m_properties;
 			/// Text input for non simple, non-singleline conductors
 		ConductorTextItem *m_text_item;
+			/// The copy of the text at the second end, with "Show the
+			/// text at both ends" (ConductorProperties::m_text_at_both_ends)
+		QGraphicsSimpleTextItem *m_end_text_item = nullptr;
 		ConductorDefinitionMark *m_definition_mark = nullptr;
 			/// Segments composing the conductor
 		ConductorSegment *segments;
