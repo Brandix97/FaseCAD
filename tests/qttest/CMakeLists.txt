@@ -2545,6 +2545,9 @@ qet_add_app_test(tst_titleblockdesign tst_titleblockdesign.cpp)
 # a device on its rail, a model turned to fit its drawing, the cabinet
 # written as STEP and read back.
 qet_add_app_test(tst_cabinet3d tst_cabinet3d.cpp)
+# A busbar on the cabinet folio and in 3D, its length in the busbar
+# summary (2026-12-11).
+qet_add_app_test(tst_cabinetbusbar tst_cabinetbusbar.cpp)
 qet_add_app_test(tst_partsmanager tst_partsmanager.cpp)
 qet_add_app_test(tst_elementscatalog tst_elementscatalog.cpp)
 qet_add_app_test(tst_partsdefaults tst_partsdefaults.cpp)

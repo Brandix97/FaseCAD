@@ -101,6 +101,7 @@ namespace
 		switch (body.kind) {
 			case Cabinet3d::Solid::Kind::Duct: return tr("the duct %1").arg(body.name);
 			case Cabinet3d::Solid::Kind::Rail: return tr("the rail %1").arg(body.name);
+			case Cabinet3d::Solid::Kind::Busbar: return tr("the busbar %1").arg(body.name);
 			default: return body.name;
 		}
 	}

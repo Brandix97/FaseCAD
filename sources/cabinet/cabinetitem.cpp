@@ -49,6 +49,7 @@ qreal defaultZValue(CabinetItem::Kind kind)
 		case CabinetItem::Kind::MountingPlate: return 1;
 		case CabinetItem::Kind::WireDuct:      return 5;
 		case CabinetItem::Kind::DinRail:       return 6;
+		case CabinetItem::Kind::Busbar:        return 7;
 		case CabinetItem::Kind::Drawing:       return 8;
 	}
 	return 5;
@@ -83,6 +84,11 @@ bool CabinetItem::Properties::operator==(const Properties &other) const
 			&& enclosure == other.enclosure
 			&& passages == other.passages
 			&& plate_label == other.plate_label
+			&& busbar == other.busbar
+			&& poles == other.poles
+			&& qFuzzyCompare(pitch + 1.0, other.pitch + 1.0)
+			&& qFuzzyCompare(bar_width + 1.0, other.bar_width + 1.0)
+			&& qFuzzyCompare(bar_thickness + 1.0, other.bar_thickness + 1.0)
 			&& drawing == other.drawing;
 }
 
@@ -254,6 +260,7 @@ QString CabinetItem::kindToString(Kind kind)
 		case Kind::DinRail:       return QStringLiteral("din_rail");
 		case Kind::WireDuct:      return QStringLiteral("wire_duct");
 		case Kind::Drawing:       return QStringLiteral("dxf_drawing");
+		case Kind::Busbar:        return QStringLiteral("busbar");
 	}
 	return QStringLiteral("mounting_plate");
 }
@@ -265,6 +272,7 @@ CabinetItem::Kind CabinetItem::kindFromString(const QString &text, bool *ok)
 	if (text == QLatin1String("din_rail"))       return Kind::DinRail;
 	if (text == QLatin1String("wire_duct"))      return Kind::WireDuct;
 	if (text == QLatin1String("dxf_drawing"))    return Kind::Drawing;
+	if (text == QLatin1String("busbar"))         return Kind::Busbar;
 	if (ok) *ok = false;
 	return Kind::MountingPlate;
 }
@@ -301,6 +309,15 @@ QDomElement CabinetItem::toXml(QDomDocument &document) const
 		for (const QPointF &point : m_properties.passages)
 			points << QStringLiteral("%1,%2").arg(point.x()).arg(point.y());
 		xml.setAttribute(QStringLiteral("cable_passages"), points.join(QLatin1Char(' ')));
+	}
+	if (m_properties.kind == Kind::Busbar) {
+		if (!m_properties.busbar.isEmpty())
+			xml.setAttribute(QStringLiteral("busbar"), m_properties.busbar);
+		xml.setAttribute(QStringLiteral("poles"), m_properties.poles);
+		xml.setAttribute(QStringLiteral("pitch"), QString::number(m_properties.pitch, 'f', 2));
+		xml.setAttribute(QStringLiteral("bar_width"), QString::number(m_properties.bar_width, 'f', 2));
+		xml.setAttribute(QStringLiteral("bar_thickness"),
+						 QString::number(m_properties.bar_thickness, 'f', 2));
 	}
 	if (m_properties.kind == Kind::Drawing) {
 			//The lines themselves: the project does not need the DXF file
@@ -348,6 +365,18 @@ bool CabinetItem::fromXml(const QDomElement &element)
 			if (point.count(QLatin1Char(',')) == 1)
 				properties.passages << QPointF(point.section(QLatin1Char(','), 0, 0).toDouble(),
 											   point.section(QLatin1Char(','), 1, 1).toDouble());
+	}
+	if (properties.kind == Kind::Busbar)
+	{
+		properties.busbar = element.attribute(QStringLiteral("busbar"));
+		properties.poles = qMax(1, element.attribute(QStringLiteral("poles"),
+													 QStringLiteral("3")).toInt());
+		properties.pitch = qMax(0.0, element.attribute(QStringLiteral("pitch"),
+													   QStringLiteral("60")).toDouble());
+		properties.bar_width = qMax(0.0, element.attribute(QStringLiteral("bar_width"),
+														   QStringLiteral("30")).toDouble());
+		properties.bar_thickness = qMax(0.0, element.attribute(QStringLiteral("bar_thickness"),
+															   QStringLiteral("10")).toDouble());
 	}
 	if (properties.kind == Kind::Drawing) {
 		bool path_read = false;
@@ -423,6 +452,7 @@ void CabinetItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *optio
 		case Kind::DinRail:       paintRail(painter, outline);  break;
 		case Kind::WireDuct:      paintDuct(painter, outline);  break;
 		case Kind::Drawing:       paintDrawing(painter);        break;
+		case Kind::Busbar:        paintBusbar(painter, outline); break;
 	}
 	if (m_properties.kind == Kind::Drawing && !m_properties.device_label.isEmpty())
 		paintDeviceLabel(painter);
@@ -693,6 +723,77 @@ void CabinetItem::paintDuct(QPainter *painter, const QRectF &rect) const
 }
 
 /**
+	@brief CabinetItem::busbarPhase
+	@return the phase of bar @p index of a busbar of @p poles bars:
+	L1, L2, L3, then N and PE
+*/
+QString CabinetItem::busbarPhase(int index, int poles)
+{
+	static const QStringList phases{QStringLiteral("L1"), QStringLiteral("L2"),
+									QStringLiteral("L3"), QStringLiteral("N"),
+									QStringLiteral("PE")};
+	if (poles == 1) return phases.first();
+	if (poles == 2) return index == 0 ? phases.at(0) : phases.at(3);
+	return index < phases.size() ? phases.at(index) : QString::number(index + 1);
+}
+
+/**
+	@brief CabinetItem::busbarColor
+	@return the colour of the phase @p phase (IEC 60445): what is written
+	on its bar
+*/
+QColor CabinetItem::busbarColor(const QString &phase)
+{
+	if (phase == QLatin1String("L1")) return QColor(120, 72, 40);
+	if (phase == QLatin1String("L2")) return QColor(20, 20, 20);
+	if (phase == QLatin1String("L3")) return QColor(128, 128, 128);
+	if (phase == QLatin1String("N"))  return QColor(30, 90, 200);
+	if (phase == QLatin1String("PE")) return QColor(40, 150, 40);
+	return QColor(40, 48, 60);
+}
+
+/**
+	@brief CabinetItem::paintBusbar
+	A busbar seen from the front: one copper bar per phase, along the
+	part, its phase written at its start
+*/
+void CabinetItem::paintBusbar(QPainter *painter, const QRectF &rect) const
+{
+	const qreal pixels = pixelsPerMm();
+	const bool vertical = m_properties.orientation == Qt::Vertical;
+	painter->save();
+	if (vertical) {
+		painter->translate(rect.right(), rect.top());
+		painter->rotate(90);
+	} else {
+		painter->translate(rect.topLeft());
+	}
+	const qreal length = m_properties.length * pixels;
+	const qreal bar = m_properties.bar_width * pixels;
+	const int poles = qMax(1, m_properties.poles);
+	QFont font = painter->font();
+	font.setPixelSize(qMax(1, int(std::round(qBound(1.0, bar * 0.6, 7.0)))));
+	font.setHintingPreference(QFont::PreferNoHinting);
+	for (int i = 0 ; i < poles ; ++i)
+	{
+		const QRectF bar_rect(0, i * m_properties.pitch * pixels, length, bar);
+		painter->setPen(QPen(QColor(122, 72, 34), 0.6));
+		painter->setBrush(QColor(184, 115, 51));
+		painter->drawRect(bar_rect);
+		const QString phase = busbarPhase(i, poles);
+		QPainterPath letters;
+		const QFontMetricsF metrics(font);
+		letters.addText(QPointF(2.0, bar_rect.top()
+								+ (bar - metrics.height()) / 2.0 + metrics.ascent()),
+						font, phase);
+		painter->setPen(Qt::NoPen);
+		painter->setBrush(busbarColor(phase));
+		painter->drawPath(letters);
+	}
+	painter->restore();
+}
+
+/**
 	@brief CabinetItem::captionFont
 	@return the font the caption of this part is written in, from @p base:
 	small enough to stand between the edges of a rail or a duct
@@ -794,6 +895,7 @@ QString CabinetItem::name() const
 		case Kind::DinRail:       return tr("a DIN rail");
 		case Kind::WireDuct:      return tr("a wire duct");
 		case Kind::Drawing:       return tr("a DXF drawing");
+		case Kind::Busbar:        return tr("a busbar");
 	}
 	return QString();
 }
@@ -822,6 +924,15 @@ QString CabinetItem::description() const
 							 mm(m_properties.length));
 			return tr("%1 · %2 mm", "width and length of a wire duct")
 					.arg(mm(m_properties.width), mm(m_properties.length));
+		case Kind::Busbar:
+			if (!m_properties.busbar.isEmpty())
+				return tr("%1 · %2×%3 · %4 mm",
+						  "name, bar width, bar thickness and length of a busbar")
+						.arg(m_properties.busbar, mm(m_properties.bar_width),
+							 mm(m_properties.bar_thickness), mm(m_properties.length));
+			return tr("%1×%2 · %3 mm", "bar width, bar thickness and length of a busbar")
+					.arg(mm(m_properties.bar_width), mm(m_properties.bar_thickness),
+						 mm(m_properties.length));
 		case Kind::Drawing:
 			if (!m_properties.device_label.isEmpty())
 				return tr("%1 · %2 × %3 mm", "device, width and height of its DXF drawing")

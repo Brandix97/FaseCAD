@@ -19,10 +19,12 @@
 #include "ElementsCollection/xmlelementcollection.h"
 #include "busbar/busbars.h"
 #include "busbar/busbarsummary.h"
+#include "cabinet/cabinetitem.h"
 #include "dataBase/projectdatabase.h"
 #include "foliocontinuation.h"
 #include "titleblockproperties.h"
 #include "qetgraphicsitem/ViewItem/qetgraphicsheaderitem.h"
+#include "qetgraphicsitem/ViewItem/projectdbmodel.h"
 #include "qetgraphicsitem/ViewItem/qetgraphicstableitem.h"
 #include "diagram.h"
 #include "factory/elementfactory.h"
@@ -171,7 +173,11 @@ class tst_busbarsummary : public QObject
 			project.dataBase()->updateDB();
 			QAbstractItemModel *model = head->model();
 			QTRY_COMPARE(model->rowCount(), 2);
-			QCOMPARE(model->columnCount(), 6);
+				//busbar, phase, device, terminal, section, length, folio
+			QCOMPARE(model->columnCount(), 7);
+			QCOMPARE(model->headerData(5, Qt::Horizontal).toString(), QStringLiteral("Length"));
+				//Not drawn on a cabinet folio: no length
+			QVERIFY(model->index(0, 5).data().toString().isEmpty());
 			QCOMPARE(model->headerData(0, Qt::Horizontal).toString(), QStringLiteral("Busbar"));
 			QCOMPARE(model->index(0, 0).data().toString(), QStringLiteral("-XE1"));
 			QCOMPARE(model->index(0, 1).data().toString(), QStringLiteral("L1"));
@@ -184,6 +190,43 @@ class tst_busbarsummary : public QObject
 				//A second click finds it
 			QCOMPARE(BusbarSummary::create(&project), summary);
 			QCOMPARE(project.folios().size(), folios + 1);
+
+				//Drawn on a cabinet folio: its length
+			Diagram *cabinet = project.addNewCabinetDiagram();
+			CabinetItem::Properties properties;
+			properties.kind = CabinetItem::Kind::Busbar;
+			properties.busbar = QStringLiteral("-XE1");
+			properties.length = 500;
+			cabinet->addItem(new CabinetItem(properties));
+			project.dataBase()->updateDB();
+			QTRY_COMPARE(model->index(0, 5).data().toString(), QStringLiteral("500 mm"));
+		}
+
+			//A summary made before the length column keeps its six
+			//columns, and is still a busbar summary
+		void anOldSummaryKeepsItsColumns()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			Element *a = tap(folio, QStringLiteral("-XE1"), QStringLiteral("L1"));
+			Element *x1 = place(folio, QStringLiteral("borne"));
+			QVERIFY(a && x1);
+			label(x1, QStringLiteral("-X1"));
+			wire(down(a), x1->terminals().first());
+
+			auto *model = new ProjectDBModel(&project, &project);
+			model->setQuery(BusbarSummary::legacyQuery());
+			auto *table = new QetGraphicsTableItem();
+			table->setModel(model);
+			folio->addItem(table);
+			QVERIFY(BusbarSummary::isSummary(table));
+			QCOMPARE(BusbarSummary::headTable(&project), table);
+			project.dataBase()->updateDB();
+			QTRY_COMPARE(model->rowCount(), 1);
+			QCOMPARE(model->columnCount(), 6);
+			for (int i = 0 ; i < model->columnCount() ; ++i) {
+				QVERIFY(model->headerData(i, Qt::Horizontal).toString() != QStringLiteral("Length"));
+			}
 		}
 
 		void manyTapsTakeMoreFolios()

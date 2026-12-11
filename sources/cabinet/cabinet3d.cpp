@@ -230,6 +230,18 @@ QList<Solid> solidsOf(Diagram *cabinet, bool with_parts)
 				place(solid, mm(item), 0,
 					  properties.depth > 0 ? float(properties.depth) : default_duct_height);
 				break;
+			case CabinetItem::Kind::Busbar: {
+				solid.kind = Solid::Kind::Busbar;
+					//Copper
+				solid.color = QColor(184, 115, 51);
+				const float front = float(properties.depth > 0 ? properties.depth : 40.0);
+				place(solid, mm(item), qMax(0.0f, front - float(properties.bar_thickness)), front);
+				solid.poles = qMax(1, properties.poles);
+				solid.pitch = float(properties.pitch);
+				solid.bar_width = float(properties.bar_width);
+				solid.vertical = properties.orientation == Qt::Vertical;
+				break;
+			}
 			case CabinetItem::Kind::Drawing:
 				drawings << item;
 				continue;
@@ -420,6 +432,24 @@ QVector<Piece> piecesOf(const Solid &solid, bool covers)
 {
 	QVector<Piece> pieces;
 	const QVector3D size = solid.size();
+	if (solid.kind == Solid::Kind::Busbar) {
+			//One bar per phase, as the cabinet folio draws them: the
+			//first one on top (horizontal), on the right (vertical)
+		for (int i = 0 ; i < qMax(1, solid.poles) ; ++i)
+		{
+			const float offset = i * solid.pitch;
+			Piece bar{solid.min, solid.max, solid.color};
+			if (solid.vertical) {
+				bar.max.setX(solid.max.x() - offset);
+				bar.min.setX(qMax(solid.min.x(), bar.max.x() - solid.bar_width));
+			} else {
+				bar.max.setY(solid.max.y() - offset);
+				bar.min.setY(qMax(solid.min.y(), bar.max.y() - solid.bar_width));
+			}
+			pieces << bar;
+		}
+		return pieces;
+	}
 	if (solid.kind != Solid::Kind::Rail && solid.kind != Solid::Kind::Duct) {
 		pieces << Piece{solid.min, solid.max, solid.color};
 		return pieces;

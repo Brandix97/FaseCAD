@@ -27,6 +27,7 @@
 #include <QList>
 
 class QWidget;
+class QETProject;
 
 /**
 	The windows asking for the measures of the parts of a cabinet and for
@@ -43,6 +44,10 @@ class CabinetDialogs
 		static QList<QSizeF> plateSizes();
 
 		static bool askDuct(qreal &width, qreal &depth, QWidget *parent);
+			/// Which busbar of @p project and its measures, from its
+			/// part when it has one
+		static bool askBusbar(CabinetItem::Properties &properties,
+							  QETProject *project, QWidget *parent);
 			/// By measures, or (Brandon, 2026-11-25) from an enclosure of
 			/// the parts database: @p enclosure says which, its plate
 			/// chosen in 3D once the plate is on the sheet

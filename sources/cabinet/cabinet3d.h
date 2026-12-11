@@ -64,7 +64,7 @@ namespace Cabinet3d
 
 	struct Solid
 	{
-		enum class Kind { Plate, Rail, Duct, Device };
+		enum class Kind { Plate, Rail, Duct, Device, Busbar };
 		Kind kind = Kind::Device;
 			/// The label of a device, the description of another part
 		QString name;
@@ -94,6 +94,13 @@ namespace Cabinet3d
 		int mounted = -1;
 			/// A device on the plate: the free space its part asks
 		Clearance clearance;
+			/// A busbar: its bars, the distance between their middles
+			/// and the width of one, mm; the bars run up the plate
+			/// when vertical
+		int poles = 0;
+		float pitch = 0;
+		float bar_width = 0;
+		bool vertical = false;
 
 		QVector3D size() const {return max - min;}
 		QVector3D center() const {return (min + max) / 2;}

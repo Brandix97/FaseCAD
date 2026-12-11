@@ -448,6 +448,7 @@ class QETDiagramEditor : public QETMainWindow
 		QAction *m_cabinet_menu_action = nullptr;	///< The menu holding the four below
 		QAction *m_add_cabinet_duct = nullptr;	///< Draw a wire duct
 		QAction *m_add_cabinet_rail = nullptr;	///< Draw a DIN rail
+		QAction *m_add_cabinet_busbar = nullptr;	///< Draw a busbar
 		QAction *m_add_cabinet_plate = nullptr;	///< Place a mounting plate
 		QAction *m_cabinet_scale = nullptr;
 			///Routing of the wires on a mounting plate (CabinetRouting)

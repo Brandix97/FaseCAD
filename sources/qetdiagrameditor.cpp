@@ -2252,6 +2252,10 @@ void QETDiagramEditor::setUpActions()
 	m_cabinet_actions_group->setExclusionPolicy(QActionGroup::ExclusionPolicy::ExclusiveOptional);
 	m_add_cabinet_duct  = m_cabinet_actions_group->addAction(CabinetDialogs::icon(CabinetItem::Kind::WireDuct),      tr("Add a wire duct…"));
 	m_add_cabinet_rail  = m_cabinet_actions_group->addAction(CabinetDialogs::icon(CabinetItem::Kind::DinRail),       tr("Add a DIN rail"));
+	m_add_cabinet_busbar = m_cabinet_actions_group->addAction(CabinetDialogs::icon(CabinetItem::Kind::Busbar),     tr("Add a busbar…"));
+	m_add_cabinet_busbar->setStatusTip(tr("Asks which busbar and its bars, then draws it on the cabinet sheet: its length is shown under the mouse"));
+	m_add_cabinet_busbar->setData(QStringLiteral("cabinet_busbar"));
+	m_add_cabinet_busbar->setCheckable(true);
 	m_add_cabinet_plate = m_cabinet_actions_group->addAction(CabinetDialogs::icon(CabinetItem::Kind::MountingPlate), tr("Add a mounting plate…"));
 	m_add_cabinet_duct ->setStatusTip(tr("Asks for the width of the duct, then draws it on the cabinet sheet: its length is shown under the mouse"));
 	m_add_cabinet_rail ->setStatusTip(tr("Draws a DIN rail on the cabinet sheet, as long as the mouse says"));
@@ -2343,6 +2347,7 @@ void QETDiagramEditor::setUpActions()
 		auto *cabinet_menu = new QMenu(this);
 		cabinet_menu->addAction(m_add_cabinet_duct);
 		cabinet_menu->addAction(m_add_cabinet_rail);
+		cabinet_menu->addAction(m_add_cabinet_busbar);
 		cabinet_menu->addAction(m_add_cabinet_plate);
 		cabinet_menu->addSeparator();
 		cabinet_menu->addAction(m_cabinet_scale);
@@ -4110,6 +4115,12 @@ void QETDiagramEditor::addCabinetItemTriggered(QAction *action)
 		properties.profile = profile.name;
 		properties.width = profile.width;
 		properties.depth = profile.depth;
+	} else if (value == QLatin1String("cabinet_busbar")) {
+		if (!CabinetDialogs::askBusbar(properties, d->project(), this)) {
+			action->setChecked(false);
+			d->clearEventInterface();
+			return;
+		}
 	} else if (value == QLatin1String("cabinet_plate")) {
 		QSizeF size;
 		QString enclosure;

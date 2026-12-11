@@ -16,6 +16,10 @@
 	along with FaseCAD.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "busbarsummary.h"
+#include "../cabinet/cabinetitem.h"
+
+#include <QDomElement>
+#include <QDomNodeList>
 
 #include "busbarrealistic.h"
 #include "../dataBase/ui/summaryquerywidget.h"
@@ -72,6 +76,37 @@ QString BusbarSummary::query()
 		"eio.label AS device, t.name AS terminal, "
 		"(SELECT p.value FROM conductor_properties p WHERE p.conductor_uuid = s.wire_uuid "
 		"AND p.name = 'conductor_section') AS section, "
+		"'' AS length, di.folio AS folio "
+		"FROM (SELECT c.uuid AS wire_uuid, c.diagram_uuid AS folio_uuid, "
+		"c.terminal1_element_uuid AS tap_uuid, c.terminal2_uuid AS other_terminal, "
+		"c.terminal2_element_uuid AS other_element FROM conductor c "
+		"UNION ALL SELECT c.uuid, c.diagram_uuid, c.terminal2_element_uuid, "
+		"c.terminal1_uuid, c.terminal1_element_uuid FROM conductor c) s "
+		"JOIN element_information bt ON bt.element_uuid = s.tap_uuid "
+		"AND bt.name = 'busbar_tap' AND bt.value NOT IN ('', '0', 'false') "
+		"LEFT JOIN element_info eit ON eit.element_uuid = s.tap_uuid "
+		"LEFT JOIN element_info eio ON eio.element_uuid = s.other_element "
+		"LEFT JOIN terminal t ON t.uuid = s.other_terminal AND t.element_uuid = s.other_element "
+		"LEFT JOIN diagram_info di ON di.diagram_uuid = s.folio_uuid "
+		"WHERE NOT EXISTS (SELECT 1 FROM element_information o "
+		"WHERE o.element_uuid = s.other_element AND o.name = 'busbar_tap' "
+		"AND o.value NOT IN ('', '0', 'false')) "
+		"ORDER BY busbar, phase, device, terminal");
+}
+
+/**
+	@return the query of the summaries made before the column of the
+	length (2026-12-11): they stay as they were
+*/
+QString BusbarSummary::legacyQuery()
+{
+	return QStringLiteral(
+		"SELECT eit.label AS busbar, "
+		"(SELECT ph.value FROM element_information ph WHERE ph.element_uuid = s.tap_uuid "
+		"AND ph.name = 'busbar_phase') AS phase, "
+		"eio.label AS device, t.name AS terminal, "
+		"(SELECT p.value FROM conductor_properties p WHERE p.conductor_uuid = s.wire_uuid "
+		"AND p.name = 'conductor_section') AS section, "
 		"di.folio AS folio "
 		"FROM (SELECT c.uuid AS wire_uuid, c.diagram_uuid AS folio_uuid, "
 		"c.terminal1_element_uuid AS tap_uuid, c.terminal2_uuid AS other_terminal, "
@@ -98,7 +133,8 @@ bool BusbarSummary::isSummary(const QetGraphicsTableItem *table)
 	const auto *model = qobject_cast<const ProjectDBModel *>(table->model());
 	return model
 			&& model->identifier() == SummaryQueryWidget::modelIdentifier()
-			&& model->queryString() == query();
+			&& (model->queryString() == query()
+				|| model->queryString() == legacyQuery());
 }
 
 QetGraphicsTableItem *BusbarSummary::headTable(QETProject *project)
@@ -250,4 +286,48 @@ Diagram *BusbarSummary::createAsked(QETProject *project, QWidget *parent)
 		return nullptr;
 	}
 	return create(project, style->currentIndex() == 1);
+}
+
+/**
+	@brief BusbarSummary::cabinetLengths
+	@return the length of each busbar drawn on the cabinet folios of
+	@p project, mm, by name ("-XE1"); several parts of one
+	busbar are added up
+*/
+QHash<QString, qreal> BusbarSummary::cabinetLengths(QETProject *project)
+{
+	QHash<QString, qreal> lengths;
+	if (!project) {
+		return lengths;
+	}
+	for (Diagram *folio : project->folios()) {
+		if (!folio || !folio->isCabinetFolio()) {
+			continue;
+		}
+			//Not built yet (lazy folios): read from the XML it keeps,
+			//as building it would
+		if (!folio->isLoaded())
+		{
+			const QDomNodeList parts = folio->deferredXml()
+					.elementsByTagName(QStringLiteral("cabinet_item"));
+			for (int i = 0 ; i < parts.size() ; ++i)
+			{
+				const QDomElement part = parts.at(i).toElement();
+				const QString name = part.attribute(QStringLiteral("busbar"));
+				if (part.attribute(QStringLiteral("kind")) == QLatin1String("busbar")
+						&& !name.isEmpty()) {
+					lengths[name] += qMax(0.0, part.attribute(QStringLiteral("length")).toDouble());
+				}
+			}
+			continue;
+		}
+		for (QGraphicsItem *item : folio->items()) {
+			auto *part = qgraphicsitem_cast<CabinetItem *>(item);
+			if (part && part->kind() == CabinetItem::Kind::Busbar
+					&& !part->properties().busbar.isEmpty()) {
+				lengths[part->properties().busbar] += part->properties().length;
+			}
+		}
+	}
+	return lengths;
 }

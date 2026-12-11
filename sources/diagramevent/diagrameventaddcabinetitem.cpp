@@ -631,6 +631,11 @@ void DiagramEventAddCabinetItem::updateStatusHint()
 					? tr("DIN rail: click where it ends, or type its length in mm and press Enter | Esc to give it up")
 					: tr("DIN rail: click where it starts | Right click or Esc to finish");
 			break;
+		case CabinetItem::Kind::Busbar:
+			message = m_drawing
+					? tr("Busbar: click where it ends, or type its length in mm and press Enter | Esc to give it up")
+					: tr("Busbar: click where it starts | Right click or Esc to finish");
+			break;
 		case CabinetItem::Kind::WireDuct:
 			message = m_drawing
 					? tr("Wire duct: click where it ends, or type its length in mm and press Enter | Esc to give it up")

@@ -20,6 +20,7 @@
 
 #include "../qetgraphicsitem/qetgraphicsitem.h"
 
+#include <QColor>
 #include <QList>
 #include <QMarginsF>
 #include <QPainterPath>
@@ -48,7 +49,7 @@ class CabinetItem : public QetGraphicsItem
 		enum { Type = UserType + 1016 };
 		int type() const override { return Type; }
 
-		enum class Kind { MountingPlate, DinRail, WireDuct, Drawing };
+		enum class Kind { MountingPlate, DinRail, WireDuct, Drawing, Busbar };
 
 		/// What the part is, in millimetres
 		struct Properties {
@@ -84,6 +85,16 @@ class CabinetItem : public QetGraphicsItem
 				/// Another plate of a cabinet: what is written on it (the
 				/// first one says it through its enclosure)
 			QString plate_label;
+				/// A busbar (2026-12-11): the busbar of the schematic it
+				/// stands for ("-XE1"), its bars (one per phase), the
+				/// distance between the middles of two bars, and the
+				/// width and thickness of one bar. Its width above is
+				/// what all its bars take across (busbarWidth())
+			QString busbar;
+			int poles = 3;
+			qreal pitch = 60;
+			qreal bar_width = 30;
+			qreal bar_thickness = 10;
 
 			bool operator==(const Properties &other) const;
 			bool operator!=(const Properties &other) const {return !(*this == other);}
@@ -110,7 +121,12 @@ class CabinetItem : public QetGraphicsItem
 			/// A part drawn from one end to the other: a rail, a duct
 		bool isLinear() const {return isLinear(m_properties.kind);}
 		static bool isLinear(Kind kind)
-		{return kind == Kind::DinRail || kind == Kind::WireDuct;}
+		{return kind == Kind::DinRail || kind == Kind::WireDuct
+					|| kind == Kind::Busbar;}
+			/// What @p poles bars of @p bar_width mm, their middles
+			/// @p pitch mm apart, take across, mm
+		static qreal busbarWidth(int poles, qreal pitch, qreal bar_width)
+		{return (qMax(1, poles) - 1) * pitch + bar_width;}
 
 		QSizeF sizeMm() const;
 		QRectF rect() const;
@@ -158,6 +174,8 @@ class CabinetItem : public QetGraphicsItem
 		void refreshClearance() {prepareGeometryChange(); update();}
 		QString name() const override;
 		QString description() const;
+		static QString busbarPhase(int index, int poles);
+		static QColor busbarColor(const QString &phase);
 
 		using QetGraphicsItem::setPos;
 		void setPos(const QPointF &p) override;
@@ -175,6 +193,7 @@ class CabinetItem : public QetGraphicsItem
 		void paintPlate(QPainter *painter, const QRectF &rect) const;
 		void paintRail(QPainter *painter, const QRectF &rect) const;
 		void paintDuct(QPainter *painter, const QRectF &rect) const;
+		void paintBusbar(QPainter *painter, const QRectF &rect) const;
 		void paintDrawing(QPainter *painter) const;
 		QPainterPath hiddenByDrawings() const;
 		void paintCaption(QPainter *painter, const QRectF &rect) const;

@@ -18,6 +18,7 @@
 #ifndef BUSBARSUMMARY_H
 #define BUSBARSUMMARY_H
 
+#include <QHash>
 #include <QString>
 
 class Diagram;
@@ -39,6 +40,11 @@ class QWidget;
 namespace BusbarSummary
 {
 	QString query();
+		/// The query of a summary made before the column of the length
+	QString legacyQuery();
+		/// The length of each busbar drawn on the cabinet folios, mm,
+		/// by its name; the folios not built are read, not built
+	QHash<QString, qreal> cabinetLengths(QETProject *project);
 	bool isSummary(const QetGraphicsTableItem *table);
 	QetGraphicsTableItem *headTable(QETProject *project);
 		/// @p realistic: drawn as busbars (BusbarRealistic) instead of a

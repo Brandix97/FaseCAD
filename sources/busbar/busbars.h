@@ -113,6 +113,17 @@ namespace Busbars
 					   const QString &manufacturer, const QString &order_number);
 		/// The part of @p busbar: manufacturer and order number
 	QPair<QString, QString> busbarPart(QETProject *project, const QString &busbar);
+
+		/// The measures of one bar of a busbar, mm, and how many bars;
+		/// 0 when not known
+	struct BarSizes {
+		qreal width = 0;
+		qreal thickness = 0;
+		int poles = 0;
+	};
+		/// The measures of the part of @p busbar in the parts database
+		/// (2026-12-11), all 0 without one
+	BarSizes barSizes(QETProject *project, const QString &busbar);
 		/// Whether chooseTap() shows its dialog (off in the tests: it
 		/// keeps what it would offer)
 	void setAskOnPlacement(bool ask);

@@ -735,7 +735,8 @@ void Cabinet3dView::build()
 			}
 		}
 		if (!isShown(i)) continue;
-		if (solid.kind == Cabinet3d::Solid::Kind::Rail || solid.kind == Cabinet3d::Solid::Kind::Duct) {
+		if (solid.kind == Cabinet3d::Solid::Kind::Rail || solid.kind == Cabinet3d::Solid::Kind::Duct
+			|| solid.kind == Cabinet3d::Solid::Kind::Busbar) {
 				//As they are: the profile of the rail, the slots of the duct
 			for (const Cabinet3d::Piece &piece : Cabinet3d::piecesOf(solid, m_duct_covers))
 			{
@@ -1605,6 +1606,7 @@ void Cabinet3dWindow::fillNavigator()
 		{Cabinet3d::Solid::Kind::Plate, tr("Mounting plate")},
 		{Cabinet3d::Solid::Kind::Duct, tr("Wire ducts")},
 		{Cabinet3d::Solid::Kind::Rail, tr("DIN rails")},
+		{Cabinet3d::Solid::Kind::Busbar, tr("Busbars")},
 		{Cabinet3d::Solid::Kind::Device, tr("Devices")}};
 	for (const auto &kind : kinds)
 	{

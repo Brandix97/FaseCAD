@@ -20,6 +20,7 @@
 #include "cabinetenclosure.h"
 #include "../partsdb/partpickerdialog.h"
 #include "../partsdb/partsdatabase.h"
+#include "../busbar/busbars.h"
 
 #include <QApplication>
 #include <QComboBox>
@@ -42,9 +43,11 @@
 #include <QPushButton>
 #include <QRadioButton>
 #include <QSettings>
+#include <QSpinBox>
 #include <QVBoxLayout>
 
 #include <cmath>
+#include <memory>
 
 namespace {
 
@@ -192,6 +195,100 @@ bool CabinetDialogs::askDuct(qreal &width, qreal &depth, QWidget *parent)
 		error->show();
 	}
 	return false;
+}
+
+namespace {
+
+	/// The measures of a busbar in a form: shared by the dialog asking a
+	/// new busbar and the one changing it
+	struct BusbarFields
+	{
+		QDoubleSpinBox *bar_width = nullptr;
+		QDoubleSpinBox *bar_thickness = nullptr;
+		QSpinBox *poles = nullptr;
+		QDoubleSpinBox *pitch = nullptr;
+		QDoubleSpinBox *depth = nullptr;
+
+		BusbarFields(const CabinetItem::Properties &properties, QDialog *dialog,
+					 QFormLayout *form)
+		{
+			const auto spin = [dialog](qreal value) {
+				auto *box = new QDoubleSpinBox(dialog);
+				box->setRange(0.1, 10000);
+				box->setDecimals(1);
+				box->setSuffix(QStringLiteral(" mm"));
+				box->setValue(value);
+				return box;
+			};
+			bar_width = spin(properties.bar_width);
+			bar_thickness = spin(properties.bar_thickness);
+			poles = new QSpinBox(dialog);
+			poles->setRange(1, 5);
+			poles->setValue(properties.poles);
+			pitch = spin(properties.pitch);
+			depth = spin(properties.depth > 0 ? properties.depth : 40.0);
+			form->addRow(CabinetDialogs::tr("Bar width:"), bar_width);
+			form->addRow(CabinetDialogs::tr("Bar thickness:"), bar_thickness);
+			form->addRow(CabinetDialogs::tr("Bars:"), poles);
+			form->addRow(CabinetDialogs::tr("Distance between bars:"), pitch);
+			form->addRow(CabinetDialogs::tr("Off the plate:"), depth);
+		}
+
+		void apply(CabinetItem::Properties &properties) const
+		{
+			properties.bar_width = bar_width->value();
+			properties.bar_thickness = bar_thickness->value();
+			properties.poles = poles->value();
+			properties.pitch = qMax(pitch->value(), bar_width->value());
+			properties.depth = depth->value();
+			properties.width = CabinetItem::busbarWidth(properties.poles,
+														 properties.pitch,
+														 properties.bar_width);
+		}
+
+		void setSizes(const Busbars::BarSizes &sizes)
+		{
+			if (sizes.width > 0) bar_width->setValue(sizes.width);
+			if (sizes.thickness > 0) bar_thickness->setValue(sizes.thickness);
+			if (sizes.poles > 0) poles->setValue(sizes.poles);
+		}
+	};
+}
+
+/**
+	@brief CabinetDialogs::askBusbar
+	Ask which busbar of the schematic to draw, and its measures: those of
+	the part of the busbar when it has one (2026-12-11).
+*/
+bool CabinetDialogs::askBusbar(CabinetItem::Properties &properties,
+							   QETProject *project, QWidget *parent)
+{
+	properties.kind = CabinetItem::Kind::Busbar;
+	QDialog dialog(parent);
+	dialog.setWindowTitle(tr("Add a busbar"));
+	auto *layout = new QVBoxLayout(&dialog);
+	auto *form = new QFormLayout();
+	auto *name = new QComboBox(&dialog);
+	name->setObjectName(QStringLiteral("cabinet_busbar_cb"));
+	name->setEditable(true);
+	name->addItems(Busbars::busbarNames(project));
+	form->addRow(tr("Busbar:"), name);
+	BusbarFields fields(properties, &dialog, form);
+	layout->addLayout(form);
+	const auto fill = [&]() {
+		fields.setSizes(Busbars::barSizes(project, name->currentText().trimmed()));
+	};
+	QObject::connect(name, &QComboBox::currentTextChanged, &dialog, fill);
+	fill();
+	auto *hint = new QLabel(tr("Then draw the busbar on the sheet: click where it "
+							   "starts, click again where it ends."), &dialog);
+	hint->setWordWrap(true);
+	layout->addWidget(hint);
+	layout->addWidget(buttonsOf(&dialog));
+	if (dialog.exec() != QDialog::Accepted) return false;
+	properties.busbar = name->currentText().trimmed();
+	fields.apply(properties);
+	return true;
 }
 
 /**
@@ -415,6 +512,7 @@ bool CabinetDialogs::editItem(CabinetItem::Properties &properties, QWidget *pare
 	QDoubleSpinBox *depth_spin = nullptr;
 	QComboBox *profile_combo = nullptr;
 	QComboBox *orientation_combo = nullptr;
+	std::unique_ptr<BusbarFields> busbar_fields;
 
 	switch (properties.kind) {
 		case Kind::MountingPlate:
@@ -445,6 +543,14 @@ bool CabinetDialogs::editItem(CabinetItem::Properties &properties, QWidget *pare
 			orientation_combo = orientationCombo(properties.orientation, &dialog);
 			form->addRow(tr("Direction:"), orientation_combo);
 			break;
+		case Kind::Busbar:
+			dialog.setWindowTitle(tr("Busbar"));
+			form->addRow(tr("Length:"), length_spin);
+			width_spin->hide();
+			busbar_fields = std::make_unique<BusbarFields>(properties, &dialog, form);
+			orientation_combo = orientationCombo(properties.orientation, &dialog);
+			form->addRow(tr("Direction:"), orientation_combo);
+			break;
 		case Kind::Drawing:
 			return false;
 	}
@@ -461,6 +567,8 @@ bool CabinetDialogs::editItem(CabinetItem::Properties &properties, QWidget *pare
 		properties.profile = profile.name;
 		properties.width = profile.width;
 		properties.depth = profile.depth;
+	} else if (busbar_fields) {
+		busbar_fields->apply(properties);
 	} else {
 		properties.width = width_spin->value();
 	}
@@ -602,6 +710,12 @@ QIcon CabinetDialogs::icon(CabinetItem::Kind kind)
 					painter.drawLine(QPointF(x, 9), QPointF(x, 13));
 					painter.drawLine(QPointF(x, 19), QPointF(x, 23));
 				}
+				break;
+			case CabinetItem::Kind::Busbar:
+				painter.setPen(QPen(icon_color, 1.4));
+				painter.setBrush(QColor(184, 115, 51));
+				for (int y : {7, 14, 21})
+					painter.drawRect(QRectF(3, y, 26, 4));
 				break;
 			case CabinetItem::Kind::Drawing:
 				return dxfIcon();

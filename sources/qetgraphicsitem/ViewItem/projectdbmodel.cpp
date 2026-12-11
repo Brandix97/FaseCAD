@@ -16,6 +16,7 @@
 				along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "projectdbmodel.h"
+#include "../../busbar/busbarsummary.h"
 
 #include <algorithm>
 
@@ -417,6 +418,8 @@ void ProjectDBModel::setHeaderString()
 			header_name = tr("Terminal");
 		} else if (field_name == "section") {
 			header_name = tr("Section");
+		} else if (field_name == "length") {
+			header_name = tr("Length");
 		} else {
 			header_name = QETInformation::translatedInfoKey(field_name);
 			if (header_name.isEmpty()) {
@@ -443,6 +446,16 @@ void ProjectDBModel::fillValue()
 		qDebug() << "Query error : " << query_.lastError();
 	}
 	
+		//The busbar summary: the length of each busbar comes from the
+		//cabinet folios, not from the database (2026-12-11)
+	const auto fields_{query_.record()};
+	const int length_column_ = fields_.indexOf(QStringLiteral("length"));
+	const int busbar_column_ = fields_.indexOf(QStringLiteral("busbar"));
+	QHash<QString, qreal> lengths_;
+	if (length_column_ >= 0 && busbar_column_ >= 0) {
+		lengths_ = BusbarSummary::cabinetLengths(m_project);
+	}
+
 	while (query_.next())
 	{
 		//This query text comes out of the project file, so its result is
@@ -471,6 +484,14 @@ void ProjectDBModel::fillValue()
 				record_ << query_.value(i).toString();
 			}
 			++i;
+		}
+		if (!lengths_.isEmpty() && length_column_ < record_.size()
+			&& busbar_column_ < record_.size()) {
+			const auto busbar_{record_.at(busbar_column_)};
+			if (lengths_.contains(busbar_)) {
+				record_[length_column_] = tr("%1 mm", "length of a busbar")
+						.arg(QLocale::system().toString(lengths_.value(busbar_), 'f', 0));
+			}
 		}
 		m_record << record_;
 	}

@@ -19,6 +19,7 @@
 
 #include "../dataBase/projectdatabase.h"
 #include "../devicenaming.h"
+#include "../partsdb/partsdatabase.h"
 #include "../diagram.h"
 #include "../diagramcontext.h"
 #include "../qetgraphicsitem/element.h"
@@ -470,4 +471,26 @@ QPair<QString, QString> Busbars::busbarPart(QETProject *project, const QString &
 		}
 	}
 	return {};
+}
+
+Busbars::BarSizes Busbars::barSizes(QETProject *project, const QString &busbar)
+{
+	BarSizes sizes;
+	const QPair<QString, QString> part_of = busbarPart(project, busbar);
+	if (part_of.second.isEmpty() || !PartsDatabase::isEnabled()) {
+		return sizes;
+	}
+	PartsDatabase database;
+	if (!database.open(PartsDatabase::path())) {
+		return sizes;
+	}
+	const std::optional<Part> part = database.part(
+				database.findPart(part_of.first, part_of.second));
+	if (!part) {
+		return sizes;
+	}
+	sizes.width = part->bar_width.value_or(0);
+	sizes.thickness = part->bar_thickness.value_or(0);
+	sizes.poles = int(part->bar_poles.value_or(0));
+	return sizes;
 }
