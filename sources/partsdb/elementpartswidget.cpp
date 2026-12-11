@@ -20,6 +20,7 @@
 #include "partpickerdialog.h"
 #include "partsdatabase.h"
 #include "partsmaterial.h"
+#include "partsplacement.h"
 #include "../qetgraphicsitem/element.h"
 #include "../qetinformation.h"
 #include "../ui/elementinfowidget.h"
@@ -130,8 +131,13 @@ void ElementPartsWidget::updateUi()
 		m_table->insertRow(row);
 		m_table->setItem(row, ManufacturerColumn,
 						 new QTableWidgetItem(link.manufacturer));
-		m_table->setItem(row, OrderColumn,
-						 new QTableWidgetItem(link.order_number));
+			//A part with no order number is "#<id>" inside
+			//(PartsDatabase::orderKey()): shown with none, kept as it is
+		auto *order = new QTableWidgetItem(
+					link.order_number.startsWith(QLatin1Char('#'))
+					? QString() : link.order_number);
+		order->setData(Qt::UserRole, link.order_number);
+		m_table->setItem(row, OrderColumn, order);
 		QString description;
 		if (open) {
 			if (const std::optional<Part> part = db.part(
@@ -164,7 +170,10 @@ QList<PartsLinks::Link> ElementPartsWidget::links() const
 	for (int row = 0; row < m_table->rowCount(); ++row) {
 		PartsLinks::Link link;
 		link.manufacturer = m_table->item(row, ManufacturerColumn)->text();
-		link.order_number = m_table->item(row, OrderColumn)->text();
+		const QTableWidgetItem *order = m_table->item(row, OrderColumn);
+		const QString kept = order->data(Qt::UserRole).toString();
+		link.order_number = order->text().isEmpty() && kept.startsWith(QLatin1Char('#'))
+				? kept : order->text();
 		if (auto *units = qobject_cast<QDoubleSpinBox *>(
 					m_table->cellWidget(row, UnitsColumn))) {
 			link.units = units->value();
@@ -217,7 +226,7 @@ void ElementPartsWidget::addPart()
 	QList<PartsLinks::Link> list = links();
 	PartsLinks::Link link;
 	link.manufacturer = part->manufacturer;
-	link.order_number = part->order_number;
+	link.order_number = PartsDatabase::orderKey(part->id, part->order_number);
 	link.units = 1;
 	const int block = list.size();
 	list << link;
@@ -230,7 +239,7 @@ void ElementPartsWidget::addPart()
 		}
 		PartsLinks::Link with;
 		with.manufacturer = other->manufacturer;
-		with.order_number = other->order_number;
+		with.order_number = PartsDatabase::orderKey(other->id, other->order_number);
 		with.units = accessory.quantity > 0 ? accessory.quantity : 1;
 		list << with;
 	}
@@ -254,7 +263,8 @@ void ElementPartsWidget::addPart()
 				.arg(where),
 				QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes)
 			== QMessageBox::Yes) {
-		m_info->writeMaterialRecord(PartsMaterial::record(*part, link.units),
+		m_info->writeMaterialRecord(PartsMaterial::record(*part, link.units,
+														  PartsPlacement::shownLanguage()),
 									block);
 	}
 }

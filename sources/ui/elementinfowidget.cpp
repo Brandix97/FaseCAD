@@ -31,6 +31,7 @@
 #include "../partsdb/partpickerdialog.h"
 #include "../partsdb/partslinks.h"
 #include "../partsdb/partsmaterial.h"
+#include "../partsdb/partsplacement.h"
 #include "../materiallist/materialselectiondialog.h"
 #include "../qetapp.h"
 #include "../qetgraphicsitem/element.h"
@@ -631,19 +632,21 @@ void ElementInfoWidget::materialFromPartsDatabase(int block)
 	if (live_edit) {
 		disableLiveEdit();
 	}
-	applyMaterialRecord(PartsMaterial::record(*part), block);
+	applyMaterialRecord(PartsMaterial::record(*part, std::nullopt,
+											  PartsPlacement::shownLanguage()), block);
 	if (block == 0) {
 		QList<PartsLinks::Link> links = PartsLinks::decode(m_parts_value);
 		const auto add = [&links](const Part &each, double units) {
+			const QString number = PartsDatabase::orderKey(each.id, each.order_number);
 			for (const PartsLinks::Link &link : std::as_const(links)) {
 				if (link.manufacturer.compare(each.manufacturer, Qt::CaseInsensitive) == 0
-					&& link.order_number.compare(each.order_number, Qt::CaseInsensitive) == 0) {
+					&& link.order_number.compare(number, Qt::CaseInsensitive) == 0) {
 					return;
 				}
 			}
 			PartsLinks::Link link;
 			link.manufacturer = each.manufacturer;
-			link.order_number = each.order_number;
+			link.order_number = number;
 			link.units = units;
 			links << link;
 		};

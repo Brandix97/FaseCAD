@@ -125,7 +125,7 @@ QMimeData *ElementsCollectionModel::mimeData(
 				}
 				mime_data->setData(PartsPlacement::mimeType(),
 								   PartsPlacement::encode(
-									   {part->manufacturer(), part->orderNumber(),
+									   {part->manufacturer(), PartsDatabase::orderKey(part->partId(), part->orderNumber()),
 										part->symbols()}));
 			}
 			return mime_data;

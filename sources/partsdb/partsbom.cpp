@@ -272,6 +272,12 @@ QVector<QMap<QString, QString>> PartsBom::rows(const QList<Device> &devices,
 											  use.manufacturer,
 											  use.order_number));
 				}
+					//A part with no order number stands as "#<id>" in its
+					//links (PartsDatabase::orderKey()): the list says none
+				if (use.order_number.startsWith(QLatin1Char('#'))) {
+					it->values.insert(QStringLiteral("order_number"),
+									  part ? part->order_number : QString());
+				}
 				if (part) {
 					it->values.insert(QStringLiteral("description"),
 									  part->description);

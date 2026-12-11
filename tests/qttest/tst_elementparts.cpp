@@ -29,6 +29,7 @@
 #include <QUndoStack>
 
 #include <QTableWidget>
+#include <QDoubleSpinBox>
 #include <QUndoCommand>
 
 /**
@@ -96,6 +97,29 @@ private slots:
 		command->undo();
 		QVERIFY(m_element->elementInformations() == before);
 		delete command;
+	}
+
+	/// A part with no order number is linked as "#<id>": the tab shows
+	/// no number, and keeps the link when its units change
+	void aPartWithNoNumberShowsNone()
+	{
+		const QString value = PartsLinks::encode(
+			{{QStringLiteral("INVT"), QStringLiteral("#5"), 1}});
+		ElementInfoWidget info(m_element);
+		ElementPartsWidget parts(m_element, &info);
+		info.setPartsValue(value);
+		auto *table = parts.findChild<QTableWidget *>();
+		QCOMPARE(table->rowCount(), 1);
+		for (int column = 0; column < table->columnCount(); ++column)
+			if (QTableWidgetItem *item = table->item(0, column))
+				QVERIFY(!item->text().contains(QLatin1Char('#')));
+		auto *units = parts.findChild<QDoubleSpinBox *>();
+		QVERIFY(units);
+		units->setValue(3);
+		const QList<PartsLinks::Link> links = PartsLinks::decode(info.partsValue());
+		QCOMPARE(links.size(), 1);
+		QCOMPARE(links.first().order_number, QStringLiteral("#5"));
+		QCOMPARE(links.first().units, 3.0);
 	}
 
 	void listIsNoLooseRowAndIsKept()

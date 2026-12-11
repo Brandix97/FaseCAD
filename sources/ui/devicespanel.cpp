@@ -125,7 +125,7 @@ QList<QPair<QString, QString>> symbolsOf(QTreeWidgetItem *item)
 void addArticles(const QString &parts, QStringList &numbers)
 {
 	for (const PartsLinks::Link &link : PartsLinks::decode(parts)) {
-		QString number = link.order_number.trimmed();
+		QString number = PartsDatabase::shownOrder(link.order_number.trimmed());
 		if (number.isEmpty()) {
 			number = link.manufacturer.trimmed();
 		}
@@ -142,7 +142,7 @@ QString partsText(const QList<DevicesPanel::Device> &symbols)
 	for (const DevicesPanel::Device &symbol : symbols) {
 		for (const PartsLinks::Link &link : PartsLinks::decode(symbol.parts)) {
 			QString line = QStringLiteral("%1 %2").arg(link.manufacturer.trimmed(),
-													  link.order_number.trimmed()).trimmed();
+													  PartsDatabase::shownOrder(link.order_number.trimmed())).trimmed();
 			if (link.units != 1) {
 				line += QStringLiteral(" × %1").arg(link.units);
 			}

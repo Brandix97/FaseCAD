@@ -36,10 +36,13 @@ namespace PartsMaterial
 			(manufacturer, order number, description...) are always
 			written, empty or not, so the article picked before never
 			lingers; @p quantity, given for an accessory, fills the
-			quantity too.
+			quantity too. The description and the model in @p language
+			when the part has them translated (PartTranslations), else
+			as the part has them.
 		*/
 	MaterialRecord record(const Part &part,
-						  std::optional<double> quantity = std::nullopt);
+						  std::optional<double> quantity = std::nullopt,
+						  const QString &language = QString());
 }
 
 #endif // PARTSMATERIAL_H

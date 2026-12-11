@@ -29,10 +29,15 @@ QString numberText(const std::optional<double> &value)
 } // namespace
 
 MaterialRecord PartsMaterial::record(const Part &part,
-									 std::optional<double> quantity)
+									 std::optional<double> quantity,
+									 const QString &language)
 {
 	MaterialRecord record;
-	record.setValue(QStringLiteral("description"), part.description);
+	auto translated = [&](const QString &field, const QString &base) {
+		return language.isEmpty() ? base : PartTranslations::text(part, field, language);
+	};
+	record.setValue(QStringLiteral("description"),
+					translated(QStringLiteral("description"), part.description));
 	record.setValue(QStringLiteral("designation"), part.designation);
 	record.setValue(QStringLiteral("manufacturer"), part.manufacturer);
 	record.setValue(QStringLiteral("manufacturer_reference"),
@@ -40,7 +45,8 @@ MaterialRecord PartsMaterial::record(const Part &part,
 	record.setValue(QStringLiteral("machine_manufacturer_reference"),
 					part.internal_reference);
 	record.setValue(QStringLiteral("supplier"), part.supplier);
-	record.setValue(QStringLiteral("model"), part.model);
+	record.setValue(QStringLiteral("model"),
+					translated(QStringLiteral("model"), part.model));
 	record.setValue(QStringLiteral("category"), part.category);
 	record.setValue(QStringLiteral("voltage_rating"), part.voltage);
 	record.setValue(QStringLiteral("current_rating"), part.current);

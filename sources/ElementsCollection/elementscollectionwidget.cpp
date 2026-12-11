@@ -731,7 +731,7 @@ void ElementsCollectionWidget::insertCurrentElement()
 		ElementsLocation symbol(part->symbols().value(0));
 		if (symbol.exist()) {
 			emit insertPartRequested(symbol, PartsPlacement::encode(
-										 {part->manufacturer(), part->orderNumber(),
+										 {part->manufacturer(), PartsDatabase::orderKey(part->partId(), part->orderNumber()),
 										  part->symbols()}));
 		}
 		return;

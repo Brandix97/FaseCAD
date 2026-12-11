@@ -83,6 +83,47 @@ private slots:
 		QCOMPARE(rows.at(1).value("devices"), QStringLiteral("-Q1"));
 	}
 
+	/// A part with no order number, linked as "#<id>"
+	/// (PartsDatabase::orderKey()): one line, its description, and no
+	/// order number written, with or without the database
+	void aPartWithNoOrderNumber()
+	{
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		PartsDatabase database;
+		QString error;
+		QVERIFY2(database.open(dir.filePath("parts.sqlite"), &error),
+				 qPrintable(error));
+		Part part;
+		part.manufacturer = QStringLiteral("INVT");
+		part.description = QStringLiteral("Drive 2.2 kW");
+		const qint64 id = database.addPart(part, &error);
+		QVERIFY2(id > 0, qPrintable(error));
+		const QString number = PartsDatabase::orderKey(id, QString());
+		QCOMPARE(number, QStringLiteral("#%1").arg(id));
+			//Shown as none; a real number as it is
+		QCOMPARE(PartsDatabase::shownOrder(number), QString());
+		QCOMPARE(PartsDatabase::shownOrder(QStringLiteral("S201-C10")), QStringLiteral("S201-C10"));
+
+		const QList<PartsBom::Device> devices = {
+			device(QStringLiteral("-T2"), {{PartsLinks::infoKey(), PartsLinks::encode(
+				{{QStringLiteral("INVT"), number, 1}})}}),
+			device(QStringLiteral("-T1"), {{PartsLinks::infoKey(), PartsLinks::encode(
+				{{QStringLiteral("INVT"), number, 1}})}})};
+		auto rows = PartsBom::rows(devices, &database);
+		QCOMPARE(rows.size(), 1);
+		QCOMPARE(rows.at(0).value("manufacturer"), QStringLiteral("INVT"));
+		QCOMPARE(rows.at(0).value("order_number"), QString());
+		QCOMPARE(rows.at(0).value("description"), QStringLiteral("Drive 2.2 kW"));
+		QCOMPARE(rows.at(0).value("quantity"), QStringLiteral("2"));
+		QCOMPARE(rows.at(0).value("devices"), QStringLiteral("-T1, -T2"));
+
+			//No database (another PC): still no "#<id>" in the list
+		rows = PartsBom::rows(devices, nullptr);
+		QCOMPARE(rows.size(), 1);
+		QCOMPARE(rows.at(0).value("order_number"), QString());
+	}
+
 	void databaseDescribesTheParts()
 	{
 		QTemporaryDir dir;

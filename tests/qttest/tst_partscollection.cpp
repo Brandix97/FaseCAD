@@ -26,6 +26,8 @@
 #include "partsdb/partsdatabase.h"
 #include "partsdb/partslinks.h"
 #include "partsdb/partsplacement.h"
+#include "partsdb/partsmaterial.h"
+#include "devicenaming.h"
 #include "qetgraphicsitem/element.h"
 #include "qetpalette.h"
 #include "qetproject.h"
@@ -38,6 +40,7 @@
 #include <QScopeGuard>
 #include <QUuid>
 #include <QUndoCommand>
+#include <functional>
 
 /**
 	The parts collection of the collection panel:
@@ -299,6 +302,87 @@ class tst_partscollection : public QObject
 			placed.undo();
 			QVERIFY(element->elementInformations() == before);
 		}
+			/// A part with no order number (the INVT drive of Brandon's
+			/// parts, 2026-12-11) is dragged, named and placed like any
+			/// other: it stands as "#<id>"; the description and the model
+			/// written into the symbol are in the language of the program
+		void aPartWithNoOrderNumberAndTranslatedTexts()
+		{
+			const QString language = QETApp::langFromSetting().section(QLatin1Char('_'), 0, 0);
+			PartsDatabase db;
+			QVERIFY(db.open(PartsDatabase::path()));
+			Part drive = part(QStringLiteral("INVT"), QString(), QStringLiteral("Drives"), m_symbol);
+			drive.code_letter = QStringLiteral("TBB");
+			drive.model = QStringLiteral("GD20");
+			PartTranslations::setTranslation(drive, QStringLiteral("description"), language,
+											 QStringLiteral("Drive translated"));
+			PartTranslations::setTranslation(drive, QStringLiteral("model"), language,
+											 QStringLiteral("GD20 translated"));
+			QString error;
+			QVERIFY2(db.addPart(drive, &error), qPrintable(error));
+			qint64 id = 0;
+			for (const Part &each : db.parts(QStringLiteral("INVT")))
+				if (each.manufacturer == QLatin1String("INVT")) id = each.id;
+			QVERIFY(id > 0);
+			const QString key_number = PartsDatabase::orderKey(id, QString());
+			QCOMPARE(key_number, QStringLiteral("#%1").arg(id));
+			QCOMPARE(db.findPart(QStringLiteral("invt"), key_number), id);
+				//Not another manufacturer's, nor a part with a number
+			QCOMPARE(db.findPart(QStringLiteral("ACME"), key_number), qint64(0));
+
+				//Dragged from the collection: a part, not a loose symbol
+			ElementsCollectionModel model;
+			model.addPartsCollection();
+			PartsCollectionItem *parts = root(model);
+			QVERIFY(parts);
+			PartsCollectionItem *found = nullptr;
+			std::function<void(QStandardItem *)> look = [&](QStandardItem *item) {
+				for (int row = 0 ; row < item->rowCount() ; ++row) {
+					auto *child = static_cast<PartsCollectionItem *>(item->child(row));
+					if (child->partId() == id) found = child;
+					look(child);
+				}
+			};
+			look(parts);
+			QVERIFY(found);
+			QScopedPointer<QMimeData> data(model.mimeData({found->index()}));
+			const auto key = PartsPlacement::decode(data.data());
+			QVERIFY(key);
+			QCOMPARE(key->order_number, key_number);
+				//Its device letter
+			QCOMPARE(DeviceNaming::partLetter(key->manufacturer, key->order_number),
+					 QStringLiteral("TBB"));
+
+				//Placed: in its Parts tab, its texts in the language
+			const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+			QETProject project(fixture);
+			QCOMPARE(project.state(), QETProject::Ok);
+			Element *element = nullptr;
+			for (Diagram *diagram : project.diagrams())
+				for (Element *candidate : diagram->elements())
+					if (!element && candidate->linkType() == Element::Simple
+						&& candidate->elementInformations()
+							.value(PartsLinks::infoKey()).toString().isEmpty())
+						element = candidate;
+			QVERIFY(element);
+			QUndoCommand placed;
+			PartsPlacement::preparer(*key)(element, &placed);
+			placed.redo();
+			const QList<PartsLinks::Link> links = PartsLinks::decode(
+						element->elementInformations().value(PartsLinks::infoKey()).toString());
+			QCOMPARE(links.size(), 1);
+			QCOMPARE(links.first().order_number, key_number);
+			const DiagramContext info = element->elementInformations();
+			QCOMPARE(info.value(QStringLiteral("manufacturer")).toString(), QStringLiteral("INVT"));
+			QCOMPARE(info.value(QStringLiteral("description")).toString(),
+					 QStringLiteral("Drive translated"));
+			QCOMPARE(PartsMaterial::record(*db.part(id)).value(QStringLiteral("model")),
+					 QStringLiteral("GD20"));
+			QCOMPARE(PartsMaterial::record(*db.part(id), std::nullopt, language)
+					 .value(QStringLiteral("model")), QStringLiteral("GD20 translated"));
+			placed.undo();
+		}
+
 			/// "Manufacturer OrderNumber Description", single spaces, the
 			/// description in the language asked (Brandon, 2026-12-06)
 		void textIsManufacturerOrderAndDescription()

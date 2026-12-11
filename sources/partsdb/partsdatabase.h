@@ -377,6 +377,13 @@ class PartsDatabase
 		bool updatePart(const Part &part, QString *error = nullptr);
 		bool removePart(qint64 id, QString *error = nullptr);
 		std::optional<Part> part(qint64 id) const;
+			/// What stands for the order number of a part in a link, a
+			/// drag and the like: its order number, "#<id>" for a part
+			/// with none (findPart() finds it by that)
+		static QString orderKey(qint64 id, const QString &order_number);
+			/// The order number to show of @p order_number as a link has
+			/// it: none for "#<id>", which is only for finding the part
+		static QString shownOrder(const QString &order_number);
 		qint64 findPart(const QString &manufacturer,
 						const QString &order_number) const;
 		QList<Part> parts(const QString &search = QString()) const;

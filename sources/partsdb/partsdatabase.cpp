@@ -1790,10 +1790,37 @@ void PartsDatabase::readDetails(Part *part) const
 	compared without case, or 0 when there is none. An empty order number
 	never identifies a part.
 */
+QString PartsDatabase::orderKey(qint64 id, const QString &order_number)
+{
+	const QString trimmed = order_number.trimmed();
+	if (!trimmed.isEmpty() || id <= 0) {
+		return trimmed;
+	}
+	return QLatin1Char('#') + QString::number(id);
+}
+
+QString PartsDatabase::shownOrder(const QString &order_number)
+{
+	return order_number.startsWith(QLatin1Char('#')) ? QString() : order_number;
+}
+
 qint64 PartsDatabase::findPart(const QString &manufacturer,
 							   const QString &order_number) const
 {
 	if (order_number.trimmed().isEmpty()) {
+		return 0;
+	}
+		//A part with no order number: by its id ("#<id>", orderKey()),
+		//still of this manufacturer and still with no number
+	static const QRegularExpression by_id(QStringLiteral("^#(\\d+)$"));
+	const QRegularExpressionMatch match = by_id.match(order_number.trimmed());
+	if (match.hasMatch()) {
+		const std::optional<Part> found = part(match.captured(1).toLongLong());
+		if (found && found->order_number.trimmed().isEmpty()
+				&& found->manufacturer.trimmed().compare(manufacturer.trimmed(),
+														 Qt::CaseInsensitive) == 0) {
+			return found->id;
+		}
 		return 0;
 	}
 	QSqlQuery query(m_db);

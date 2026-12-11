@@ -52,6 +52,9 @@ namespace PartsPlacement
 	};
 
 	QString mimeType();
+		/// The language the program shows ("es"): the texts of a part
+		/// picked or placed are written in it (PartsMaterial::record())
+	QString shownLanguage();
 	QByteArray encode(const Key &key);
 	std::optional<Key> decode(const QMimeData *data);
 

@@ -23,12 +23,18 @@
 #include "../materiallist/materiallist.h"
 #include "../qetgraphicsitem/element.h"
 #include "../qetinformation.h"
+#include "../qetapp.h"
 #include "../undocommand/changeelementinformationcommand.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMimeData>
+
+QString PartsPlacement::shownLanguage()
+{
+	return QETApp::langFromSetting().section(QLatin1Char('_'), 0, 0);
+}
 
 QString PartsPlacement::mimeType()
 {
@@ -101,7 +107,9 @@ void PartsPlacement::addPart(Element *element, const Key &key,
 		if (database.open(PartsDatabase::path())) {
 			const qint64 id = database.findPart(key.manufacturer, key.order_number);
 			if (const std::optional<Part> part = database.part(id)) {
-				const MaterialRecord record = PartsMaterial::record(*part);
+					//The texts in the language the collection shows
+				const MaterialRecord record = PartsMaterial::record(
+							*part, std::nullopt, PartsPlacement::shownLanguage());
 				for (const QString &column : MaterialList::columnsForBlock(0)) {
 					if (!record.values.contains(column)) {
 						continue;
