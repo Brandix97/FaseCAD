@@ -30,6 +30,8 @@
 
 #include <QCollator>
 #include <QComboBox>
+#include <QInputDialog>
+#include <QLineEdit>
 #include <QCoreApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -277,8 +279,44 @@ bool Busbars::chooseTap(const Element *tap, Diagram *diagram, QWidget *parent,
 		auto *phase_cb = new QComboBox(&dialog);
 		phase_cb->setObjectName(QStringLiteral("phase_cb"));
 		phase_cb->setEditable(true);
-		phase_cb->addItems(phases());
+			//The usual phases, the ones of the user's own already used in
+			//the project, and the way to make a new one (Brandon, 2026-12-12)
+		QStringList offered = phases();
+		for (const TapRow &row : taps(diagram->project())) {
+			const QString used = row.phase.trimmed().toUpper();
+			if (!used.isEmpty() && !offered.contains(used)) {
+				offered << used;
+			}
+		}
+		if (!phase.isEmpty() && !offered.contains(phase)) {
+			offered << phase;
+		}
+		phase_cb->addItems(offered);
+		const QString add_own = QStringLiteral("<add>");
+		phase_cb->addItem(QCoreApplication::translate("Busbars", "Add your potential..."),
+						  add_own);
 		phase_cb->setCurrentText(phase);
+		QObject::connect(phase_cb, QOverload<int>::of(&QComboBox::activated),
+						 &dialog, [phase_cb, add_own, &dialog, &phase](int index) {
+			if (phase_cb->itemData(index).toString() != add_own) {
+				return;
+			}
+			bool ok = false;
+			const QString own = QInputDialog::getText(
+					&dialog, QCoreApplication::translate("Busbars", "Add your potential"),
+					QCoreApplication::translate("Busbars", "Name of the potential:"),
+					QLineEdit::Normal, QString(), &ok).trimmed().toUpper();
+			if (!ok || own.isEmpty()) {
+				phase_cb->setCurrentText(phase);
+				return;
+			}
+			int at = phase_cb->findText(own);
+			if (at < 0) {
+				phase_cb->insertItem(index, own);
+				at = index;
+			}
+			phase_cb->setCurrentIndex(at);
+		});
 		layout->addRow(QCoreApplication::translate("Busbars", "Phase"), phase_cb);
 		auto *hint = new QLabel(QCoreApplication::translate(
 				"Busbars", "Every tap of the same busbar and phase is one"
@@ -299,7 +337,9 @@ bool Busbars::chooseTap(const Element *tap, Diagram *diagram, QWidget *parent,
 		busbar = index >= 0 && busbar_cb->currentText() == busbar_cb->itemText(index)
 				? busbar_cb->itemData(index).toString()
 				: busbar_cb->currentText().trimmed();
-		phase = phase_cb->currentText().trimmed();
+		if (phase_cb->currentData().toString() != QLatin1String("<add>")) {
+			phase = phase_cb->currentText().trimmed();
+		}
 	}
 	if (busbar.isEmpty()) {
 		busbar = new_busbar;
