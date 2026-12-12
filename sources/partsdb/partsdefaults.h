@@ -37,6 +37,12 @@ namespace PartsDefaults
 		/// The names of those categories in the languages of FaseCAD, for
 		/// the categories with their icons; what is translated stays
 	void translateCategories(PartsDatabase &database, const QString &folder);
+		/// The subcategories of the circuit breakers, by their poles,
+		/// under the category with the circuit breaker icon
+	void addSubcategories(PartsDatabase &database);
+		/// The generic example parts (Brandon, 2026-12-12), those
+		/// @p database has not: one or two in each category
+	void addExampleParts(PartsDatabase &database);
 		/// The enclosure of 1000 x 1000 x 300 mm with its plate; false
 		/// when its model cannot be made
 	bool addEnclosure(PartsDatabase &database);

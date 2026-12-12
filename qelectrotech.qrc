@@ -485,6 +485,10 @@
 	<file>ico/categories/busbar.svg</file>
 	<file>ico/categories/cable.svg</file>
 	<file>ico/categories/circuit_breaker.svg</file>
+	<file>ico/categories/circuit_breaker_1p.svg</file>
+	<file>ico/categories/circuit_breaker_2p.svg</file>
+	<file>ico/categories/circuit_breaker_3p.svg</file>
+	<file>ico/categories/circuit_breaker_1pn.svg</file>
 	<file>ico/categories/connector.svg</file>
 	<file>ico/categories/contactor.svg</file>
 	<file>ico/categories/din_rail.svg</file>
