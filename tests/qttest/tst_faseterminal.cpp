@@ -343,6 +343,13 @@ private slots:
 		QVERIFY(right->showsTerminalNumberOnly());
 		QCOMPARE(left->labelForDisplay(), QStringLiteral("-XINH:1"));
 		QCOMPARE(right->labelForDisplay(), QStringLiteral("2"));
+
+			//In another row, below: the first of its row, named again,
+			//though a terminal of its strip stands more to the left above
+		right->setPos(right->pos() + QPointF(0, 300));
+		TerminalStripLabels::refresh(left->diagram());
+		QVERIFY(!right->showsTerminalNumberOnly());
+		QCOMPARE(right->labelForDisplay(), QStringLiteral("-XINH:2"));
 	}
 
 	void pastedTerminalJoinsTheLevels()

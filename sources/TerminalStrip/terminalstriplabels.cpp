@@ -205,26 +205,42 @@ void TerminalStripLabels::refresh(Diagram *diagram)
 	}
 
 		//The terminals labelled "-XPERS:2" (FaseTerminal) name their strip
-		//once, at the first of a row: the next ones, while the terminal on
-		//their left names the same strip, show their number only. And
-		//every level of a terminal of several levels shows which one it is.
-	QList<TerminalElement *> ordered = terminals;
-	std::sort(ordered.begin(), ordered.end(), &before);
-	QString previous;
-	for (TerminalElement *te : std::as_const(ordered))
+		//once, at the first of a row: the next ones, while the nearest
+		//terminal on their left in the same row (the same height: two rows
+		//one above the other never mix, Brandon 2026-12-12) names the same
+		//strip, show their number only. And every level of a terminal of
+		//several levels shows which one it is.
+	QHash<TerminalElement *, QString> names;
+	for (TerminalElement *te : std::as_const(terminals))
 	{
 			//The label as written: the FaseTerminal ones have no formula,
 			//and working a formula out reads the settings from the disk
 		const QString label = te->elementInformations()
 				.value(QStringLiteral("label")).toString();
-		const bool fase = label.startsWith(QLatin1Char('-'))
-				&& label.contains(QLatin1Char(':'));
 		QString name;
-		if (fase) {
+		if (label.startsWith(QLatin1Char('-')) && label.contains(QLatin1Char(':')))
 			FaseTerminal::parseLabel(label, &name, nullptr);
+		names.insert(te, name);
+	}
+	for (TerminalElement *te : std::as_const(terminals))
+	{
+		const QString name = names.value(te);
+		const QPointF at = te->scenePos();
+			//A row of terminals turned a quarter runs down the sheet
+		const int angle = qRound(te->rotation()) % 180;
+		const bool down = angle == 90 || angle == -90;
+		auto along = [down](const QPointF &p) {return down ? p.y() : p.x();};
+		auto across = [down](const QPointF &p) {return down ? p.x() : p.y();};
+		TerminalElement *left = nullptr;
+		for (TerminalElement *other : std::as_const(terminals)) {
+			const QPointF o = other->scenePos();
+			if (other == te || qAbs(across(o) - across(at)) > 1
+					|| along(o) >= along(at) - 0.5)
+				continue;
+			if (!left || along(o) > along(left->scenePos()))
+				left = other;
 		}
-		te->setNumberOnly(fase && !name.isEmpty() && name == previous);
-		previous = fase ? name : QString();
+		te->setNumberOnly(!name.isEmpty() && left && names.value(left) == name);
 
 		const auto real = te->realTerminal();
 		const auto physical = real ? real->physicalTerminal() : nullptr;
