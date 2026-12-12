@@ -105,19 +105,38 @@ private slots:
 		QVERIFY(t);
 			//Nothing yet
 		QCOMPARE(TerminalFunctions::functionOf(t), TerminalFunctions::notFound());
-			//To the left, on the folio: taken when nothing is over it
+			//Starting to its left: its function, over or under it
 		function(QStringLiteral("Lighting"), QPointF(600, 100), 200);
 		QCOMPARE(TerminalFunctions::functionOf(t), QStringLiteral("Lighting"));
-			//Over it, in its band: that one
-		function(QStringLiteral("Pumps"), QPointF(950, 100), 200);
+			//Starting nearer on its left: that one
+		function(QStringLiteral("Pumps"), QPointF(950, 700), 200);
 		QCOMPARE(TerminalFunctions::functionOf(t), QStringLiteral("Pumps"));
-			//Under it, or to its right: not its function
-		function(QStringLiteral("Below"), QPointF(950, 700), 200);
-		function(QStringLiteral("Right"), QPointF(1300, 100), 200);
+			//Starting to its right: not its function, even over it
+		function(QStringLiteral("Right"), QPointF(1010, 100), 200);
 		QCOMPARE(TerminalFunctions::functionOf(t), QStringLiteral("Pumps"));
-			//The nearest of two over it
+			//Two starting at the same place: the nearer in height
 		function(QStringLiteral("Pump 2"), QPointF(950, 300), 200);
 		QCOMPARE(TerminalFunctions::functionOf(t), QStringLiteral("Pump 2"));
+	}
+
+		//Brandon's case (2026-12-12): one function text starting left of a
+		//strip of five terminals, a little under them, ending before the
+		//last one: it is the function of all five
+	void aTextAppliesFromWhereItStarts()
+	{
+		QList<Element *> strip;
+		for (int i = 0; i < 5; ++i) {
+			strip << terminal(QPointF(3100 + 34 * i, 3000));
+			QVERIFY(strip.last());
+		}
+		function(QStringLiteral("INPUT POWER"), QPointF(3060, 3100), 0);
+		for (Element *t : std::as_const(strip)) {
+			QCOMPARE(TerminalFunctions::functionOf(t), QStringLiteral("INPUT POWER"));
+		}
+			//A terminal left of where it starts does not take it
+		Element *before = terminal(QPointF(3000, 3000));
+		QVERIFY(before);
+		QVERIFY(TerminalFunctions::functionOf(before) != QStringLiteral("INPUT POWER"));
 	}
 
 	void theRowsAreDrawnInTheBoundingRect()

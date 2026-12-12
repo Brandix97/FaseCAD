@@ -77,45 +77,38 @@ QString TerminalFunctions::functionOf(const Element *terminal_element)
 	return function;
 }
 
-	//The function of @p terminal_element, worked out (functionOf())
+	//The function of @p terminal_element, worked out (functionOf()): a
+	//function text applies from where it starts, to its right, up to where
+	//the next one starts (Brandon, 2026-12-12). So the function of a
+	//terminal is the text on its folio that starts nearest to its left; of
+	//two starting at the same place, the one nearer in height.
 static QString findFunction(const Element *terminal_element)
 {
 	const QRectF terminal_rect = terminal_element->mapRectToScene(
 				terminal_element->drawingRect());
 	const QPointF at = terminal_rect.center();
 
-	const FunctionTextItem *over = nullptr;
-	qreal over_distance = std::numeric_limits<qreal>::max();
-	const FunctionTextItem *left = nullptr;
-	qreal left_distance = std::numeric_limits<qreal>::max();
+	const FunctionTextItem *found = nullptr;
+	qreal found_start = -std::numeric_limits<qreal>::max();
+	qreal found_height = std::numeric_limits<qreal>::max();
 	for (QGraphicsItem *item : terminal_element->diagram()->items()) {
 		const auto *text = dynamic_cast<const FunctionTextItem *>(item);
 		if (!text || !text->isVisible()) {
 			continue;
 		}
 		const QRectF band = text->sceneBoundingRect();
-			//Over the terminal, in its vertical band: the nearest one
-		if (at.x() >= band.left() && at.x() <= band.right()
-				&& band.top() <= at.y()) {
-			const qreal distance = at.y() - band.top();
-			if (distance < over_distance) {
-				over_distance = distance;
-				over = text;
-			}
+		if (band.left() > at.x()) {
 			continue;
 		}
-			//To its left: the nearest one
-		if (band.right() < at.x()) {
-			const qreal dx = at.x() - band.right();
-			const qreal dy = qMax<qreal>(0, qMax(band.top() - at.y(), at.y() - band.bottom()));
-			const qreal distance = std::hypot(dx, dy);
-			if (distance < left_distance) {
-				left_distance = distance;
-				left = text;
-			}
+		const qreal height = qMax<qreal>(0, qMax(band.top() - at.y(),
+												 at.y() - band.bottom()));
+		if (band.left() > found_start
+			|| (qFuzzyCompare(band.left(), found_start) && height < found_height)) {
+			found = text;
+			found_start = band.left();
+			found_height = height;
 		}
 	}
-	const FunctionTextItem *found = over ? over : left;
 	if (!found) {
 		return TerminalFunctions::notFound();
 	}
