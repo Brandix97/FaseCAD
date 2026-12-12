@@ -485,6 +485,13 @@
 	<file>ico/categories/busbar.svg</file>
 	<file>ico/categories/cable.svg</file>
 	<file>ico/categories/circuit_breaker.svg</file>
+	<file>parts-examples/generic_1p.dxf</file>
+	<file>parts-examples/generic_1p.step</file>
+	<file>parts-examples/generic_2p.dxf</file>
+	<file>parts-examples/generic_2p.step</file>
+	<file>parts-examples/generic_3p.dxf</file>
+	<file>parts-examples/generic_3p.step</file>
+	<file>parts-examples/generic_3p.png</file>
 	<file>ico/categories/circuit_breaker_1p.svg</file>
 	<file>ico/categories/circuit_breaker_2p.svg</file>
 	<file>ico/categories/circuit_breaker_3p.svg</file>

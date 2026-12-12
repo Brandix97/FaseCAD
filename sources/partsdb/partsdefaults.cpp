@@ -304,6 +304,26 @@ namespace
 		return png;
 	}
 
+		/// The files drawn for an example part (Brandon, 2026-12-12), in
+		/// the resources under :/parts-examples/, which take the place of
+		/// the ones the program makes: its picture, its DXF, its model
+	QByteArray drawnFile(const Example &each, const char *suffix)
+	{
+		static const struct {const char *order; const char *base;} drawn[] = {
+			{"MCB-1P-C16", "generic_1p"},
+			{"MCB-2P-C16", "generic_2p"},
+			{"MCB-1PN-C10", "generic_2p"},
+			{"MCB-3P-C25", "generic_3p"},
+		};
+		for (const auto &one : drawn) {
+			if (qstrcmp(one.order, each.order) != 0) continue;
+			QFile file(QStringLiteral(":/parts-examples/%1.%2")
+					   .arg(QLatin1String(one.base), QLatin1String(suffix)));
+			return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+		}
+		return QByteArray();
+	}
+
 		/// A box of the size of @p each, as a STEP model; empty when it
 		/// cannot be made
 	QByteArray modelOf(const Example &each)
@@ -470,9 +490,18 @@ void PartsDefaults::addExampleParts(PartsDatabase &database)
 			//Its picture, its front as a DXF and its box in 3D
 		const QString name = QStringLiteral("example-") + QString::fromLatin1(each.order).toLower();
 		const QList<QRectF> shapes = frontOf(each);
-		database.addFile(id, PartFileKind::Image, name + QStringLiteral(".png"), pictureOf(each, shapes));
-		database.addFile(id, PartFileKind::Dxf, name + QStringLiteral(".dxf"), dxfOf(shapes, each.height));
+		const QByteArray picture = drawnFile(each, "png");
+		database.addFile(id, PartFileKind::Image, name + QStringLiteral(".png"),
+						 picture.isEmpty() ? pictureOf(each, shapes) : picture);
+		const QByteArray drawing = drawnFile(each, "dxf");
+		database.addFile(id, PartFileKind::Dxf, name + QStringLiteral(".dxf"),
+						 drawing.isEmpty() ? dxfOf(shapes, each.height) : drawing);
 		if (each.depth <= 0) continue;
+		const QByteArray drawn_model = drawnFile(each, "step");
+		if (!drawn_model.isEmpty()) {
+			database.addFile(id, PartFileKind::Step, name + QStringLiteral(".stp"), drawn_model);
+			continue;
+		}
 		if (QLatin1String(each.icon) == QLatin1String("enclosure")) {
 			QString plate;
 			const QByteArray step = enclosureModel(each.width, each.height, each.depth, &plate);
