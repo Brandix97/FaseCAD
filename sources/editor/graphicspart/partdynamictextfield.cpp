@@ -155,6 +155,8 @@ const QDomElement PartDynamicTextField::toXml(QDomDocument &dom_doc) const
 	root_element.setAttribute("uuid", m_uuid.toString());
 	root_element.setAttribute("frame", m_frame? "true" : "false");
 	root_element.setAttribute("text_width", QString::number(m_text_width));
+	if (m_text_height > 0)
+		root_element.setAttribute("text_height", QString::number(m_text_height));
 	root_element.setAttribute("keep_visual_rotation", m_keep_visual_rotation ? "true" : "false");
 	root_element.setAttribute("rotation_point_center", m_rotation_point_center ? "true" : "false");
 
@@ -259,6 +261,7 @@ void PartDynamicTextField::fromXml(const QDomElement &dom_elmt) {
 		//The saved position is the one to keep
 	m_block_alignment = true;
 	setTextWidth(dom_elmt.attribute("text_width", QString::number(-1)).toDouble());
+	setTextHeight(dom_elmt.attribute("text_height", QString::number(-1)).toDouble());
 	m_block_alignment = false;
 
 	QMetaEnum me = DynamicElementTextItem::textFromMetaEnum();
@@ -368,6 +371,7 @@ DynamicElementTextItem::TextFrom PartDynamicTextField::textFrom() const
 	@param text_from
 */
 void PartDynamicTextField::setTextFrom(DynamicElementTextItem::TextFrom text_from) {
+	prepareGeometryChange(); //the box of an image
 	m_text_from = text_from;
 	switch (m_text_from) {
 		case DynamicElementTextItem::UserText:
@@ -416,6 +420,7 @@ void PartDynamicTextField::setText(const QString &text) {
 */
 void PartDynamicTextField::setPartField(const QString &id)
 {
+	prepareGeometryChange(); //the box of an image
 	m_part_field = id;
 	if (m_text_from == DynamicElementTextItem::PartInfo)
 		setPlainText(partPlaceholder());
@@ -506,6 +511,7 @@ bool PartDynamicTextField::frame() const
 	@param width
 */
 void PartDynamicTextField::setTextWidth(qreal width) {
+	prepareGeometryChange(); //the box of an image
 	prepareAlignment();
 	this -> document() -> setTextWidth(width);
 
@@ -515,7 +521,59 @@ void PartDynamicTextField::setTextWidth(qreal width) {
 
 	finishAlignment();
 	m_text_width = document() -> textWidth();
+		//An image is as wide as set, whatever the name shown in its place
+	if (showsImage())
+		m_text_width = width > 0 ? width : -1;
 	emit textWidthChanged(m_text_width);
+}
+
+/**
+	@brief PartDynamicTextField::setTextHeight
+	The height of an image of a part (-1 = "auto"), as a placed symbol
+	has it (DynamicElementTextItem::setTextHeight())
+*/
+void PartDynamicTextField::setTextHeight(qreal height)
+{
+	if (height <= 0)
+		height = -1;
+	if (qFuzzyCompare(height + 2, m_text_height + 2))
+		return;
+	prepareGeometryChange();
+	m_text_height = height;
+	update();
+	emit textHeightChanged(m_text_height);
+}
+
+/**
+	@brief PartDynamicTextField::showsImage
+	@return true when this text shows an image of a part on a sheet
+*/
+bool PartDynamicTextField::showsImage() const
+{
+	return m_text_from == DynamicElementTextItem::PartInfo
+			&& PartTexts::isImage(m_part_field);
+}
+
+/**
+	@brief PartDynamicTextField::imageRect
+	Where the image will be on a sheet, its size estimated: which part the
+	symbol is made of is not known here, so as a square image
+	(DynamicElementTextItem::imageBox())
+*/
+QRectF PartDynamicTextField::imageRect() const
+{
+	if (!showsImage())
+		return QRectF();
+	return QRectF(QPointF(0, 0), DynamicElementTextItem::imageBox(
+					  m_text_width, m_text_height, QSizeF(1, 1)));
+}
+
+QRectF PartDynamicTextField::boundingRect() const
+{
+	QRectF rect = QGraphicsTextItem::boundingRect();
+	if (showsImage())
+		rect = rect.united(imageRect().adjusted(-1, -1, 1, 12));
+	return rect;
 }
 
 void PartDynamicTextField::setPlainText(const QString &text) {
@@ -696,6 +754,25 @@ QVariant PartDynamicTextField::itemChange(QGraphicsItem::GraphicsItemChange chan
 
 void PartDynamicTextField::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) {
 	QGraphicsTextItem::paint(painter, option, widget);
+
+		//The image of a part: the box it will take on a sheet, and its size
+	if (showsImage()) {
+		const QRectF box = imageRect();
+		painter -> save();
+		QPen pen(QColor(0, 120, 215));
+		pen.setStyle(Qt::DashLine);
+		pen.setCosmetic(true);
+		painter -> setPen(pen);
+		painter -> setBrush(Qt::NoBrush);
+		painter -> drawRect(box);
+		QFont small = font();
+		small.setPointSizeF(5);
+		painter -> setFont(small);
+		painter -> drawText(QRectF(box.left(), box.bottom() + 1, qMax<qreal>(box.width(), 60), 10),
+							Qt::AlignLeft | Qt::AlignTop,
+							QStringLiteral("~%1 x %2 px").arg(qRound(box.width())).arg(qRound(box.height())));
+		painter -> restore();
+	}
 
 	if (m_frame) {
 		painter -> save();
