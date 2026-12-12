@@ -15,7 +15,6 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
-#include <QGraphicsSimpleTextItem>
 #include <QTransform>
 #include "../qetgraphicsitem/conductor.h"
 #include "../palettegraphicsview.h"
@@ -42,6 +41,8 @@
 
 #include <QMultiHash>
 #include <QSet>
+
+#include <optional>
 #include <QtDebug>
 
 #include <cmath>
@@ -2322,7 +2323,10 @@ void Conductor::setPropertyToPotential(const ConductorProperties &property,
 		}
 		else
 		{
-			other_conductor->setProperties(property);
+				//The second text stays on the wire it was set on
+			ConductorProperties other_properties = property;
+			other_properties.keepOwnTexts(other_conductor->properties());
+			other_conductor->setProperties(other_properties);
 		}
 	}
 }
@@ -3307,23 +3311,36 @@ void Conductor::setFreezeLabel(bool freeze)
 
 /**
 	@brief Conductor::placeTextAtBothEnds
-	"Show the text at both ends" (Brandon, 2026-12-06): the text next to
-	the first end, unless the user moved it, and a copy of it, in the same
-	size, colour and rotation, next to the second end.
+	"Add a second conductor text" (Brandon, 2026-12-06): the text next to
+	the first end, unless the user moved it, and a second text, in the
+	same size, colour and rotation, next to the second end, unless the
+	user moved that one (ConductorProperties::m_end_text_pos).
 */
 void Conductor::placeTextAtBothEnds()
 {
 	if (!m_end_text_item) {
-		m_end_text_item = new QGraphicsSimpleTextItem(this);
-		m_end_text_item->setAcceptedMouseButtons(Qt::NoButton);
-		m_end_text_item->setAcceptHoverEvents(false);
+		m_end_text_item = new ConductorTextItem(this);
+			//Edited through the first text only: both say the same
+		m_end_text_item->setNoEditable(true);
 	}
-	m_end_text_item->setText(m_text_item->toPlainText());
+	if (m_end_text_item->toPlainText() != m_text_item->toPlainText())
+		m_end_text_item->setPlainText(m_text_item->toPlainText());
 	m_end_text_item->setFont(m_text_item->font());
-	m_end_text_item->setBrush(m_text_item->defaultTextColor());
+	m_end_text_item->setColor(m_text_item->defaultTextColor());
 	if (!m_text_item->wasMovedByUser())
 		placeNextToEnd(m_text_item, true);
 	placeNextToEnd(m_end_text_item, false);
+	if (!m_properties.m_end_text_moved && m_properties.m_end_text_at >= 0)
+		placeAlongFromEnd(m_end_text_item, m_properties.m_end_text_at);
+	if (m_properties.m_end_text_moved) {
+			//Where the user put it, kept near the conductor as the
+			//first text is
+		QPointF pos = m_properties.m_end_text_pos;
+		const QPainterPath near_shape = nearShape();
+		if (!near_shape.contains(pos))
+			pos = movePointIntoPolygon(pos, near_shape);
+		m_end_text_item->setPos(pos);
+	}
 	m_end_text_item->setVisible(m_text_item->isVisibleTo(this));
 
 		//The conductors placed after this one keep off its texts: place
@@ -3349,6 +3366,53 @@ void Conductor::placeTextAtBothEnds()
 	for (Conductor *other : after)
 		other->placeTextAtBothEnds();
 	placing_others = false;
+}
+
+/**
+	@brief Conductor::placeAlongFromEnd
+	Put @p text beside the conductor at @p share (0 to 1) of its length
+	from its second end: above a horizontal stretch or left of a vertical
+	one, as the alignment of the properties says, turned as the text of
+	the conductor is ("Second text, from the end", Brandon 2026-12-12)
+*/
+void Conductor::placeAlongFromEnd(QGraphicsItem *text, qreal share) const
+{
+	QList<QPointF> points = segmentsToPoints();
+	std::reverse(points.begin(), points.end());
+	for (int i = points.size() - 1; i > 0; --i)
+		if (points.at(i) == points.at(i - 1)) points.removeAt(i);
+	if (points.size() < 2) return;
+	qreal total = 0;
+	for (int i = 1; i < points.size(); ++i)
+		total += QLineF(points.at(i - 1), points.at(i)).length();
+	qreal wanted = qBound<qreal>(0, share, 1) * total;
+	QPointF from = points.at(0), to = points.at(1), at = from;
+	for (int i = 1; i < points.size(); ++i) {
+		from = points.at(i - 1);
+		to = points.at(i);
+		const qreal length = QLineF(from, to).length();
+		if (wanted <= length || i == points.size() - 1) {
+			at = QLineF(from, to).pointAt(length > 0 ? qMin<qreal>(1, wanted / length) : 0);
+			break;
+		}
+		wanted -= length;
+	}
+	const bool vertical = qAbs(to.x() - from.x()) < qAbs(to.y() - from.y());
+	text->setRotation(vertical ? m_properties.verti_rotate_text : m_properties.horiz_rotate_text);
+	QTransform turn;
+	turn.rotate(text->rotation());
+	const QRectF shape = turn.mapRect(text->boundingRect());
+	QPointF top_left;
+	if (vertical) {
+		const bool right = m_properties.m_vertical_alignment == Qt::AlignRight;
+		top_left = QPointF(right ? at.x() + 1 : at.x() - shape.width() - 1,
+						   at.y() - shape.height() / 2);
+	} else {
+		const bool below = m_properties.m_horizontal_alignment == Qt::AlignBottom;
+		top_left = QPointF(at.x() - shape.width() / 2,
+						   below ? at.y() + 1 : at.y() - shape.height() - 1);
+	}
+	text->setPos(top_left - shape.topLeft());
 }
 
 /**
@@ -3487,4 +3551,91 @@ void Conductor::placeNextToEnd(QGraphicsItem *text, bool first) const
 		}
 	}
 	text->setPos(target.topLeft() - target_shape.topLeft());
+}
+
+/**
+	@brief Conductor::endTextMovedByUser
+	The user dragged the second text from @p from to @p to: one undo step
+	keeps its new place in the properties of this conductor only, so it is
+	saved with the project (end_text_x, end_text_y)
+*/
+void Conductor::endTextMovedByUser(const QPointF &from, const QPointF &to)
+{
+	if (from == to || !diagram()) return;
+	ConductorProperties before = m_properties;
+	ConductorProperties after = m_properties;
+	after.m_end_text_moved = true;
+	after.m_end_text_pos = to;
+	QVariant old_value, new_value;
+	old_value.setValue(before);
+	new_value.setValue(after);
+	auto *undo = new QPropertyUndoCommand(this, "properties", old_value, new_value);
+	undo->setText(tr("Move the second conductor text", "undo caption"));
+	diagram()->undoStack().push(undo);
+}
+
+namespace {
+	/// The format copied by "Copy conductor format", for the session
+	std::optional<ConductorProperties> &copiedConductorFormat()
+	{
+		static std::optional<ConductorProperties> format;
+		return format;
+	}
+}
+
+/**
+	@brief Conductor::copyFormat
+	Keep @p format for "Paste conductor format", for the rest of the session
+*/
+void Conductor::copyFormat(const ConductorProperties &format)
+{
+	copiedConductorFormat() = format;
+}
+
+/**
+	@return true once "Copy conductor format" was used this session
+*/
+bool Conductor::hasCopiedFormat()
+{
+	return copiedConductorFormat().has_value();
+}
+
+/**
+	@return the format kept by copyFormat(), default properties if none
+*/
+ConductorProperties Conductor::copiedFormat()
+{
+	return copiedConductorFormat().value_or(ConductorProperties());
+}
+
+/**
+	@brief Conductor::pasteFormat
+	"Paste conductor format": the copied format on each of @p conductors,
+	each keeping its own text (ConductorProperties::withFormat())
+	@return one undo step for all of them, to push on the diagram's undo
+	stack, or nullptr when nothing was copied or nothing changes
+*/
+QUndoCommand *Conductor::pasteFormat(const QList<Conductor *> &conductors)
+{
+	if (!hasCopiedFormat()) return nullptr;
+	const ConductorProperties format = copiedFormat();
+	auto *undo = new QUndoCommand(tr("Paste conductor format", "undo caption"));
+	int changed = 0;
+	for (Conductor *conductor : conductors)
+	{
+		if (!conductor) continue;
+		const ConductorProperties before = conductor->properties();
+		const ConductorProperties after = before.withFormat(format);
+		if (after == before) continue;
+		QVariant old_value, new_value;
+		old_value.setValue(before);
+		new_value.setValue(after);
+		new QPropertyUndoCommand(conductor, "properties", old_value, new_value, undo);
+		++changed;
+	}
+	if (!changed) {
+		delete undo;
+		return nullptr;
+	}
+	return undo;
 }

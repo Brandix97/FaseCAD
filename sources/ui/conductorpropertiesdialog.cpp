@@ -94,7 +94,12 @@ void ConductorPropertiesDialog::PropertiesDialog(Conductor *conductor,
 				continue;
 			}
 			old_value.setValue(potential_conductor->properties());
-			new QPropertyUndoCommand (potential_conductor, "properties", old_value, new_value, undo);
+				//The second text stays on the wire it was set on
+			ConductorProperties potential_properties = cpd.properties();
+			potential_properties.keepOwnTexts(potential_conductor->properties());
+			QVariant potential_value;
+			potential_value.setValue(potential_properties);
+			new QPropertyUndoCommand (potential_conductor, "properties", old_value, potential_value, undo);
 		}
 	}
 

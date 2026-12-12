@@ -208,6 +208,8 @@ class ResetConductorCommand : public QUndoCommand {
 	/// impacted conductors along with their former profiles
 	QHash<Conductor *, ConductorProfilesGroup> conductors_profiles;
 	Diagram *diagram;
+	/// where the user had moved the second text of a conductor
+	QHash<Conductor *, QPointF> m_end_text_pos;
 };
 
 

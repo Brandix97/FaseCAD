@@ -239,7 +239,10 @@ void SearchAndReplaceWorker::replaceConductor(QList<Conductor *> list)
 			{
 				QVariant old_value, new_value;
 				old_value.setValue(cc->properties());
-				new_value.setValue(cp);
+				ConductorProperties own = cp;
+					//The second text stays on the wire it was set on
+				if (cc != c) own.keepOwnTexts(cc->properties());
+				new_value.setValue(own);
 				project_->undoStack()->push(new QPropertyUndoCommand(cc, "properties", old_value, new_value));
 			}
 

@@ -652,6 +652,13 @@ void ResetConductorCommand::undo()
 	foreach(Conductor *c, conductors_profiles.keys()) {
 		c -> setProfiles(conductors_profiles[c]);
 	}
+		//The second text back where the user had put it
+	for (auto it = m_end_text_pos.cbegin() ; it != m_end_text_pos.cend() ; ++it) {
+		ConductorProperties properties = it.key()->properties();
+		properties.m_end_text_moved = true;
+		properties.m_end_text_pos = it.value();
+		it.key()->setProperties(properties);
+	}
 }
 
 /**
@@ -663,6 +670,14 @@ void ResetConductorCommand::redo()
 	foreach(Conductor *c, conductors_profiles.keys()) {
 		c -> textItem() -> forceMovedByUser  (false);
 		c -> textItem() -> forceRotateByUser (false);
+			//The second text goes back next to its end too
+		ConductorProperties properties = c->properties();
+		if (properties.m_end_text_moved) {
+			m_end_text_pos.insert(c, properties.m_end_text_pos);
+			properties.m_end_text_moved = false;
+			properties.m_end_text_pos = QPointF();
+			c->setProperties(properties);
+		}
 		c -> setProfiles(ConductorProfilesGroup());
 	}
 }

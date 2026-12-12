@@ -16,6 +16,7 @@
 	along with FaseCAD.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetapptest.h"
+#include "conductormultiedit.h"
 #include "conductorproperties.h"
 #include "diagram.h"
 #include "factory/elementfactory.h"
@@ -32,9 +33,10 @@
 #include <QGraphicsSimpleTextItem>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QUndoStack>
 
 /**
-	"Show the text at both ends" (Brandon, 2026-12-06): the text of a
+	"Add a second conductor text" (Brandon, 2026-12-06): the text of a
 	conductor drawn twice, next to each terminal; off by default, so a
 	project looks as it did.
 */
@@ -49,6 +51,37 @@ class tst_conductortextends : public QObject
 		const qreal dx = qMax(qMax(rect.left() - point.x(), 0.0), point.x() - rect.right());
 		const qreal dy = qMax(qMax(rect.top() - point.y(), 0.0), point.y() - rect.bottom());
 		return std::hypot(dx, dy);
+	}
+
+		//Two wires sharing a terminal: one potential
+	struct Pair { Conductor *x; Conductor *y; };
+	Pair potentialPair(const QPointF &at)
+	{
+		Diagram *diagram = QetAppTest::diagram();
+		const ElementsLocation location(
+			QStringLiteral("common://10_electric/10_allpole/114_connections/corner.elmt"));
+		int state = 0;
+		auto make = [&](const QPointF &pos) {
+			Element *e = ElementFactory::Instance()->createElement(location, nullptr, &state);
+			diagram->addItem(e);
+			e->setPos(pos);
+			return e;
+		};
+		Element *a = make(at);
+		Element *b = make(at + QPointF(300, 0));
+		Element *c = make(at + QPointF(600, 100));
+		auto *x = new Conductor(a->terminals().first(), b->terminals().first());
+		auto *y = new Conductor(b->terminals().first(), c->terminals().first());
+		diagram->addItem(x);
+		diagram->addItem(y);
+		for (Conductor *w : {x, y}) {
+			ConductorProperties p = w->properties();
+			p.type = ConductorProperties::Multi;
+			p.text = QStringLiteral("P1");
+			p.m_show_text = true;
+			w->setProperties(p);
+		}
+		return {x, y};
 	}
 
 private slots:
@@ -113,10 +146,10 @@ private slots:
 		ConductorProperties properties = m_conductor->properties();
 		properties.m_text_at_both_ends = true;
 		m_conductor->setProperties(properties);
-		QGraphicsSimpleTextItem *end = m_conductor->endTextItem();
+		ConductorTextItem *end = m_conductor->endTextItem();
 		QVERIFY(end);
 		QVERIFY(end->isVisibleTo(m_conductor));
-		QCOMPARE(end->text(), QStringLiteral("W12"));
+		QCOMPARE(end->toPlainText(), QStringLiteral("W12"));
 		ConductorTextItem *start = m_conductor->textItem();
 		QCOMPARE(end->font().pointSize(), start->font().pointSize());
 
@@ -132,7 +165,7 @@ private slots:
 		properties = m_conductor->properties();
 		properties.text = QStringLiteral("W13");
 		m_conductor->setProperties(properties);
-		QCOMPARE(m_conductor->endTextItem()->text(), QStringLiteral("W13"));
+		QCOMPARE(m_conductor->endTextItem()->toPlainText(), QStringLiteral("W13"));
 
 			//Off again: one text
 		properties.m_text_at_both_ends = false;
@@ -169,11 +202,11 @@ private slots:
 		properties.m_text_at_both_ends = true;
 		properties.text_color = Qt::red;
 		conductor->setProperties(properties);
-		QGraphicsSimpleTextItem *end = conductor->endTextItem();
+		ConductorTextItem *end = conductor->endTextItem();
 		QVERIFY(end);
 
 			//The same colour as the text of the conductor
-		QCOMPARE(end->brush().color(), conductor->textItem()->defaultTextColor());
+		QCOMPARE(end->defaultTextColor(), conductor->textItem()->defaultTextColor());
 
 			//A longer text is placed again, still next to its end
 		properties.text = QStringLiteral("A MUCH LONGER TEXT");
@@ -268,6 +301,152 @@ private slots:
 		QCOMPARE(rects(y), first_y);
 	}
 
+	void secondTextStaysOnItsWire()
+	{
+		const Pair pair = potentialPair(QPointF(100, 2500));
+		QVERIFY(pair.x->isValid() && pair.y->isValid());
+		QVERIFY(pair.x->relatedPotentialConductors().contains(pair.y));
+
+			//Set on one wire of the potential, as the dialog does
+		ConductorProperties p = pair.x->properties();
+		p.m_text_at_both_ends = true;
+		p.color = Qt::blue;
+		pair.x->setPropertyToPotential(p);
+		QVERIFY(pair.x->properties().m_text_at_both_ends);
+		QVERIFY(!pair.y->properties().m_text_at_both_ends);
+		QVERIFY(!pair.y->endTextItem());
+			//The rest still goes to the potential
+		QCOMPARE(pair.y->properties().color, QColor(Qt::blue));
+
+			//The Selection properties panel, "apply to the potential"
+		pair.x->setPropertyToPotential(pair.x->properties());
+		p = pair.x->properties();
+		p.m_text_at_both_ends = false;
+		pair.x->setProperties(p);
+		const ConductorProperties shown = pair.y->properties();
+		ConductorProperties edited = shown;
+		edited.m_text_at_both_ends = true;
+		const QList<Conductor *> targets{pair.y, pair.x};
+		QUndoStack stack;
+		stack.push(ConductorMultiEdit::undo(targets, shown, edited,
+			QSet<Conductor *>(), QSet<Conductor *>{pair.y}));
+		QVERIFY(pair.y->properties().m_text_at_both_ends);
+		QVERIFY(!pair.x->properties().m_text_at_both_ends);
+	}
+
+	void pasteFormatInOneStep()
+	{
+		const Pair first = potentialPair(QPointF(100, 3000));
+		const Pair second = potentialPair(QPointF(100, 3500));
+		ConductorProperties format = first.x->properties();
+		format.color = Qt::red;
+		format.cond_size = 3;
+		format.text_size = 14;
+		format.m_text_at_both_ends = true;
+		format.text = QStringLiteral("SOURCE");
+		first.x->setProperties(format);
+
+		QVERIFY(!Conductor::hasCopiedFormat());
+		QVERIFY(!Conductor::pasteFormat({second.x}));
+		Conductor::copyFormat(first.x->properties());
+		QVERIFY(Conductor::hasCopiedFormat());
+
+		ConductorProperties own = second.y->properties();
+		own.text = QStringLiteral("KEEP");
+		second.y->setProperties(own);
+		const ConductorProperties before_x = second.x->properties();
+		const ConductorProperties before_y = second.y->properties();
+
+		Diagram *diagram = QetAppTest::diagram();
+		const int count = diagram->undoStack().count();
+		QUndoCommand *undo = Conductor::pasteFormat({second.x, second.y});
+		QVERIFY(undo);
+		diagram->undoStack().push(undo);
+		QCOMPARE(diagram->undoStack().count(), count + 1);
+		for (Conductor *c : {second.x, second.y}) {
+			QCOMPARE(c->properties().color, QColor(Qt::red));
+			QCOMPARE(c->properties().cond_size, 3.0);
+			QCOMPARE(c->properties().text_size, 14);
+			QVERIFY(c->properties().m_text_at_both_ends);
+		}
+			//Each keeps its own text
+		QCOMPARE(second.y->properties().text, QStringLiteral("KEEP"));
+		QCOMPARE(second.x->properties().text, QStringLiteral("P1"));
+
+		diagram->undoStack().undo();
+		QCOMPARE(second.x->properties(), before_x);
+		QCOMPARE(second.y->properties(), before_y);
+	}
+
+	void movedSecondTextKeptInXml()
+	{
+		const Pair pair = potentialPair(QPointF(100, 4000));
+		ConductorProperties p = pair.x->properties();
+		p.m_text_at_both_ends = true;
+		pair.x->setProperties(p);
+		ConductorTextItem *end = pair.x->endTextItem();
+		QVERIFY(end);
+		QVERIFY(end->flags() & QGraphicsItem::ItemIsMovable);
+		const QPointF placed = end->pos();
+
+			//Not moved: nothing new written
+		QDomDocument document;
+		QHash<Terminal *, int> table;
+		QDomElement plain = pair.x->toXml(document, table);
+		QVERIFY(!plain.hasAttribute(QStringLiteral("end_text_x")));
+
+		const QPointF moved = placed + QPointF(0, 6);
+		Diagram *diagram = QetAppTest::diagram();
+		pair.x->endTextMovedByUser(placed, moved);
+		QCOMPARE(pair.x->endTextItem()->pos(), moved);
+		QVERIFY(!pair.y->properties().m_end_text_moved);
+
+		QDomElement saved = pair.x->toXml(document, table);
+		QVERIFY(saved.hasAttribute(QStringLiteral("end_text_x")));
+
+			//Read back by a conductor between the same terminals
+		auto *copy = new Conductor(pair.x->terminal1, pair.x->terminal2);
+		diagram->addItem(copy);
+		QVERIFY(copy->fromXml(saved));
+		QVERIFY(copy->endTextItem());
+		QCOMPARE(copy->endTextItem()->pos(), moved);
+		diagram->removeItem(copy);
+		delete copy;
+
+			//Undone: back next to its end
+		diagram->undoStack().undo();
+		QVERIFY(!pair.x->properties().m_end_text_moved);
+		QCOMPARE(pair.x->endTextItem()->pos(), placed);
+	}
+
+	void secondTextFromTheEnd()
+	{
+		const Pair pair = potentialPair(QPointF(100, 4400));
+		ConductorProperties p = pair.x->properties();
+		p.m_text_at_both_ends = true;
+		pair.x->setProperties(p);
+		QVERIFY(pair.x->endTextItem());
+
+			//Half way: further from the second end than at 10 %
+		const QPointF end = pair.x->terminal2->scenePos();
+		auto distance = [&]() {
+			return QLineF(end, pair.x->endTextItem()->sceneBoundingRect().center()).length();
+		};
+		p.m_end_text_at = 0.1;
+		pair.x->setProperties(p);
+		const qreal near = distance();
+		p.m_end_text_at = 0.5;
+		pair.x->setProperties(p);
+		QVERIFY(distance() > near);
+
+			//Saved, read back, and only on this wire
+		QDomDocument document;
+		QHash<Terminal *, int> table;
+		QDomElement saved = pair.x->toXml(document, table);
+		QCOMPARE(saved.attribute(QStringLiteral("end_text_at")).toDouble(), 0.5);
+		QCOMPARE(pair.y->properties().m_end_text_at, qreal(-1));
+	}
+
 	void theEditorHasTheOption()
 	{
 		ConductorProperties properties;
@@ -276,6 +455,7 @@ private slots:
 		auto *box = widget.findChild<QCheckBox *>(QStringLiteral("m_text_at_both_ends_cb"));
 		QVERIFY(box);
 		QVERIFY(box->isChecked());
+		QCOMPARE(box->text(), QStringLiteral("Add a second conductor text"));
 		box->setChecked(false);
 		QVERIFY(!widget.properties().m_text_at_both_ends);
 	}

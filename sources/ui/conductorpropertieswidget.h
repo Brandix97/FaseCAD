@@ -25,6 +25,7 @@
 #include <QWidget>
 class QTextOrientationSpinBoxWidget;
 class QCheckBox;
+class QSpinBox;
 class QComboBox;
 class QPushButton;
 
@@ -81,6 +82,7 @@ class ConductorPropertiesWidget : public QWidget
 		ConductorProperties m_properties;
 			/// "Show the text at both ends"
 		QCheckBox *m_both_ends_cb = nullptr;
+		QSpinBox *m_end_text_at_sb = nullptr;
 		QTextOrientationSpinBoxWidget *m_verti_select, *m_horiz_select;
 		bool m_text_locked = false;
 };

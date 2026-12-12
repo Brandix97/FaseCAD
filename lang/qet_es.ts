@@ -3386,12 +3386,12 @@ Bloqueado por la opción «Mostrar un texto de potencial por folio» de este fol
         <translation>Estilo:</translation>
     </message>
     <message>
-        <source>Show the text at both ends</source>
-        <translation type="unfinished">Mostrar el texto en los dos extremos</translation>
+        <source>Add a second conductor text</source>
+        <translation type="unfinished">Agregar segundo texto de conducto</translation>
     </message>
     <message>
-        <source>The text is drawn twice, next to each end of the conductor</source>
-        <translation type="unfinished">El texto se dibuja dos veces, junto a cada extremo del conductor</translation>
+        <source>Draws the text of this conductor a second time; move each text where you want it</source>
+        <translation type="unfinished">Dibuja el texto de este conductor una segunda vez; mueve cada texto donde quieras</translation>
     </message>
 </context>
 <context>
