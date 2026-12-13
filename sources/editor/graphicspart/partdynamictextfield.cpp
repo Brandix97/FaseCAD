@@ -564,8 +564,19 @@ QRectF PartDynamicTextField::imageRect() const
 {
 	if (!showsImage())
 		return QRectF();
-	return QRectF(QPointF(0, 0), DynamicElementTextItem::imageBox(
-					  m_text_width, m_text_height, QSizeF(1, 1)));
+	QRectF box(QPointF(0, 0), DynamicElementTextItem::imageBox(
+				   m_text_width, m_text_height, QSizeF(1, 1)));
+		//On the sheet the image keeps the anchor of the text
+	const QRectF text = QGraphicsTextItem::boundingRect();
+	if (m_alignment & Qt::AlignRight)
+		box.moveRight(text.right());
+	else if (m_alignment & Qt::AlignHCenter)
+		box.moveLeft(text.center().x() - box.width() / 2);
+	if (m_alignment & Qt::AlignBottom)
+		box.moveBottom(text.bottom());
+	else if (m_alignment & Qt::AlignVCenter)
+		box.moveTop(text.center().y() - box.height() / 2);
+	return box;
 }
 
 QRectF PartDynamicTextField::boundingRect() const

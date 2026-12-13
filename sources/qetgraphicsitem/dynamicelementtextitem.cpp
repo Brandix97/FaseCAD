@@ -818,12 +818,16 @@ void DynamicElementTextItem::setPartImage(const QByteArray &png)
 	if (png == m_part_image) {
 		return;
 	}
+		//The image keeps the anchor of the text, as its letters would:
+		//a text aligned right ends on it
+	prepareAlignment();
 	prepareGeometryChange();
 	m_part_image = png;
 	m_image = QImage();
 	if (!png.isEmpty()) {
 		m_image.loadFromData(png);
 	}
+	finishAlignment();
 	update();
 	emit partImageChanged();
 }
