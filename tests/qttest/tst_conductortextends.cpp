@@ -31,6 +31,7 @@
 #include <QDomDocument>
 #include <QGraphicsRectItem>
 #include <QGraphicsSimpleTextItem>
+#include <QPainterPathStroker>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QUndoStack>
@@ -417,6 +418,72 @@ private slots:
 		diagram->undoStack().undo();
 		QVERIFY(!pair.x->properties().m_end_text_moved);
 		QCOMPARE(pair.x->endTextItem()->pos(), placed);
+	}
+
+	void movedSecondTextFollowsTheWire()
+	{
+		const Pair pair = potentialPair(QPointF(100, 4800));
+		ConductorProperties p = pair.x->properties();
+		p.m_text_at_both_ends = true;
+		pair.x->setProperties(p);
+		ConductorTextItem *end = pair.x->endTextItem();
+		QVERIFY(end);
+
+			//Moved by the user along its wire
+		const QPointF placed = end->pos();
+		const QPointF moved = pair.x->textBesideWire(placed + QPointF(-60, 0));
+		pair.x->endTextMovedByUser(placed, moved);
+		QCOMPARE(end->pos(), moved);
+
+			//The wire goes elsewhere: the text goes with it
+		Element *first = pair.x->terminal1->parentElement();
+		first->setPos(first->pos() + QPointF(0, 240));
+		pair.x->updatePath();
+		QPainterPathStroker stroker;
+		stroker.setWidth(2 * end->boundingRect().height() + 4);
+		const QPainterPath near = stroker.createStroke(pair.x->path());
+		QVERIFY2(near.contains(end->mapRectToParent(end->boundingRect()).center()),
+				 "the second text left its wire");
+			//Saved where it is now
+		QDomDocument document;
+		QHash<Terminal *, int> table;
+		const QDomElement saved = pair.x->toXml(document, table);
+		QVERIFY(qAbs(saved.attribute(QStringLiteral("end_text_x")).toDouble() - end->pos().x()) < 0.01);
+		QVERIFY(qAbs(saved.attribute(QStringLiteral("end_text_y")).toDouble() - end->pos().y()) < 0.01);
+	}
+
+	void movedSecondTextTouchesItsWire()
+	{
+			//Brandon's project: an L wire, the first text upright on the
+			//upright segment, the second one lying along the other one
+		const Pair pair = potentialPair(QPointF(100, 5600));
+		Element *first = pair.x->terminal1->parentElement();
+		first->setPos(first->pos() + QPointF(0, 300));
+		pair.x->updatePath();
+		ConductorProperties p = pair.x->properties();
+		p.m_text_at_both_ends = true;
+		p.verti_rotate_text = 270;
+		p.horiz_rotate_text = 0;
+		pair.x->setProperties(p);
+		ConductorTextItem *end = pair.x->endTextItem();
+		QVERIFY(end);
+
+		auto touches = [&]() {
+			QPainterPathStroker stroker;
+			stroker.setWidth(4);
+			const QPainterPath wire = stroker.createStroke(pair.x->path());
+			const QRectF rect = end->mapRectToParent(end->boundingRect());
+			return wire.intersects(rect) && !wire.contains(rect.center());
+		};
+		QVERIFY(touches());
+
+			//Dragged and let go, as the mouse does
+		const QPointF placed = end->pos();
+		const QPointF moved = pair.x->textBesideWire(placed + QPointF(-40, 30), end);
+		end->setPos(moved);
+		pair.x->endTextMovedByUser(placed, moved);
+		QCOMPARE(end->pos(), moved);
+		QVERIFY2(touches(), "the second text is away from its wire");
 	}
 
 	void secondTextFromTheEnd()

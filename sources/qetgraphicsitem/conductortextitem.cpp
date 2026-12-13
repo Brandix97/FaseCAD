@@ -211,7 +211,7 @@ void ConductorTextItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
 				//Along the wire, always beside it
 			if (event->modifiers() != Qt::ControlModifier)
 				intended_pos = Diagram::snapToTextGrid(intended_pos);
-			setPos(parent_conductor_->textBesideWire(intended_pos));
+			setPos(parent_conductor_->textBesideWire(intended_pos, this));
 			parent_conductor_ -> setHighlighted(Conductor::Normal);
 		}
 		

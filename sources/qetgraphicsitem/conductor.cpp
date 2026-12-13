@@ -1526,7 +1526,11 @@ QDomElement Conductor::toXml(QDomDocument &dom_document,
 	dom_element.appendChild(dom_seq);
 
 		// Export the properties and text
-	properties().toXml(dom_element);
+	ConductorProperties saved = properties();
+		//The second text where it is now, after the wire changed
+	if (saved.m_end_text_moved && m_end_text_item)
+		saved.m_end_text_pos = m_end_text_item->pos();
+	saved.toXml(dom_element);
 	if(m_text_item->wasMovedByUser())
 	{
 		dom_element.setAttribute("userx", QString::number(m_text_item->pos().x()));
@@ -1840,14 +1844,18 @@ QList<QPointF> Conductor::pointsOf(const QPainterPath &path)
 	@p on of @p segment, touching it, on the side @p side (1 is left of the
 	way the segment goes, -1 right)
 */
-QPointF Conductor::textPlace(const QLineF &segment, const QPointF &on, qreal side) const
+QPointF Conductor::textPlace(const QLineF &segment, const QPointF &on, qreal side,
+							 const QGraphicsItem *text) const
 {
-	const QRectF rect = m_text_item->mapRectToParent(m_text_item->boundingRect());
+		//Each text with its own size and rotation: the second one may lie
+		//across the wire where the first one stands along it
+	const QGraphicsItem *item = text ? text : m_text_item;
+	const QRectF rect = item->mapRectToParent(item->boundingRect());
 	const QLineF unit = segment.unitVector();
 	const QPointF normal(unit.dy(), -unit.dx());
 	const qreal half = (qAbs(normal.x()) * rect.width() + qAbs(normal.y()) * rect.height()) / 2 + 1;
 	const QPointF middle = on + normal * side * half;
-	return m_text_item->pos() + middle - rect.center();
+	return item->pos() + middle - rect.center();
 }
 
 /**
@@ -1855,14 +1863,16 @@ QPointF Conductor::textPlace(const QLineF &segment, const QPointF &on, qreal sid
 	@return where the text, were it at @p pos, is along the wire, and into
 	@p away how far it is from standing beside it
 */
-Conductor::TextAnchor Conductor::textAnchor(const QPointF &pos, qreal *away) const
+Conductor::TextAnchor Conductor::textAnchor(const QPointF &pos, qreal *away,
+											const QGraphicsItem *text) const
 {
+	const QGraphicsItem *item = text ? text : m_text_item;
 	TextAnchor best;
 	qreal best_away = std::numeric_limits<qreal>::max();
 	qreal before = 0, best_length = 0;
 	const QList<QPointF> points = pointsOf(m_path);
-	const QRectF rect = m_text_item->mapRectToParent(m_text_item->boundingRect());
-	const QPointF middle = rect.center() + pos - m_text_item->pos();
+	const QRectF rect = item->mapRectToParent(item->boundingRect());
+	const QPointF middle = rect.center() + pos - item->pos();
 	for (int i = 1 ; i < points.size() ; ++i)
 	{
 		const QLineF segment(points.at(i - 1), points.at(i));
@@ -1874,7 +1884,7 @@ Conductor::TextAnchor Conductor::textAnchor(const QPointF &pos, qreal *away) con
 			//On the wire itself: above it, or left of it
 		if (qAbs(side) < 0.01) side = (d.x() > 0.01 || (qAbs(d.x()) <= 0.01 && d.y() < 0)) ? 1 : -1;
 		side = side > 0 ? 1 : -1;
-		const qreal here = QLineF(pos, textPlace(segment, segment.p1() + d * along, side)).length();
+		const qreal here = QLineF(pos, textPlace(segment, segment.p1() + d * along, side, item)).length();
 		if (here < best_away) {
 			best_away = here;
 			best.segment = i - 1;
@@ -1896,10 +1906,11 @@ Conductor::TextAnchor Conductor::textAnchor(const QPointF &pos, qreal *away) con
 	@p anchor: on the same segment, or as far along the wire when it no
 	longer has the same segments
 */
-QPointF Conductor::textAt(const TextAnchor &anchor) const
+QPointF Conductor::textAt(const TextAnchor &anchor, const QGraphicsItem *text) const
 {
+	const QGraphicsItem *item = text ? text : m_text_item;
 	const QList<QPointF> points = pointsOf(m_path);
-	if (points.size() < 2) return m_text_item->pos();
+	if (points.size() < 2) return item->pos();
 	int index = anchor.segment;
 	qreal part = anchor.part;
 	if (anchor.count != points.size() - 1)
@@ -1916,7 +1927,7 @@ QPointF Conductor::textAt(const TextAnchor &anchor) const
 		part = qMin(qreal(1), left / QLineF(points.at(index), points.at(index + 1)).length());
 	}
 	const QLineF segment(points.at(index), points.at(index + 1));
-	return textPlace(segment, segment.pointAt(part), anchor.side);
+	return textPlace(segment, segment.pointAt(part), anchor.side, item);
 }
 
 /**
@@ -1924,10 +1935,10 @@ QPointF Conductor::textAt(const TextAnchor &anchor) const
 	@return the position nearest to @p pos where the text stands beside the
 	wire, touching it (Brandon, 2026-12-02)
 */
-QPointF Conductor::textBesideWire(const QPointF &pos) const
+QPointF Conductor::textBesideWire(const QPointF &pos, const QGraphicsItem *text) const
 {
-	const TextAnchor anchor = textAnchor(pos);
-	return anchor.segment < 0 ? pos : textAt(anchor);
+	const TextAnchor anchor = textAnchor(pos, nullptr, text);
+	return anchor.segment < 0 ? pos : textAt(anchor, text);
 }
 
 /**
@@ -3333,13 +3344,21 @@ void Conductor::placeTextAtBothEnds()
 	if (!m_properties.m_end_text_moved && m_properties.m_end_text_at >= 0)
 		placeAlongFromEnd(m_end_text_item, m_properties.m_end_text_at);
 	if (m_properties.m_end_text_moved) {
-			//Where the user put it, kept near the conductor as the
-			//first text is
-		QPointF pos = m_properties.m_end_text_pos;
-		const QPainterPath near_shape = nearShape();
-		if (!near_shape.contains(pos))
-			pos = movePointIntoPolygon(pos, near_shape);
-		m_end_text_item->setPos(pos);
+			//Where the user put it, then at the same place along the
+			//wire when the wire changes, as the first text
+		const QPointF wanted = m_properties.m_end_text_pos;
+		if (m_end_text_anchor.segment < 0 || wanted != m_end_text_placed) {
+			m_end_text_anchor = textAnchor(wanted, nullptr, m_end_text_item);
+			m_end_text_placed = wanted;
+			m_end_text_path = m_path;
+			m_end_text_now = wanted;
+		} else if (m_path != m_end_text_path) {
+			m_end_text_path = m_path;
+			m_end_text_now = textAt(m_end_text_anchor, m_end_text_item);
+		}
+		m_end_text_item->setPos(m_end_text_now);
+	} else {
+		m_end_text_anchor = TextAnchor();
 	}
 	m_end_text_item->setVisible(m_text_item->isVisibleTo(this));
 
