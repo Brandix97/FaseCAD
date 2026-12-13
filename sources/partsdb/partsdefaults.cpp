@@ -164,6 +164,8 @@ namespace
 		 "06_mando/pulsador_na", 30, 30, 45, "Diameter=22 mm|Contacts=1 NO", 0, ""},
 		{"pilot_light", "ES-NC", EX_DESC("Emergency stop 22 mm, 1 NC"), "ES 22 NC", "", "", "SFB",
 		 "06_mando/parada_emergencia", 40, 40, 60, "Diameter=22 mm|Contacts=1 NC", 0, ""},
+		{"pilot_light", "SS-2P-NO", EX_DESC("Selector switch 22 mm, 2 positions, 1 NO"), "SS 22 2P", "", "", "SFB",
+		 "06_mando/selector_2_posiciones_na", 30, 30, 45, "Diameter=22 mm|Positions=2|Contacts=1 NO", 0, ""},
 		{"pilot_light", "PL-24-GN", EX_DESC("Pilot light 22 mm, LED, green, 24 V"), "PL 22 GN", "24 VAC/DC", "", "PGB",
 		 "10_senalizacion_medida/piloto_senalizacion", 30, 30, 45, "Diameter=22 mm|Light=LED", 0, ""},
 		{"signal_tower", "ST-3-24", EX_DESC("Signal tower, 3 colours, 24 V"), "ST 3C", "24 VDC", "", "PGB",

@@ -111,7 +111,7 @@ class tst_partsdefaults : public QObject
 							QStringLiteral("common://10_electric/05_iec_60617_cuadros/"), elements)),
 							qPrintable(symbol));
 			}
-			QCOMPARE(count, 48);
+			QCOMPARE(count, 49);
 				//Again: nothing doubled
 			PartsDefaults::addExampleParts(database);
 			int again = 0;
