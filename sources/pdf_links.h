@@ -23,6 +23,7 @@
 #include <QPointF>
 #include <QRectF>
 #include <QString>
+#include <QStringList>
 #include <QTransform>
 #include <QUuid>
 #include <functional>
@@ -75,6 +76,15 @@ namespace PdfLinks {
 		such annotations.
 	*/
 	void convertUriToGoTo(const QString &pdfPath);
+
+	/**
+		Post-process a Qt-generated PDF file: add a bookmark for each page,
+		named with @p titles in page order, and open the PDF with its
+		bookmarks shown.  Run it right after convertUriToGoTo(): it rebuilds
+		the xref table the same way.  No-op when the number of titles is not
+		the number of pages, or when the file already has bookmarks.
+	*/
+	void addPageBookmarks(const QString &pdfPath, const QStringList &titles);
 
 	/**
 		Post-process a Qt-generated PDF file: blank out the PDF/X namespace

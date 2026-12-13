@@ -2555,6 +2555,9 @@ target_compile_definitions(tst_conductortextends PRIVATE
   QET_ELEMENTS_DIR="${QET_DIR}/elements")
 qet_add_app_test(tst_cabinetplates tst_cabinetplates.cpp)
 
+# A bookmark per folio in an exported PDF
+qet_add_app_test(tst_pdfbookmarks tst_pdfbookmarks.cpp)
+
 # A symbol file kept in the parts database for a part: its location, put in
 # the collection once where a symbol of the collection is needed, and in
 # the .faspart of the part.

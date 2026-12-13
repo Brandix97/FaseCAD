@@ -297,6 +297,15 @@ int exportPdf(QETProject &project, const QString &output,
 	// Rewrite the URI link annotations into native internal GoTo actions, so
 	// the cross-references jump inside the document in any PDF viewer.
 	PdfLinks::convertUriToGoTo(output);
+	QStringList titles;
+	for (int i = 0; i < diagrams.size(); ++i) {
+		const QString title = diagrams.at(i)->title();
+		titles << (title.isEmpty()
+				   ? QCoreApplication::translate("ProjectPrintWindow", "Folio %1")
+						 .arg(i + 1)
+				   : title);
+	}
+	PdfLinks::addPageBookmarks(output, titles);
 	PdfLinks::removeUnusedPdfxNamespace(output);
 	if (sourceDate.isValid()) {
 		PdfLinks::setDocumentDate(output, sourceDate);
