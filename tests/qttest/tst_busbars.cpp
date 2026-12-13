@@ -20,6 +20,7 @@
 #include "busbar/busbars.h"
 #include "diagram.h"
 #include "factory/elementfactory.h"
+#include "qetapp.h"
 #include "qetapptest.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
@@ -137,6 +138,51 @@ class tst_busbars : public QObject
 				texts << text->toPlainText();
 			}
 			QVERIFY2(texts.contains(QStringLiteral("-XE1:L1")), qPrintable(texts.join('|')));
+		}
+
+		/// A project saved with the first, larger tap symbol gets the
+		/// current one before a new tap is placed (2026-12-13)
+		void anOldEmbeddedTapIsReplaced()
+		{
+			QVERIFY(ElementsLocation(Busbars::tapSymbolPath()).exist());
+			QETProject project;
+			project.addNewDiagram();
+			auto *collection = project.embeddedElementCollection();
+			QString dir = QStringLiteral("import");
+			for (const QString &sub : {QStringLiteral("10_electric"),
+									   QStringLiteral("05_iec_60617_cuadros"),
+									   QStringLiteral("11_conexiones")}) {
+				if (!collection->exist(dir + "/" + sub)) {
+					QVERIFY(collection->createDir(dir, sub, NamesList()));
+				}
+				dir += "/" + sub;
+			}
+				//The first symbol: its side terminals 20 from the middle
+			QFile file(QStringLiteral(QET_ELEMENTS_DIR "/10_electric/05_iec_60617_cuadros/"
+									  "11_conexiones/derivacion_embarrado.elmt"));
+			QVERIFY(file.open(QIODevice::ReadOnly));
+			QString text = QString::fromUtf8(file.readAll());
+			text.replace(QStringLiteral("x=\"-10\" y=\"0\""), QStringLiteral("x=\"-20\" y=\"0\""));
+			text.replace(QStringLiteral("x=\"10\" y=\"0\""), QStringLiteral("x=\"20\" y=\"0\""));
+			QDomDocument old;
+			QVERIFY(old.setContent(text));
+			QVERIFY(collection->addElementDefinition(dir, QStringLiteral("derivacion_embarrado"),
+												  old.documentElement()));
+			const auto side_x = [&]() {
+				ElementsLocation embedded(QStringLiteral("embed://") + dir
+										  + QStringLiteral("/derivacion_embarrado.elmt"), &project);
+				for (QDomElement t = embedded.xml().firstChildElement(QStringLiteral("description"))
+						.firstChildElement(QStringLiteral("terminal"));
+					 !t.isNull(); t = t.nextSiblingElement(QStringLiteral("terminal"))) {
+					if (t.attribute(QStringLiteral("name")) == QLatin1String("2")) {
+						return t.attribute(QStringLiteral("x")).toDouble();
+					}
+				}
+				return 0.0;
+			};
+			QCOMPARE(side_x(), 20.0);
+			Busbars::refreshTapSymbol(&project);
+			QCOMPARE(side_x(), 10.0);
 		}
 
 		void oneBusbarAndPhaseIsOnePotentialOnAnyFolio()
@@ -271,5 +317,12 @@ class tst_busbars : public QObject
 		}
 };
 
-QET_APP_TEST_MAIN(tst_busbars)
+	/// The symbols of the repository's collection, set before the
+	/// application starts: it reads the folder once
+static void useTheCollection()
+{
+	QETApp::overrideCommonElementsDir(QStringLiteral(QET_ELEMENTS_DIR));
+}
+
+QET_APP_TEST_MAIN_PREPARED(tst_busbars, useTheCollection)
 #include "tst_busbars.moc"

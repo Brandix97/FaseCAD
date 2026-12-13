@@ -369,6 +369,20 @@ QString Busbars::tapSymbolPath()
 						  "derivacion_embarrado.elmt");
 }
 
+void Busbars::refreshTapSymbol(QETProject *project)
+{
+	if (!project) {
+		return;
+	}
+	const QString name = QStringLiteral("derivacion_embarrado.elmt");
+	for (const QETProject::OutdatedElement &outdated : project->outdatedElements()) {
+		if (outdated.source.collectionPath(false).endsWith(
+				QStringLiteral("11_conexiones/") + name)) {
+			project->updateElement(outdated);
+		}
+	}
+}
+
 QString Busbars::nextBusbarName(QETProject *project)
 {
 	const QStringList names = busbarNames(project);

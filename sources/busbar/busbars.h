@@ -84,6 +84,11 @@ namespace Busbars
 	void applyChoice(Element *tap, const TapChoice &choice);
 		/// The symbol "Busbar tap" of the common collection
 	QString tapSymbolPath();
+		/// Replace the copy of the tap symbol a project embeds when it is
+		/// older than the one of the collection, so that a new tap is drawn
+		/// with the current symbol (2026-12-13). Taps already placed keep
+		/// their drawing until they are reloaded.
+	void refreshTapSymbol(QETProject *project);
 		/// "-XE<n>": the first busbar name @p project has no tap of
 	QString nextBusbarName(QETProject *project);
 		/// The element information of a busbar's part, on each of its

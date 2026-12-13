@@ -3812,6 +3812,7 @@ void DiagramView::addBusbarTap()
 	if (!project || project->isReadOnly() || m_diagram->isReadOnly()) {
 		return;
 	}
+	Busbars::refreshTapSymbol(project);
 	const ElementsLocation location(Busbars::tapSymbolPath());
 	if (!location.exist()) {
 		return;
@@ -3839,6 +3840,7 @@ bool DiagramView::placeBusbarTaps(const QString &busbar, const QStringList &phas
 			|| busbar.isEmpty() || phases.isEmpty()) {
 		return false;
 	}
+	Busbars::refreshTapSymbol(project);
 	const ElementsLocation location(Busbars::tapSymbolPath());
 	if (!location.exist() || !startElementPlacement(location, defaultPlacementPos())) {
 		return false;
