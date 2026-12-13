@@ -1544,6 +1544,18 @@ void QETDiagramEditor::setUpActions()
 		if (!file.open(QIODevice::WriteOnly) || file.write(csv) != csv.size() || !file.commit()) {
 			QMessageBox::warning(this, tr("Export the bill of materials of the parts"),
 								     tr("The file %1 cannot be written.").arg(QDir::toNativeSeparators(path)));
+			return;
+		}
+			//A part on a busbar tap is not counted: it belongs on the
+			//busbar (Brandon, 2026-12-13)
+		QStringList taps;
+		PartsBom::devices(project, &taps);
+		taps.removeDuplicates();
+		if (!taps.isEmpty()) {
+			QMessageBox::warning(this, tr("Export the bill of materials of the parts"),
+								 tr("These busbar taps have a part, which is not in the "
+									"bill of materials: %1. Set the part on the busbar "
+									"instead.").arg(taps.join(QStringLiteral(", "))));
 		}
 	});
 

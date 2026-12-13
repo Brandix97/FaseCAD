@@ -202,6 +202,15 @@ class tst_busbarsummary : public QObject
 			cabinet->addItem(new CabinetItem(properties));
 			project.dataBase()->updateDB();
 			QTRY_COMPARE(model->index(0, 5).data().toString(), QStringLiteral("500 mm"));
+
+				//Another table with a busbar and a length column: its own
+			auto *other = new ProjectDBModel(&project, &project);
+			other->setQuery(QStringLiteral(
+				"SELECT 'x' AS length, ei.label AS busbar FROM element_info ei "
+				"WHERE ei.label = '-XE1'"));
+			project.dataBase()->updateDB();
+			QTRY_VERIFY(other->rowCount() > 0);
+			QCOMPARE(other->index(0, 0).data().toString(), QStringLiteral("x"));
 		}
 
 			//The bill of materials (Brandon, 2026-12-11): one line per
@@ -230,6 +239,9 @@ class tst_busbarsummary : public QObject
 			QCOMPARE(rows.first().value(QStringLiteral("manufacturer")), QStringLiteral("ACME"));
 			QCOMPARE(rows.first().value(QStringLiteral("quantity")), QStringLiteral("1"));
 			QVERIFY(rows.first().value(QStringLiteral("devices")).contains(QStringLiteral("-XE1")));
+			QStringList taps;
+			PartsBom::devices(&project, &taps);
+			QCOMPARE(taps.size(), 1);
 		}
 
 			//A summary made before the length column keeps its six

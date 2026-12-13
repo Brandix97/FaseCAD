@@ -67,8 +67,10 @@ namespace PartsBom
 	const QStringList &defaultKeys();
 	QString labelOf(const QString &key);
 
-		/// The devices of @p project to count, in the order of the folios
-	QList<Device> devices(QETProject *project);
+		/// The devices of @p project to count, in the order of the folios;
+		/// into @p parts_on_taps the busbar taps given a part, which counts
+		/// nothing: the part goes on the busbar
+	QList<Device> devices(QETProject *project, QStringList *parts_on_taps = nullptr);
 		/// The lines for @p devices; @p database, if open, describes the
 		/// parts
 	QVector<QMap<QString, QString>> rows(const QList<Device> &devices,

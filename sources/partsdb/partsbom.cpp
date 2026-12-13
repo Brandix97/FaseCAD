@@ -190,7 +190,7 @@ QString PartsBom::labelOf(const QString &key)
 	@return the devices of @p project the list counts, read from the
 	project database, in the order of the folios and of their cells
 */
-QList<PartsBom::Device> PartsBom::devices(QETProject *project)
+QList<PartsBom::Device> PartsBom::devices(QETProject *project, QStringList *parts_on_taps)
 {
 	QList<Device> result;
 	if (!project || !project->dataBase()) {
@@ -228,6 +228,12 @@ QList<PartsBom::Device> PartsBom::devices(QETProject *project)
 			//A busbar tap counts nothing: the busbar counts once, below
 		if (QET::infoFlagIsTrue(device.information
 								.value(Busbars::tapInfo()).toString())) {
+			if (parts_on_taps
+					&& (!device.information.value(PartsLinks::infoKey()).toString().isEmpty()
+						|| !device.information.value(QStringLiteral("manufacturer_reference"))
+								.toString().trimmed().isEmpty())) {
+				*parts_on_taps << query.value(1).toString().trimmed();
+			}
 			continue;
 		}
 		device.label = query.value(1).toString().trimmed();
