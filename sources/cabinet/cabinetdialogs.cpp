@@ -44,6 +44,7 @@
 #include <QRadioButton>
 #include <QSettings>
 #include <QSpinBox>
+#include <QTimer>
 #include <QVBoxLayout>
 
 #include <cmath>
@@ -278,7 +279,17 @@ bool CabinetDialogs::askBusbar(CabinetItem::Properties &properties,
 	const auto fill = [&]() {
 		fields.setSizes(Busbars::barSizes(project, name->currentText().trimmed()));
 	};
-	QObject::connect(name, &QComboBox::currentTextChanged, &dialog, fill);
+		//The parts database is opened once the typing stops, not each key
+	auto *wait = new QTimer(&dialog);
+	wait->setSingleShot(true);
+	wait->setInterval(400);
+	QObject::connect(wait, &QTimer::timeout, &dialog, fill);
+	QObject::connect(name, &QComboBox::currentTextChanged,
+					 wait, qOverload<>(&QTimer::start));
+	QObject::connect(name, &QComboBox::activated, &dialog, [=]() {
+		wait->stop();
+		fill();
+	});
 	fill();
 	auto *hint = new QLabel(tr("Then draw the busbar on the sheet: click where it "
 							   "starts, click again where it ends."), &dialog);

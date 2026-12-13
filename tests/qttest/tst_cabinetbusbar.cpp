@@ -25,6 +25,8 @@
 
 #include <QDomDocument>
 #include <QFile>
+#include <QImage>
+#include <QPainter>
 #include <QTemporaryDir>
 
 /**
@@ -192,6 +194,66 @@ private slots:
 		const Busbars::BarSizes sizes = Busbars::barSizes(&project, QStringLiteral("-XE9"));
 		QCOMPARE(sizes.width, 0.0);
 		QCOMPARE(sizes.poles, 0);
+	}
+		//Its caption is written over its first bar, outside the bars, and
+		//with one bar too
+	void captionOutsideTheBars()
+	{
+		QETProject project;
+		Diagram *cabinet = project.addNewCabinetDiagram();
+		auto properties = busbar();
+		properties.poles = 1;
+		auto *item = new CabinetItem(properties);
+		cabinet->addItem(item);
+		item->setPos(100, 100);
+		const QRectF bars = item->sceneRect();
+		QVERIFY(item->mapRectToScene(item->boundingRect()).top() < bars.top() - 8);
+
+		const QRectF above(bars.left(), bars.top() - 11, bars.width(), 10);
+		const qreal zoom = 4.0;
+		QImage image((above.size() * zoom).toSize(), QImage::Format_ARGB32);
+		image.fill(Qt::white);
+		{
+			QPainter painter(&image);
+			cabinet->render(&painter, QRectF(QPointF(0, 0), image.size()), above);
+		}
+		int ink = 0;
+		for (int y = 0 ; y < image.height() ; ++y)
+			for (int x = 0 ; x < image.width() ; ++x)
+				if (qGray(image.pixel(x, y)) < 128) ++ink;
+		QVERIFY2(ink > 20, "no caption over the bar");
+	}
+
+		//For whoever wants to look at a case: QET_BUSBAR_CASE (a project)
+		//and QET_BUSBAR_SHOT (the PNG of its cabinet folios, at 1:1)
+	void shotOfACase()
+	{
+		const QString path = QString::fromLocal8Bit(qgetenv("QET_BUSBAR_CASE"));
+		const QString shot = QString::fromLocal8Bit(qgetenv("QET_BUSBAR_SHOT"));
+		if (path.isEmpty() || shot.isEmpty()) QSKIP("No case given");
+		QETProject project(path);
+		QCOMPARE(project.state(), QETProject::Ok);
+		int n = 0;
+		for (Diagram *folio : project.diagrams())
+		{
+			if (!folio->isCabinetFolio()) continue;
+			const QRectF area = folio->sceneRect();
+			for (const qreal zoom : {1.0, 3.0})
+			{
+				QImage image((area.size() * zoom).toSize(), QImage::Format_ARGB32);
+				image.fill(Qt::white);
+				{
+					QPainter painter(&image);
+					painter.setRenderHint(QPainter::Antialiasing);
+					folio->render(&painter, QRectF(QPointF(0, 0), image.size()), area);
+				}
+				QString name = shot;
+				name.replace(QStringLiteral(".png"),
+							 QStringLiteral("_%1_x%2.png").arg(++n).arg(int(zoom)));
+				QVERIFY(image.save(name));
+			}
+		}
+		QVERIFY(n > 0);
 	}
 };
 

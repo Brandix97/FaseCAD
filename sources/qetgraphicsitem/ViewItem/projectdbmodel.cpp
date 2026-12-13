@@ -452,7 +452,8 @@ void ProjectDBModel::fillValue()
 	const int length_column_ = fields_.indexOf(QStringLiteral("length"));
 	const int busbar_column_ = fields_.indexOf(QStringLiteral("busbar"));
 	QHash<QString, qreal> lengths_;
-	if (length_column_ >= 0 && busbar_column_ >= 0) {
+	if (length_column_ >= 0 && busbar_column_ >= 0
+		&& m_query == BusbarSummary::query()) {
 		lengths_ = BusbarSummary::cabinetLengths(m_project);
 	}
 

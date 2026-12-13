@@ -410,6 +410,11 @@ QRectF CabinetItem::boundingRect() const
 		const qreal pixels = pixelsPerMm();
 		return rect().marginsAdded(m_clearance * pixels).adjusted(-2, -2, 2, 2);
 	}
+	if (m_properties.kind == Kind::Busbar) {
+			//Its caption beside it, its phase letters wider than a bar
+		const qreal room = 12.0;
+		return rect().adjusted(-room, -room, room, room);
+	}
 	return rect().adjusted(-2, -2, 2, 2);
 }
 
@@ -772,7 +777,8 @@ void CabinetItem::paintBusbar(QPainter *painter, const QRectF &rect) const
 	const qreal bar = m_properties.bar_width * pixels;
 	const int poles = qMax(1, m_properties.poles);
 	QFont font = painter->font();
-	font.setPixelSize(qMax(1, int(std::round(qBound(1.0, bar * 0.6, 7.0)))));
+		//Readable at 1:1 as the other captions, even wider than a bar
+	font.setPixelSize(int(std::round(qBound(7.0, bar * 0.9, 14.0))));
 	font.setHintingPreference(QFont::PreferNoHinting);
 	for (int i = 0 ; i < poles ; ++i)
 	{
@@ -786,6 +792,12 @@ void CabinetItem::paintBusbar(QPainter *painter, const QRectF &rect) const
 		letters.addText(QPointF(2.0, bar_rect.top()
 								+ (bar - metrics.height()) / 2.0 + metrics.ascent()),
 						font, phase);
+			//A light edge: the letters read on the copper
+		QPen halo(QColor(255, 255, 255, 220), 1.6);
+		halo.setJoinStyle(Qt::RoundJoin);
+		painter->setPen(halo);
+		painter->setBrush(Qt::NoBrush);
+		painter->drawPath(letters);
 		painter->setPen(Qt::NoPen);
 		painter->setBrush(busbarColor(phase));
 		painter->drawPath(letters);
@@ -802,8 +814,11 @@ QFont CabinetItem::captionFont(const QFont &base) const
 {
 	const QRectF outline = rect();
 	const qreal across = m_properties.kind == Kind::MountingPlate
-			? outline.height() : qMin(outline.width(), outline.height());
+			? outline.height()
+			: qMin(outline.width(), outline.height());
+		//A busbar has its caption beside its bars: the size of a plate's
 	const qreal size = m_properties.kind == Kind::MountingPlate
+			|| m_properties.kind == Kind::Busbar
 			? 7.0 : qBound(1.0, across * 0.42, 7.0);
 	QFont font = base;
 	font.setPixelSize(qMax(1, int(std::round(size))));
@@ -830,6 +845,8 @@ qreal CabinetItem::captionWidth(const QFont &base, qreal lod) const
 	const qreal across = vertical ? outline.width() : outline.height();
 	const QFontMetricsF metrics(font);
 	const qreal width = metrics.horizontalAdvance(description()) + 8.0;
+		//Beside the bars of a busbar: only its length counts
+	if (m_properties.kind == Kind::Busbar) return width > along ? 0 : width;
 	if (width > along || metrics.height() > across) return 0;
 	return width;
 }
@@ -856,10 +873,15 @@ void CabinetItem::paintCaption(QPainter *painter, const QRectF &rect) const
 	const QFont font = captionFont(painter->font());
 	const QFontMetricsF metrics(font);
 	const QString text = description();
+		//On a busbar: outside its bars, over the first one when it lies,
+		//on its left when it stands
+	const bool busbar = m_properties.kind == Kind::Busbar;
+	const qreal x = (along - metrics.horizontalAdvance(text)) / 2.0;
 	const QPointF baseline = plate
 			? QPointF(4.0, 3.0 + metrics.ascent())
-			: QPointF((along - metrics.horizontalAdvance(text)) / 2.0,
-					  (across - metrics.height()) / 2.0 + metrics.ascent());
+			: busbar
+			  ? QPointF(x, -1.0 - metrics.descent())
+			  : QPointF(x, (across - metrics.height()) / 2.0 + metrics.ascent());
 	QPainterPath letters;
 	letters.addText(baseline, font, text);
 	painter->setPen(Qt::NoPen);
