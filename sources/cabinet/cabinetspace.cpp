@@ -150,6 +150,11 @@ QList<Problem> check(const QList<Body> &bodies, bool has_inside,
 	QList<Problem> problems;
 	QSet<QPair<int, int>> colliding;
 	auto plate = [](const Body &body) {return body.kind == Cabinet3d::Solid::Kind::Plate;};
+		//A device sits on its rail and on the plate: touching them is
+		//where it belongs (Brandon, 2026-12-13)
+	auto mount = [&plate](const Body &body) {
+		return plate(body) || body.kind == Cabinet3d::Solid::Kind::Rail;
+	};
 
 		//Two parts in each other, one of them a device: rails and ducts
 		//meeting at their ends are left alone
@@ -159,7 +164,7 @@ QList<Problem> check(const QList<Body> &bodies, bool has_inside,
 		{
 			const Body &a = bodies.at(i);
 			const Body &b = bodies.at(j);
-			if (plate(a) || plate(b) || (!isDevice(a) && !isDevice(b))) continue;
+			if (mount(a) || mount(b) || (!isDevice(a) && !isDevice(b))) continue;
 			Problem problem;
 			if (!overlap(a.min, a.max, b.min, b.max, problem.min, problem.max)) continue;
 			problem.kind = Problem::Kind::Collision;
@@ -187,7 +192,7 @@ QList<Problem> check(const QList<Body> &bodies, bool has_inside,
 			for (int j = 0 ; j < bodies.size() ; ++j)
 			{
 				const Body &other = bodies.at(j);
-				if (j == i || plate(other) || colliding.contains(qMakePair(i, j))) continue;
+				if (j == i || mount(other) || colliding.contains(qMakePair(i, j))) continue;
 				Problem problem;
 				if (!overlap(zone_min, zone_max, other.min, other.max, problem.min, problem.max)) continue;
 				float gap = 0;
@@ -230,6 +235,8 @@ QList<Problem> check(const QList<Body> &bodies, bool has_inside,
 				const float out = beyond(body.min, body.max, inside_min, inside_max, Side(s),
 										 problem.min, problem.max);
 				if (out <= touching) continue;
+					//Behind a device of the plate is the plate itself
+				if (Side(s) == Rear && !body.mounted) continue;
 				problem.kind = Problem::Kind::Enclosure;
 				problem.first = i;
 				problem.side = Side(s);
