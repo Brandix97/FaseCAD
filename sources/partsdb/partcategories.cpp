@@ -91,6 +91,10 @@ QList<PartCategoryIcons::Builtin> PartCategoryIcons::builtins()
 	return {
 		{QStringLiteral("terminal_block"), QCoreApplication::translate("PartCategoryIcons", "Terminal block")},
 		{QStringLiteral("circuit_breaker"), QCoreApplication::translate("PartCategoryIcons", "Circuit breaker")},
+		{QStringLiteral("circuit_breaker_1p"), QCoreApplication::translate("PartCategoryIcons", "Circuit breaker, 1 pole")},
+		{QStringLiteral("circuit_breaker_2p"), QCoreApplication::translate("PartCategoryIcons", "Circuit breaker, 2 poles")},
+		{QStringLiteral("circuit_breaker_3p"), QCoreApplication::translate("PartCategoryIcons", "Circuit breaker, 3 poles")},
+		{QStringLiteral("circuit_breaker_1pn"), QCoreApplication::translate("PartCategoryIcons", "Circuit breaker, 1 pole + N")},
 		{QStringLiteral("rcd"), QCoreApplication::translate("PartCategoryIcons", "Residual current device")},
 		{QStringLiteral("motor_protector"), QCoreApplication::translate("PartCategoryIcons", "Motor protection")},
 		{QStringLiteral("fuse"), QCoreApplication::translate("PartCategoryIcons", "Fuse")},

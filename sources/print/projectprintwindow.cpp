@@ -850,6 +850,13 @@ void ProjectPrintWindow::print()
 		return;
 	const bool isPdf = (m_printer->outputFormat() == QPrinter::PdfFormat);
 	const QString pdfFile = isPdf ? m_printer->outputFileName() : QString();
+		//A bookmark per folio, with the name it has in the project
+	QStringList titles;
+	for (const auto diagram : selectedDiagram()) {
+		titles << (diagram->title().isEmpty()
+				   ? tr("Folio %1").arg(m_project->folioIndex(diagram) + 1)
+				   : diagram->title());
+	}
 
 	m_printing = true;
 	m_preview->print();   // triggers requestPaint() synchronously; painter
@@ -865,7 +872,7 @@ void ProjectPrintWindow::print()
 		// compositing the backing store before the window is destroyed,
 		// which prevents the black screen observed on Apple Silicon under
 		// macOS Sequoia (QPrintPreviewWidget + CALayer timing issue).
-		QTimer::singleShot(0, this, [this, pdfFile]() {
+		QTimer::singleShot(0, this, [this, pdfFile, titles]() {
 			// Convert component-info link annotations into invisible text annotations
 			if (ui->m_component_info_cb->isChecked() && !m_componentInfoList.isEmpty()) {
 				PdfLinks::convertComponentInfoAnnotations(pdfFile, m_componentInfoList);
@@ -875,6 +882,7 @@ void ProjectPrintWindow::print()
 			// Convert URI link annotations into native internal GoTo/FitR
 			// actions so cross-references jump inside the document.
 			PdfLinks::convertUriToGoTo(pdfFile);
+			PdfLinks::addPageBookmarks(pdfFile, titles);
 			PdfLinks::removeUnusedPdfxNamespace(pdfFile);
 
 			this->close();

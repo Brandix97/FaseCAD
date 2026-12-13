@@ -89,6 +89,10 @@ class PartsManagerDialog : public QDialog
 			/// The name and icon a symbol is shown with in the Symbols
 			/// tab, from its ElementsLocation string. Without one, the
 			/// string itself is shown.
+			/// How a symbol is opened in the symbol editor, from its
+			/// ElementsLocation string. Without one, it cannot be edited.
+		static void setSymbolEditor(
+				std::function<void(const QString &location)> editor);
 		static void setSymbolDescriber(
 				std::function<QPair<QIcon, QString>(const QString &location)> describer);
 			/// How the symbols of a part are read for its .faspart, and

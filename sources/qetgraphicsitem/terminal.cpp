@@ -715,9 +715,14 @@ void Terminal::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 	if (!conductors_list.isEmpty())
 	{
 		use_properties = true;
+			//The second text belongs to the wire it was set on: a new
+			//wire does not take it from its potential
 		others_properties = (*conductors_list.begin())->properties();
+		others_properties.keepOwnTexts(ConductorProperties());
 		foreach (Conductor *conductor, conductors_list) {
-			if (conductor->properties() != others_properties)
+			ConductorProperties properties = conductor->properties();
+			properties.keepOwnTexts(ConductorProperties());
+			if (properties != others_properties)
 				use_properties = false;
 		}
 	}

@@ -21,6 +21,7 @@
 #include "conductordashpattern.h"
 #include "qet.h"
 #include <QColor>
+#include <QPointF>
 #include <QSettings>
 #include <QUuid>
 
@@ -139,6 +140,15 @@ class ConductorProperties
 			/// The text drawn twice, next to each end, near its
 			/// terminal (Brandon, 2026-12-06); off: as before
 		bool m_text_at_both_ends = false;
+			/// Where the user moved the second text (the one at the
+			/// second end), in the conductor's coordinates; it belongs to
+			/// this wire only, like m_text_at_both_ends
+		bool m_end_text_moved = false;
+		QPointF m_end_text_pos;
+			/// Where the second text stands, as a share of the
+			/// conductor's length from its second end; -1: placed by
+			/// itself near the end (Brandon, 2026-12-12)
+		qreal m_end_text_at = -1;
 		bool m_definition_mark = false;
 		qreal m_definition_mark_at = -1;
 			/// The stroke stands in for the conductor's own text
@@ -170,6 +180,8 @@ class ConductorProperties
 					      const ConductorProperties &after);
 
 		static ConductorProperties defaultProperties();
+		void keepOwnTexts(const ConductorProperties &own);
+		ConductorProperties withFormat(const ConductorProperties &format) const;
 
 		// operators
 		bool operator==(const ConductorProperties &) const;

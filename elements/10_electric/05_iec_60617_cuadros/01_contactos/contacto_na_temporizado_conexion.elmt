@@ -24,7 +24,7 @@ License: see ELEMENTS.LICENSE (CC-BY 3.0).</informations>
         <line x1="-4.8" y1="-2" x2="-14.66" y2="-2" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
         <line x1="-3.2" y1="2" x2="-14.66" y2="2" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
         <arc x="-15" y="-6" width="12" height="12" start="120" angle="120" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true"/>
-        <dynamic_text x="-24" y="-10.49" z="4" text_width="-1" Halignment="AlignRight" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="false" text_from="ElementInfo" uuid="{2fb5f348-109f-5998-b366-319e7d4dec5b}" font="Liberation Sans,9,-1,5,50,0,0,0,0,0,Regular">
+        <dynamic_text x="-24" y="-10.49" z="4" text_width="-1" Halignment="AlignRight" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="false" text_from="ElementInfo" uuid="{2fb5f348-109f-5998-b366-319e7d4dec5b}" font="Liberation Sans,9,-1,5,75,0,0,0,0,0,Bold">
             <text></text>
             <info_name>label</info_name>
         </dynamic_text>

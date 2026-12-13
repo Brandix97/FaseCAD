@@ -23,7 +23,10 @@
 #include "../cabinet/cabinetstep.h"
 #include "../qetapp.h"
 
+#include <QBuffer>
 #include <QCoreApplication>
+#include <QImage>
+#include <QPainter>
 #include <QFile>
 #include <QHash>
 #include <QMap>
@@ -68,9 +71,313 @@ namespace
 		{"drive", QT_TRANSLATE_NOOP("PartsDefaults", "Drives and starters")},
 	};
 
+		/// The subcategories of the circuit breakers (icon, name)
+	const Default breaker_poles[] = {
+		{"circuit_breaker_1p", QT_TRANSLATE_NOOP("PartsDefaults", "1 Pole")},
+		{"circuit_breaker_2p", QT_TRANSLATE_NOOP("PartsDefaults", "2 Poles")},
+		{"circuit_breaker_3p", QT_TRANSLATE_NOOP("PartsDefaults", "3 Poles")},
+		{"circuit_breaker_1pn", QT_TRANSLATE_NOOP("PartsDefaults", "1P + N")},
+	};
+
+		/// A generic example part: no maker's data, round sizes
+	struct Example
+	{
+		const char *icon;		///< its category, by the icon
+		const char *order;		///< after "EX-"
+		const char *description;
+		const char *model;
+		const char *voltage;
+		const char *current;
+		const char *code;		///< IEC 81346-2 letters
+		const char *symbols;	///< under the IEC folder, | between
+		double width, height, depth;
+		const char *data;		///< technical data, "name=value|..."
+		int cores;
+		const char *section;
+	};
+
+#define EX_DESC(text) QT_TRANSLATE_NOOP("PartsDefaults", text)
+	const Example examples[] = {
+		{"circuit_breaker_1p", "MCB-1P-C16", EX_DESC("Circuit breaker 1P, C curve, 16 A"), "MCB 1P C16", "230/400 VAC", "16 A", "FCB",
+		 "04_proteccion/interruptor_automatico_1p", 18, 90, 70, "Poles=1|Curve=C|Breaking capacity=6 kA", 0, ""},
+		{"circuit_breaker_2p", "MCB-2P-C16", EX_DESC("Circuit breaker 2P, C curve, 16 A"), "MCB 2P C16", "230/400 VAC", "16 A", "FCB",
+		 "04_proteccion/interruptor_automatico_2p", 36, 90, 70, "Poles=2|Curve=C|Breaking capacity=6 kA", 0, ""},
+		{"circuit_breaker_3p", "MCB-3P-C25", EX_DESC("Circuit breaker 3P, C curve, 25 A"), "MCB 3P C25", "400 VAC", "25 A", "FCB",
+		 "04_proteccion/interruptor_automatico_3p", 54, 90, 70, "Poles=3|Curve=C|Breaking capacity=6 kA", 0, ""},
+		{"circuit_breaker_1pn", "MCB-1PN-C10", EX_DESC("Circuit breaker 1P+N, C curve, 10 A"), "MCB 1P+N C10", "230 VAC", "10 A", "FCB",
+		 "04_proteccion/interruptor_automatico_2p", 18, 90, 70, "Poles=1P+N|Curve=C|Breaking capacity=4.5 kA", 0, ""},
+		{"rcd", "RCD-2P-40-30", EX_DESC("Residual current device 2P, 40 A, 30 mA, type A"), "RCD 2P 40A 30mA", "230 VAC", "40 A", "FBA",
+		 "04_proteccion/interruptor_diferencial_2p", 36, 90, 70, "Poles=2|Sensitivity=30 mA|Type=A", 0, ""},
+		{"rcd", "RCD-4P-40-300", EX_DESC("Residual current device 4P, 40 A, 300 mA, type A"), "RCD 4P 40A 300mA", "400 VAC", "40 A", "FBA",
+		 "04_proteccion/interruptor_diferencial_4p", 72, 90, 70, "Poles=4|Sensitivity=300 mA|Type=A", 0, ""},
+		{"motor_protector", "MPCB-2.5-4", EX_DESC("Motor protection circuit breaker 3P, 2.5 to 4 A"), "MPCB 2.5-4A", "400 VAC", "4 A", "FCB",
+		 "04_proteccion/guardamotor_3p", 45, 90, 80, "Poles=3|Setting range=2.5 - 4 A", 0, ""},
+		{"motor_protector", "MPCB-6-10", EX_DESC("Motor protection circuit breaker 3P, 6 to 10 A"), "MPCB 6-10A", "400 VAC", "10 A", "FCB",
+		 "04_proteccion/guardamotor_3p", 45, 90, 80, "Poles=3|Setting range=6 - 10 A", 0, ""},
+		{"contactor", "CT-9-24DC", EX_DESC("Contactor 3P, 9 A (AC-3), coil 24 VDC, 1 NO auxiliary"), "CT 9A 24VDC", "24 VDC", "9 A", "QAC",
+		 "03_contactores/contactor_3p|02_bobinas/bobina", 45, 82, 80, "Poles=3|Coil voltage=24 VDC|Auxiliary contacts=1 NO", 0, ""},
+		{"contactor", "CT-18-230AC", EX_DESC("Contactor 3P, 18 A (AC-3), coil 230 VAC, 1 NO auxiliary"), "CT 18A 230VAC", "230 VAC", "18 A", "QAC",
+		 "03_contactores/contactor_3p|02_bobinas/bobina", 45, 82, 85, "Poles=3|Coil voltage=230 VAC|Auxiliary contacts=1 NO", 0, ""},
+		{"relay", "RL-2CO-24DC", EX_DESC("Interface relay, 2 changeover contacts, 24 VDC"), "RL 2CO 24VDC", "24 VDC", "8 A", "KFA",
+		 "02_bobinas/bobina|01_contactos/contacto_conmutado|01_contactos/contacto_conmutado", 16, 90, 75, "Contacts=2 CO|Coil voltage=24 VDC", 0, ""},
+		{"relay", "SSR-24DC-10", EX_DESC("Solid state relay, control 24 VDC, load 230 VAC 10 A"), "SSR 10A", "24 VDC", "10 A", "KFA",
+		 "02_bobinas/bobina|01_contactos/contacto_na", 18, 90, 100, "Control=24 VDC|Load=230 VAC 10 A", 0, ""},
+		{"fuse", "FH-1038-1P", EX_DESC("Fuse holder 10 x 38, 1 pole, 32 A"), "FH 10x38 1P", "690 VAC", "32 A", "FCA",
+		 "04_proteccion/fusible_seccionador_1p", 18, 90, 60, "Fuse size=10 x 38|Poles=1", 0, ""},
+		{"fuse", "FU-1038-2", EX_DESC("Fuse 10 x 38, gG, 2 A"), "FU 10x38 gG 2A", "500 VAC", "2 A", "FCA",
+		 "04_proteccion/fusible", 10, 38, 10, "Fuse size=10 x 38|Class=gG", 0, ""},
+		{"disconnector", "SW-3P-40", EX_DESC("Switch disconnector 3P, 40 A"), "SW 3P 40A", "400 VAC", "40 A", "QBA",
+		 "05_seccionamiento/interruptor_seccionador_3p", 54, 90, 70, "Poles=3", 0, ""},
+		{"power_supply", "PS-24-5", EX_DESC("Power supply 24 VDC, 5 A, DIN rail"), "PS 24V 5A", "100-240 VAC / 24 VDC", "5 A", "TCB",
+		 "09_transformadores/fuente_alimentacion_ca_cc", 40, 125, 115, "Output=24 VDC 5 A|Power=120 W", 0, ""},
+		{"power_supply", "PS-24-10", EX_DESC("Power supply 24 VDC, 10 A, DIN rail"), "PS 24V 10A", "100-240 VAC / 24 VDC", "10 A", "TCB",
+		 "09_transformadores/fuente_alimentacion_ca_cc", 60, 125, 125, "Output=24 VDC 10 A|Power=240 W", 0, ""},
+		{"terminal_block", "TB-2.5", EX_DESC("Feed-through terminal block, 2.5 mm²"), "TB 2.5", "800 V", "24 A", "XDA",
+		 "", 5.2, 45, 40, "Connection=Screw|Section=0.2 - 2.5 mm²", 0, "2,5 mm²"},
+		{"terminal_block", "TB-2.5-PE", EX_DESC("Protective earth terminal block, 2.5 mm²"), "TB 2.5 PE", "", "", "XDA",
+		 "", 5.2, 45, 40, "Connection=Screw|Section=0.2 - 2.5 mm²", 0, "2,5 mm²"},
+		{"terminal_block", "TB-2.5-2L", EX_DESC("Double-level terminal block, 2.5 mm²"), "TB 2.5 2L", "500 V", "24 A", "XDA",
+		 "", 5.2, 60, 55, "Connection=Screw|Levels=2|Section=0.2 - 2.5 mm²", 0, "2,5 mm²"},
+		{"cable", "CB-3G1.5", EX_DESC("Power cable 3G1.5 mm², 300/500 V"), "3G1.5", "300/500 V", "", "",
+		 "", 0, 0, 0, "Outer diameter=8 mm", 3, "1,5 mm²"},
+		{"cable", "CB-5G2.5", EX_DESC("Power cable 5G2.5 mm², 0.6/1 kV"), "5G2.5", "0.6/1 kV", "", "",
+		 "", 0, 0, 0, "Outer diameter=12 mm", 5, "2,5 mm²"},
+		{"cable", "CB-4X0.75-SH", EX_DESC("Shielded control cable 4 x 0.75 mm²"), "4x0.75 SH", "300/500 V", "", "",
+		 "", 0, 0, 0, "Outer diameter=7 mm|Shield=Copper braid", 4, "0,75 mm²"},
+		{"din_rail", "DIN-35-1000", EX_DESC("DIN rail 35 x 7.5 mm, 1 m"), "DIN 35x7.5", "", "", "",
+		 "", 1000, 35, 7.5, "", 0, ""},
+		{"din_rail", "DUCT-40-60", EX_DESC("Wire duct 40 x 60 mm, 2 m"), "DUCT 40x60", "", "", "",
+		 "", 40, 2000, 60, "", 0, ""},
+		{"enclosure", "ENC-600x800x250", EX_DESC("Example enclosure, 600 x 800 x 250 mm"), "ENC 600x800x250", "", "", "",
+		 "", 600, 800, 250, "Protection=IP66", 0, ""},
+		{"busbar", "BB-20x5", EX_DESC("Copper busbar 20 x 5 mm, 1 m"), "CU 20x5", "", "250 A", "",
+		 "", 1000, 20, 5, "Material=Copper", 0, ""},
+		{"busbar", "DB-4P-125", EX_DESC("Distribution block 4 poles, 125 A"), "DB 4P 125A", "690 VAC", "125 A", "",
+		 "", 108, 90, 70, "Poles=4", 0, ""},
+		{"plc", "PLC-CPU-14-10", EX_DESC("PLC CPU, 14 digital inputs, 10 digital outputs, 24 VDC"), "CPU 14DI/10DO", "24 VDC", "", "KEB",
+		 "", 110, 100, 75, "Digital inputs=14|Digital outputs=10|Network=Ethernet", 0, ""},
+		{"plc", "PLC-DI16", EX_DESC("PLC module, 16 digital inputs, 24 VDC"), "DI16", "24 VDC", "", "KEB",
+		 "", 45, 100, 75, "Digital inputs=16", 0, ""},
+		{"hmi", "HMI-7", EX_DESC("Touch panel 7 inch"), "HMI 7\"", "24 VDC", "", "PFA",
+		 "", 214, 158, 45, "Screen=7 inch|Network=Ethernet", 0, ""},
+		{"pilot_light", "PB-NO-GN", EX_DESC("Push button 22 mm, green, 1 NO"), "PB 22 GN", "", "", "SFB",
+		 "06_mando/pulsador_na", 30, 30, 45, "Diameter=22 mm|Contacts=1 NO", 0, ""},
+		{"pilot_light", "ES-NC", EX_DESC("Emergency stop 22 mm, 1 NC"), "ES 22 NC", "", "", "SFB",
+		 "06_mando/parada_emergencia", 40, 40, 60, "Diameter=22 mm|Contacts=1 NC", 0, ""},
+		{"pilot_light", "SS-2P-NO", EX_DESC("Selector switch 22 mm, 2 positions, 1 NO"), "SS 22 2P", "", "", "SFB",
+		 "06_mando/selector_2_posiciones_na", 30, 30, 45, "Diameter=22 mm|Positions=2|Contacts=1 NO", 0, ""},
+		{"pilot_light", "PL-24-GN", EX_DESC("Pilot light 22 mm, LED, green, 24 V"), "PL 22 GN", "24 VAC/DC", "", "PGB",
+		 "10_senalizacion_medida/piloto_senalizacion", 30, 30, 45, "Diameter=22 mm|Light=LED", 0, ""},
+		{"signal_tower", "ST-3-24", EX_DESC("Signal tower, 3 colours, 24 V"), "ST 3C", "24 VDC", "", "PGB",
+		 "10_senalizacion_medida/piloto_senalizacion|10_senalizacion_medida/piloto_senalizacion|10_senalizacion_medida/piloto_senalizacion",
+		 60, 250, 60, "Colours=Red, amber, green", 0, ""},
+		{"sensor", "SN-IND-M18", EX_DESC("Inductive sensor M18, PNP, NO, 8 mm"), "IND M18 PNP", "10-30 VDC", "", "BGA",
+		 "07_sensores/detector_proximidad_na", 18, 60, 18, "Output=PNP NO|Range=8 mm", 0, ""},
+		{"sensor", "SN-PHOTO", EX_DESC("Photoelectric sensor, PNP, NO, 2 m"), "PHOTO PNP", "10-30 VDC", "", "BGA",
+		 "07_sensores/detector_proximidad_na", 20, 50, 30, "Output=PNP NO|Range=2 m", 0, ""},
+		{"drive", "VFD-0.75", EX_DESC("Frequency inverter 0.75 kW, 230 VAC"), "VFD 0.75kW", "230 VAC", "4.2 A", "TBB",
+		 "", 72, 142, 120, "Power=0.75 kW", 0, ""},
+		{"drive", "SS-4", EX_DESC("Soft starter 4 kW, 400 VAC"), "SS 4kW", "400 VAC", "9 A", "TBB",
+		 "", 45, 125, 110, "Power=4 kW", 0, ""},
+		{"motor", "MOT-0.75-4P", EX_DESC("Three-phase motor 0.75 kW, 4 poles"), "MOT 0.75kW", "230/400 VAC", "1.9 A", "MAA",
+		 "08_maquinas/motor_trifasico", 140, 200, 250, "Power=0.75 kW|Speed=1400 rpm", 0, ""},
+		{"network", "NET-SW-5", EX_DESC("Unmanaged Ethernet switch, 5 ports"), "SW 5P", "24 VDC", "", "",
+		 "", 30, 100, 80, "Ports=5", 0, ""},
+		{"signal_conditioner", "SC-4-20", EX_DESC("Signal converter 0-10 V to 4-20 mA"), "SC 4-20mA", "24 VDC", "", "",
+		 "", 12.5, 100, 115, "Input=0-10 V|Output=4-20 mA", 0, ""},
+		{"fan", "FAN-230", EX_DESC("Filter fan 230 VAC, 120 x 120 mm"), "FAN 120", "230 VAC", "", "",
+		 "08_maquinas/motor_monofasico", 150, 150, 70, "Air flow=55 m³/h", 0, ""},
+		{"fan", "TH-NC", EX_DESC("Thermostat, 1 NC contact"), "TH NC", "250 VAC", "10 A", "BTA",
+		 "07_sensores/termostato_nc", 17.5, 67, 38, "Range=0 - 60 °C", 0, ""},
+		{"lighting", "LMP-LED", EX_DESC("Cabinet LED lamp 230 VAC"), "LAMP LED", "230 VAC", "", "",
+		 "", 350, 40, 30, "", 0, ""},
+		{"lighting", "SOCK-DIN", EX_DESC("Socket outlet for DIN rail"), "SOCKET DIN", "230 VAC", "16 A", "",
+		 "11_conexiones/conector_clavija_base", 45, 90, 60, "", 0, ""},
+		{"pneumatics", "VLV-52-24", EX_DESC("Solenoid valve 5/2, 24 VDC"), "VALVE 5/2", "24 VDC", "", "",
+		 "02_bobinas/bobina", 20, 100, 50, "Ports=5/2", 0, ""},
+		{"hydraulics", "VLV-43-24", EX_DESC("Solenoid valve 4/3, 24 VDC"), "VALVE 4/3", "24 VDC", "", "",
+		 "02_bobinas/bobina|02_bobinas/bobina", 50, 220, 90, "Ports=4/3", 0, ""},
+	};
+#undef EX_DESC
+
 	QString tr(const char *text)
 	{
 		return QCoreApplication::translate("PartsDefaults", text);
+	}
+
+		/// The colour of the body of an example part, by its category
+	QColor bodyColor(const QString &icon)
+	{
+		if (icon == QLatin1String("plc") || icon == QLatin1String("hmi")
+				|| icon == QLatin1String("network") || icon == QLatin1String("drive"))
+			return QColor(70, 74, 80);
+		if (icon == QLatin1String("busbar")) return QColor(205, 127, 50);
+		if (icon == QLatin1String("terminal_block")) return QColor(150, 155, 160);
+		if (icon == QLatin1String("motor")) return QColor(80, 110, 150);
+		if (icon == QLatin1String("pneumatics") || icon == QLatin1String("hydraulics"))
+			return QColor(60, 60, 60);
+		if (icon == QLatin1String("din_rail")) return QColor(190, 192, 195);
+		return QColor(232, 233, 228);
+	}
+
+		/// The front of an example part, mm, y down from its top: its
+		/// outline first, then a few lines of its face
+	QList<QRectF> frontOf(const Example &each)
+	{
+		const QRectF body(0, 0, each.width, each.height);
+		QList<QRectF> shapes{body};
+		const QString icon = QLatin1String(each.icon);
+		const bool din = each.width <= 110 && each.height >= 80 && each.height <= 145
+				&& icon != QLatin1String("plc") && icon != QLatin1String("hmi");
+		if (din) {
+				//A device on a DIN rail: its front face and a lever or a
+				//window in the middle
+			shapes << QRectF(2, each.height * 0.3, each.width - 4, each.height * 0.4);
+			const qreal lever = qMin<qreal>(8, each.width / 3);
+			shapes << QRectF((each.width - lever) / 2, each.height * 0.4, lever, each.height * 0.2);
+		} else if (icon == QLatin1String("hmi")) {
+			shapes << body.adjusted(15, 15, -15, -15);
+		} else if (icon == QLatin1String("plc")) {
+			shapes << QRectF(4, 6, each.width - 8, each.height * 0.25)
+				   << QRectF(4, each.height - 6 - each.height * 0.25, each.width - 8, each.height * 0.25);
+		} else if (each.width >= 20 && each.height >= 20) {
+			shapes << body.adjusted(each.width * 0.15, each.height * 0.15,
+									-each.width * 0.15, -each.height * 0.15);
+		}
+		return shapes;
+	}
+
+		/// @p shapes as a DXF of lines, y up as a drawing has it
+	QByteArray dxfOf(const QList<QRectF> &shapes, qreal height)
+	{
+		QByteArray dxf("0\nSECTION\n2\nENTITIES\n");
+		auto line = [&dxf, height](const QPointF &a, const QPointF &b) {
+			dxf += "0\nLINE\n8\n0\n10\n" + QByteArray::number(a.x()) + "\n20\n"
+					+ QByteArray::number(height - a.y()) + "\n30\n0\n11\n"
+					+ QByteArray::number(b.x()) + "\n21\n" + QByteArray::number(height - b.y())
+					+ "\n31\n0\n";
+		};
+		for (const QRectF &rect : shapes) {
+			line(rect.topLeft(), rect.topRight());
+			line(rect.topRight(), rect.bottomRight());
+			line(rect.bottomRight(), rect.bottomLeft());
+			line(rect.bottomLeft(), rect.topLeft());
+		}
+		dxf += "0\nENDSEC\n0\nEOF\n";
+		return dxf;
+	}
+
+		/// A picture of the front of @p each, as a PNG, its model written
+		/// on it when there is room
+	QByteArray pictureOf(const Example &each, const QList<QRectF> &shapes)
+	{
+		const qreal side = 256;
+		const qreal scale = side / qMax(each.width, each.height);
+		const QSize size(qMax(16, qRound(each.width * scale)) + 8, qMax(16, qRound(each.height * scale)) + 8);
+		QImage image(size, QImage::Format_ARGB32);
+		image.fill(Qt::transparent);
+		QPainter painter(&image);
+		painter.setRenderHint(QPainter::Antialiasing);
+		painter.translate(4, 4);
+		painter.scale(scale, scale);
+		const QColor body = bodyColor(QLatin1String(each.icon));
+		QPen pen(body.darker(170));
+		pen.setCosmetic(true);
+		pen.setWidthF(1.5);
+		painter.setPen(pen);
+		for (int i = 0 ; i < shapes.size() ; ++i) {
+			painter.setBrush(i == 0 ? body : (i == 1 ? body.lighter(110) : body.darker(130)));
+			painter.drawRect(shapes.at(i));
+		}
+		painter.resetTransform();
+		const QRect text(4, 4, size.width() - 8, size.height() - 8);
+		QFont font = painter.font();
+		font.setPixelSize(qBound(8, qMin(text.width(), text.height()) / 8, 22));
+		painter.setFont(font);
+		painter.setPen(body.lightness() < 128 ? Qt::white : Qt::black);
+		if (QFontMetrics(font).horizontalAdvance(QString::fromUtf8(each.model)) < text.width() - 4)
+			painter.drawText(text.adjusted(0, 4, 0, 0), Qt::AlignHCenter | Qt::AlignTop,
+							 QString::fromUtf8(each.model));
+		painter.end();
+		QByteArray png;
+		QBuffer buffer(&png);
+		buffer.open(QIODevice::WriteOnly);
+		image.save(&buffer, "PNG");
+		return png;
+	}
+
+		/// The files drawn for an example part (Brandon, 2026-12-12), in
+		/// the resources under :/parts-examples/, which take the place of
+		/// the ones the program makes: its picture, its DXF, its model
+	QByteArray drawnFile(const Example &each, const char *suffix)
+	{
+		static const struct {const char *order; const char *base;} drawn[] = {
+			{"MCB-1P-C16", "generic_1p"},
+			{"MCB-2P-C16", "generic_2p"},
+			{"MCB-1PN-C10", "generic_2p"},
+			{"MCB-3P-C25", "generic_3p"},
+		};
+		for (const auto &one : drawn) {
+			if (qstrcmp(one.order, each.order) != 0) continue;
+			QFile file(QStringLiteral(":/parts-examples/%1.%2")
+					   .arg(QLatin1String(one.base), QLatin1String(suffix)));
+			return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+		}
+		return QByteArray();
+	}
+
+		/// A box of the size of @p each, as a STEP model; empty when it
+		/// cannot be made
+	QByteArray modelOf(const Example &each)
+	{
+		if (!CabinetStep::available()) return QByteArray();
+		Cabinet3d::Solid solid;
+		solid.kind = Cabinet3d::Solid::Kind::Device;
+		solid.name = QString::fromUtf8(each.model);
+		solid.min = QVector3D(0, 0, 0);
+		solid.max = QVector3D(each.width, each.height, each.depth);
+		solid.color = bodyColor(QLatin1String(each.icon));
+		QTemporaryDir folder;
+		const QString path = folder.filePath(QStringLiteral("model.stp"));
+		if (!folder.isValid() || !CabinetStep::write({solid}, path)) return QByteArray();
+		QFile file(path);
+		return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+	}
+
+		/// An enclosure open at the front and its mounting plate, inset
+		/// by 50 mm, as a STEP model; @p plate the node of the plate
+	QByteArray enclosureModel(float w, float h, float d, QString *plate)
+	{
+		if (!CabinetStep::available()) return QByteArray();
+		const float t = 2;
+		auto box = [](const QString &name, const QVector3D &min, const QVector3D &max, const QColor &color) {
+			Cabinet3d::Solid solid;
+			solid.kind = Cabinet3d::Solid::Kind::Device;
+			solid.name = name;
+			solid.min = min;
+			solid.max = max;
+			solid.color = color;
+			return solid;
+		};
+		const QColor grey(197, 199, 196);
+		const QString plate_name = QStringLiteral("Mounting plate");
+		const QList<Cabinet3d::Solid> solids = {
+			box(QStringLiteral("Rear"), {0, 0, 0}, {w, h, t}, grey),
+			box(QStringLiteral("Left side"), {0, 0, t}, {t, h, d}, grey),
+			box(QStringLiteral("Right side"), {w - t, 0, t}, {w, h, d}, grey),
+			box(QStringLiteral("Bottom"), {t, 0, t}, {w - t, t, d}, grey),
+			box(QStringLiteral("Top"), {t, h - t, t}, {w - t, h, d}, grey),
+			box(plate_name, {50, 50, 25}, {w - 50, h - 50, 28}, QColor(222, 224, 226))};
+		QTemporaryDir folder;
+		const QString path = folder.filePath(QStringLiteral("enclosure.stp"));
+		if (!folder.isValid() || !CabinetStep::write(solids, path)) return QByteArray();
+		QFile file(path);
+		if (!file.open(QIODevice::ReadOnly)) return QByteArray();
+		const QByteArray step = file.readAll();
+		const CabinetStep::Model model = CabinetStep::read(step);
+		for (const CabinetStep::Node &node : model.nodes)
+			if (node.name == plate_name && plate) *plate = node.id;
+		return step;
 	}
 
 		/// The category with the icon @p icon, the one the user renamed too
@@ -101,6 +408,17 @@ void PartsDefaults::atStart()
 		database.setMetaValue(QStringLiteral("example_enclosure"), QStringLiteral("1"));
 		changed = true;
 	}
+		//Added once: what the user removes stays removed
+	if (database.metaValue(QStringLiteral("default_subcategories")).isEmpty()) {
+		addSubcategories(database);
+		database.setMetaValue(QStringLiteral("default_subcategories"), QStringLiteral("1"));
+		changed = true;
+	}
+	if (database.metaValue(QStringLiteral("example_parts")).isEmpty()) {
+		addExampleParts(database);
+		database.setMetaValue(QStringLiteral("example_parts"), QStringLiteral("1"));
+		changed = true;
+	}
 	if (database.metaValue(QStringLiteral("default_category_texts")).isEmpty()) {
 		translateCategories(database, QETApp::languagesPath());
 		database.setMetaValue(QStringLiteral("default_category_texts"), QStringLiteral("1"));
@@ -121,6 +439,82 @@ void PartsDefaults::addCategories(PartsDatabase &database)
 		for (const PartCategory &category : database.categoryList())
 			if (category.name.compare(name, Qt::CaseInsensitive) == 0 && category.icon.isEmpty())
 				database.setCategoryIcon(category.name, icon);
+	}
+}
+
+void PartsDefaults::addSubcategories(PartsDatabase &database)
+{
+	const QString parent = categoryWith(database, PartCategoryIcons::builtinData(QStringLiteral("circuit_breaker")));
+	if (parent.isEmpty()) return;
+	for (const Default &each : breaker_poles)
+	{
+		const QByteArray icon = PartCategoryIcons::builtinData(QLatin1String(each.icon));
+		if (icon.isEmpty() || !categoryWith(database, icon).isEmpty()) continue;
+		const QString name = PartCategoryPath::join({parent, tr(each.name)});
+		database.addCategory(name);
+		database.setCategoryIcon(name, icon);
+	}
+}
+
+void PartsDefaults::addExampleParts(PartsDatabase &database)
+{
+	const QString manufacturer = QStringLiteral("FaseCAD");
+	const QString folder = QStringLiteral("common://10_electric/05_iec_60617_cuadros/");
+	for (const Example &each : examples)
+	{
+		Part part;
+		part.manufacturer = manufacturer;
+		part.order_number = QStringLiteral("EX-") + QLatin1String(each.order);
+		if (database.findPart(part.manufacturer, part.order_number) > 0) continue;
+		part.description = tr(each.description);
+		part.model = QString::fromUtf8(each.model);
+		part.voltage = QString::fromUtf8(each.voltage);
+		part.current = QString::fromUtf8(each.current);
+		part.code_letter = QString::fromUtf8(each.code);
+		part.category = categoryWith(database, PartCategoryIcons::builtinData(QLatin1String(each.icon)));
+		for (const QString &symbol : QString::fromUtf8(each.symbols).split(QLatin1Char('|'), Qt::SkipEmptyParts))
+			part.symbols << folder + symbol + QStringLiteral(".elmt");
+		if (each.width > 0) part.width = each.width;
+		if (each.height > 0) part.height = each.height;
+		if (each.depth > 0) part.depth = each.depth;
+		for (const QString &line : QString::fromUtf8(each.data).split(QLatin1Char('|'), Qt::SkipEmptyParts)) {
+			const int equal = line.indexOf(QLatin1Char('='));
+			if (equal > 0)
+				part.technical_data << qMakePair(
+					QCoreApplication::translate("PartsDefaults", line.left(equal).toUtf8().constData()),
+					line.mid(equal + 1));
+		}
+		part.core_count = each.cores;
+		part.section = QString::fromUtf8(each.section);
+		const qint64 id = database.addPart(part);
+		if (id <= 0 || each.width <= 0 || each.height <= 0) continue;
+
+			//Its picture, its front as a DXF and its box in 3D
+		const QString name = QStringLiteral("example-") + QString::fromLatin1(each.order).toLower();
+		const QList<QRectF> shapes = frontOf(each);
+		const QByteArray picture = drawnFile(each, "png");
+		database.addFile(id, PartFileKind::Image, name + QStringLiteral(".png"),
+						 picture.isEmpty() ? pictureOf(each, shapes) : picture);
+		const QByteArray drawing = drawnFile(each, "dxf");
+		database.addFile(id, PartFileKind::Dxf, name + QStringLiteral(".dxf"),
+						 drawing.isEmpty() ? dxfOf(shapes, each.height) : drawing);
+		if (each.depth <= 0) continue;
+		const QByteArray drawn_model = drawnFile(each, "step");
+		if (!drawn_model.isEmpty()) {
+			database.addFile(id, PartFileKind::Step, name + QStringLiteral(".stp"), drawn_model);
+			continue;
+		}
+		if (QLatin1String(each.icon) == QLatin1String("enclosure")) {
+			QString plate;
+			const QByteArray step = enclosureModel(each.width, each.height, each.depth, &plate);
+			const qint64 file = step.isEmpty() ? 0
+					: database.addFile(id, PartFileKind::Step, name + QStringLiteral(".stp"), step);
+			if (file > 0 && !plate.isEmpty()) database.setStepPlate(file, plate);
+		} else {
+			const QByteArray step = modelOf(each);
+			if (!step.isEmpty())
+				database.addFile(id, PartFileKind::Step, name + QStringLiteral(".stp"), step);
+		}
 	}
 }
 

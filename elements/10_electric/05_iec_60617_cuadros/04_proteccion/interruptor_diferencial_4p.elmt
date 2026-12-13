@@ -26,7 +26,7 @@ License: see ELEMENTS.LICENSE (CC-BY 3.0).</informations>
         <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" uuid="{b09bb606-ee7b-4a2b-a7b2-817e56dc5b25}" x1="40" x2="40" y1="-20" y2="-10"/>
         <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" uuid="{2ef128ec-e5e8-4f3e-adbb-8cbb46a76742}" x1="40" x2="40" y1="10" y2="30"/>
         <line antialias="true" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" uuid="{5d622d45-376f-4556-9b18-7b424de82859}" x1="40" x2="32" y1="10" y2="-10"/>
-        <dynamic_text Halignment="AlignRight" Valignment="AlignTop" font="Liberation Sans,9,-1,0,50,0,0,0,0,0,Regular" frame="false" keep_visual_rotation="false" rotation="0" rotation_point_center="false" text_from="ElementInfo" text_width="-1" uuid="{d21d24ef-5c3d-4a0d-96f4-9f285dc206a5}" x="-40" y="-20" z="14">
+        <dynamic_text Halignment="AlignRight" Valignment="AlignTop" font="Liberation Sans,9,-1,0,75,0,0,0,0,0,Bold" frame="false" keep_visual_rotation="false" rotation="0" rotation_point_center="false" text_from="ElementInfo" text_width="-1" uuid="{d21d24ef-5c3d-4a0d-96f4-9f285dc206a5}" x="-40" y="-20" z="14">
             <text></text>
             <info_name>label</info_name>
         </dynamic_text>

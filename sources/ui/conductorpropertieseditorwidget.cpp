@@ -390,7 +390,9 @@ QUndoCommand *ConductorPropertiesEditorWidget::associatedUndo() const
 		}
 	}
 
-	return ConductorMultiEdit::undo(all_targets, m_shown, edited, function_separated);
+	const QSet<Conductor *> chosen(selected.cbegin(), selected.cend());
+	return ConductorMultiEdit::undo(all_targets, m_shown, edited,
+					function_separated, chosen);
 }
 
 /**

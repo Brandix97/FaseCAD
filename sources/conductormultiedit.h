@@ -148,6 +148,8 @@ namespace ConductorMultiEdit
 		function separated terminal element links to the edited
 		conductors: they get the voltage / protocol and nothing else
 		(@see ConductorProperties::applyTensionProtocolChange)
+		@param chosen : the conductors the user picked; when given, the
+		others keep their own second text (ConductorProperties::keepOwnTexts)
 		@return one undo step giving each target the fields that differ
 		between shown and edited, or nullptr if no conductor changes
 	*/
@@ -155,7 +157,8 @@ namespace ConductorMultiEdit
 	QUndoCommand *undo(const QList<T *> &targets,
 			   const ConductorProperties &shown,
 			   const ConductorProperties &edited,
-			   const QSet<T *> &function_separated = QSet<T *>())
+			   const QSet<T *> &function_separated = QSet<T *>(),
+			   const QSet<T *> &chosen = QSet<T *>())
 	{
 		if (edited == shown)
 			return nullptr;
@@ -170,6 +173,9 @@ namespace ConductorMultiEdit
 				properties.applyTensionProtocolChange(shown, edited);
 			else
 				properties.applyChanges(shown, edited);
+				//The second text stays on the wires the user picked
+			if (!chosen.isEmpty() && !chosen.contains(conductor))
+				properties.keepOwnTexts(old_properties);
 			if (properties == old_properties)
 				continue;
 

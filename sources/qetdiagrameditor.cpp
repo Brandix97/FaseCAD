@@ -1434,6 +1434,22 @@ void QETDiagramEditor::setUpActions()
 		return symbol.exist() ? qMakePair(symbol.icon(), symbol.name())
 							  : qMakePair(QIcon(), location);
 	});
+		//A symbol of a part opened in the symbol editor: the one of the
+		//collection it stands for
+	PartsManagerDialog::setSymbolEditor([](const QString &location) {
+		QString resolved = location;
+		if (PartsSymbolFiles::isProjectSymbol(location)) {
+			const QString twin = PartsSymbolFiles::collectionTwin(location);
+			if (!twin.isEmpty()) resolved = twin;
+		} else if (PartsDbSymbols::isStored(location)) {
+			PartsDatabase database;
+			resolved = database.open(PartsDatabase::path())
+					? PartsDbSymbols::resolve(database, location) : QString();
+		}
+		const ElementsLocation symbol(resolved);
+		if (symbol.exist())
+			QETApp::instance()->openElementLocations({symbol});
+	});
 		//The symbols of a .faspart, from and to the collection
 	PartsManagerDialog::setSymbolArchiver(&PartsSymbolFiles::read,
 										  &PartsSymbolFiles::write);
@@ -4649,9 +4665,11 @@ void QETDiagramEditor::slot_updateComplexActions()
 	int selected_dimensions_count = dc.count(DiagramContent::Dimensions);
 	m_find_element->setEnabled(selected_elements_count == 1);
 	m_contact_display->setEnabled(!ro && selectedContactMaster(diagram_));
-	m_copy_text_format->setEnabled(selected_elements_count >= 1 || selected_dimensions_count >= 1);
+	m_copy_text_format->setEnabled(selected_elements_count >= 1 || selected_dimensions_count >= 1
+								   || selected_conductors_count >= 1);
 	m_apply_text_format->setEnabled(!ro && ((selected_elements_count >= 1 && ElementTextFormatPattern::hasPattern()) ||
-	                                        (selected_dimensions_count >= 1 && DimensionFormatPattern::hasPattern())));
+	                                        (selected_dimensions_count >= 1 && DimensionFormatPattern::hasPattern()) ||
+	                                        (selected_conductors_count >= 1 && Conductor::hasCopiedFormat())));
 	m_place_texts->setEnabled(!ro && selected_elements_count >= 1);
 	m_text_destination->setEnabled(!ro);
 	m_text_clearance->setEnabled(!ro);
@@ -6869,13 +6887,24 @@ void QETDiagramEditor::copyTextFormat()
 
 	DimensionItem *sourceDim = nullptr;
 	Element *sourceElmt = nullptr;
+	Conductor *sourceConductor = nullptr;
 
 	for (QGraphicsItem *item : dv->diagram()->selectedItems()) {
 		if (DimensionItem *dim = qgraphicsitem_cast<DimensionItem *>(item)) {
 			sourceDim = dim;
 		} else if (Element *elmt = qgraphicsitem_cast<Element *>(item)) {
 			sourceElmt = elmt;
+		} else if (Conductor *conductor = qgraphicsitem_cast<Conductor *>(item)) {
+			if (!sourceConductor) sourceConductor = conductor;
 		}
+	}
+
+		//A conductor alone: its colour, line, section and text options
+	if (sourceConductor && !sourceDim && !sourceElmt) {
+		Conductor::copyFormat(sourceConductor->properties());
+		slot_updateComplexActions();
+		statusBar()->showMessage(tr("Conductor format copied"), 3000);
+		return;
 	}
 
 	if (sourceDim) {
@@ -6926,6 +6955,19 @@ void QETDiagramEditor::applyTextFormat()
 	if (!dv || !dv->diagram() || dv->diagram()->isReadOnly()) return;
 
 	bool applied = false;
+
+	if (Conductor::hasCopiedFormat()) {
+		QList<Conductor *> conductors;
+		for (QGraphicsItem *item : dv->diagram()->selectedItems())
+			if (Conductor *conductor = qgraphicsitem_cast<Conductor *>(item))
+				conductors.append(conductor);
+		if (!conductors.isEmpty()) {
+			if (QUndoCommand *undo = Conductor::pasteFormat(conductors))
+				dv->diagram()->undoStack().push(undo);
+			statusBar()->showMessage(tr("Conductor format applied to %n conductor(s)", "", conductors.size()), 3000);
+			applied = true;
+		}
+	}
 
 	if (DimensionFormatPattern::hasPattern()) {
 		QList<DimensionItem *> targetDimensions;

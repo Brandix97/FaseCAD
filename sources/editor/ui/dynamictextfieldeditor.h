@@ -36,6 +36,8 @@ namespace Ui {
 	This class provide a widget used to edit the property of a dynamic text field
 */
 class QPushButton;
+class QSpinBox;
+class QLabel;
 class DynamicTextFieldEditor : public ElementItemEditor {
 	Q_OBJECT
 
@@ -84,6 +86,9 @@ class DynamicTextFieldEditor : public ElementItemEditor {
 
 		KColorButton* m_color_kpb = nullptr;
 		QPushButton *m_part_field_pb = nullptr;
+			///The height of an image of a part
+		QLabel *m_height_label = nullptr;
+		QSpinBox *m_height_sb = nullptr;
 		QString choosePartField(const QString &current);
 };
 

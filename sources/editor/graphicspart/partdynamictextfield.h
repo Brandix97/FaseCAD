@@ -42,6 +42,7 @@ class PartDynamicTextField : public QGraphicsTextItem, public CustomElementPart
 	Q_PROPERTY(QColor color READ color WRITE setColor NOTIFY colorChanged)
 	Q_PROPERTY(bool frame READ frame WRITE setFrame NOTIFY frameChanged)
 	Q_PROPERTY(qreal textWidth READ textWidth WRITE setTextWidth NOTIFY textWidthChanged)
+	Q_PROPERTY(qreal textHeight READ textHeight WRITE setTextHeight NOTIFY textHeightChanged)
 	Q_PROPERTY(Qt::Alignment alignment READ alignment WRITE setAlignment NOTIFY alignmentChanged)
 	Q_PROPERTY(QPointF anchorPos READ anchorPos WRITE setAnchorPos)
 	Q_PROPERTY(Qt::Alignment alignmentAtAnchor READ alignment WRITE setAlignmentAtAnchor NOTIFY alignmentChanged)
@@ -64,6 +65,7 @@ class PartDynamicTextField : public QGraphicsTextItem, public CustomElementPart
 		void colorChanged(QColor color);
 		void frameChanged(bool frame);
 		void textWidthChanged(qreal width);
+		void textHeightChanged(qreal height);
 		void alignmentChanged(Qt::Alignment alignment);
 		void fontChanged(QFont font);
 		void keepVisualRotationChanged(bool keep);
@@ -105,6 +107,11 @@ class PartDynamicTextField : public QGraphicsTextItem, public CustomElementPart
 		void setFrame(bool frame);
 		bool frame() const;
 		void setTextWidth(qreal width);
+		void setTextHeight(qreal height);
+		qreal textHeight() const {return m_text_height;}
+		bool showsImage() const;
+		QRectF imageRect() const;
+		QRectF boundingRect() const override;
 		void setPlainText(const QString &text);
 		void setAlignment(Qt::Alignment alignment);
 		Qt::Alignment alignment() const;
@@ -149,6 +156,7 @@ class PartDynamicTextField : public QGraphicsTextItem, public CustomElementPart
 			 m_keep_visual_rotation = false,
 			 m_rotation_point_center = false;
 		qreal m_text_width = -1;
+		qreal m_text_height = -1; ///< set for an image of a part only
 		Qt::Alignment m_alignment = Qt::AlignTop|Qt::AlignLeft;
 		QRectF m_alignment_rect;
 };

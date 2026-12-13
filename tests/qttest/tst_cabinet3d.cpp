@@ -963,6 +963,35 @@ private slots:
 		QCOMPARE(CabinetSpace::hit(plate, 0, count, QMatrix4x4(), QVector3D(), QVector3D(1, 0, 0)), -1.0f);
 	}
 
+	void theRailAndThePlateAreLeftAlone()
+	{
+			//A device on its DIN rail, its model a little into the plate:
+			//no problem (Brandon, 2026-12-13)
+		using CabinetSpace::Body;
+		Body plate;
+		plate.solid = 0;
+		plate.kind = Solid::Kind::Plate;
+		plate.min = QVector3D(0, -400, -3);
+		plate.max = QVector3D(600, 0, 0);
+		Body rail;
+		rail.solid = 1;
+		rail.kind = Solid::Kind::Rail;
+		rail.min = QVector3D(0, -160, 0);
+		rail.max = QVector3D(600, -125, 7.5f);
+		Body q1;
+		q1.solid = 2;
+		q1.name = QStringLiteral("-Q1");
+		q1.min = QVector3D(100, -190, -1);
+		q1.max = QVector3D(118, -100, 70);
+		q1.clearance.top = 20;
+		q1.clearance.bottom = 20;
+		const QList<CabinetSpace::Problem> problems = CabinetSpace::check(
+					{plate, rail, q1}, true, QVector3D(0, -400, 0), QVector3D(600, 0, 200));
+		QVERIFY2(problems.isEmpty(),
+				 qPrintable(problems.isEmpty() ? QString()
+							: CabinetSpace::describe(problems.first(), {plate, rail, q1})));
+	}
+
 	void theWindowChecksTheRoom()
 	{
 			//-K2 drawn over -K1, both too deep for a box 70 mm deep

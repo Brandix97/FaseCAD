@@ -1362,7 +1362,10 @@ bool QetScriptApi::applyConductorProperties(Conductor *conductor, const Conducto
 	{
 		QVariant old_value, new_value;
 		old_value.setValue(c->properties());
-		new_value.setValue(properties);
+		ConductorProperties own = properties;
+			//The second text stays on the wire it was set on
+		if (c != conductor) own.keepOwnTexts(c->properties());
+		new_value.setValue(own);
 		m_project->undoStack()->push(new QPropertyUndoCommand(c, "properties", old_value, new_value));
 	}
 		//The other side of a function separated terminal element gets the

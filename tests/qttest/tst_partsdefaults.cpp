@@ -19,6 +19,7 @@
 #include "cabinet/cabinet3dview.h"
 #include "cabinet/cabinetitem.h"
 #include "cabinet/cabinetstep.h"
+#include "cabinet/dxfreader.h"
 #include "diagram.h"
 #include "partsdb/stepplatedialog.h"
 #include "qetproject.h"
@@ -31,6 +32,9 @@
 #include "qetapptest.h"
 
 #include <QBuffer>
+#include <QFile>
+#include <QFileInfo>
+#include <QImage>
 #include <QTemporaryDir>
 
 /// What every user has from the start, and how a part is previewed
@@ -56,6 +60,64 @@ class tst_partsdefaults : public QObject
 				QVERIFY2(!category.icon.isEmpty(), qPrintable(category.name));
 			PartsDefaults::addCategories(database);
 			QCOMPARE(database.categoryList().size(), 30);
+		}
+
+		void theExamplePartsComeOnceInTheirCategories()
+		{
+			PartsDatabase database;
+			QString error;
+			QVERIFY2(database.open(m_dir.filePath(QStringLiteral("examples.sqlite")), &error), qPrintable(error));
+			PartsDefaults::addCategories(database);
+			PartsDefaults::addSubcategories(database);
+			QCOMPARE(database.categoryList().size(), 34);
+			PartsDefaults::addSubcategories(database);
+			QCOMPARE(database.categoryList().size(), 34);
+
+			PartsDefaults::addExampleParts(database);
+			const qint64 breaker = database.findPart(QStringLiteral("FaseCAD"), QStringLiteral("EX-MCB-3P-C25"));
+			QVERIFY(breaker > 0);
+			const Part part = *database.part(breaker);
+			QVERIFY2(part.category.endsWith(QStringLiteral("3 Poles")), qPrintable(part.category));
+			QCOMPARE(part.code_letter, QStringLiteral("FCB"));
+			QCOMPARE(part.symbols.size(), 1);
+			QVERIFY(part.width.has_value());
+			QVERIFY(!part.technical_data.isEmpty());
+				//Every symbol named is in the collection
+			const QString elements = QFileInfo(QFINDTESTDATA("../../elements/10_electric/qet_directory")).absolutePath()
+					+ QStringLiteral("/05_iec_60617_cuadros/");
+			int count = 0;
+			for (const Part &each : database.parts()) {
+				if (each.manufacturer != QLatin1String("FaseCAD")) continue;
+				++count;
+				QVERIFY2(!each.category.isEmpty(), qPrintable(each.order_number));
+					//With its sizes: a picture and a DXF the cabinet reads,
+					//and a box in 3D when models can be made
+				if (each.width.value_or(0) > 0 && each.height.value_or(0) > 0) {
+					bool image = false, dxf = false, step = false;
+					for (const PartFile &file : database.files(each.id)) {
+						if (file.kind == PartFileKind::Image)
+							image = !QImage::fromData(database.fileContent(file.id)).isNull();
+						if (file.kind == PartFileKind::Dxf)
+							dxf = DxfReader::read(database.fileContent(file.id)).ok;
+						if (file.kind == PartFileKind::Step) step = true;
+					}
+					QVERIFY2(image, qPrintable(each.order_number));
+					QVERIFY2(dxf, qPrintable(each.order_number));
+					if (CabinetStep::available() && each.depth.value_or(0) > 0)
+						QVERIFY2(step, qPrintable(each.order_number));
+				}
+				for (const QString &symbol : each.symbols)
+					QVERIFY2(QFile::exists(QString(symbol).replace(
+							QStringLiteral("common://10_electric/05_iec_60617_cuadros/"), elements)),
+							qPrintable(symbol));
+			}
+			QCOMPARE(count, 49);
+				//Again: nothing doubled
+			PartsDefaults::addExampleParts(database);
+			int again = 0;
+			for (const Part &each : database.parts())
+				if (each.manufacturer == QLatin1String("FaseCAD")) ++again;
+			QCOMPARE(again, count);
 		}
 
 		void aCategoryIsShownInTheLanguageOfTheProgram()

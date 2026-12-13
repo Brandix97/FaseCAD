@@ -211,7 +211,7 @@ void ConductorTextItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
 				//Along the wire, always beside it
 			if (event->modifiers() != Qt::ControlModifier)
 				intended_pos = Diagram::snapToTextGrid(intended_pos);
-			setPos(parent_conductor_->textBesideWire(intended_pos));
+			setPos(parent_conductor_->textBesideWire(intended_pos, this));
 			parent_conductor_ -> setHighlighted(Conductor::Normal);
 		}
 		
@@ -230,7 +230,13 @@ void ConductorTextItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *e) {
 		if (Diagram *diagram_ptr = diagram()) {
 			QPointF applied_movement = pos() - before_mov_pos_;
 			
-			if (!applied_movement.isNull()) {
+			if (!applied_movement.isNull() && parent_conductor_
+					&& parent_conductor_->endTextItem() == this) {
+					//The second text: its place is kept in the
+					//properties of its conductor
+				parent_conductor_->endTextMovedByUser(before_mov_pos_, pos());
+			}
+			else if (!applied_movement.isNull()) {
 				//Create an undo object
 				MoveConductorsTextsCommand *undo_object = new MoveConductorsTextsCommand(diagram_ptr);
 				undo_object -> addTextMovement(this, before_mov_pos_, pos(), moved_by_user_);

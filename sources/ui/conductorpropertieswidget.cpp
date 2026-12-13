@@ -23,6 +23,8 @@
 #include "ui_conductorpropertieswidget.h"
 
 #include <QCheckBox>
+#include <QLabel>
+#include <QSpinBox>
 #include <QGridLayout>
 #include <QIcon>
 #include <QPainter>
@@ -108,6 +110,9 @@ void ConductorPropertiesWidget::setProperties(
 	ui->m_show_text_cb          -> setChecked (m_properties.m_show_text);
 	ui->m_one_text_per_folio_cb -> setChecked (m_properties.m_one_text_per_folio);
 	m_both_ends_cb->setChecked(m_properties.m_text_at_both_ends);
+	m_end_text_at_sb->setValue(m_properties.m_end_text_at < 0
+							   ? -1 : qRound(m_properties.m_end_text_at * 100));
+	m_end_text_at_sb->setEnabled(m_properties.m_text_at_both_ends);
 	ui->m_definition_mark_cb    -> setChecked (m_properties.m_definition_mark);
 	ui->m_definition_mark_hides_text_cb -> setChecked (m_properties.m_definition_mark_hides_text);
 	ui->m_definition_mark_at_sb -> setValue  (m_properties.m_definition_mark_at < 0
@@ -198,6 +203,12 @@ ConductorProperties ConductorPropertiesWidget::properties() const
 	properties_.m_show_text             = ui -> m_show_text_cb -> isChecked();
 	properties_.m_one_text_per_folio    = ui -> m_one_text_per_folio_cb -> isChecked();
 	properties_.m_text_at_both_ends     = m_both_ends_cb->isChecked();
+	{
+		const int end_percent = m_end_text_at_sb->value();
+		properties_.m_end_text_at = end_percent < 0 ? -1 : end_percent / 100.0;
+		if ((m_properties.m_end_text_at < 0 ? -1 : qRound(m_properties.m_end_text_at * 100)) == end_percent)
+			properties_.m_end_text_at = m_properties.m_end_text_at;
+	}
 	properties_.m_definition_mark       = ui -> m_definition_mark_cb -> isChecked();
 	properties_.m_definition_mark_hides_text = ui -> m_definition_mark_hides_text_cb -> isChecked();
 	const int at_percent = ui->m_definition_mark_at_sb->value();
@@ -388,13 +399,29 @@ void ConductorPropertiesWidget::initWidget()
 	ui->m_potential_type_label->hide();
 		//The text at both ends (Brandon, 2026-12-06), under the one per
 		//sheet potential
-	m_both_ends_cb = new QCheckBox(tr("Show the text at both ends"), this);
+	m_both_ends_cb = new QCheckBox(tr("Add a second conductor text"), this);
 	m_both_ends_cb->setObjectName(QStringLiteral("m_text_at_both_ends_cb"));
-	m_both_ends_cb->setToolTip(tr("The text is drawn twice, next to each end of the conductor"));
-	if (auto *grid = qobject_cast<QGridLayout *>(ui->m_one_text_per_folio_cb->parentWidget()->layout()))
-		grid->addWidget(m_both_ends_cb, grid->rowCount(), 0, 1, 3);
-	else if (QLayout *layout = ui->m_one_text_per_folio_cb->parentWidget()->layout())
+	m_both_ends_cb->setToolTip(tr("Draws the text of this conductor a second time; move each text where you want it"));
+		//Where the second text stands, as the stroke's place is set
+	m_end_text_at_sb = new QSpinBox(this);
+	m_end_text_at_sb->setObjectName(QStringLiteral("m_end_text_at_sb"));
+	m_end_text_at_sb->setRange(-1, 100);
+	m_end_text_at_sb->setSingleStep(5);
+	m_end_text_at_sb->setSpecialValueText(tr("Auto"));
+	m_end_text_at_sb->setSuffix(tr(" %"));
+	m_end_text_at_sb->setToolTip(tr("Where the second text stands, as a share of the conductor's length from its end. \"Auto\": near the end, where there is room."));
+	auto *end_text_at_label = new QLabel(tr("Second text, from the end :"), this);
+	connect(m_both_ends_cb, &QCheckBox::toggled, m_end_text_at_sb, &QWidget::setEnabled);
+	if (auto *grid = qobject_cast<QGridLayout *>(ui->m_one_text_per_folio_cb->parentWidget()->layout())) {
+		const int row = grid->rowCount();
+		grid->addWidget(m_both_ends_cb, row, 0, 1, 3);
+		grid->addWidget(end_text_at_label, row, 3);
+		grid->addWidget(m_end_text_at_sb, row, 4);
+	} else if (QLayout *layout = ui->m_one_text_per_folio_cb->parentWidget()->layout()) {
 		layout->addWidget(m_both_ends_cb);
+		layout->addWidget(end_text_at_label);
+		layout->addWidget(m_end_text_at_sb);
+	}
 	m_verti_select = QETApp::createTextOrientationSpinBoxWidget();
 	ui -> m_text_angle_gl -> addWidget(m_verti_select, 2, 0, Qt::AlignHCenter);
 	m_horiz_select = QETApp::createTextOrientationSpinBoxWidget();

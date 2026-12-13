@@ -818,12 +818,16 @@ void DynamicElementTextItem::setPartImage(const QByteArray &png)
 	if (png == m_part_image) {
 		return;
 	}
+		//The image keeps the anchor of the text, as its letters would:
+		//a text aligned right ends on it
+	prepareAlignment();
 	prepareGeometryChange();
 	m_part_image = png;
 	m_image = QImage();
 	if (!png.isEmpty()) {
 		m_image.loadFromData(png);
 	}
+	finishAlignment();
 	update();
 	emit partImageChanged();
 }
@@ -843,21 +847,37 @@ bool DynamicElementTextItem::showsImage() const
 
 /**
 	@brief DynamicElementTextItem::imageSize
-	@return the size the image is drawn at: as wide as the text (20 when
-	its width is "auto"), and no higher than its height when one is set:
-	the smaller of the two scales, so the image is never stretched
+	@return the size the image is drawn at (imageBox())
 */
 QSizeF DynamicElementTextItem::imageSize() const
 {
-	if (m_image.isNull() || m_image.width() <= 0 || m_image.height() <= 0) {
+	if (m_image.isNull()) {
 		return QSizeF();
 	}
-	const qreal width = m_text_width > 0 ? m_text_width : 20.0;
-	qreal scale = width / m_image.width();
-	if (m_text_height > 0) {
-		scale = qMin(scale, m_text_height / m_image.height());
+	return imageBox(m_text_width, m_text_height, m_image.size());
+}
+
+/**
+	@brief DynamicElementTextItem::imageBox
+	The size an image of @p image's size is drawn at in a text of width
+	@p width and height @p height (-1 = "auto"). A size set alone sets the
+	other: the "auto" one follows it, as the image is. Both set: the image
+	fits in them. Both "auto": 20 wide. Never stretched.
+*/
+QSizeF DynamicElementTextItem::imageBox(qreal width, qreal height, const QSizeF &image)
+{
+	if (image.width() <= 0 || image.height() <= 0) {
+		return QSizeF();
 	}
-	return QSizeF(m_image.width() * scale, m_image.height() * scale);
+	qreal scale;
+	if (width > 0 && height > 0) {
+		scale = qMin(width / image.width(), height / image.height());
+	} else if (height > 0) {
+		scale = height / image.height();
+	} else {
+		scale = (width > 0 ? width : 20.0) / image.width();
+	}
+	return QSizeF(image.width() * scale, image.height() * scale);
 }
 
 void DynamicElementTextItem::setPartValue(const QString &value)

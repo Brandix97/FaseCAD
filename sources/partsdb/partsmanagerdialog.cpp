@@ -125,6 +125,8 @@ namespace {
 std::function<QString(QWidget *)> symbol_chooser;
 	///The name and icon of a symbol (setSymbolDescriber())
 std::function<QPair<QIcon, QString>(const QString &)> symbol_describer;
+	///How a symbol is opened in the symbol editor (setSymbolEditor())
+std::function<void(const QString &)> symbol_editor;
 	///The symbols of a .faspart (setSymbolArchiver())
 PartsArchive::SymbolReader symbol_reader;
 PartsArchive::SymbolWriter symbol_writer;
@@ -153,6 +155,17 @@ void PartsManagerDialog::setSymbolDescriber(
 		std::function<QPair<QIcon, QString>(const QString &location)> describer)
 {
 	symbol_describer = std::move(describer);
+}
+
+/**
+	@brief PartsManagerDialog::setSymbolEditor
+	The application gives how a symbol is opened in the symbol editor:
+	the parts manager itself knows nothing of the collection.
+*/
+void PartsManagerDialog::setSymbolEditor(
+		std::function<void(const QString &location)> editor)
+{
+	symbol_editor = std::move(editor);
 }
 
 /**
@@ -1223,13 +1236,17 @@ QWidget *PartsManagerDialog::buildSymbolsTab()
 	import->setObjectName(QStringLiteral("import_symbol_pb"));
 	import->setToolTip(tr("A symbol file (.elmt) kept in the parts database: it need not be in "
 						  "the collection"));
+	auto *edit = new QPushButton(tr("Edit..."), widget);
+	edit->setObjectName(QStringLiteral("edit_symbol_pb"));
+	edit->setToolTip(tr("Open the symbol in the symbol editor"));
+	edit->setEnabled(false);
 	auto *remove = new QPushButton(tr("Remove"), widget);
 	remove->setObjectName(QStringLiteral("remove_symbol_pb"));
 	auto *up = new QPushButton(tr("Move up"), widget);
 	up->setObjectName(QStringLiteral("symbol_up_pb"));
 	auto *down = new QPushButton(tr("Move down"), widget);
 	down->setObjectName(QStringLiteral("symbol_down_pb"));
-	for (QPushButton *button : {add, import, remove, up, down}) {
+	for (QPushButton *button : {add, import, edit, remove, up, down}) {
 		buttons->addWidget(button);
 	}
 	buttons->addStretch();
@@ -1264,6 +1281,18 @@ QWidget *PartsManagerDialog::buildSymbolsTab()
 			delete m_symbols_list->takeItem(row);
 			setModified(true);
 		}
+	});
+		//The symbol chosen, opened in the symbol editor (Brandon, 2026-12-13)
+	auto editSymbol = [this]() {
+		QListWidgetItem *item = m_symbols_list->currentItem();
+		if (item && symbol_editor) {
+			symbol_editor(item->data(Qt::UserRole).toString());
+		}
+	};
+	connect(edit, &QPushButton::clicked, this, editSymbol);
+	connect(m_symbols_list, &QListWidget::itemDoubleClicked, this, editSymbol);
+	connect(m_symbols_list, &QListWidget::currentRowChanged, edit, [edit](int row) {
+		edit->setEnabled(row >= 0 && bool(symbol_editor));
 	});
 	connect(up, &QPushButton::clicked, this, [this]() {moveSymbol(-1);});
 	connect(down, &QPushButton::clicked, this, [this]() {moveSymbol(1);});

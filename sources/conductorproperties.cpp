@@ -350,6 +350,12 @@ QList<QPair<QString, QString>> ConductorProperties::attributes() const
 	add("onetextperfolio", QString::number(m_one_text_per_folio));
 		//Only written when on: a project which does not use it stays as it was
 	if (m_text_at_both_ends) add("text_at_both_ends", QStringLiteral("1"));
+		//Only written when the user moved the second text
+	if (m_end_text_moved) {
+		add("end_text_x", QString::number(m_end_text_pos.x()));
+		add("end_text_y", QString::number(m_end_text_pos.y()));
+	}
+	if (m_end_text_at >= 0) add("end_text_at", QString::number(m_end_text_at));
 	add("vertirotatetext", QString::number(verti_rotate_text));
 	add("horizrotatetext", QString::number(horiz_rotate_text));
 		//Only written when shown: a project without marks stays as it was
@@ -431,6 +437,14 @@ void ConductorProperties::fromXml(QDomElement &e)
 	m_show_text          = e.attribute("displaytext", QString::number(1)).toInt();
 	m_one_text_per_folio = e.attribute("onetextperfolio", QString::number(0)).toInt();
 	m_text_at_both_ends  = e.attribute("text_at_both_ends").toInt();
+	{
+		const qreal x = e.attribute("end_text_x").toDouble();
+		const qreal y = e.attribute("end_text_y").toDouble();
+		m_end_text_moved = e.hasAttribute("end_text_x") && qIsFinite(x) && qIsFinite(y);
+		m_end_text_pos = m_end_text_moved ? QPointF(x, y) : QPointF();
+	}
+	m_end_text_at = e.attribute(QStringLiteral("end_text_at"), QStringLiteral("-1")).toDouble();
+	if (!qIsFinite(m_end_text_at) || m_end_text_at > 1) m_end_text_at = -1;
 	verti_rotate_text    = e.attribute("vertirotatetext").toDouble();
 	horiz_rotate_text    = e.attribute("horizrotatetext").toDouble();
 	m_definition_mark    = e.attribute("definition_mark").toInt();
@@ -610,6 +624,7 @@ void ConductorProperties::applyForEqualAttributes(QList<ConductorProperties> lis
 		m_show_text          = cp.m_show_text;
 		m_one_text_per_folio = cp.m_one_text_per_folio;
 		m_text_at_both_ends  = cp.m_text_at_both_ends;
+		m_end_text_at        = cp.m_end_text_at;
 		verti_rotate_text    = cp.verti_rotate_text;
 		horiz_rotate_text    = cp.horiz_rotate_text;
 		m_vertical_alignment = cp.m_vertical_alignment;
@@ -1001,6 +1016,7 @@ void ConductorProperties::applyChanges(const ConductorProperties &before,
 	take(horiz_rotate_text,      before.horiz_rotate_text,      after.horiz_rotate_text);
 	take(m_one_text_per_folio,   before.m_one_text_per_folio,   after.m_one_text_per_folio);
 	take(m_text_at_both_ends,    before.m_text_at_both_ends,    after.m_text_at_both_ends);
+	take(m_end_text_at,          before.m_end_text_at,          after.m_end_text_at);
 	take(m_horizontal_alignment, before.m_horizontal_alignment, after.m_horizontal_alignment);
 	take(m_vertical_alignment,   before.m_vertical_alignment,   after.m_vertical_alignment);
 	take(m_definition_mark,      before.m_definition_mark,      after.m_definition_mark);
@@ -1093,6 +1109,9 @@ bool ConductorProperties::operator==(const ConductorProperties &other) const
 		other.singleLineProperties == singleLineProperties &&\
 		other.m_one_text_per_folio == m_one_text_per_folio &&\
 		other.m_text_at_both_ends == m_text_at_both_ends &&\
+		other.m_end_text_moved == m_end_text_moved &&\
+		other.m_end_text_pos == m_end_text_pos &&\
+		other.m_end_text_at == m_end_text_at &&\
 		other.m_horizontal_alignment == m_horizontal_alignment &&\
 		other.m_vertical_alignment == m_vertical_alignment &&\
 		other.m_definition_mark == m_definition_mark &&\
@@ -1213,4 +1232,45 @@ void SingleLineProperties::fromSettings(QSettings &settings,
 	hasNeutral = settings.value(prefix + "hasNeutral", true).toBool();
 	phases     = settings.value(prefix + "phases",     1).toInt();
 	is_pen     = settings.value(prefix + "pen",        false).toBool();
+}
+
+/**
+	@brief ConductorProperties::keepOwnTexts
+	Take back from @p own what belongs to one wire only and never goes to
+	the other wires of its potential: the second text and where the user
+	moved it (Brandon, 2026-12-12)
+*/
+void ConductorProperties::keepOwnTexts(const ConductorProperties &own)
+{
+	m_text_at_both_ends = own.m_text_at_both_ends;
+	m_end_text_moved    = own.m_end_text_moved;
+	m_end_text_pos      = own.m_end_text_pos;
+	m_end_text_at       = own.m_end_text_at;
+}
+
+/**
+	@brief ConductorProperties::withFormat
+	"Paste conductor format": these properties with the look of
+	@p format (colour, line, section, text size, rotation, alignment...),
+	keeping their own text, formula, function, cable, voltage and the place
+	of the second text, which belong to this wire
+	@return the properties with the format applied
+*/
+ConductorProperties ConductorProperties::withFormat(const ConductorProperties &format) const
+{
+	ConductorProperties p = format;
+	p.text               = text;
+	p.m_formula          = m_formula;
+	p.m_function         = m_function;
+	p.m_potential_type   = m_potential_type;
+	p.m_tension_protocol = m_tension_protocol;
+	p.m_cable            = m_cable;
+	p.m_cable_uuid       = m_cable_uuid;
+	p.m_cable_slot       = m_cable_slot;
+	p.m_bus              = m_bus;
+	p.m_end_text_moved   = m_end_text_moved;
+	p.m_end_text_pos     = m_end_text_pos;
+	p.m_end_text_at      = m_end_text_at;
+	p.m_definition_mark_at = m_definition_mark_at;
+	return p;
 }

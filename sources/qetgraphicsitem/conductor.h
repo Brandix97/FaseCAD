@@ -29,7 +29,6 @@
 
 #include <climits>
 
-class QGraphicsSimpleTextItem;
 class QUndoCommand;
 
 class ConductorProfile;
@@ -89,8 +88,14 @@ class Conductor : public QGraphicsObject
 		int type() const override { return Type; }
 		Diagram *diagram() const;
 		ConductorTextItem *textItem() const;
-			/// The text at the second end, nullptr when the text is shown once
-		QGraphicsSimpleTextItem *endTextItem() const {return m_end_text_item;}
+			/// The second text, nullptr when the text is shown once
+		ConductorTextItem *endTextItem() const {return m_end_text_item;}
+		void endTextMovedByUser(const QPointF &from, const QPointF &to);
+			/// "Copy conductor format": kept for the session
+		static void copyFormat(const ConductorProperties &format);
+		static bool hasCopiedFormat();
+		static ConductorProperties copiedFormat();
+		static QUndoCommand *pasteFormat(const QList<Conductor *> &conductors);
 		QUuid uuid() const {return m_uuid;}
 		void newUuid();	//create new uuid for this conductor
 		void setUuid(const QUuid &uuid);	//saved from now on
@@ -113,7 +118,7 @@ class Conductor : public QGraphicsObject
 		qreal length() const;
 		ConductorSegment *middleSegment();
 		QPointF posForText(Qt::Orientations &flag);
-		QPointF textBesideWire(const QPointF &pos) const;
+		QPointF textBesideWire(const QPointF &pos, const QGraphicsItem *text = nullptr) const;
 		void refreshText();
 		void setPath(const QPainterPath &path);
 		QPainterPath path() const;
@@ -183,6 +188,7 @@ class Conductor : public QGraphicsObject
 	private:
 		void placeTextAtBothEnds();
 		void placeNextToEnd(QGraphicsItem *text, bool first) const;
+		void placeAlongFromEnd(QGraphicsItem *text, qreal share) const;
 	public:
 		void updateDefinitionMark();
 		QList<Conductor *> cornerChain();
@@ -280,7 +286,7 @@ class Conductor : public QGraphicsObject
 		ConductorTextItem *m_text_item;
 			/// The copy of the text at the second end, with "Show the
 			/// text at both ends" (ConductorProperties::m_text_at_both_ends)
-		QGraphicsSimpleTextItem *m_end_text_item = nullptr;
+		ConductorTextItem *m_end_text_item = nullptr;
 		ConductorDefinitionMark *m_definition_mark = nullptr;
 			/// Segments composing the conductor
 		ConductorSegment *segments;
@@ -323,10 +329,16 @@ class Conductor : public QGraphicsObject
 			/// the wire changes: segment of count, part of it, side
 		struct TextAnchor {int segment = -1; int count = 0; qreal part = 0; qreal along = 0; qreal side = 1;};
 		TextAnchor m_text_anchor;
+			/// The same for the second text moved by the user, and the place
+			/// the user gave it that the anchor comes from
+		TextAnchor m_end_text_anchor;
+		QPointF m_end_text_placed;
+		QPainterPath m_end_text_path;
+		QPointF m_end_text_now;
 		static QList<QPointF> pointsOf(const QPainterPath &path);
-		QPointF textPlace(const QLineF &segment, const QPointF &on, qreal side) const;
-		TextAnchor textAnchor(const QPointF &pos, qreal *away = nullptr) const;
-		QPointF textAt(const TextAnchor &anchor) const;
+		QPointF textPlace(const QLineF &segment, const QPointF &on, qreal side, const QGraphicsItem *text = nullptr) const;
+		TextAnchor textAnchor(const QPointF &pos, qreal *away = nullptr, const QGraphicsItem *text = nullptr) const;
+		QPointF textAt(const TextAnchor &anchor, const QGraphicsItem *text = nullptr) const;
 	
 	private:
 		void segmentsToPath();

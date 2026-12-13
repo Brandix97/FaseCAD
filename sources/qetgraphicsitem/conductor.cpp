@@ -15,7 +15,6 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
-#include <QGraphicsSimpleTextItem>
 #include <QTransform>
 #include "../qetgraphicsitem/conductor.h"
 #include "../palettegraphicsview.h"
@@ -42,6 +41,8 @@
 
 #include <QMultiHash>
 #include <QSet>
+
+#include <optional>
 #include <QtDebug>
 
 #include <cmath>
@@ -1525,7 +1526,11 @@ QDomElement Conductor::toXml(QDomDocument &dom_document,
 	dom_element.appendChild(dom_seq);
 
 		// Export the properties and text
-	properties().toXml(dom_element);
+	ConductorProperties saved = properties();
+		//The second text where it is now, after the wire changed
+	if (saved.m_end_text_moved && m_end_text_item)
+		saved.m_end_text_pos = m_end_text_item->pos();
+	saved.toXml(dom_element);
 	if(m_text_item->wasMovedByUser())
 	{
 		dom_element.setAttribute("userx", QString::number(m_text_item->pos().x()));
@@ -1839,14 +1844,18 @@ QList<QPointF> Conductor::pointsOf(const QPainterPath &path)
 	@p on of @p segment, touching it, on the side @p side (1 is left of the
 	way the segment goes, -1 right)
 */
-QPointF Conductor::textPlace(const QLineF &segment, const QPointF &on, qreal side) const
+QPointF Conductor::textPlace(const QLineF &segment, const QPointF &on, qreal side,
+							 const QGraphicsItem *text) const
 {
-	const QRectF rect = m_text_item->mapRectToParent(m_text_item->boundingRect());
+		//Each text with its own size and rotation: the second one may lie
+		//across the wire where the first one stands along it
+	const QGraphicsItem *item = text ? text : m_text_item;
+	const QRectF rect = item->mapRectToParent(item->boundingRect());
 	const QLineF unit = segment.unitVector();
 	const QPointF normal(unit.dy(), -unit.dx());
 	const qreal half = (qAbs(normal.x()) * rect.width() + qAbs(normal.y()) * rect.height()) / 2 + 1;
 	const QPointF middle = on + normal * side * half;
-	return m_text_item->pos() + middle - rect.center();
+	return item->pos() + middle - rect.center();
 }
 
 /**
@@ -1854,14 +1863,16 @@ QPointF Conductor::textPlace(const QLineF &segment, const QPointF &on, qreal sid
 	@return where the text, were it at @p pos, is along the wire, and into
 	@p away how far it is from standing beside it
 */
-Conductor::TextAnchor Conductor::textAnchor(const QPointF &pos, qreal *away) const
+Conductor::TextAnchor Conductor::textAnchor(const QPointF &pos, qreal *away,
+											const QGraphicsItem *text) const
 {
+	const QGraphicsItem *item = text ? text : m_text_item;
 	TextAnchor best;
 	qreal best_away = std::numeric_limits<qreal>::max();
 	qreal before = 0, best_length = 0;
 	const QList<QPointF> points = pointsOf(m_path);
-	const QRectF rect = m_text_item->mapRectToParent(m_text_item->boundingRect());
-	const QPointF middle = rect.center() + pos - m_text_item->pos();
+	const QRectF rect = item->mapRectToParent(item->boundingRect());
+	const QPointF middle = rect.center() + pos - item->pos();
 	for (int i = 1 ; i < points.size() ; ++i)
 	{
 		const QLineF segment(points.at(i - 1), points.at(i));
@@ -1873,7 +1884,7 @@ Conductor::TextAnchor Conductor::textAnchor(const QPointF &pos, qreal *away) con
 			//On the wire itself: above it, or left of it
 		if (qAbs(side) < 0.01) side = (d.x() > 0.01 || (qAbs(d.x()) <= 0.01 && d.y() < 0)) ? 1 : -1;
 		side = side > 0 ? 1 : -1;
-		const qreal here = QLineF(pos, textPlace(segment, segment.p1() + d * along, side)).length();
+		const qreal here = QLineF(pos, textPlace(segment, segment.p1() + d * along, side, item)).length();
 		if (here < best_away) {
 			best_away = here;
 			best.segment = i - 1;
@@ -1895,10 +1906,11 @@ Conductor::TextAnchor Conductor::textAnchor(const QPointF &pos, qreal *away) con
 	@p anchor: on the same segment, or as far along the wire when it no
 	longer has the same segments
 */
-QPointF Conductor::textAt(const TextAnchor &anchor) const
+QPointF Conductor::textAt(const TextAnchor &anchor, const QGraphicsItem *text) const
 {
+	const QGraphicsItem *item = text ? text : m_text_item;
 	const QList<QPointF> points = pointsOf(m_path);
-	if (points.size() < 2) return m_text_item->pos();
+	if (points.size() < 2) return item->pos();
 	int index = anchor.segment;
 	qreal part = anchor.part;
 	if (anchor.count != points.size() - 1)
@@ -1915,7 +1927,7 @@ QPointF Conductor::textAt(const TextAnchor &anchor) const
 		part = qMin(qreal(1), left / QLineF(points.at(index), points.at(index + 1)).length());
 	}
 	const QLineF segment(points.at(index), points.at(index + 1));
-	return textPlace(segment, segment.pointAt(part), anchor.side);
+	return textPlace(segment, segment.pointAt(part), anchor.side, item);
 }
 
 /**
@@ -1923,10 +1935,10 @@ QPointF Conductor::textAt(const TextAnchor &anchor) const
 	@return the position nearest to @p pos where the text stands beside the
 	wire, touching it (Brandon, 2026-12-02)
 */
-QPointF Conductor::textBesideWire(const QPointF &pos) const
+QPointF Conductor::textBesideWire(const QPointF &pos, const QGraphicsItem *text) const
 {
-	const TextAnchor anchor = textAnchor(pos);
-	return anchor.segment < 0 ? pos : textAt(anchor);
+	const TextAnchor anchor = textAnchor(pos, nullptr, text);
+	return anchor.segment < 0 ? pos : textAt(anchor, text);
 }
 
 /**
@@ -2322,7 +2334,10 @@ void Conductor::setPropertyToPotential(const ConductorProperties &property,
 		}
 		else
 		{
-			other_conductor->setProperties(property);
+				//The second text stays on the wire it was set on
+			ConductorProperties other_properties = property;
+			other_properties.keepOwnTexts(other_conductor->properties());
+			other_conductor->setProperties(other_properties);
 		}
 	}
 }
@@ -3307,23 +3322,44 @@ void Conductor::setFreezeLabel(bool freeze)
 
 /**
 	@brief Conductor::placeTextAtBothEnds
-	"Show the text at both ends" (Brandon, 2026-12-06): the text next to
-	the first end, unless the user moved it, and a copy of it, in the same
-	size, colour and rotation, next to the second end.
+	"Add a second conductor text" (Brandon, 2026-12-06): the text next to
+	the first end, unless the user moved it, and a second text, in the
+	same size, colour and rotation, next to the second end, unless the
+	user moved that one (ConductorProperties::m_end_text_pos).
 */
 void Conductor::placeTextAtBothEnds()
 {
 	if (!m_end_text_item) {
-		m_end_text_item = new QGraphicsSimpleTextItem(this);
-		m_end_text_item->setAcceptedMouseButtons(Qt::NoButton);
-		m_end_text_item->setAcceptHoverEvents(false);
+		m_end_text_item = new ConductorTextItem(this);
+			//Edited through the first text only: both say the same
+		m_end_text_item->setNoEditable(true);
 	}
-	m_end_text_item->setText(m_text_item->toPlainText());
+	if (m_end_text_item->toPlainText() != m_text_item->toPlainText())
+		m_end_text_item->setPlainText(m_text_item->toPlainText());
 	m_end_text_item->setFont(m_text_item->font());
-	m_end_text_item->setBrush(m_text_item->defaultTextColor());
+	m_end_text_item->setColor(m_text_item->defaultTextColor());
 	if (!m_text_item->wasMovedByUser())
 		placeNextToEnd(m_text_item, true);
 	placeNextToEnd(m_end_text_item, false);
+	if (!m_properties.m_end_text_moved && m_properties.m_end_text_at >= 0)
+		placeAlongFromEnd(m_end_text_item, m_properties.m_end_text_at);
+	if (m_properties.m_end_text_moved) {
+			//Where the user put it, then at the same place along the
+			//wire when the wire changes, as the first text
+		const QPointF wanted = m_properties.m_end_text_pos;
+		if (m_end_text_anchor.segment < 0 || wanted != m_end_text_placed) {
+			m_end_text_anchor = textAnchor(wanted, nullptr, m_end_text_item);
+			m_end_text_placed = wanted;
+			m_end_text_path = m_path;
+			m_end_text_now = wanted;
+		} else if (m_path != m_end_text_path) {
+			m_end_text_path = m_path;
+			m_end_text_now = textAt(m_end_text_anchor, m_end_text_item);
+		}
+		m_end_text_item->setPos(m_end_text_now);
+	} else {
+		m_end_text_anchor = TextAnchor();
+	}
 	m_end_text_item->setVisible(m_text_item->isVisibleTo(this));
 
 		//The conductors placed after this one keep off its texts: place
@@ -3349,6 +3385,53 @@ void Conductor::placeTextAtBothEnds()
 	for (Conductor *other : after)
 		other->placeTextAtBothEnds();
 	placing_others = false;
+}
+
+/**
+	@brief Conductor::placeAlongFromEnd
+	Put @p text beside the conductor at @p share (0 to 1) of its length
+	from its second end: above a horizontal stretch or left of a vertical
+	one, as the alignment of the properties says, turned as the text of
+	the conductor is ("Second text, from the end", Brandon 2026-12-12)
+*/
+void Conductor::placeAlongFromEnd(QGraphicsItem *text, qreal share) const
+{
+	QList<QPointF> points = segmentsToPoints();
+	std::reverse(points.begin(), points.end());
+	for (int i = points.size() - 1; i > 0; --i)
+		if (points.at(i) == points.at(i - 1)) points.removeAt(i);
+	if (points.size() < 2) return;
+	qreal total = 0;
+	for (int i = 1; i < points.size(); ++i)
+		total += QLineF(points.at(i - 1), points.at(i)).length();
+	qreal wanted = qBound<qreal>(0, share, 1) * total;
+	QPointF from = points.at(0), to = points.at(1), at = from;
+	for (int i = 1; i < points.size(); ++i) {
+		from = points.at(i - 1);
+		to = points.at(i);
+		const qreal length = QLineF(from, to).length();
+		if (wanted <= length || i == points.size() - 1) {
+			at = QLineF(from, to).pointAt(length > 0 ? qMin<qreal>(1, wanted / length) : 0);
+			break;
+		}
+		wanted -= length;
+	}
+	const bool vertical = qAbs(to.x() - from.x()) < qAbs(to.y() - from.y());
+	text->setRotation(vertical ? m_properties.verti_rotate_text : m_properties.horiz_rotate_text);
+	QTransform turn;
+	turn.rotate(text->rotation());
+	const QRectF shape = turn.mapRect(text->boundingRect());
+	QPointF top_left;
+	if (vertical) {
+		const bool right = m_properties.m_vertical_alignment == Qt::AlignRight;
+		top_left = QPointF(right ? at.x() + 1 : at.x() - shape.width() - 1,
+						   at.y() - shape.height() / 2);
+	} else {
+		const bool below = m_properties.m_horizontal_alignment == Qt::AlignBottom;
+		top_left = QPointF(at.x() - shape.width() / 2,
+						   below ? at.y() + 1 : at.y() - shape.height() - 1);
+	}
+	text->setPos(top_left - shape.topLeft());
 }
 
 /**
@@ -3487,4 +3570,91 @@ void Conductor::placeNextToEnd(QGraphicsItem *text, bool first) const
 		}
 	}
 	text->setPos(target.topLeft() - target_shape.topLeft());
+}
+
+/**
+	@brief Conductor::endTextMovedByUser
+	The user dragged the second text from @p from to @p to: one undo step
+	keeps its new place in the properties of this conductor only, so it is
+	saved with the project (end_text_x, end_text_y)
+*/
+void Conductor::endTextMovedByUser(const QPointF &from, const QPointF &to)
+{
+	if (from == to || !diagram()) return;
+	ConductorProperties before = m_properties;
+	ConductorProperties after = m_properties;
+	after.m_end_text_moved = true;
+	after.m_end_text_pos = to;
+	QVariant old_value, new_value;
+	old_value.setValue(before);
+	new_value.setValue(after);
+	auto *undo = new QPropertyUndoCommand(this, "properties", old_value, new_value);
+	undo->setText(tr("Move the second conductor text", "undo caption"));
+	diagram()->undoStack().push(undo);
+}
+
+namespace {
+	/// The format copied by "Copy conductor format", for the session
+	std::optional<ConductorProperties> &copiedConductorFormat()
+	{
+		static std::optional<ConductorProperties> format;
+		return format;
+	}
+}
+
+/**
+	@brief Conductor::copyFormat
+	Keep @p format for "Paste conductor format", for the rest of the session
+*/
+void Conductor::copyFormat(const ConductorProperties &format)
+{
+	copiedConductorFormat() = format;
+}
+
+/**
+	@return true once "Copy conductor format" was used this session
+*/
+bool Conductor::hasCopiedFormat()
+{
+	return copiedConductorFormat().has_value();
+}
+
+/**
+	@return the format kept by copyFormat(), default properties if none
+*/
+ConductorProperties Conductor::copiedFormat()
+{
+	return copiedConductorFormat().value_or(ConductorProperties());
+}
+
+/**
+	@brief Conductor::pasteFormat
+	"Paste conductor format": the copied format on each of @p conductors,
+	each keeping its own text (ConductorProperties::withFormat())
+	@return one undo step for all of them, to push on the diagram's undo
+	stack, or nullptr when nothing was copied or nothing changes
+*/
+QUndoCommand *Conductor::pasteFormat(const QList<Conductor *> &conductors)
+{
+	if (!hasCopiedFormat()) return nullptr;
+	const ConductorProperties format = copiedFormat();
+	auto *undo = new QUndoCommand(tr("Paste conductor format", "undo caption"));
+	int changed = 0;
+	for (Conductor *conductor : conductors)
+	{
+		if (!conductor) continue;
+		const ConductorProperties before = conductor->properties();
+		const ConductorProperties after = before.withFormat(format);
+		if (after == before) continue;
+		QVariant old_value, new_value;
+		old_value.setValue(before);
+		new_value.setValue(after);
+		new QPropertyUndoCommand(conductor, "properties", old_value, new_value, undo);
+		++changed;
+	}
+	if (!changed) {
+		delete undo;
+		return nullptr;
+	}
+	return undo;
 }

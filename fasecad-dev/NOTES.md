@@ -2580,3 +2580,21 @@ offer to add one at the end; one commit with the 2026-11-17 change.
   CaptureStackBackTrace in QETProject::buildFolios printed to stdout as
   addresses (minus GetModuleHandle(nullptr), plus 0x140000000), then
   `addr2line -f -C -i -p -e lazy_folios_probe.exe <addr-1>`.
+
+## 1.6 (2026-12-11)
+
+- Busbars: part with bar sizes, taps (-XE, busbar_phase) sharing potential
+  by name, summary as a table or drawn, "Busbars" ribbon tab and navigator.
+- Terminal strip summary goes on on the next folios when it does not fit
+  (one undo step); cross reference and function rows ("=", NOT FOUND
+  FUNCTION), on for new summaries, right-click to switch.
+- Function text: its own text kind, translatable, ribbon Text > Insert.
+- Conductor text at both ends (option, off by default).
+- Front panel plate in the enclosure (HMIs and buttons built in, 3D).
+- Version sheets translated into the project languages.
+- Parts without an order number are linked by "#<id>" (internal only);
+  descriptions and models in the program's language.
+- Cabinet routing: no crash between plates; Cancel changes nothing; one undo.
+- AI live mode starts again; every change asks the engineer first.
+- The parts database moves to schema 7: 1.5.1 and older do not open it.
+- Busbars in the cabinet and 3D (phase 4) are on branch embarrados, for 1.7.

@@ -21,6 +21,8 @@
 #include "../../partsdb/partfielddialog.h"
 #include "../../partsdb/partsdatabase.h"
 #include <QPushButton>
+#include <QLabel>
+#include <QSpinBox>
 
 #include "../../QPropertyUndoCommand/qpropertyundocommand.h"
 #include "../../editor/graphicspart/customelementpart.h"
@@ -163,6 +165,13 @@ void DynamicTextFieldEditor::updateForm()
 			//Rounded as on_m_width_sb_editingFinished() compares it;
 			//setValue(int) would truncate 61.7 to 61
 		ui -> m_width_sb -> setValue(qRound(m_text_field.data() -> textWidth()));
+		{
+			const bool image = m_text_field.data() -> showsImage();
+			const qreal height = m_text_field.data() -> textHeight();
+			m_height_sb -> setValue(height > 0 ? qRound(height) : -1);
+			m_height_sb -> setEnabled(image);
+			m_height_label -> setEnabled(image);
+		}
 		ui -> m_font_pb -> setText(m_text_field -> font().family());
 
 		switch (m_text_field.data() -> textFrom()) {
@@ -214,9 +223,32 @@ void DynamicTextFieldEditor::setupWidget()
 	m_part_field_pb->setDisabled(true);
 	if (QLayoutItem *spacer = ui->m_main_grid_layout->itemAtPosition(13, 1)) {
 		ui->m_main_grid_layout->removeItem(spacer);
-		ui->m_main_grid_layout->addItem(spacer, 14, 1);
+		ui->m_main_grid_layout->addItem(spacer, 15, 1);
 	}
 	ui->m_main_grid_layout->addWidget(m_part_field_pb, 13, 1, 1, 2);
+
+		//The height of an image of a part, as on a sheet: "Auto" follows
+		//the width
+	m_height_label = new QLabel(tr("Height"), this);
+	m_height_label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+	m_height_sb = new QSpinBox(this);
+	m_height_sb->setObjectName(QStringLiteral("m_height_sb"));
+	m_height_sb->setRange(-1, 10000);
+	m_height_sb->setSpecialValueText(tr("Auto"));
+	m_height_sb->setSuffix(tr("px"));
+	m_height_sb->setToolTip(tr("The height of the image of the part. "
+							   "Auto: as the width sets it"));
+	ui->m_main_grid_layout->addWidget(m_height_label, 14, 0);
+	ui->m_main_grid_layout->addWidget(m_height_sb, 14, 1);
+	connect(m_height_sb, &QSpinBox::editingFinished, this, [this]() {
+		const qreal height = m_height_sb->value() > 0 ? m_height_sb->value() : -1;
+		for (PartDynamicTextField *part : std::as_const(m_parts)) {
+			if (qRound(part->textHeight()) == qRound(height)) continue;
+			auto *undo = new QPropertyUndoCommand(part, "textHeight", part->textHeight(), height);
+			undo->setText(tr("Change the height of a text"));
+			undoStack().push(undo);
+		}
+	});
 	connect(m_part_field_pb, &QPushButton::clicked, this, [this]() {
 		const QString id = choosePartField(m_text_field ? m_text_field->partField() : QString());
 		if (id.isEmpty()) return;
@@ -244,6 +276,7 @@ void DynamicTextFieldEditor::setUpConnections()
 	m_connection_list << connect(m_text_field.data(), &PartDynamicTextField::rotationChanged, this, [this](){this -> updateForm();});
 	m_connection_list << connect(m_text_field.data(), &PartDynamicTextField::frameChanged, this, [this](){this -> updateForm();});
 	m_connection_list << connect(m_text_field.data(), &PartDynamicTextField::textWidthChanged, this, [this](){this -> updateForm();});
+	m_connection_list << connect(m_text_field.data(), &PartDynamicTextField::textHeightChanged, this, [this](){this -> updateForm();});
 	m_connection_list << connect(m_text_field.data(), &PartDynamicTextField::compositeTextChanged,this, [this](){this -> updateForm();});
 	m_connection_list << connect(m_text_field.data(), &PartDynamicTextField::keepVisualRotationChanged, this, [this](){this -> updateForm();});
 	m_connection_list << connect(m_text_field.data(), &PartDynamicTextField::rotationPointCenterChanged, this, [this](){this -> updateForm();});

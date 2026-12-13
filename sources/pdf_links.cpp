@@ -465,6 +465,134 @@ void convertUriToGoTo(const QString &pdfPath)
 	out.close();
 }
 
+/// The page objects of a Qt-generated PDF, in page order, read from its
+/// single flat /Kids array.
+static QVector<int> pageObjects(const QByteArray &data)
+{
+	QVector<int> pages;
+	const int pagesPos = data.indexOf("/Type /Pages");
+	const int kidsPos = (pagesPos == -1) ? -1 : data.indexOf("/Kids", pagesPos);
+	const int lb = (kidsPos == -1) ? -1 : data.indexOf('[', kidsPos);
+	const int rb = (lb == -1) ? -1 : data.indexOf(']', lb);
+	if (lb == -1 || rb == -1)
+		return pages;
+	QRegularExpression re(QStringLiteral("(\\d+)\\s+\\d+\\s+R"));
+	auto it = re.globalMatch(QString::fromLatin1(data.mid(lb + 1, rb - lb - 1)));
+	while (it.hasNext()) {
+		const int number = it.next().captured(1).toInt();
+		if (number > 0)
+			pages.append(number);
+	}
+	return pages;
+}
+
+/// A PDF text string in UTF-16BE, so any language shows.
+static QByteArray pdfTextString(const QString &text)
+{
+	QByteArray hex = "<FEFF";
+	for (const QChar c : text)
+		hex += QByteArray::number(c.unicode(), 16).rightJustified(4, '0').toUpper();
+	return hex + ">";
+}
+
+void addPageBookmarks(const QString &pdfPath, const QStringList &titles)
+{
+	QFile f(pdfPath);
+	if (!f.open(QIODevice::ReadOnly))
+		return;
+	QByteArray data = f.readAll();
+	f.close();
+
+	const QVector<int> pages = pageObjects(data);
+	if (pages.isEmpty() || pages.size() != titles.size()
+		|| data.contains("/Outlines"))
+		return;
+
+	int xrefStart = data.lastIndexOf("\nxref\n");
+	if (xrefStart == -1)
+		return;
+	++xrefStart;
+	const QByteArray trailer = trailerDictionary(data, xrefStart);
+	QRegularExpressionMatch root = QRegularExpression(
+		QStringLiteral("/Root\\s+(\\d+)\\s+0\\s+R"))
+		.match(QString::fromLatin1(trailer));
+	if (!root.hasMatch())
+		return;
+	const QByteArray rootObj = "\n" + root.captured(1).toLatin1() + " 0 obj";
+	const int rootPos = data.indexOf(rootObj);
+	const int rootEnd = (rootPos == -1) ? -1 : data.indexOf("endobj", rootPos);
+	const int dictEnd = (rootEnd == -1) ? -1
+					  : data.lastIndexOf(">>", rootEnd);
+	if (dictEnd <= rootPos)
+		return;
+
+		//The highest object number, to number the new ones after it
+	int maxObj = 0;
+	{
+		QRegularExpression re(QStringLiteral("\\n(\\d+) 0 obj"));
+		auto it = re.globalMatch(QString::fromLatin1(data.left(xrefStart)));
+		while (it.hasNext())
+			maxObj = qMax(maxObj, it.next().captured(1).toInt());
+	}
+	if (maxObj == 0)
+		return;
+
+	const int outlines = maxObj + 1;
+	const int first = outlines + 1;
+	const int last = first + titles.size() - 1;
+	auto ref = [](int n) { return QByteArray::number(n) + " 0 R"; };
+
+	QByteArray objects;
+	objects += QByteArray::number(outlines) + " 0 obj\n<<\n/Type /Outlines\n/First "
+			   + ref(first) + "\n/Last " + ref(last) + "\n/Count "
+			   + QByteArray::number(titles.size()) + "\n>>\nendobj\n";
+	for (int i = 0; i < titles.size(); ++i) {
+		const int number = first + i;
+		objects += QByteArray::number(number) + " 0 obj\n<<\n/Title "
+				   + pdfTextString(titles.at(i)) + "\n/Parent " + ref(outlines);
+		if (i > 0)
+			objects += "\n/Prev " + ref(number - 1);
+		if (number < last)
+			objects += "\n/Next " + ref(number + 1);
+		objects += "\n/Dest [" + ref(pages.at(i)) + " /Fit]\n>>\nendobj\n";
+	}
+
+	QByteArray body = data.left(xrefStart);
+	body.insert(dictEnd, "/Outlines " + ref(outlines) + "\n/PageMode /UseOutlines\n");
+	body += objects;
+
+		//Rebuild the xref table and the trailer with the new size
+	QMap<int, int> offsets;
+	{
+		QRegularExpression re(QStringLiteral("(?:^|\\n)(\\d+) 0 obj"));
+		auto it = re.globalMatch(QString::fromLatin1(body));
+		while (it.hasNext()) {
+			const QRegularExpressionMatch m = it.next();
+			offsets[m.captured(1).toInt()] = m.capturedStart(1);
+		}
+	}
+	QByteArray xref = "xref\n0 " + QByteArray::number(last + 1) + "\n"
+					  + "0000000000 65535 f \n";
+	for (int i = 1; i <= last; ++i) {
+		if (offsets.contains(i))
+			xref += QByteArray::number(offsets[i]).rightJustified(10, '0')
+					+ " 00000 n \n";
+		else
+			xref += "0000000000 65535 f \n";
+	}
+	const QByteArray new_trailer = QString::fromLatin1(trailer)
+		.replace(QRegularExpression(QStringLiteral("/Size\\s+\\d+")),
+				 QStringLiteral("/Size %1").arg(last + 1))
+		.toLatin1();
+
+	QByteArray result = body + xref + new_trailer + "\nstartxref\n"
+						+ QByteArray::number(body.size()) + "\n%%EOF\n";
+	QFile out(pdfPath);
+	if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate))
+		return;
+	out.write(result);
+}
+
 void removeUnusedPdfxNamespace(const QString &pdfPath)
 {
 	QFile f(pdfPath);

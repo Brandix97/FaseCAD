@@ -148,12 +148,13 @@ class DynamicElementTextItem : public DiagramTextItem
 		QString partValue() const {return m_part_value;}
 			///An image of a part (PartTexts::isImage()): the copy kept,
 			///a PNG; the text then shows it instead of letters, its width
-			///textWidth() (20 by default) and its height textHeight() or
-			///as the image is, never stretched
+			///textWidth() and textHeight(): one of them "auto" follows the
+			///other, never stretched (imageBox())
 		void setPartImage(const QByteArray &png);
 		QByteArray partImage() const {return m_part_image;}
 		bool showsImage() const;
 		QSizeF imageSize() const;
+		static QSizeF imageBox(qreal width, qreal height, const QSizeF &image);
 		void refreshConductorText() {elementInfoChanged();}
 		void setFrame(const bool frame);
 		bool frame() const;
