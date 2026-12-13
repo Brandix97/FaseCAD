@@ -1434,6 +1434,22 @@ void QETDiagramEditor::setUpActions()
 		return symbol.exist() ? qMakePair(symbol.icon(), symbol.name())
 							  : qMakePair(QIcon(), location);
 	});
+		//A symbol of a part opened in the symbol editor: the one of the
+		//collection it stands for
+	PartsManagerDialog::setSymbolEditor([](const QString &location) {
+		QString resolved = location;
+		if (PartsSymbolFiles::isProjectSymbol(location)) {
+			const QString twin = PartsSymbolFiles::collectionTwin(location);
+			if (!twin.isEmpty()) resolved = twin;
+		} else if (PartsDbSymbols::isStored(location)) {
+			PartsDatabase database;
+			resolved = database.open(PartsDatabase::path())
+					? PartsDbSymbols::resolve(database, location) : QString();
+		}
+		const ElementsLocation symbol(resolved);
+		if (symbol.exist())
+			QETApp::instance()->openElementLocations({symbol});
+	});
 		//The symbols of a .faspart, from and to the collection
 	PartsManagerDialog::setSymbolArchiver(&PartsSymbolFiles::read,
 										  &PartsSymbolFiles::write);
