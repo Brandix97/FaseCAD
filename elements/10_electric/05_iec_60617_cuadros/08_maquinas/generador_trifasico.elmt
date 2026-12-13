@@ -20,7 +20,7 @@ License: see ELEMENTS.LICENSE (CC-BY 3.0).</informations>
         <line x1="15" y1="0" x2="30" y2="0" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
         <text x="0" y="2.83" text="G" font="Liberation Sans,12,-1,5,50,0,0,0,0,0,Regular" rotation="0" color="#000000" Halignment="AlignHCenter" anchor="alignment" uuid="{222def2d-fb1a-5c3a-ad49-798d6da3d5b2}"/>
         <text x="0" y="11.4" text="3~" font="Liberation Sans,7,-1,5,50,0,0,0,0,0,Regular" rotation="0" color="#000000" Halignment="AlignHCenter" anchor="alignment" uuid="{d3c6345a-3986-57f2-88a9-881e04a57e03}"/>
-        <dynamic_text x="-24" y="-10.49" z="6" text_width="-1" Halignment="AlignRight" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="false" text_from="ElementInfo" uuid="{c778b214-7bbc-5b46-aa08-7a83f32633da}" font="Liberation Sans,9,-1,5,50,0,0,0,0,0,Regular">
+        <dynamic_text x="-24" y="-10.49" z="6" text_width="-1" Halignment="AlignRight" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="false" text_from="ElementInfo" uuid="{c778b214-7bbc-5b46-aa08-7a83f32633da}" font="Liberation Sans,9,-1,5,75,0,0,0,0,0,Bold">
             <text></text>
             <info_name>label</info_name>
         </dynamic_text>

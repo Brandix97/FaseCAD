@@ -20,7 +20,7 @@ License: see ELEMENTS.LICENSE (CC-BY 3.0).</informations>
         <line x1="-18" y1="0" x2="4" y2="0" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:dashed;line-weight:normal;filling:none;color:black" antialias="false"/>
         <polygon x1="-10" y1="0" x2="-8" y2="3" x3="-6" y3="0" closed="false" antialias="true" style="line-style:normal;line-weight:normal;filling:none;color:black"/>
         <polygon x1="-15" y1="-4" x2="-18" y2="-4" x3="-18" y3="4" x4="-21" y4="4" closed="false" antialias="true" style="line-style:normal;line-weight:normal;filling:none;color:black"/>
-        <dynamic_text x="-30" y="-10.49" z="4" text_width="-1" Halignment="AlignRight" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="false" text_from="ElementInfo" uuid="{c516f64b-0f50-5118-8223-da1f34be2705}" font="Liberation Sans,9,-1,5,50,0,0,0,0,0,Regular">
+        <dynamic_text x="-30" y="-10.49" z="4" text_width="-1" Halignment="AlignRight" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="false" text_from="ElementInfo" uuid="{c516f64b-0f50-5118-8223-da1f34be2705}" font="Liberation Sans,9,-1,5,75,0,0,0,0,0,Bold">
             <text></text>
             <info_name>label</info_name>
         </dynamic_text>

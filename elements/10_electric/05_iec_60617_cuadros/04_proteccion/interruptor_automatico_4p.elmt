@@ -35,7 +35,7 @@ License: see ELEMENTS.LICENSE (CC-BY 3.0).</informations>
             <info_name>manufacturer_reference</info_name>
         </dynamic_text>
         <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" uuid="{58696960-0840-4dff-ad56-722f51dfc814}" x1="8" x2="6" y1="-4" y2="-8"/>
-        <dynamic_text Halignment="AlignRight" Valignment="AlignTop" font="Liberation Sans,9,-1,0,50,0,0,0,0,0,Regular" frame="false" keep_visual_rotation="false" rotation="0" rotation_point_center="false" text_from="ElementInfo" text_width="-1" uuid="{ebef73d4-209c-4f36-b7df-64bb72d80a82}" x="-29" y="-21" z="14">
+        <dynamic_text Halignment="AlignRight" Valignment="AlignTop" font="Liberation Sans,9,-1,0,75,0,0,0,0,0,Bold" frame="false" keep_visual_rotation="false" rotation="0" rotation_point_center="false" text_from="ElementInfo" text_width="-1" uuid="{ebef73d4-209c-4f36-b7df-64bb72d80a82}" x="-29" y="-21" z="14">
             <text></text>
             <info_name>label</info_name>
         </dynamic_text>

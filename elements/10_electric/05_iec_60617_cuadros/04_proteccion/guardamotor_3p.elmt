@@ -42,7 +42,7 @@ License: see ELEMENTS.LICENSE (CC-BY 3.0).</informations>
         <line x1="-12" y1="0" x2="36" y2="0" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:dashed;line-weight:normal;filling:none;color:black" antialias="false"/>
         <line x1="-28.5" y1="12.5" x2="-16.5" y2="-0.5" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true"/>
         <polygon x1="-15.5" y1="-1.6" x2="-16.65" y2="1.42" x3="-18.42" y3="-0.21" closed="true" antialias="true" style="line-style:normal;line-weight:normal;filling:black;color:black"/>
-        <dynamic_text x="-37.5" y="-10.49" z="8" text_width="-1" Halignment="AlignRight" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="false" text_from="ElementInfo" uuid="{678e5bef-e276-593d-9250-578b6085c04d}" font="Liberation Sans,9,-1,5,50,0,0,0,0,0,Regular">
+        <dynamic_text x="-37.5" y="-10.49" z="8" text_width="-1" Halignment="AlignRight" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="false" text_from="ElementInfo" uuid="{678e5bef-e276-593d-9250-578b6085c04d}" font="Liberation Sans,9,-1,5,75,0,0,0,0,0,Bold">
             <text></text>
             <info_name>label</info_name>
         </dynamic_text>

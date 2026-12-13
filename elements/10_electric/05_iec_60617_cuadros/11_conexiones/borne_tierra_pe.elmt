@@ -23,7 +23,7 @@ License: see ELEMENTS.LICENSE (CC-BY 3.0).</informations>
         <dynamic_text x="0" y="-7.6" z="2" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="false" text_from="UserText" uuid="{959a2800-83c1-5322-85fe-f03565c50bd1}" font="Liberation Sans,5,-1,5,50,0,0,0,0,0,Regular">
             <text>PE</text>
         </dynamic_text>
-        <dynamic_text x="-11" y="-10.49" z="3" text_width="-1" Halignment="AlignRight" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="false" text_from="ElementInfo" uuid="{5736b5a7-7213-5b2a-8445-088fbaafe593}" font="Liberation Sans,9,-1,5,50,0,0,0,0,0,Regular">
+        <dynamic_text x="-11" y="-10.49" z="3" text_width="-1" Halignment="AlignRight" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="false" text_from="ElementInfo" uuid="{5736b5a7-7213-5b2a-8445-088fbaafe593}" font="Liberation Sans,9,-1,5,75,0,0,0,0,0,Bold">
             <text></text>
             <info_name>label</info_name>
         </dynamic_text>
