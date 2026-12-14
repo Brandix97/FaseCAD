@@ -253,6 +253,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/elementtextpattern.h
   ${QET_DIR}/sources/elementtextsmover.cpp
   ${QET_DIR}/sources/elementtextsmover.h
+  ${QET_DIR}/sources/foliocopy.cpp
+  ${QET_DIR}/sources/foliocopy.h
   ${QET_DIR}/sources/exportdialog.cpp
   ${QET_DIR}/sources/exportdialog.h
   ${QET_DIR}/sources/exportproperties.cpp

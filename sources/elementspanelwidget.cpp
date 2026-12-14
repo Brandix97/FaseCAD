@@ -30,12 +30,14 @@
 #include "titleblock/templatedeleter.h"
 #include <QFileInfo>
 #include <QMessageBox>
+#include <QMimeData>
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/diagramimageitem.h"
 #include "qetgraphicsitem/independenttextitem.h"
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "itemgroups.h"
+#include "foliocopy.h"
 #include "qetinformation.h"
 
 /*
@@ -77,6 +79,8 @@ ElementsPanelWidget::ElementsPanelWidget(QWidget *parent) : QWidget(parent) {
 	prj_insert_plc_summary   = new QAction(QET::Icons::DiagramAdd,              tr("Insert a PLC summary sheet"),       this);
 	prj_insert_network_summary = new QAction(QET::Icons::DiagramAdd,            tr("Insert a network summary sheet"),   this);
 	prj_duplicate_diagram   = new QAction(QET::Icons::IC_CopyFile,              tr("Copy and paste"),               this);
+	prj_copy_diagram         = new QAction(QET::Icons::EditCopy,               tr("Copy sheets"),                  this);
+	prj_paste_diagram        = new QAction(QET::Icons::EditPaste,              tr("Paste sheets"),                 this);
 	prj_del_diagram          = new QAction(QET::Icons::DiagramDelete,          tr("Delete this sheet"),              this);
 	prj_move_diagram_up      = new QAction(QET::Icons::GoUp,                   tr("Move this sheet up"),               this);
 	prj_move_diagram_down    = new QAction(QET::Icons::GoDown,                 tr("Move down this sheet"),               this);
@@ -139,6 +143,16 @@ ElementsPanelWidget::ElementsPanelWidget(QWidget *parent) : QWidget(parent) {
 	});
 	connect(prj_del_diagram, &QAction::triggered, this, &ElementsPanelWidget::deleteDiagram);
 	connect(prj_duplicate_diagram, &QAction::triggered, this, &ElementsPanelWidget::duplicateDiagram);
+	connect(prj_copy_diagram, &QAction::triggered, this, &ElementsPanelWidget::copyDiagrams);
+	connect(prj_paste_diagram, &QAction::triggered, this, &ElementsPanelWidget::pasteDiagrams);
+		//Ctrl+C and Ctrl+V copy folios only in the list of the panel: in
+		//a folio they copy its items
+	prj_copy_diagram->setShortcut(QKeySequence::Copy);
+	prj_paste_diagram->setShortcut(QKeySequence::Paste);
+	for (QAction *action : {prj_copy_diagram, prj_paste_diagram}) {
+		action->setShortcutContext(Qt::WidgetShortcut);
+		elements_panel->addAction(action);
+	}
 	connect(prj_move_diagram_up, &QAction::triggered, this, &ElementsPanelWidget::moveDiagramUp);
 	connect(prj_move_diagram_down, &QAction::triggered, this, &ElementsPanelWidget::moveDiagramDown);
 	connect(prj_move_diagram_top, &QAction::triggered, this, &ElementsPanelWidget::moveDiagramUpTop);
@@ -491,6 +505,7 @@ void ElementsPanelWidget::updateButtons()
 	if (current_type == QET::Project) {
 		bool is_writable = !(elements_panel -> selectedProject() -> isReadOnly());
 		prj_add_diagram -> setEnabled(is_writable);
+		prj_paste_diagram -> setEnabled(is_writable && FolioCopy::clipboardHasFolios());
 	} else if (current_type == QET::Diagram) {
 		// Fetch ALL selected diagrams instead of just one
 		QList<Diagram *> selected_diagrams = elements_panel -> selectedDiagrams();
@@ -514,6 +529,7 @@ void ElementsPanelWidget::updateButtons()
 
 			prj_del_diagram           -> setEnabled(is_writable);
 			prj_duplicate_diagram     -> setEnabled(is_writable);
+			prj_paste_diagram         -> setEnabled(is_writable && FolioCopy::clipboardHasFolios());
 			prj_insert_diagram_below -> setEnabled(is_writable);
 			prj_insert_cabinet_diagram -> setEnabled(is_writable);
 			prj_insert_plc_summary     -> setEnabled(is_writable);
@@ -569,6 +585,7 @@ void ElementsPanelWidget::handleContextMenu(const QPoint &pos) {
 			context_menu -> addAction(prj_activate);
 			context_menu -> addAction(prj_edit_prop);
 			context_menu -> addAction(prj_add_diagram);
+			context_menu -> addAction(prj_paste_diagram);
 			context_menu -> addAction(prj_close);
 			break;
 		case QET::Diagram:
@@ -580,6 +597,8 @@ void ElementsPanelWidget::handleContextMenu(const QPoint &pos) {
 			context_menu -> addAction(prj_insert_network_summary);
 			context_menu -> addAction(prj_del_diagram);
 			context_menu -> addAction(prj_duplicate_diagram);
+			context_menu -> addAction(prj_copy_diagram);
+			context_menu -> addAction(prj_paste_diagram);
 			context_menu -> addAction(prj_move_diagram_top);
 			context_menu -> addAction(prj_move_diagram_upx10);
 			context_menu -> addAction(prj_move_diagram_upx100);
@@ -679,243 +698,57 @@ void ElementsPanelWidget::keyPressEvent(QKeyEvent *e) {
  */
 void ElementsPanelWidget::duplicateDiagram()
 {
-	QList<Diagram *> diagrams_to_duplicate = elements_panel->selectedDiagrams();
-	if (diagrams_to_duplicate.isEmpty()) return;
+	const QList<Diagram *> folios = elements_panel->selectedDiagrams();
+	if (folios.isEmpty() || !folios.first()->project()) return;
+	pasteAfterSelection(folios.first()->project(), FolioCopy::copy(folios));
+}
 
-	QETProject *project = diagrams_to_duplicate.first()->project();
-	if (!project || project->isReadOnly()) return;
+/**
+	@brief ElementsPanelWidget::copyDiagrams
+	Put a copy of the folios selected on the clipboard, for pasteDiagrams()
+	in this project or another one
+*/
+void ElementsPanelWidget::copyDiagrams()
+{
+	FolioCopy::copyToClipboard(elements_panel->selectedDiagrams());
+	updateButtons();
+}
 
-	for (Diagram *source_diagram : diagrams_to_duplicate) {
+/**
+	@brief ElementsPanelWidget::pasteDiagrams
+	Paste the folios of the clipboard after the last folio selected, or
+	at the end of the project selected
+*/
+void ElementsPanelWidget::pasteDiagrams()
+{
+	QETProject *project = nullptr;
+	const QList<Diagram *> folios = elements_panel->selectedDiagrams();
+	if (!folios.isEmpty()) {
+		project = folios.first()->project();
+	} else {
+		project = elements_panel->selectedProject();
+	}
+	if (!project || !FolioCopy::clipboardHasFolios()) return;
+	const QMimeData *mime = QApplication::clipboard()->mimeData();
+	pasteAfterSelection(project, mime->data(FolioCopy::mimeType()));
+}
 
-		Diagram *new_diagram = project->addNewDiagram();
-		if (!new_diagram) continue;
-
-		QString template_name = source_diagram->border_and_titleblock.titleBlockTemplateName();
-		new_diagram->setTitleBlockTemplate(template_name);
-
-		TitleBlockProperties tbp = source_diagram->border_and_titleblock.exportTitleBlock();
-		new_diagram->border_and_titleblock.importTitleBlock(tbp);
-
-		BorderProperties bp = source_diagram->border_and_titleblock.exportBorder();
-		new_diagram->border_and_titleblock.importBorder(bp);
-
-		// Serialize the whole diagram with is_copy_command=true.
-		// This is the same mechanism as Ctrl+C: toXml(true, true)
-		// internally calls correctTextPos/restoreText for Slave,
-		// Report and ConductorDefinition elements — producing correct
-		// text positions in the XML. No manual correctTextPos/restoreText
-		// needed.
-		QDomDocument doc = source_diagram->toXml(true, true);
-		QDomElement diagram_elmt = doc.documentElement();
-
-		new_diagram->fromXml(diagram_elmt, QPointF(0, 0), false, nullptr);
-
-		QSettings settings;
-		bool erase_labels = settings.value(
-			"diagramcommands/erase-label-on-copy", true).toBool();
-
-		// Resolve a linked pair duplicated together against each other
-		// (bugtracker #607) before the loop below renews their uuids or
-		// clears their pending links: at this exact moment a copy's
-		// tmp_uuids_link still holds its source's original partner
-		// uuid, which still equals the not-yet-renewed uuid of that
-		// partner's own copy if both were duplicated together. Scoped
-		// to this diagram's own copies, not a project-wide search, so
-		// this never links back to the source elements the copies were
-		// made from -- if only one half of a linked pair is here, its
-		// link entry simply finds no match and is dropped, same as
-		// clearPendingLinks() used to do unconditionally for every copy.
-		QList<Element *> new_elements;
-		for (QGraphicsItem *item : new_diagram->items()) {
-			if (Element *elmt = dynamic_cast<Element *>(item)) {
-				new_elements << elmt;
-			}
-		}
-		for (Element *elmt : new_elements) {
-			elmt->initLink(new_elements);
-		}
-
-			// The numberings the copies follow, known before the label
-			// erasing below empties their formula
-		const bool autonumber = QSettings().value(
-					"diagramcommands/autonumber-pasted-elements", true).toBool();
-		const QMap<QString, QVector<Element *>> copy_schemes = autonumber
-				? ElementAutoNumSchemeCommand::pastedSchemes(project, new_elements)
-				: QMap<QString, QVector<Element *>>();
-
-		for (QGraphicsItem *item : new_diagram->items()) {
-			if (Element *elmt = dynamic_cast<Element *>(item)) {
-				// The XML round-trip kept the source elements' uuids. Give the
-				// copies their own identity (as PasteDiagramCommand::redo()
-				// does for on-diagram paste): element.uuid is the PRIMARY KEY
-				// of the project database, so duplicates fail to insert and
-				// silently vanish from nomenclature/summary tables.
-				elmt->newUuid();
-
-				// toXml(true, true) applied correctTextPos to Slave,
-				// Report and ConductorDefinition elements, which shifted
-				// their text positions to match the stripped composite
-				// text.  restoreText() recalculates the position for the
-				// actual resolved text.  Only those three need this --
-				// other element types were not affected by correctTextPos.
-				if (elmt->linkType() == Element::Slave ||
-					elmt->linkType() & Element::AllReport ||
-					elmt->linkType() == Element::ConductorDefinition)
-				{
-					new_diagram->restoreText(elmt);
-				}
-
-				// initLink() above already cleared tmp_uuids_link for
-				// every copy, matched or not -- nothing left here that
-				// could link back to a stale source uuid.
-
-				// Clean up copied element data:
-				// 1. Slaves always lose label/formula/comment/location
-				//    and PLC master data — their text comes from a
-				//    master element not available on the copy.
-				// 2. Non-slaves: honour "erase-label-on-copy".
-
-				DiagramContext dc = elmt->elementInformations();
-				bool changed = false;
-
-				// Slaves always lose their label/BMK and PLC data —
-				// their text comes from the master, which is not
-				// available on the copied element.
-				if (elmt->linkType() == Element::Slave) {
-					dc.addValue("formula", "");
-					dc.addValue("label", "");
-					dc.addValue("comment", "");
-					dc.addValue("location", "");
-					changed = true;
-
-					for (const QString &key : {
-							QETInformation::ELMT_PLC_TYPE,
-							QETInformation::ELMT_PLC_ADDRESS,
-							QETInformation::ELMT_PLC_FUNCTION,
-							QETInformation::ELMT_PLC_COMMENT,
-							QETInformation::ELMT_PLC_CROSSREF,
-							QETInformation::ELMT_PLC_TC,
-							QETInformation::ELMT_PLC_T1,
-							QETInformation::ELMT_PLC_T2,
-							QETInformation::ELMT_PLC_T3,
-							QETInformation::ELMT_PLC_T4,
-							QStringLiteral("xref")}) {
-						if (dc.contains(key)) {
-							dc.remove(key);
-							changed = true;
-						}
-					}
-				}
-				// Non-slaves: honour the "erase-label-on-copy" preference.
-				else if (erase_labels) {
-					dc.addValue("formula", "");
-					dc.addValue("label", "");
-					dc.addValue("comment", "");
-					dc.addValue("location", "");
-					changed = true;
-				}
-
-				if (changed) {
-					const bool is_slave = (elmt->linkType() == Element::Slave);
-
-					// Block alignment during setElementInformations
-					// for non-slaves, same as Element::fromXml() (line 890-896).
-					// For PLC slaves, don't block — elementInfoChanged()
-					// fires (elementUseForInfo returns self) and needs
-					// finishAlignment() to adjust positions for the
-					// new (empty) text.
-					if (!is_slave) {
-						for (auto deti : elmt->dynamicTextItems())
-							deti->m_block_alignment = true;
-					}
-					elmt->setElementInformations(dc);
-					for (auto deti : elmt->dynamicTextItems())
-						deti->m_block_alignment = false;
-
-					// For non-PLC slaves, elementInfoChanged() doesn't
-					// fire (no linked master), so the text items keep
-					// their original text.  Clear them directly.
-					// For PLC slaves, elementInfoChanged() already
-					// cleared the text above.  Skip UserText items
-					// (free text typed by the user) in both cases.
-					if (is_slave) {
-						for (auto deti : elmt->dynamicTextItems()) {
-							if (deti->textFrom() != DynamicElementTextItem::UserText) {
-								deti->m_block_alignment = true;
-								deti->setPlainText(QString());
-								deti->m_block_alignment = false;
-							}
-						}
-					}
-				}
-			}
-			else if (auto text = dynamic_cast<IndependentTextItem *>(item)) {
-				// Not a database key (yet), but a script or the MCP server
-				// addresses a text, image or shape by it: a copy must not
-				// answer to its source's name.
-				text->newUuid();
-			}
-			else if (auto image = dynamic_cast<DiagramImageItem *>(item)) {
-				image->newUuid();
-			}
-			else if (auto shape = dynamic_cast<QetShapeItem *>(item)) {
-				shape->newUuid();
-			}
-			else if (Conductor *cond = dynamic_cast<Conductor *>(item)) {
-				// Same reasoning for conductors: conductor.uuid is the PRIMARY
-				// KEY of the conductor table, and its insert is a plain INSERT,
-				// so a duplicated uuid fails and the wire silently disappears
-				// from the wiring list and the per-element wire count.
-				cond->newUuid();
-
-				// Reset conductor labels when "erase-label-on-copy" is
-				// active, matching PasteDiagramCommand::redo() —
-				// "erase on copy" means erase, not "replace with the
-				// project's default new-conductor text" (see issue #413).
-				if (erase_labels) {
-					ConductorProperties cp = cond->properties();
-					cp.text = "";
-					cond->setProperties(cp);
-				}
-			}
-		}
-
-			// The copies follow the numberings of the project: a scheme which
-			// counts over the whole project gives them its next numbers, a
-			// scheme which counts per folio ("Zahlenformat 1 - Seite") starts
-			// the copy's own folio at the beginning a folio is numbered from,
-			// so a copy comes out numbered 1, 2, 3 like the page it was made
-			// from rather than where the counter had got to elsewhere. The
-			// source folio's labels are the numbers the copies are given
-			// again: they stop being a clash as soon as the copy has a folio
-			// number of its own, and its labels follow it (%F is worked out
-			// again for every display).
-			// This duplication is not undoable, so neither is the numbering:
-			// it is done at once.
-		ElementAutoNumSchemeCommand::linkPasted(project, new_elements);
-		if (!copy_schemes.isEmpty())
-		{
-			QUndoCommand numbering;
-			if (ElementAutoNumSchemeCommand::numberPasted(
-					project, copy_schemes, &numbering, source_diagram)) {
-				numbering.redo();
-			}
-		}
-
-			// Groups too: a group of the copy is its own, so selecting it
-			// is the same on both folios but the database tells them apart.
-		QHash<QUuid, QUuid> renewed_groups;
-		for (QGraphicsItem *item : new_diagram->items()) {
-			const QUuid source_group = ItemGroups::groupOf(item);
-			if (source_group.isNull()) {
-				continue;
-			}
-			if (!renewed_groups.contains(source_group)) {
-				renewed_groups.insert(source_group, QUuid::createUuid());
-			}
-			new_diagram->setItemGroup(item, renewed_groups.value(source_group));
+/**
+	@brief ElementsPanelWidget::pasteAfterSelection
+	Paste the folios of @p data in @p project, after the last folio of it
+	selected (at the end without one), and show the first one pasted
+*/
+void ElementsPanelWidget::pasteAfterSelection(QETProject *project, const QByteArray &data)
+{
+	int position = -1;
+	for (Diagram *folio : elements_panel->selectedDiagrams()) {
+		if (folio->project() == project) {
+			position = qMax(position, project->folioIndex(folio) + 1);
 		}
 	}
-
+	const QList<Diagram *> pasted = FolioCopy::paste(project, data, position);
 	elements_panel->reload();
+	if (!pasted.isEmpty()) {
+		pasted.first()->showMe();
+	}
 }

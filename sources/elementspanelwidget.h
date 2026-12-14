@@ -53,6 +53,8 @@ class ElementsPanelWidget : public QWidget {
 		*prj_insert_network_summary,
 		*prj_del_diagram,
 		*prj_duplicate_diagram,
+		*prj_copy_diagram,
+		*prj_paste_diagram,
 		*prj_move_diagram_up,
 		*prj_move_diagram_top,
 		*prj_move_diagram_down,
@@ -99,6 +101,8 @@ class ElementsPanelWidget : public QWidget {
 	void insertCabinetDiagramBelow();
 	void deleteDiagram();
 	void duplicateDiagram();
+	void copyDiagrams();
+	void pasteDiagrams();
 	void moveDiagramUp();
 	void moveDiagramDown();
 	void moveDiagramUpTop();
@@ -117,6 +121,7 @@ class ElementsPanelWidget : public QWidget {
 	void keyPressEvent (QKeyEvent *e) override;
 	
 	private:
+	void pasteAfterSelection(QETProject *project, const QByteArray &data);
 	QString previous_filter_;
 };
 
