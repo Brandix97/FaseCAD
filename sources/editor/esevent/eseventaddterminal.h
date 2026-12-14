@@ -19,8 +19,12 @@
 #define ESEVENTADDTERMINAL_H
 
 #include "eseventinterface.h"
+#include "../../qet.h"
+
+#include <QPointF>
 
 class ElementScene;
+class PartEllipse;
 class PartTerminal;
 class QGraphicsSceneMouseEvent;
 
@@ -31,7 +35,9 @@ class QGraphicsSceneMouseEvent;
 class ESEventAddTerminal : public ESEventInterface
 {
 	public:
-		ESEventAddTerminal(ElementScene *scene);
+			/// @p with_circle: the terminal sits on a small circle,
+			/// both placed together (Brandon, 2026-12-14)
+		ESEventAddTerminal(ElementScene *scene, bool with_circle = false);
 		~ESEventAddTerminal() override;
 
 		bool mouseMoveEvent    (QGraphicsSceneMouseEvent *event) override;
@@ -39,7 +45,13 @@ class ESEventAddTerminal : public ESEventInterface
 		bool keyPressEvent     (QKeyEvent *event) override;
 
 	private:
+		void newParts(Qet::Orientation orientation, const QPointF &pos);
+		void placeCircle();
+
 		PartTerminal *m_terminal;
+			/// The circle the terminal sits on, null without one
+		PartEllipse *m_circle = nullptr;
+		bool m_with_circle = false;
 };
 
 #endif // ESEVENTADDTERMINAL_H

@@ -62,6 +62,7 @@
 #include <QInputDialog>
 #include <QSettings>
 #include <QActionGroup>
+#include <QPainter>
 #include <QFileDialog>
 #include <QSvgGenerator>
 #include <QHBoxLayout>
@@ -1206,6 +1207,18 @@ void QETElementEditor::setupActions()
 	auto *add_text               = new QAction(QET::Icons::PartText,      tr("Add text"),                 m_add_part_action_grp);
 	auto *add_arc                = new QAction(QET::Icons::PartArc,       tr("Add an arc"),         m_add_part_action_grp);
 	auto *add_terminal           = new QAction(QET::Icons::Terminal,      tr("Add a terminal"),                m_add_part_action_grp);
+		//A terminal on a small circle, both placed together (Brandon, 2026-12-14)
+	QPixmap ring_pixmap(32, 32);
+	ring_pixmap.fill(Qt::transparent);
+	{
+		QPainter painter(&ring_pixmap);
+		painter.setRenderHint(QPainter::Antialiasing);
+		painter.setPen(QPen(QColor(40, 40, 40), 2.5));
+		painter.drawEllipse(QRectF(9, 14, 14, 14));
+		painter.setPen(QPen(QColor(0, 90, 200), 2.5));
+		painter.drawLine(QPointF(16, 14), QPointF(16, 2));
+	}
+	auto *add_ring_terminal      = new QAction(QIcon(ring_pixmap), tr("Add a terminal on a circle"), m_add_part_action_grp);
 	auto *add_dynamic_text_field = new QAction(QET::Icons::PartTextField, tr("Add a dynamic text field"), m_add_part_action_grp);
 
 	for (auto action : m_add_part_action_grp->actions()) {
@@ -1219,6 +1232,7 @@ void QETElementEditor::setupActions()
 	connect(add_text,      &QAction::triggered, [this]() {m_elmt_scene->setEventInterface(new ESEventAddText(m_elmt_scene));});
 	connect(add_arc,       &QAction::triggered, [this]() {m_elmt_scene->setEventInterface(new ESEventAddArc(m_elmt_scene));});
 	connect(add_terminal,  &QAction::triggered, [this]() {m_elmt_scene->setEventInterface(new ESEventAddTerminal(m_elmt_scene));});
+	connect(add_ring_terminal, &QAction::triggered, [this]() {m_elmt_scene->setEventInterface(new ESEventAddTerminal(m_elmt_scene, true));});
 	connect(add_dynamic_text_field, &QAction::triggered, [this]() {m_elmt_scene->setEventInterface(new ESEventAddDynamicTextField(m_elmt_scene));});
 
 	add_polygon -> setStatusTip(tr("Double-click to finish the shape, Right click to cancel the last point"));
