@@ -164,7 +164,7 @@ qreal WireSections::ratedCurrent(const Element *element)
 	const DiagramContext information = element->elementInformations();
 	const qreal current = parseCurrent(
 				information.value(QETInformation::ELMT_CURRENT_RATING).toString());
-	if (current > 0 || !PartsDatabase::isEnabled()) {
+	if (current > 0 || !PartsDatabase::isAvailable()) {
 		return current;
 	}
 	const QList<PartsLinks::Link> links = PartsLinks::decode(
@@ -173,7 +173,7 @@ qreal WireSections::ratedCurrent(const Element *element)
 		return 0;
 	}
 	PartsDatabase database;
-	if (!database.open(PartsDatabase::path())) {
+	if (!database.openWithCopies()) {
 		return 0;
 	}
 	const std::optional<Part> part = database.part(
@@ -242,8 +242,8 @@ QList<WireSections::Row> WireSections::check(QETProject *project, const Conditio
 	}
 		//The maximum current of the parts, one opening for them all
 	PartsDatabase database;
-	if (PartsDatabase::isEnabled()) {
-		database.open(PartsDatabase::path());
+	if (PartsDatabase::isAvailable()) {
+		database.openWithCopies();
 	}
 	for (Diagram *sheet : project->diagrams())
 	{

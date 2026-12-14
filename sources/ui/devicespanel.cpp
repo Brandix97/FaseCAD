@@ -1243,7 +1243,7 @@ QList<DevicesPanel::Unplaced> DevicesPanel::unplacedOf(
 		return result;
 	}
 	PartsDatabase database;
-	if (!database.open(PartsDatabase::path())) {
+	if (!database.openWithCopies()) {
 		return result;
 	}
 	QStringList drawn = placed.value(line.label);

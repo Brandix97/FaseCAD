@@ -81,11 +81,11 @@ QString DeviceNaming::baseName(const Element *element, const QString &letter)
 
 QString DeviceNaming::partLetter(const QString &manufacturer, const QString &order_number)
 {
-	if (order_number.isEmpty() || !PartsDatabase::isEnabled()) {
+	if (order_number.isEmpty() || !PartsDatabase::isAvailable()) {
 		return QString();
 	}
 	PartsDatabase database;
-	if (!database.open(PartsDatabase::path())) {
+	if (!database.openWithCopies()) {
 		return QString();
 	}
 	const std::optional<Part> part = database.part(database.findPart(manufacturer, order_number));

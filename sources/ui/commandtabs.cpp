@@ -285,6 +285,7 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 			{tr("Parts"), {
 				large(editor("parts_manager"), tr("Parts\nmanager")),
 				large(editor("parts_catalog"), tr("Official\ncatalog")),
+				large(editor("parts_sync"), tr("Sync")),
 				large(editor("parts_database_settings"), tr("Settings"))}},
 			{tr("Symbols"), {
 				small(editor("update_elements_from_collections"),

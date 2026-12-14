@@ -88,7 +88,7 @@ namespace
 	void choosePartField(DynamicElementTextItem *deti, const QString &current,
 						 QWidget *result, QWidget *parent)
 	{
-		if (!PartsDatabase::isEnabled()) {
+		if (!PartsDatabase::isAvailable()) {
 			QMessageBox::information(
 						parent, DynamicTextItemDelegate::tr("Part data"),
 						DynamicTextItemDelegate::tr("Use the parts database (Settings >"
@@ -97,7 +97,7 @@ namespace
 		}
 		PartsDatabase database;
 		QString error;
-		if (!database.open(PartsDatabase::path(), &error)) {
+		if (!database.openWithCopies(&error)) {
 			QMessageBox::warning(parent, DynamicTextItemDelegate::tr("Parts database"), error);
 			return;
 		}

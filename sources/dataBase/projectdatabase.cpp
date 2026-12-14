@@ -8615,7 +8615,7 @@ QStringList projectDataBase::foreignChildren(const QDomElement &parent, bool fol
 		QStringLiteral("chained_reports"), QStringLiteral("style"),
 		QStringLiteral("terminal_strip_layout"), QStringLiteral("terminal_strips"),
 		QStringLiteral("cables"), QStringLiteral("bridges"),
-		QStringLiteral("device_xrefs")};
+		QStringLiteral("device_xrefs"), QStringLiteral("parts")};
 	static const QSet<QString> folio_known{
 		QStringLiteral("defaultconductor"), QStringLiteral("elements"), QStringLiteral("conductors"),
 		QStringLiteral("inputs"), QStringLiteral("images"), QStringLiteral("shapes"),

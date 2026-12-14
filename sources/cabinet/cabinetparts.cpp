@@ -26,9 +26,9 @@
 CabinetParts::CabinetParts(Diagram *folio, const QSet<QUuid> &symbols)
 {
 	QETProject *project = folio ? folio->project() : nullptr;
-	if (!project || !PartsDatabase::isEnabled()) return;
+	if (!project || !PartsDatabase::isAvailable()) return;
 	m_database = std::make_unique<PartsDatabase>();
-	if (!m_database->open(PartsDatabase::path())) {
+	if (!m_database->openWithCopies()) {
 		m_database.reset();
 		return;
 	}

@@ -119,7 +119,7 @@ void ElementPartsWidget::updateUi()
 	m_add->setEnabled(database && m_info);
 
 	PartsDatabase db;
-	const bool open = database && db.open(PartsDatabase::path());
+	const bool open = db.openWithCopies();
 
 	m_filling = true;
 	m_table->setRowCount(0);

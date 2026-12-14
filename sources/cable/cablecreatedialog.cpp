@@ -1020,15 +1020,16 @@ QString CableCreateDialog::typeFilePath() const
 */
 void CableCreateDialog::addPartsDatabaseTypes()
 {
-	if (!PartsDatabase::isEnabled()) {
+	if (!PartsDatabase::isAvailable()) {
 		return;
 	}
 	PartsDatabase database;
-	if (!database.open(PartsDatabase::path())) {
+	if (!database.openWithCopies()) {
 		return;
 	}
-	const QList<CableTypeRecord> records =
-			PartsCableTypes::records(database.parts());
+		//With the cables the open projects keep copies of
+	const QList<CableTypeRecord> records = PartsCableTypes::records(
+				database.parts() + database.copiedParts());
 	if (records.isEmpty()) {
 		return;
 	}

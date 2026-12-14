@@ -547,9 +547,9 @@ ApplyElementTextFormatCommand::ApplyElementTextFormatCommand(
 	auto partsDatabase = [&database, &database_tried]() -> PartsDatabase * {
 		if (!database_tried) {
 			database_tried = true;
-			if (PartsDatabase::isEnabled()) {
+			if (PartsDatabase::isAvailable()) {
 				database = std::make_unique<PartsDatabase>();
-				if (!database->open(PartsDatabase::path())) database.reset();
+				if (!database->openWithCopies()) database.reset();
 			}
 		}
 		return database.get();

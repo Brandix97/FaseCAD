@@ -405,8 +405,8 @@ QVector<QMap<QString, QString>> PartsBom::rows(const QList<Device> &devices,
 QVector<QMap<QString, QString>> PartsBom::rows(QETProject *project)
 {
 	PartsDatabase database;
-	if (PartsDatabase::isEnabled()) {
-		database.open(PartsDatabase::path());
+	if (PartsDatabase::isAvailable()) {
+		database.openWithCopies();
 	}
 	return rows(devices(project), &database);
 }

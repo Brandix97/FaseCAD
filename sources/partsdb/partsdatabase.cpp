@@ -863,6 +863,7 @@ int PartsDatabase::copyFrom(const PartsDatabase &source, QString *error,
 
 void PartsDatabase::close()
 {
+	m_copies.clear();
 	m_server = false;
 	m_server_url.clear();
 	if (m_connection_name.isEmpty()) {
@@ -876,7 +877,77 @@ void PartsDatabase::close()
 
 bool PartsDatabase::isOpen() const
 {
-	return m_db.isOpen();
+	return m_db.isOpen() || !m_copies.isEmpty();
+}
+
+namespace {
+	PartsDatabase::CopiesSource &copiesSource()
+	{
+		static PartsDatabase::CopiesSource source;
+		return source;
+	}
+}
+
+void PartsDatabase::setCopiesSource(const CopiesSource &source)
+{
+	copiesSource() = source;
+}
+
+bool PartsDatabase::isAvailable()
+{
+	return isEnabled() || (copiesSource() && !copiesSource()().isEmpty());
+}
+
+/**
+	@brief PartsDatabase::openWithCopies
+	Open the parts database, when it is in use, with the copies of their
+	parts the open projects keep behind it: a project opened on another
+	computer still finds the parts it uses (Brandon, 2026-12-14).
+*/
+bool PartsDatabase::openWithCopies(QString *error)
+{
+	const bool own = isEnabled() && open(path(), error);
+	if (copiesSource()) {
+		m_copies = copiesSource()();
+	}
+	return own || !m_copies.isEmpty();
+}
+
+/**
+	@brief PartsDatabase::copyOf
+	@return the copy the id @p id of a part or a file is read from, its id
+	in that copy in @p own; nullptr for an id of this database
+*/
+const PartsDatabase *PartsDatabase::copyOf(qint64 id, qint64 *own) const
+{
+	if (!isCopyId(id)) return nullptr;
+	const qint64 index = id / copyIdBase() - 1;
+	if (index < 0 || index >= m_copies.size()) return nullptr;
+	*own = id % copyIdBase();
+	return m_copies.at(int(index)).get();
+}
+
+QList<Part> PartsDatabase::copiedParts() const
+{
+	QList<Part> result;
+	QSet<QString> seen;
+	for (int i = 0 ; i < m_copies.size() ; ++i) {
+		for (Part part : m_copies.at(i)->parts()) {
+			const QString key = part.manufacturer.toLower() + QLatin1Char('\t')
+					+ part.order_number.toLower();
+			if (seen.contains(key)) continue;
+			if (m_db.isOpen() && findOwnPart(part.manufacturer, part.order_number) > 0) continue;
+			seen.insert(key);
+			part.id = copyId(i, part.id);
+			result << part;
+		}
+	}
+	return result;
+}
+
+qint64 PartsDatabase::copyId(int index, qint64 own)
+{
+	return own > 0 ? (index + 1) * copyIdBase() + own : 0;
 }
 
 QString PartsDatabase::fileName() const
@@ -1292,6 +1363,9 @@ bool PartsDatabase::setFileValue(const QString &table, const QString &column, qi
 
 QString PartsDatabase::stepPose(qint64 file_id) const
 {
+	qint64 own = 0;
+	if (const PartsDatabase *copy = copyOf(file_id, &own))
+		return copy->stepPose(own);
 	return fileValue(QStringLiteral("part_step_pose"), QStringLiteral("pose"), file_id);
 }
 
@@ -1302,6 +1376,9 @@ bool PartsDatabase::setStepPose(qint64 file_id, const QString &pose, QString *er
 
 QString PartsDatabase::stepPlate(qint64 file_id) const
 {
+	qint64 own = 0;
+	if (const PartsDatabase *copy = copyOf(file_id, &own))
+		return copy->stepPlate(own);
 	return fileValue(QStringLiteral("part_step_plate"), QStringLiteral("node"), file_id);
 }
 
@@ -1708,6 +1785,18 @@ bool PartsDatabase::removePart(qint64 id, QString *error)
 */
 std::optional<Part> PartsDatabase::part(qint64 id) const
 {
+	qint64 own = 0;
+	if (const PartsDatabase *copy = copyOf(id, &own)) {
+		std::optional<Part> found = copy->part(own);
+		if (found) {
+			const qint64 base = id - own;
+			found->id = id;
+			for (PartAccessory &accessory : found->accessories)
+				if (accessory.accessory_id > 0) accessory.accessory_id += base;
+		}
+		return found;
+	}
+	if (isCopyId(id)) return std::nullopt;
 	QSqlQuery query(m_db);
 	query.prepare(sql(QStringLiteral("SELECT id, %1 FROM part WHERE id = ?")
 				  .arg(columnList())));
@@ -1820,6 +1909,19 @@ QString PartsDatabase::shownOrder(const QString &order_number)
 
 qint64 PartsDatabase::findPart(const QString &manufacturer,
 							   const QString &order_number) const
+{
+	const qint64 own = m_db.isOpen() ? findOwnPart(manufacturer, order_number) : 0;
+	if (own > 0) return own;
+		//Not in the database: in the copies the open projects keep
+	for (int i = 0 ; i < m_copies.size() ; ++i) {
+		const qint64 id = m_copies.at(i)->findPart(manufacturer, order_number);
+		if (id > 0) return copyId(i, id);
+	}
+	return own;
+}
+
+qint64 PartsDatabase::findOwnPart(const QString &manufacturer,
+								  const QString &order_number) const
 {
 	if (order_number.trimmed().isEmpty()) {
 		return 0;
@@ -2368,6 +2470,15 @@ bool PartsDatabase::removeFile(qint64 file_id, QString *error)
 */
 PartFile PartsDatabase::fileOf(qint64 file_id) const
 {
+	qint64 own = 0;
+	if (const PartsDatabase *copy = copyOf(file_id, &own)) {
+		PartFile found = copy->fileOf(own);
+		if (found.id > 0) {
+			found.part_id += file_id - own;
+			found.id = file_id;
+		}
+		return found;
+	}
 	return file(file_id).value_or(PartFile());
 }
 
@@ -2400,6 +2511,15 @@ QSet<qint64> PartsDatabase::partsWithFile(PartFileKind kind) const
 
 QList<PartFile> PartsDatabase::files(qint64 part_id) const
 {
+	qint64 own = 0;
+	if (const PartsDatabase *copy = copyOf(part_id, &own)) {
+		QList<PartFile> found = copy->files(own);
+		for (PartFile &file : found) {
+			file.id += part_id - own;
+			file.part_id = part_id;
+		}
+		return found;
+	}
 	QList<PartFile> result;
 	QSqlQuery query(m_db);
 	query.prepare(sql(QStringLiteral("SELECT id, kind, file_name, linked_path, "
@@ -2446,6 +2566,9 @@ std::optional<PartFile> PartsDatabase::file(qint64 file_id) const
 */
 QByteArray PartsDatabase::fileContent(qint64 file_id, QString *error) const
 {
+	qint64 own = 0;
+	if (const PartsDatabase *copy = copyOf(file_id, &own))
+		return copy->fileContent(own, error);
 	const std::optional<PartFile> info = file(file_id);
 	if (!info) {
 		report(error, tr("This file no longer exists in the parts"

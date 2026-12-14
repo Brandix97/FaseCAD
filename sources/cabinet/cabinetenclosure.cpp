@@ -462,12 +462,12 @@ QByteArray stepOf(const Enclosure &enclosure, QString *error)
 		return file.readAll();
 	}
 	if (enclosure.source != Enclosure::Source::Parts) return QByteArray();
-	if (!PartsDatabase::isEnabled()) {
+	if (!PartsDatabase::isAvailable()) {
 		if (error) *error = tr("The parts database is not in use.");
 		return QByteArray();
 	}
 	PartsDatabase database;
-	if (!database.open(PartsDatabase::path(), error)) return QByteArray();
+	if (!database.openWithCopies(error)) return QByteArray();
 	const qint64 part = database.findPart(enclosure.manufacturer, enclosure.order_number);
 	if (part <= 0) {
 		if (error) *error = tr("The parts database has no part %1.").arg(enclosure.title());
@@ -493,9 +493,9 @@ QString faceName(const QVector3D &normal)
 
 QString plateOfPart(const Enclosure &enclosure)
 {
-	if (enclosure.source != Enclosure::Source::Parts || !PartsDatabase::isEnabled()) return QString();
+	if (enclosure.source != Enclosure::Source::Parts || !PartsDatabase::isAvailable()) return QString();
 	PartsDatabase database;
-	if (!database.open(PartsDatabase::path())) return QString();
+	if (!database.openWithCopies()) return QString();
 	const qint64 id = database.findPart(enclosure.manufacturer, enclosure.order_number);
 	if (id <= 0) return QString();
 	for (const PartFile &file : database.files(id))

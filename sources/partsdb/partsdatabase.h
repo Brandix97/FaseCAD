@@ -19,6 +19,7 @@
 #define PARTSDATABASE_H
 
 #include <functional>
+#include <memory>
 #include <QMap>
 #include <QByteArray>
 #include <QHash>
@@ -379,6 +380,26 @@ class PartsDatabase
 		bool isOpen() const;
 		QString fileName() const;
 
+		//The parts the open projects keep (Brandon, 2026-12-14)
+			/// The copies of their parts the open projects keep, each a
+			/// database of its own (ProjectParts)
+		using CopiesSource =
+				std::function<QList<std::shared_ptr<const PartsDatabase>>()>;
+		static void setCopiesSource(const CopiesSource &source);
+			/// The parts database is in use, or an open project keeps
+			/// copies of its parts: the parts of a project can be read
+		static bool isAvailable();
+			/// Open the parts database when it is in use, and read the
+			/// copies the open projects keep too: a part the database has
+			/// not is read from them, its ids and those of its files then
+			/// from copyIdBase() on. False when neither is there.
+		bool openWithCopies(QString *error = nullptr);
+		static qint64 copyIdBase() {return qint64(1) << 40;}
+			/// @p id is one of a part or a file read from a copy
+		static bool isCopyId(qint64 id) {return id >= copyIdBase();}
+			/// The parts read from the copies, which the database has not
+		QList<Part> copiedParts() const;
+
 		//Parts
 		qint64 addPart(const Part &part, QString *error = nullptr);
 		bool updatePart(const Part &part, QString *error = nullptr);
@@ -491,8 +512,14 @@ class PartsDatabase
 		QString sql(const QString &statement) const;
 		qint64 insertedId(QSqlQuery &query) const;
 
+		qint64 findOwnPart(const QString &manufacturer,
+						   const QString &order_number) const;
+		const PartsDatabase *copyOf(qint64 id, qint64 *own) const;
+		static qint64 copyId(int index, qint64 own);
+
 		QString m_connection_name;
 		QSqlDatabase m_db;
+		QList<std::shared_ptr<const PartsDatabase>> m_copies;
 		bool m_server = false;
 		QString m_server_url;
 };

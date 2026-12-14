@@ -61,9 +61,9 @@ namespace
 			Parts(Diagram *cabinet, const QList<CabinetItem *> &devices)
 			{
 				QETProject *project = cabinet->project();
-				if (!project || !PartsDatabase::isEnabled()) return;
+				if (!project || !PartsDatabase::isAvailable()) return;
 				m_database = std::make_unique<PartsDatabase>();
-				if (!m_database->open(PartsDatabase::path())) {
+				if (!m_database->openWithCopies()) {
 					m_database.reset();
 					return;
 				}
@@ -308,9 +308,9 @@ QList<Solid> solidsOf(Diagram *cabinet, bool with_parts)
 QByteArray stepOfPart(const QString &manufacturer, const QString &order_number, QString *file_name,
 					  StepPose *pose)
 {
-	if (!PartsDatabase::isEnabled()) return QByteArray();
+	if (!PartsDatabase::isAvailable()) return QByteArray();
 	PartsDatabase database;
-	if (!database.open(PartsDatabase::path())) return QByteArray();
+	if (!database.openWithCopies()) return QByteArray();
 	const qint64 id = database.findPart(manufacturer, order_number);
 	if (id <= 0) return QByteArray();
 	for (const PartFile &file : database.files(id))
@@ -329,9 +329,9 @@ QList<Unplaced> unplacedOf(Diagram *cabinet, const QList<QUuid> &mounted)
 {
 	QList<Unplaced> result;
 	QETProject *project = cabinet ? cabinet->project() : nullptr;
-	if (!project || !PartsDatabase::isEnabled()) return result;
+	if (!project || !PartsDatabase::isAvailable()) return result;
 	PartsDatabase database;
-	if (!database.open(PartsDatabase::path())) return result;
+	if (!database.openWithCopies()) return result;
 
 	QSet<QUuid> drawn_symbols;
 	QSet<QString> drawn_labels;

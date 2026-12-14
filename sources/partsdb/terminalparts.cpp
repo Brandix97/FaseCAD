@@ -62,9 +62,9 @@ namespace
 		/// Whether the part of @p key is in the parts database in use
 	bool exists(const PartsPlacement::Key &key)
 	{
-		if (!PartsDatabase::isEnabled() || key.order_number.isEmpty()) return false;
+		if (!PartsDatabase::isAvailable() || key.order_number.isEmpty()) return false;
 		PartsDatabase database;
-		return database.open(PartsDatabase::path())
+		return database.openWithCopies()
 				&& database.findPart(key.manufacturer, key.order_number) > 0;
 	}
 }

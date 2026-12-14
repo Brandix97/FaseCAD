@@ -1179,6 +1179,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/partsdb/partscabletypes.h
   ${QET_DIR}/sources/partsdb/partsarchive.cpp
   ${QET_DIR}/sources/partsdb/partsarchive.h
+  ${QET_DIR}/sources/partsdb/projectparts.cpp
+  ${QET_DIR}/sources/partsdb/projectparts.h
+  ${QET_DIR}/sources/partsdb/partssyncdialog.cpp
+  ${QET_DIR}/sources/partsdb/partssyncdialog.h
   ${QET_DIR}/sources/partsdb/partcategories.cpp
   ${QET_DIR}/sources/partsdb/partcategories.h
   ${QET_DIR}/sources/partsdb/partsmanagerdialog.cpp

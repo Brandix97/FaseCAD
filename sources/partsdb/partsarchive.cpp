@@ -164,6 +164,20 @@ std::optional<PartsArchive::Content> PartsArchive::contentOf(
 bool PartsArchive::write(const QString &path, const Content &content,
 						 QString *error)
 {
+	return QetZip::write(path, entriesOf(content), error);
+}
+
+/**
+	@brief PartsArchive::toBytes
+	@return the .faspart of @p content, as write() writes it to a file
+*/
+QByteArray PartsArchive::toBytes(const Content &content, QString *error)
+{
+	return QetZip::toBytes(entriesOf(content), error);
+}
+
+QList<QetZip::Entry> PartsArchive::entriesOf(const Content &content)
+{
 	QJsonObject root;
 	root.insert(QStringLiteral("format"), format_name);
 	root.insert(QStringLiteral("version"), format_version);
@@ -211,7 +225,7 @@ bool PartsArchive::write(const QString &path, const Content &content,
 	root.insert(QStringLiteral("symbols"), symbols);
 
 	entries.prepend({json_entry, QJsonDocument(root).toJson(QJsonDocument::Indented), true});
-	return QetZip::write(path, entries, error);
+	return entries;
 }
 
 /**
@@ -228,6 +242,28 @@ std::optional<PartsArchive::Content> PartsArchive::read(const QString &path,
 		report(error, tr("The file cannot be read: %1").arg(zip_error));
 		return std::nullopt;
 	}
+	return contentFrom(entries, error);
+}
+
+/**
+	@brief PartsArchive::fromBytes
+	@return what the .faspart @p bytes holds, as read() reads a file
+*/
+std::optional<PartsArchive::Content> PartsArchive::fromBytes(const QByteArray &bytes,
+															 QString *error)
+{
+	QList<QetZip::Entry> entries;
+	QString zip_error;
+	if (!QetZip::fromBytes(bytes, &entries, &zip_error)) {
+		report(error, tr("The file cannot be read: %1").arg(zip_error));
+		return std::nullopt;
+	}
+	return contentFrom(entries, error);
+}
+
+std::optional<PartsArchive::Content> PartsArchive::contentFrom(
+		const QList<QetZip::Entry> &entries, QString *error)
+{
 	QHash<QString, QByteArray> data;
 	for (const QetZip::Entry &entry : entries) {
 		data.insert(entry.name, entry.data);

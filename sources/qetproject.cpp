@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "partsdb/projectparts.h"
 #include "qetproject.h"
 #include "branding/projectextensions.h"
 #include "TerminalStrip/terminalfunctions.h"
@@ -314,6 +315,11 @@ QETProject::QETProject(const QString &recovered, const QString &file_path, QObje
 		//edit would leave a copy with nothing to recover.
 	setModified(true);
 	m_data_base.commitWorkingCopy();
+}
+
+ProjectParts *QETProject::newProjectParts()
+{
+	return new ProjectParts();
 }
 
 /**
@@ -3102,6 +3108,9 @@ QDomDocument QETProject::toXml(QHash<int, QByteArray> *kept_folios, QStringList 
 
 	// Write the elements collection.
 	project_root.appendChild(m_elements_collection->root().cloneNode(true));
+		//The parts it uses, copied from the parts database (Brandon,
+		//2026-12-14): none for a project without any
+	m_parts->toXml(project_root);
 	projectDataBase::appendForeignBlocks(project_root, m_data_base.foreignBlocks(
 											 QString::fromLatin1(projectDataBase::project_owner)));
 
@@ -3437,6 +3446,15 @@ QETResult QETProject::write(bool overwrite_changed)
 		}
 		return failed(error);
 	};
+
+		//The parts it uses copied from the parts database, a copy kept
+		//for a part the database has not (Brandon, 2026-12-14)
+	if (PartsDatabase::isEnabled()) {
+		PartsDatabase database;
+		if (database.open(PartsDatabase::path()))
+			m_parts->refresh(this, database);
+	}
+	save_lap("parts");
 
 	QString error_message;
 		//The SHA-1 of a .qetdb written, made by its save (rememberDiskState())
@@ -4329,6 +4347,7 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 	readWiringRulesXml(xml_project);
 	readChainedReportsXml(xml_project);
 	readOriginXml(xml_project);
+	m_parts->fromXml(xml_project.documentElement());
 
 		//What this QET does not know of the project, kept for every format
 	m_data_base.storeForeignBlocks(QString::fromLatin1(projectDataBase::project_owner),
@@ -5799,6 +5818,7 @@ void QETProject::storeSettings()
 	writeWiringRulesXml(root);
 	writeChainedReportsXml(root);
 	writeOriginXml(root);
+	m_parts->toXml(root);
 	QDomElement new_diagrams = document.createElement(QStringLiteral("newdiagrams"));
 	writeDefaultPropertiesXml(new_diagrams);
 	for (const QString &numbering : {QStringLiteral("conductors_autonums"), QStringLiteral("folio_autonums"),

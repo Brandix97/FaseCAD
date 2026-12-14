@@ -372,12 +372,12 @@ int PartTexts::refresh(const QList<Element *> &elements)
 			}
 		}
 	}
-	if (texts.isEmpty() || !PartsDatabase::isEnabled()) {
+	if (texts.isEmpty() || !PartsDatabase::isAvailable()) {
 		return 0;
 	}
 
 	PartsDatabase database;
-	if (!database.open(PartsDatabase::path())) {
+	if (!database.openWithCopies()) {
 		return 0;
 	}
 

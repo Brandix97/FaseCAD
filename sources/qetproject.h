@@ -61,6 +61,7 @@
 #include <optional>
 
 class Diagram;
+class ProjectParts;
 class Element;
 class ElementsLocation;
 class QETResult;
@@ -442,6 +443,8 @@ class QETProject : public QObject
 		bool removeTerminalStrip(TerminalStrip *strip);
 
 		QVector<Cable *> cables() const;
+			/// The copies of the parts it uses (Brandon, 2026-12-14)
+		ProjectParts &parts() const {return *m_parts;}
 		Cable *newCable();
 		bool addCable(Cable *cable);
 		bool removeCable(Cable *cable);
@@ -598,6 +601,9 @@ class QETProject : public QObject
 			/// What the file this project was opened from holds beside its
 			/// document: a .qetz's entries, folio parts and pictures
 		QetzReader m_container;
+			/// The parts it uses, copied from the parts database
+		static ProjectParts *newProjectParts();
+		std::unique_ptr<ProjectParts> m_parts{newProjectParts()};
 			/// File path this project is saved to
 		QString m_file_path;
 			/// Current state of the project

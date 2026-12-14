@@ -60,11 +60,11 @@ QString partSizes(const QString &manufacturer, const QString &order_number)
 	}
 	QString text = manufacturer.isEmpty() ? order_number
 										  : manufacturer + QStringLiteral(" ") + order_number;
-	if (!PartsDatabase::isEnabled()) {
+	if (!PartsDatabase::isAvailable()) {
 		return text;
 	}
 	PartsDatabase database;
-	if (!database.open(PartsDatabase::path())) {
+	if (!database.openWithCopies()) {
 		return text;
 	}
 	const std::optional<Part> part = database.part(database.findPart(manufacturer, order_number));

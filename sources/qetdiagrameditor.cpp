@@ -109,6 +109,7 @@
 #include "cablelist/cableexportdialog.h"
 #include "partsdb/partsmanagerdialog.h"
 #include "partsdb/partscatalogdialog.h"
+#include "partsdb/partssyncdialog.h"
 #include "partsdb/partsdbsettingsdialog.h"
 #include "partsdb/terminalpartsdialog.h"
 #include "partsdb/parttexts.h"
@@ -1460,6 +1461,17 @@ void QETDiagramEditor::setUpActions()
 	ShortcutManager::instance().registerAction(m_parts_manager, "diagrameditor.parts_manager", tr("Diagram editors"), QKeySequence());
 	connect(m_parts_manager, &QAction::triggered, this, [this]() {
 		PartsManagerDialog::showManager(this);
+	});
+		//The parts the project keeps, against the parts database
+		//(Brandon, 2026-12-14)
+	m_parts_sync = new QAction(QET::Icons::ViewRefresh, tr("Sync parts..."), this);
+	m_parts_sync->setStatusTip(tr("Copies parts between the project and your parts database"));
+	ShortcutManager::instance().registerAction(m_parts_sync, "diagrameditor.parts_sync", tr("Diagram editors"), QKeySequence());
+	connect(m_parts_sync, &QAction::triggered, this, [this]() {
+		QETProject *project = currentProject();
+		if (!project) return;
+		PartsSyncDialog dialog(project, this);
+		dialog.exec();
 	});
 		//The parts fasecad.com offers (Brandon, 2026-11-25)
 	m_parts_catalog = new QAction(PartsCatalogDialog::icon(), tr("Official parts catalog..."), this);
@@ -2883,6 +2895,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_lists -> addSeparator();
 	menu_lists -> addAction(m_parts_manager);
 	menu_lists -> addAction(m_parts_catalog);
+	menu_lists -> addAction(m_parts_sync);
 
 	main_tool_bar         -> toggleViewAction() -> setStatusTip(tr("Display or hide the main toolbar"));
 	view_tool_bar         -> toggleViewAction() -> setStatusTip(tr("Display or hide the Display toolbar"));

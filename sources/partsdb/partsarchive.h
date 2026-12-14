@@ -19,6 +19,7 @@
 #define PARTSARCHIVE_H
 
 #include "partsdatabase.h"
+#include "../container/qetzip.h"
 
 #include <QByteArray>
 #include <QList>
@@ -89,6 +90,12 @@ namespace PartsArchive
 	bool write(const QString &path, const Content &content,
 			   QString *error = nullptr);
 	std::optional<Content> read(const QString &path, QString *error = nullptr);
+		/// The same as write() and read(), in memory (ProjectParts)
+	QByteArray toBytes(const Content &content, QString *error = nullptr);
+	std::optional<Content> fromBytes(const QByteArray &bytes, QString *error = nullptr);
+	QList<QetZip::Entry> entriesOf(const Content &content);
+	std::optional<Content> contentFrom(const QList<QetZip::Entry> &entries,
+									   QString *error = nullptr);
 	qint64 store(PartsDatabase &database, const Content &content,
 				 qint64 replace_id, const SymbolWriter &writer,
 				 QString *error = nullptr);

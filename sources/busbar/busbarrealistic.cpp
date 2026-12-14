@@ -104,7 +104,7 @@ QString BusbarRealistic::partText(const QetGraphicsTableItem *table, const QStri
 		return *kept;
 	}
 	QString text;
-	if (PartsDatabase::isEnabled()) {
+	if (PartsDatabase::isAvailable()) {
 			//The part of the busbar (Busbars::partInfo), else the part of
 		//a tap of it on a built folio
 		QList<PartsLinks::Link> links;
@@ -135,7 +135,7 @@ QString BusbarRealistic::partText(const QetGraphicsTableItem *table, const QStri
 			}
 		}
 		PartsDatabase database;
-		if (!links.isEmpty() && database.open(PartsDatabase::path())) {
+		if (!links.isEmpty() && database.openWithCopies()) {
 			for (const PartsLinks::Link &link : links) {
 				const std::optional<Part> part = database.part(
 							database.findPart(link.manufacturer, link.order_number));

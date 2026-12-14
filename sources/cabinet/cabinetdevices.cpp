@@ -103,9 +103,9 @@ bool CabinetDevices::drawingFromParts(const QString &parts,
 {
 	if (error) error->clear();
 	const QList<PartsLinks::Link> links = PartsLinks::decode(parts);
-	if (links.isEmpty() || !PartsDatabase::isEnabled()) return false;
+	if (links.isEmpty() || !PartsDatabase::isAvailable()) return false;
 	PartsDatabase database;
-	if (!database.open(PartsDatabase::path(), error)) return false;
+	if (!database.openWithCopies(error)) return false;
 
 		//Without a DXF, a box of the mounting measures of the first part
 		//that has them (Brandon, 2026-11-26)

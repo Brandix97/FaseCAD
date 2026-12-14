@@ -531,11 +531,11 @@ Busbars::BarSizes Busbars::barSizes(QETProject *project, const QString &busbar)
 {
 	BarSizes sizes;
 	const QPair<QString, QString> part_of = busbarPart(project, busbar);
-	if (part_of.second.isEmpty() || !PartsDatabase::isEnabled()) {
+	if (part_of.second.isEmpty() || !PartsDatabase::isAvailable()) {
 		return sizes;
 	}
 	PartsDatabase database;
-	if (!database.open(PartsDatabase::path())) {
+	if (!database.openWithCopies()) {
 		return sizes;
 	}
 	const std::optional<Part> part = database.part(

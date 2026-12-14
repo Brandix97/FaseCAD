@@ -717,6 +717,10 @@ qet_add_app_test(tst_partimages tst_partimages.cpp)
 # in each alignment.
 qet_add_app_test(tst_partimagebox tst_partimagebox.cpp)
 
+# The parts a project uses, kept in it: read against an empty parts
+# database in each format, the database first, the sync either way.
+qet_add_app_test(tst_projectparts tst_projectparts.cpp)
+
 # The terminal diagram style of a terminal strip: core colour and device
 # of each terminal, the style saved by name, one column per terminal.
 qet_add_app_test(tst_terminaldiagram tst_terminaldiagram.cpp)
