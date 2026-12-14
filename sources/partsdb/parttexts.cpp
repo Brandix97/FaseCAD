@@ -44,7 +44,7 @@ namespace
 		const char *name;
 	};
 	const FieldName field_names[] = {
-		{"description", QT_TRANSLATE_NOOP("PartTexts", "Textual description")},
+		{"description", QT_TRANSLATE_NOOP("PartTexts", "Short description")},
 		{"designation", QT_TRANSLATE_NOOP("PartTexts", "Article number")},
 		{"manufacturer", QT_TRANSLATE_NOOP("PartTexts", "Manufacturer")},
 		{"order_number", QT_TRANSLATE_NOOP("PartTexts", "Order number")},
@@ -52,7 +52,7 @@ namespace
 		{"supplier", QT_TRANSLATE_NOOP("PartTexts", "Supplier")},
 		{"supplier_reference", QT_TRANSLATE_NOOP("PartTexts", "Supplier reference")},
 		{"category", QT_TRANSLATE_NOOP("PartTexts", "Category")},
-		{"model", QT_TRANSLATE_NOOP("PartTexts", "Model")},
+		{"model", QT_TRANSLATE_NOOP("PartTexts", "Description")},
 		{"voltage", QT_TRANSLATE_NOOP("PartTexts", "Rated voltage")},
 		{"current", QT_TRANSLATE_NOOP("PartTexts", "Rated current")},
 		{"unit", QT_TRANSLATE_NOOP("PartTexts", "Unity")},
@@ -177,6 +177,17 @@ QString PartTexts::fieldName(const QString &id)
 		}
 	}
 	return id;
+}
+
+QString PartTexts::savedFieldName(const QString &id)
+{
+	if (id == QLatin1String("description")) {
+		return QCoreApplication::translate("PartTexts", QT_TRANSLATE_NOOP("PartTexts", "Textual description"));
+	}
+	if (id == QLatin1String("model")) {
+		return QCoreApplication::translate("PartTexts", QT_TRANSLATE_NOOP("PartTexts", "Model"));
+	}
+	return fieldName(id);
 }
 
 QString PartTexts::describe(const QString &reference)

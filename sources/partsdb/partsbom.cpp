@@ -121,6 +121,10 @@ QList<Use> usesOf(const DiagramContext &information)
 		use.order_number = value("manufacturer_reference");
 		use.values.insert(QStringLiteral("designation"), value("designation"));
 		use.values.insert(QStringLiteral("description"), value("description"));
+			//Only the main article has a model
+		if (block == 0) {
+			use.values.insert(QStringLiteral("model"), value("model"));
+		}
 		use.values.insert(QStringLiteral("supplier"), value("supplier"));
 		use.values.insert(QStringLiteral("internal_reference"),
 						  value("machine_manufacturer_reference"));
@@ -151,6 +155,10 @@ const QList<CableList::Column> &PartsBom::columns()
 		{QStringLiteral("order_number"),
 		 QCoreApplication::translate("PartsBom", "Order number")},
 		{QStringLiteral("description"),
+		 QCoreApplication::translate("PartsBom", "Short description")},
+			//The model of the part, called its description (Brandon,
+			//2026-12-14)
+		{QStringLiteral("model"),
 		 QCoreApplication::translate("PartsBom", "Description")},
 		{QStringLiteral("designation"),
 		 QCoreApplication::translate("PartsBom", "Designation")},
@@ -338,6 +346,7 @@ QVector<QMap<QString, QString>> PartsBom::rows(const QList<Device> &devices,
 									  PartImages::fileName(database,
 														   part->manufacturer,
 														   part->order_number));
+					it->values.insert(QStringLiteral("model"), part->model);
 					it->values.insert(QStringLiteral("unit"), part->unit);
 				}
 			}

@@ -230,7 +230,7 @@ private slots:
 		PartDynamicTextField field(nullptr);
 		field.setTextFrom(DynamicElementTextItem::PartInfo);
 		field.setPartField(QStringLiteral("description"));
-		QCOMPARE(field.toPlainText(), QStringLiteral("[Textual description]"));
+		QCOMPARE(field.toPlainText(), QStringLiteral("[Short description]"));
 		QDomDocument document;
 		const QDomElement saved = field.toXml(document);
 		QCOMPARE(saved.attribute(QStringLiteral("text_from")), QStringLiteral("UserText"));
@@ -261,7 +261,7 @@ private slots:
 			//Then the description of that part, read when the parts change
 		madeOf(element, QStringLiteral("Acme"), QStringLiteral("K-24"));
 		QCOMPARE(text->toPlainText(), QStringLiteral("Relay"));
-		QCOMPARE(PartTexts::describe(text->partField()), QStringLiteral("Textual description, main part"));
+		QCOMPARE(PartTexts::describe(text->partField()), QStringLiteral("Short description, main part"));
 
 			//The search window offers every piece of data, the image and
 			//the lines of technical data the parts have
@@ -628,7 +628,7 @@ private slots:
 		QCOMPARE(text->textFrom(), DynamicElementTextItem::PartInfo);
 		QCOMPARE(text->partField(), reference);
 		QCOMPARE(text->toPlainText(), QStringLiteral("Relay"));
-		QCOMPARE(part->text(), QStringLiteral("Textual description, K-24"));
+		QCOMPARE(part->text(), QStringLiteral("Short description, K-24"));
 		undo->undo();
 		QCOMPARE(text->textFrom(), DynamicElementTextItem::UserText);
 		QVERIFY(text->partField().isEmpty());

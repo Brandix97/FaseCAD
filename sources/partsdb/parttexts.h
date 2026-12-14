@@ -86,6 +86,11 @@ class PartTexts
 		static QString firstImageId();
 			/// The name of the data @p id, as the user reads it
 		static QString fieldName(const QString &id);
+			/// The name of the data @p id as the editor showed it before
+			/// "Textual description" and "Model" were renamed (Brandon,
+			/// 2026-12-14): where an old symbol's text stands depends
+			/// on it
+		static QString savedFieldName(const QString &id);
 			/// "Rated voltage, K-24": what a text reads
 		static QString describe(const QString &reference);
 

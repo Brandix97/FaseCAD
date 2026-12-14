@@ -329,7 +329,7 @@ void PartsManagerDialog::buildUi()
 	m_parts_table = new QTableWidget(0, 7, parts_widget);
 	m_parts_table->setHorizontalHeaderLabels({
 		QObject::tr("Manufacturer"), QObject::tr("Order number"),
-		QObject::tr("Textual description"), QObject::tr("Category"),
+		QObject::tr("Short description"), QObject::tr("Category"),
 		QObject::tr("Internal number"), tr("Supplier reference"),
 		tr("Picture")});
 		//The picture of the part first (Brandon, 2026-11-21): the last
@@ -492,15 +492,15 @@ QWidget *PartsManagerDialog::buildGeneralTab()
 	const QList<TextField> text_fields = {
 		{QObject::tr("Manufacturer"), &Part::manufacturer},
 		{QObject::tr("Order number"), &Part::order_number},
+		{QObject::tr("Article number"), &Part::designation},
 		{QObject::tr("Internal number"), &Part::internal_reference},
 		{QObject::tr("Supplier"), &Part::supplier},
 		{tr("Supplier reference"), &Part::supplier_reference},
-		{QObject::tr("Textual description"), &Part::description},
-		{QObject::tr("Article number"), &Part::designation},
 		{tr("GTIN / EAN"), &Part::gtin},
+		{QObject::tr("Short description"), &Part::description},
+		{QObject::tr("Description"), &Part::model},
 		{QObject::tr("Category"), &Part::category},
 		{tr("Device letter"), &Part::code_letter},
-		{QObject::tr("Model"), &Part::model},
 		{QObject::tr("Rated voltage"), &Part::voltage},
 		{QObject::tr("Rated current"), &Part::current},
 		{QObject::tr("Unity"), &Part::unit},
@@ -668,7 +668,7 @@ QWidget *PartsManagerDialog::buildTranslationsTab()
 	m_translations_table = new QTableWidget(languages.size(), 3, widget);
 	m_translations_table->setObjectName(QStringLiteral("translations_table"));
 	m_translations_table->setHorizontalHeaderLabels(
-				{tr("Language"), QObject::tr("Textual description"), QObject::tr("Model")});
+				{tr("Language"), QObject::tr("Short description"), QObject::tr("Description")});
 	m_translations_table->verticalHeader()->hide();
 	m_translations_table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
 	for (int row = 0; row < languages.size(); ++row) {

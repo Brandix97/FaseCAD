@@ -1099,7 +1099,7 @@ DynamicElementTextItem *Element::parseDynamicText(
 			&& !PartTexts::isImage(part_id))
 	{
 		deti->setPos(deti->pos() + PartTexts::emptiedShift(
-				QStringLiteral("[%1]").arg(PartTexts::fieldName(part_id)),
+				QStringLiteral("[%1]").arg(PartTexts::savedFieldName(part_id)),
 				deti->font(), deti->alignment(), deti->rotation()));
 	}
 	this->addDynamicTextItem(deti);

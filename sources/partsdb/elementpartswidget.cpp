@@ -64,7 +64,7 @@ ElementPartsWidget::ElementPartsWidget(Element *element,
 	m_table = new QTableWidget(0, ColumnCount, this);
 	m_table->setHorizontalHeaderLabels({
 		QObject::tr("Manufacturer"), QObject::tr("Order number"),
-		QObject::tr("Textual description"), tr("Units")});
+		QObject::tr("Short description"), tr("Units")});
 	m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
 	m_table->setSelectionMode(QAbstractItemView::SingleSelection);
 	m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);

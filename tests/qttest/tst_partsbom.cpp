@@ -22,6 +22,7 @@
 #include "partsdb/partsdatabase.h"
 #include "partsdb/partslinks.h"
 #include "qetgraphicsitem/element.h"
+#include "qetinformation.h"
 #include "qetproject.h"
 
 #include <QTemporaryDir>
@@ -150,6 +151,49 @@ private slots:
 				 QStringLiteral("Circuit breaker 1P C10"));
 		QCOMPARE(rows.at(0).value("supplier"), QStringLiteral("Wholesaler"));
 		QCOMPARE(rows.at(0).value("unit"), QStringLiteral("pcs"));
+	}
+
+		//The short description and the description (the model) of a
+		//part are both columns (Brandon, 2026-12-14)
+	void bothDescriptionsAreColumns()
+	{
+		QCOMPARE(PartsBom::labelOf(QStringLiteral("description")),
+				 QStringLiteral("Short description"));
+		QCOMPARE(PartsBom::labelOf(QStringLiteral("model")),
+				 QStringLiteral("Description"));
+		QCOMPARE(QETInformation::translatedInfoKey(QStringLiteral("description")),
+				 QStringLiteral("Short description"));
+		QCOMPARE(QETInformation::translatedInfoKey(QStringLiteral("model")),
+				 QStringLiteral("Description"));
+
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		PartsDatabase database;
+		QString error;
+		QVERIFY2(database.open(dir.filePath("parts.sqlite"), &error),
+				 qPrintable(error));
+		Part part;
+		part.manufacturer = QStringLiteral("ABB");
+		part.order_number = QStringLiteral("S201-C10");
+		part.model = QStringLiteral("S200 series");
+		QVERIFY2(database.addPart(part, &error) > 0, qPrintable(error));
+		auto rows = PartsBom::rows(
+			{device(QStringLiteral("-Q1"), {
+				{PartsLinks::infoKey(), PartsLinks::encode(
+					{{QStringLiteral("ABB"), QStringLiteral("S201-C10"), 1}})}})},
+			&database);
+		QCOMPARE(rows.size(), 1);
+		QCOMPARE(rows.at(0).value("model"), QStringLiteral("S200 series"));
+
+			//A device's own article says its model too
+		rows = PartsBom::rows(
+			{device(QStringLiteral("-Q2"), {
+				{QStringLiteral("manufacturer"), QStringLiteral("Acme")},
+				{QStringLiteral("manufacturer_reference"), QStringLiteral("K-24")},
+				{QStringLiteral("model"), QStringLiteral("K series")}})},
+			nullptr);
+		QCOMPARE(rows.size(), 1);
+		QCOMPARE(rows.at(0).value("model"), QStringLiteral("K series"));
 	}
 
 	void projectIsReadAndExclusionHonoured()

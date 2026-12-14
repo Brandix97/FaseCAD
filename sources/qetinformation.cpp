@@ -397,7 +397,7 @@ QString QETInformation::infoToVar(const QString &info)
  */
 QString QETInformation::translatedInfoKey(const QString &info)
 {
-	if      (info == ELMT_MODEL)                       return QObject::tr("Model");
+	if      (info == ELMT_MODEL)                       return QObject::tr("Description");
 	else if (info == ELMT_CATEGORY)                    return QObject::tr("Category");
 	else if (info == ELMT_VOLTAGE_RATING)              return QObject::tr("Rated voltage");
 	else if (info == ELMT_CURRENT_RATING)              return QObject::tr("Rated current");
@@ -453,7 +453,7 @@ QString QETInformation::translatedInfoKey(const QString &info)
 	else if (info == ELMT_TERMINAL_NUMBER)             return QObject::tr("Terminal number");
 	else if (info == ELMT_COMMENT)                     return QObject::tr("Annotation");
 	else if (info == ELMT_FUNCTION)                    return QObject::tr("Function");
-	else if (info == ELMT_DESCRIPTION)                 return QObject::tr("Textual description");
+	else if (info == ELMT_DESCRIPTION)                 return QObject::tr("Short description");
 	else if (info == ELMT_DESIGNATION)                 return QObject::tr("Article number");
 	else if (info == ELMT_MANUFACTURER)                return QObject::tr("Manufacturer");
 	else if (info == ELMT_MANUFACTURER_REF)            return QObject::tr("Order number");

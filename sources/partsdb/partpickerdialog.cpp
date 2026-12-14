@@ -73,7 +73,7 @@ PartPickerDialog::PartPickerDialog(PartsDatabase *database, QWidget *parent,
 	m_table = new QTableWidget(0, 7, this);
 	m_table->setHorizontalHeaderLabels({
 		QObject::tr("Manufacturer"), QObject::tr("Order number"),
-		QObject::tr("Textual description"), QObject::tr("Article number"),
+		QObject::tr("Short description"), QObject::tr("Article number"),
 		QObject::tr("Category"), QObject::tr("Internal number"),
 		tr("Picture")});
 		//The picture of the part first, as in the parts manager (Brandon,
