@@ -109,6 +109,7 @@
 #include "cablelist/cableexportdialog.h"
 #include "partsdb/partsmanagerdialog.h"
 #include "partsdb/partscatalogdialog.h"
+#include "partsdb/partsdbsettingsdialog.h"
 #include "partsdb/parttexts.h"
 #include "partsdb/partssymbolfiles.h"
 #include "partsdb/partsdbsymbols.h"
@@ -1465,6 +1466,15 @@ void QETDiagramEditor::setUpActions()
 	ShortcutManager::instance().registerAction(m_parts_catalog, "diagrameditor.parts_catalog", tr("Diagram editors"), QKeySequence());
 	connect(m_parts_catalog, &QAction::triggered, this, [this]() {
 		PartsCatalogDialog dialog(this);
+		dialog.exec();
+	});
+		//Where the parts database is, from the Master data tab (Brandon,
+		//2026-12-13)
+	m_parts_db_settings = new QAction(QET::Icons::Configure, tr("Parts database settings..."), this);
+	m_parts_db_settings->setStatusTip(tr("Chooses whether the parts database is a file or a server, and how to reach it"));
+	ShortcutManager::instance().registerAction(m_parts_db_settings, "diagrameditor.parts_database_settings", tr("Diagram editors"), QKeySequence());
+	connect(m_parts_db_settings, &QAction::triggered, this, [this]() {
+		PartsDbSettingsDialog dialog(this);
 		dialog.exec();
 	});
 		//Grey, as Sign in, until the services of fasecad.com are open

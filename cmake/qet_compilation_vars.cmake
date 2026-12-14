@@ -847,6 +847,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/cabinet/cabinetparts.h
   ${QET_DIR}/sources/cabinet/cabinetthermal.cpp
   ${QET_DIR}/sources/cabinet/cabinetthermal.h
+  ${QET_DIR}/sources/partsdb/partsdbsettingsdialog.cpp
+  ${QET_DIR}/sources/partsdb/partsdbsettingsdialog.h
   ${QET_DIR}/sources/partsdb/partsserverdialog.cpp
   ${QET_DIR}/sources/partsdb/partsserverdialog.h
   ${QET_DIR}/sources/partsdb/partscatalogdialog.cpp
