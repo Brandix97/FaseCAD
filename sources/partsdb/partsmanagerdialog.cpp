@@ -1746,6 +1746,7 @@ void PartsManagerDialog::showPart(const Part &part, bool is_new)
 	m_filling = true;
 	m_current = part;
 	m_is_new = is_new;
+	m_duplicate_of = 0;
 
 	for (const TextEdit &field : m_text_edits) {
 		field.edit->setText(part.*field.member);
@@ -1947,6 +1948,34 @@ bool PartsManagerDialog::save()
 			showError(error);
 			return false;
 		}
+			//A duplicate takes the files of its part, copied or linked
+			//as they were (Brandon, 2026-12-14)
+		if (m_duplicate_of) {
+			QStringList failed;
+			for (const PartFile &file : m_db.files(m_duplicate_of)) {
+				QString file_error;
+				qint64 copy = 0;
+				if (file.isLinked()) {
+					copy = m_db.linkFile(id, file.kind, file.linked_path, &file_error);
+				} else {
+					const QByteArray content = m_db.fileContent(file.id, &file_error);
+					if (file_error.isEmpty())
+						copy = m_db.addFile(id, file.kind, file.file_name, content, &file_error);
+				}
+				if (!copy) {
+					failed << file.file_name;
+					continue;
+				}
+				if (!m_db.stepPose(file.id).isEmpty())
+					m_db.setStepPose(copy, m_db.stepPose(file.id));
+				if (!m_db.stepPlate(file.id).isEmpty())
+					m_db.setStepPlate(copy, m_db.stepPlate(file.id));
+			}
+			m_duplicate_of = 0;
+			if (!failed.isEmpty())
+				showError(tr("These files could not be copied: %1")
+						  .arg(failed.join(QStringLiteral(", "))));
+		}
 	} else if (!m_db.updatePart(part, &error)) {
 		showError(error);
 		return false;
@@ -2008,7 +2037,7 @@ void PartsManagerDialog::newPart()
 /**
 	@brief PartsManagerDialog::duplicatePart
 	Start a new part from the selected one. The order number is left empty,
-	since it identifies a part, and files are not copied.
+	since it identifies a part. Its files are copied when it is saved.
 */
 void PartsManagerDialog::duplicatePart()
 {
@@ -2025,7 +2054,9 @@ void PartsManagerDialog::duplicatePart()
 		const QSignalBlocker blocker(m_parts_table);
 		m_parts_table->clearSelection();
 	}
+	const qint64 source = m_current.id;
 	showPart(*part, true);
+	m_duplicate_of = source;
 	m_tabs->setCurrentIndex(0);
 	m_text_edits.at(1).edit->setFocus();
 }

@@ -203,6 +203,9 @@ class PartsManagerDialog : public QDialog
 		bool m_db_ok = false;
 		Part m_current;
 		bool m_is_new = false;
+			/// The part a new one was duplicated from: its files are
+			/// copied when the new one is saved (2026-12-14)
+		qint64 m_duplicate_of = 0;
 		bool m_modified = false;
 		bool m_filling = false;
 
