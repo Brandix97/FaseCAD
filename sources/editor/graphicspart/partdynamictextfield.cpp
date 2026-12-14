@@ -308,6 +308,15 @@ void PartDynamicTextField::fromXml(const QDomElement &dom_elmt) {
 		m_block_alignment = false;
 		if (dom_part.attribute(QStringLiteral("anchored")) == QLatin1String("true"))
 			setPos(pos() - PartTexts::emptiedShift(toPlainText(), font(), m_alignment, rotation()));
+		else if (dom_elmt.firstChildElement(QStringLiteral("text")).text().isEmpty()) {
+				//Saved before the anchor was: where it stands is that of
+				//the name the editor showed then, renamed since (Brandon,
+				//2026-12-14), as on a sheet (Element::parseDynamicText)
+			const QString shown = QStringLiteral("[%1]").arg(PartTexts::savedFieldName(m_part_field));
+			if (shown != toPlainText())
+				setPos(pos() + PartTexts::emptiedShift(shown, font(), m_alignment, rotation())
+					   - PartTexts::emptiedShift(toPlainText(), font(), m_alignment, rotation()));
+		}
 	}
 
 		//Color
