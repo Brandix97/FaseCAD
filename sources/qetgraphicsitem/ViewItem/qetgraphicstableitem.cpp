@@ -23,12 +23,14 @@
 #include "../../QPropertyUndoCommand/qpropertyundocommand.h"
 #include "../../cablelist/cablelistmodel.h"
 #include "../../createdxf.h"
+#include "../../darkimagerendering.h"
 #include "../../diagram.h"
 #include "../../elementprovider.h"
 #include "../../factory/folioindex.h"
 #include "../../qetmessagebox.h"
 #include "../../qetxml.h"
 #include "../../utils/qetutils.h"
+#include "../../partsdb/partimages.h"
 #include "projectdbmodel.h"
 #include "qetgraphicsheaderitem.h"
 
@@ -330,6 +332,19 @@ void QetGraphicsTableItem::paint(
 			QSize size(m_header_item->sectionSize(j) - margin_.left() - margin_.right(),
 					   static_cast<int>(cell_height) - margin_.top() - margin_.bottom());
 			auto index_row = m_previous_table ? i + m_previous_table->displayNRowOffset() : i;
+				//The image of a part (Brandon, 2026-12-14): drawn in the
+				//cell instead of its text, the name of the file
+			const QImage image_ = cellImage(m_model->index(index_row, j));
+			if (!image_.isNull()) {
+				QSizeF fit_ = QSizeF(image_.size()).scaled(QSizeF(size), Qt::KeepAspectRatio);
+				QRectF target_(QPointF(), fit_);
+				target_.moveCenter(QRectF(top_left, size).center());
+					//A photo keeps its own colours in a dark view
+				DarkImageRendering::paintAsIs(painter, target_, [&]() {
+					painter->drawImage(target_, image_);
+				});
+				continue;
+			}
 			painter->drawText(
 						QRectF(top_left, size),
 						m_model->data(
@@ -839,6 +854,11 @@ bool QetGraphicsTableItem::toDXF(const QString &filepath)
 	}
 
 	//Write text of each cell
+	qreal text_height_ = 0;
+	if (hasImages()) {
+		QFontMetrics metrics_(m_model->data(m_model->index(0,0), Qt::FontRole).value<QFont>());
+		text_height_ = metrics_.boundingRect("HEIGHT TEST").height();
+	}
 	for (auto i=0 ; i<row_count ; ++i)
 	{
 		auto margin_ = QETUtils::marginsFromString(m_model->index(0,0).data(Qt::UserRole+1).toString());
@@ -857,6 +877,12 @@ bool QetGraphicsTableItem::toDXF(const QString &filepath)
 
 			QPointF qm = mapToScene(top_left);
 			qreal h = size.height();//  * Createdxf::yScale;
+				//A row made taller for the images of the parts keeps
+				//the text as large as in a row of text alone
+			if (text_height_ > 0 && h > text_height_) {
+				qm.ry() += (h - text_height_) / 2;
+				h = text_height_;
+			}
 			qreal x = qm.x() * Createdxf::xScale;
 			qreal y = Createdxf::sheetHeight -  ((qm.y() + h/2) * Createdxf::yScale);
 			qreal h1 = h * 0.5 * Createdxf::yScale;
@@ -1009,6 +1035,11 @@ void QetGraphicsTableItem::setUpColumnAndRowMinimumSize()
 	auto margin_ = QETUtils::marginsFromString(model()->index(0,0).data(Qt::UserRole+1).toString());
 		//Set the height of row;
 	m_minimum_row_height = metrics.boundingRect("HEIGHT TEST").height() + margin_.top() + margin_.bottom();
+		//A row showing the image of a part is as high as the image
+	if (hasImages()) {
+		m_minimum_row_height = std::max(m_minimum_row_height,
+										PartImages::cellSide() + margin_.top() + margin_.bottom());
+	}
 
 	m_minimum_column_width = m_header_item->minimumSectionWidth();
 
@@ -1018,7 +1049,9 @@ void QetGraphicsTableItem::setUpColumnAndRowMinimumSize()
 		for(auto col= 0 ; col<m_model->columnCount() ; ++col)
 		{
 			auto index = m_model->index(row, col);
-			auto width = metrics.boundingRect(index.data().toString()).width();
+			auto width = cellImage(index).isNull()
+					? metrics.boundingRect(index.data().toString()).width()
+					: PartImages::cellSide();
 			m_minimum_column_width.replace(
 						col,
 						std::max(
@@ -1026,6 +1059,33 @@ void QetGraphicsTableItem::setUpColumnAndRowMinimumSize()
 							width + margin_.left() + margin_.right()));
 		}
 	}
+}
+
+/**
+	@return the image of a part the cell @p index shows (Brandon,
+	2026-12-14), a null image for a cell of text
+*/
+QImage QetGraphicsTableItem::cellImage(const QModelIndex &index)
+{
+	return index.data(Qt::DecorationRole).value<QImage>();
+}
+
+/**
+	@return true when a cell of the table shows the image of a part
+*/
+bool QetGraphicsTableItem::hasImages() const
+{
+	if (!m_model) {
+		return false;
+	}
+	for (auto row = 0 ; row < m_model->rowCount() ; ++row) {
+		for (auto col = 0 ; col < m_model->columnCount() ; ++col) {
+			if (!cellImage(m_model->index(row, col)).isNull()) {
+				return true;
+			}
+		}
+	}
+	return false;
 }
 
 /**

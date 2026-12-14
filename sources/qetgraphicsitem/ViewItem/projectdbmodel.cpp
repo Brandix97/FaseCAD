@@ -17,6 +17,8 @@
 */
 #include "projectdbmodel.h"
 #include "../../busbar/busbarsummary.h"
+#include "../../partsdb/partimages.h"
+#include "../../partsdb/partsdatabase.h"
 
 #include <algorithm>
 
@@ -166,18 +168,23 @@ QVariant ProjectDBModel::data(const QModelIndex &index, int role) const
 {
 	if (!index.isValid())
 		return QVariant();
-	
+
+		//The image of the part of a device, the cell 0,0 too
+	if (role == Qt::DecorationRole && index.column() == m_image_column) {
+		return m_images.value(index.row());
+	}
+
 	if (index.row() == 0 &&
 		index.column() == 0 &&
 		role != Qt::DisplayRole) {
 		return m_index_0_0_data.value(role);
 	}
-	
+
 	if (role == Qt::DisplayRole) {
 		QVariant v(m_record.at(index.row()).at(index.column()));
 		return v;
 	}
-	
+
 	return QVariant();
 }
 
@@ -420,6 +427,8 @@ void ProjectDBModel::setHeaderString()
 			header_name = tr("Section");
 		} else if (field_name == "length") {
 			header_name = tr("Length");
+		} else if (field_name == PartImages::deviceListKey()) {
+			header_name = tr("Image");
 		} else {
 			header_name = QETInformation::translatedInfoKey(field_name);
 			if (header_name.isEmpty()) {
@@ -433,6 +442,8 @@ void ProjectDBModel::setHeaderString()
 void ProjectDBModel::fillValue()
 {
 	m_record.clear();
+	m_images.clear();
+	m_image_column = -1;
 		//Opening builds a table before the database is filled, and fills
 		//it after: a table on a folio built late (lazy folios) does
 		//the same, so that it is laid out as it would have been on
@@ -455,6 +466,13 @@ void ProjectDBModel::fillValue()
 	if (length_column_ >= 0 && busbar_column_ >= 0
 		&& m_query == BusbarSummary::query()) {
 		lengths_ = BusbarSummary::cabinetLengths(m_project);
+	}
+		//The image of the part of each device (Brandon, 2026-12-14): the
+		//view gives the device, the row says the file name of the image
+	m_image_column = fields_.indexOf(PartImages::deviceListKey());
+	std::unique_ptr<PartsDatabase> parts_;
+	if (m_image_column >= 0) {
+		parts_ = PartImages::openDatabase();
 	}
 
 	while (query_.next())
@@ -493,6 +511,23 @@ void ProjectDBModel::fillValue()
 				record_[length_column_] = tr("%1 mm", "length of a busbar")
 						.arg(QLocale::system().toString(lengths_.value(busbar_), 'f', 0));
 			}
+		}
+		if (m_image_column >= 0 && m_image_column < record_.size()) {
+			QString manufacturer_, order_;
+			QString file_;
+			if (PartImages::mainPart(m_project->dataBase()->elementInformation(
+										 QUuid(record_.at(m_image_column))),
+									 &manufacturer_, &order_)) {
+				file_ = PartImages::fileName(parts_.get(), manufacturer_, order_);
+				if (!file_.isEmpty()) {
+					const QImage image_ = PartImages::image(
+								parts_.get(), manufacturer_, order_);
+					if (!image_.isNull()) {
+						m_images.insert(m_record.size(), image_);
+					}
+				}
+			}
+			record_[m_image_column] = file_;
 		}
 		m_record << record_;
 	}

@@ -48,7 +48,7 @@ void QetGraphicsTableFactory::createAndAddNomenclature(Diagram *diagram)
 				new AddTableDialog(
 					new ElementQueryWidget(),
 					diagram->views().first()));
-	d->setWindowTitle(QObject::tr("Add a nomenclature"));
+	d->setWindowTitle(QObject::tr("Add a device list"));
 
 	if (d->exec()) {
 		create(diagram, d.data());
@@ -128,7 +128,7 @@ void QetGraphicsTableFactory::createAndAddPartsBom(Diagram *diagram)
 				new AddTableDialog(
 					new CableQueryWidget(CableQueryWidget::PartsBomTag(), nullptr),
 					diagram->views().first()));
-	d->setWindowTitle(QObject::tr("Add a bill of materials of the parts"));
+	d->setWindowTitle(QObject::tr("Add a bill of materials"));
 	d->setTableName(QObject::tr("Bill of materials"));
 
 	if (d->exec()) {

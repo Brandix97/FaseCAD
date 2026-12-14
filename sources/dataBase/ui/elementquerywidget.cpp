@@ -20,6 +20,7 @@
 #include "../../properties/elementdata.h"
 #include "../../qetapp.h"
 #include "../../qetinformation.h"
+#include "../../partsdb/partimages.h"
 #include "../legacyelementtypes.h"
 #include "../projectdatabase.h"
 #include "../../ui/formulabuilderdialog.h"
@@ -54,6 +55,8 @@ ElementQueryWidget::ElementQueryWidget(QWidget *parent) :
 	m_export_info.insert("title", tr("Sheet title"));
 	m_export_info.insert("diagram_position", tr("Sheet position"));
 	m_export_info.insert("folio", tr("Sheet number"));
+		//The image of the part of the device (Brandon, 2026-12-14)
+	m_export_info.insert(PartImages::deviceListKey(), tr("Image"));
 
 	m_button_group.setExclusive(false);
 	m_button_group.addButton(ui->m_all_cb, 0);

@@ -23,6 +23,7 @@
 #include "../../qetgraphicsitem/qetgraphicsitem.h"
 
 #include <QFont>
+#include <QImage>
 
 class QAbstractItemModel;
 class QetGraphicsHeaderItem;
@@ -119,6 +120,8 @@ class QetGraphicsTableItem : public QetGraphicsItem
 	private:
 		void modelReseted();
 		void setUpColumnAndRowMinimumSize();
+		static QImage cellImage(const QModelIndex &index);
+		bool hasImages() const;
 		void setUpBoundingRect();
 		void adjustHandlerPos();
 		void setUpHandler();

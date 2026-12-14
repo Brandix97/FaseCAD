@@ -180,7 +180,8 @@ QString BomExport::groupedQuery(const GroupedOptions &options)
 }
 
 QByteArray BomExport::toCsv(QSqlQuery &query, const QStringList &headers,
-							bool include_headers, int *row_count)
+							bool include_headers, int *row_count,
+							const std::function<QString(int, const QString &)> &value_of)
 {
 	QByteArray csv("\xEF\xBB\xBF");
 	if (include_headers) {
@@ -191,7 +192,8 @@ QByteArray BomExport::toCsv(QSqlQuery &query, const QStringList &headers,
 	{
 		QStringList values;
 		for (int i = 0; i < query.record().count(); ++i) {
-			values.append(query.value(i).toString());
+			values.append(value_of ? value_of(i, query.value(i).toString())
+								   : query.value(i).toString());
 		}
 		csv += csvRecord(values);
 		++rows;

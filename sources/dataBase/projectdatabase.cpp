@@ -4691,6 +4691,8 @@ void projectDataBase::createElementNomenclatureView()
 					 "ei.plc_function AS plc_function,"
 					 "ei.plc_comment AS plc_comment,"
 					 "ei.plc_crossref AS plc_crossref,"
+					 //The device, for the image of its part (PartImages)
+					 "e.uuid AS part_image,"
 					
 					 "d.pos AS diagram_position,"
 						 "e.type AS element_type,"
@@ -4735,6 +4737,7 @@ void projectDataBase::createElementNomenclatureView()
 		columns_.replace(QStringLiteral("di.plant"), QStringLiteral("''"));
 		columns_.replace(QStringLiteral("di.locmach"), QStringLiteral("''"));
 		columns_.replace(QStringLiteral("e.pos AS position"), QStringLiteral("st.position AS position"));
+		columns_.replace(QStringLiteral("e.uuid AS part_image"), QStringLiteral("st.uuid AS part_image"));
 		create_view += QStringLiteral(" UNION ALL SELECT ") + columns_ +
 					   QStringLiteral(" FROM spare_terminal st"
 									  " WHERE COALESCE(LOWER(TRIM(st.exclude_from_bom)), '') NOT IN ('true', '1', 'yes', 'on')");

@@ -19,6 +19,7 @@
 #define PROJECTDBMODEL_H
 
 #include <QAbstractTableModel>
+#include <QImage>
 #include <QPointer>
 #include <QDomElement>
 
@@ -94,6 +95,9 @@ class ProjectDBModel : public QAbstractTableModel
 		bool m_stale = false;
 		QString m_query;
 		QVector<QStringList> m_record;
+			/// The images of the parts, by row, in m_image_column
+		QHash<int, QImage> m_images;
+		int m_image_column = -1;
 		//First int = section, second int = Qt::role, QVariant = value
 		QHash<int, QHash<int, QVariant>> m_header_data;
 		QHash<int, QVariant> m_index_0_0_data;

@@ -1171,6 +1171,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/terminals/terminalpropertieswidget.h
   ${QET_DIR}/sources/partsdb/partsbom.cpp
   ${QET_DIR}/sources/partsdb/partsbom.h
+  ${QET_DIR}/sources/partsdb/partimages.cpp
+  ${QET_DIR}/sources/partsdb/partimages.h
   ${QET_DIR}/sources/partsdb/partscabletypes.cpp
   ${QET_DIR}/sources/partsdb/partscabletypes.h
   ${QET_DIR}/sources/partsdb/partsarchive.cpp

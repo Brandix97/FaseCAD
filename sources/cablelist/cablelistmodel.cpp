@@ -18,7 +18,9 @@
 #include "cablelistmodel.h"
 
 #include "cablelistrows.h"
+#include "../partsdb/partimages.h"
 #include "../partsdb/partsbom.h"
+#include "../partsdb/partsdatabase.h"
 
 #include "../cable/cable.h"
 #include "../diagram.h"
@@ -196,6 +198,27 @@ QVariant CableListModel::data(const QModelIndex &index, int role) const
 {
 	if (!index.isValid())
 		return QVariant();
+
+		//The image of the part of a line of a bill of materials
+	if (role == Qt::DecorationRole && isPartsBom()
+			&& m_fields.at(index.column()) == PartImages::bomKey()) {
+		const auto &row = m_rows.at(index.row());
+		const QString file = row.value(PartImages::bomKey());
+		if (file.isEmpty()) {
+			return QVariant();
+		}
+		const QString manufacturer = row.value(QStringLiteral("manufacturer"));
+		const QString order = row.value(QStringLiteral("order_number"));
+		const QString key = manufacturer + QLatin1Char('\t') + order
+				+ QLatin1Char('\t') + file;
+		auto it = m_images.constFind(key);
+		if (it == m_images.constEnd()) {
+			const auto database = PartImages::openDatabase();
+			it = m_images.insert(key, PartImages::image(database.get(),
+														manufacturer, order));
+		}
+		return it->isNull() ? QVariant() : QVariant(*it);
+	}
 
 	if (index.row() == 0 &&
 		index.column() == 0 &&

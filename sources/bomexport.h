@@ -19,6 +19,7 @@
 #define BOMEXPORT_H
 
 #include <QByteArray>
+#include <functional>
 #include <QString>
 #include <QStringList>
 
@@ -49,8 +50,12 @@ namespace BomExport
 		/// Public so a list which is not read from the project database
 		/// (the cable list) writes the same bytes.
 	QByteArray csvRecord(const QStringList &values);
+		/// @p value_of, when given, rewrites the value of a column (its
+		/// index, the value read): the image of a part, read as its
+		/// device, is written as the file name of the image
 	QByteArray toCsv(QSqlQuery &query, const QStringList &headers,
-					 bool include_headers = true, int *row_count = nullptr);
+					 bool include_headers = true, int *row_count = nullptr,
+					 const std::function<QString(int, const QString &)> &value_of = {});
 	bool writeCsv(const QString &file_path, const QByteArray &csv,
 				  QString *error = nullptr);
 }

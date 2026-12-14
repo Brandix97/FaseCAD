@@ -265,13 +265,13 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 		{tr("Reports"), {
 			{tr("Reports"), {
 				small(editor("add_summary"), tr("Summary")),
-				small(editor("add_nomenclature"), tr("Bill of materials")),
-				small(editor("add_parts_bom"), tr("Parts list")),
+				small(editor("add_nomenclature"), tr("Device list")),
+				small(editor("add_parts_bom"), tr("Bill of materials")),
 				small(editor("add_cable_list"), tr("Cable list")),
 				small(editor("add_cable_plan"), tr("Cable plan"))}},
 			{tr("Export"), {
-				small(editor("csv_export"), tr("Bill of materials")),
-				small(editor("export_parts_bom"), tr("Parts list")),
+				small(editor("csv_export"), tr("Device list")),
+				small(editor("export_parts_bom"), tr("Bill of materials")),
 				small(editor("export_wiring_list"), tr("Wiring list")),
 				small(editor("export_conductor_names"), tr("Wire names")),
 				small(editor("export_cable_list"), tr("Cable list")),

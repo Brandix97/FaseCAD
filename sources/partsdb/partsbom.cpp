@@ -18,6 +18,8 @@
 #include "../cabinet/cabinetplates.h"
 #include "partsbom.h"
 
+#include "partimages.h"
+
 #include "partsdatabase.h"
 #include "partslinks.h"
 #include "../bomexport.h"
@@ -161,7 +163,11 @@ const QList<CableList::Column> &PartsBom::columns()
 		{QStringLiteral("internal_reference"),
 		 QCoreApplication::translate("PartsBom", "Internal reference")},
 		{QStringLiteral("devices"),
-		 QCoreApplication::translate("PartsBom", "Devices")}};
+		 QCoreApplication::translate("PartsBom", "Devices")},
+			//The image of the part (Brandon, 2026-12-14): its file name in
+			//the row, the picture drawn by the table (PartImages)
+		{PartImages::bomKey(),
+		 QCoreApplication::translate("PartsBom", "Image")}};
 	return list;
 }
 
@@ -328,6 +334,10 @@ QVector<QMap<QString, QString>> PartsBom::rows(const QList<Device> &devices,
 									  part->supplier_reference);
 					it->values.insert(QStringLiteral("internal_reference"),
 									  part->internal_reference);
+					it->values.insert(PartImages::bomKey(),
+									  PartImages::fileName(database,
+														   part->manufacturer,
+														   part->order_number));
 					it->values.insert(QStringLiteral("unit"), part->unit);
 				}
 			}

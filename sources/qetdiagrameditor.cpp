@@ -1287,7 +1287,7 @@ void QETDiagramEditor::setUpActions()
 	});
 
 		//Export nomenclature to CSV
-	m_csv_export = new QAction(QET::Icons::DocumentSpreadsheet, tr("Export to CSV"), this);
+	m_csv_export = new QAction(QET::Icons::DocumentSpreadsheet, tr("Export the device list to CSV format"), this);
 	ShortcutManager::instance().registerAction(m_csv_export, "diagrameditor.csv_export", tr("Diagram editors"), QKeySequence());
 	connect(m_csv_export, &QAction::triggered, [this]() {
 		BOMExportDialog bom(currentProjectView()->project(), this);
@@ -1295,7 +1295,7 @@ void QETDiagramEditor::setUpActions()
 	});
 
 		//Add a nomenclature item
-	m_add_nomenclature = new QAction(QET::Icons::TableOfContent, tr("Add a nomenclature"), this);
+	m_add_nomenclature = new QAction(QET::Icons::TableOfContent, tr("Add a device list"), this);
 	ShortcutManager::instance().registerAction(m_add_nomenclature, "diagrameditor.add_nomenclature", tr("Diagram editors"), QKeySequence());
 	connect(m_add_nomenclature, &QAction::triggered, this, [this]() {
 		if(this->currentDiagramView()) {
@@ -1551,7 +1551,7 @@ void QETDiagramEditor::setUpActions()
 	});
 
 		//The bill of materials of the parts the devices are made of
-	m_add_parts_bom = new QAction(QET::Icons::TableOfContent, tr("Add a bill of materials of the parts"), this);
+	m_add_parts_bom = new QAction(QET::Icons::TableOfContent, tr("Add a bill of materials"), this);
 	m_add_parts_bom->setStatusTip(tr("Add a table listing the parts of the devices, grouped by order number, with their quantities"));
 	ShortcutManager::instance().registerAction(m_add_parts_bom, "diagrameditor.add_parts_bom", tr("Diagram editors"), QKeySequence());
 	connect(m_add_parts_bom, &QAction::triggered, this, [this]() {
@@ -1560,7 +1560,7 @@ void QETDiagramEditor::setUpActions()
 		}
 	});
 
-	m_export_parts_bom = new QAction(QET::Icons::DocumentSpreadsheet, tr("Export the bill of materials of the parts to CSV format"), this);
+	m_export_parts_bom = new QAction(QET::Icons::DocumentSpreadsheet, tr("Export the bill of materials to CSV format"), this);
 	ShortcutManager::instance().registerAction(m_export_parts_bom, "diagrameditor.export_parts_bom", tr("Diagram editors"), QKeySequence());
 	connect(m_export_parts_bom, &QAction::triggered, this, [this]() {
 		QETProject *project = this->currentProject();
@@ -1568,7 +1568,7 @@ void QETDiagramEditor::setUpActions()
 			return;
 		}
 		const QString path = QFileDialog::getSaveFileName(
-					this, tr("Export the bill of materials of the parts"),
+					this, tr("Export the bill of materials"),
 					QFileInfo(project->filePath()).absoluteDir()
 						.filePath(tr("bill_of_materials") + QStringLiteral(".csv")),
 					tr("CSV files (*.csv)"));
@@ -1578,7 +1578,7 @@ void QETDiagramEditor::setUpActions()
 		QSaveFile file(path);
 		const QByteArray csv = PartsBom::toCsv(project, PartsBom::defaultKeys(), true);
 		if (!file.open(QIODevice::WriteOnly) || file.write(csv) != csv.size() || !file.commit()) {
-			QMessageBox::warning(this, tr("Export the bill of materials of the parts"),
+			QMessageBox::warning(this, tr("Export the bill of materials"),
 								     tr("The file %1 cannot be written.").arg(QDir::toNativeSeparators(path)));
 			return;
 		}
@@ -1588,7 +1588,7 @@ void QETDiagramEditor::setUpActions()
 		PartsBom::devices(project, &taps);
 		taps.removeDuplicates();
 		if (!taps.isEmpty()) {
-			QMessageBox::warning(this, tr("Export the bill of materials of the parts"),
+			QMessageBox::warning(this, tr("Export the bill of materials"),
 								 tr("These busbar taps have a part, which is not in the "
 									"bill of materials: %1. Set the part on the busbar "
 									"instead.").arg(taps.join(QStringLiteral(", "))));

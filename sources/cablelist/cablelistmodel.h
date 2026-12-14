@@ -21,6 +21,7 @@
 #include <QAbstractTableModel>
 #include <QDomElement>
 #include <QHash>
+#include <QImage>
 #include <QList>
 #include <QMap>
 #include <QPointer>
@@ -105,6 +106,9 @@ class CableListModel : public QAbstractTableModel
 		QPointer<QETProject> m_project;
 		QStringList m_fields;
 		QVector<QMap<QString, QString>> m_rows;
+			/// The images of the parts of a bill of materials, by
+			/// manufacturer, order number and file name, read once
+		mutable QHash<QString, QImage> m_images;
 		//First int = section, second int = Qt::role, QVariant = value
 		QHash<int, QHash<int, QVariant>> m_header_data;
 		QHash<int, QVariant> m_index_0_0_data;

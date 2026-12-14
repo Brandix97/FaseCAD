@@ -19,6 +19,9 @@
 
 #include "../dataBase/ui/elementquerywidget.h"
 #include "../bomexport.h"
+#include "../dataBase/projectdatabase.h"
+#include "../partsdb/partimages.h"
+#include "../partsdb/partsdatabase.h"
 #include "../qetapp.h"
 #include "../qetinformation.h"
 #include "../qetproject.h"
@@ -75,7 +78,7 @@ int BOMExportDialog::exec()
 			//save in csv file in same directory as project by default
 		QString dir = m_project->currentDir();
 		if (dir.isEmpty()) dir = QETApp::documentDir();
-		QString file_name = dir % "/" % tr("parts list_") % QString(m_project ->title() % ".csv");
+		QString file_name = dir % "/" % tr("device list_") % QString(m_project ->title() % ".csv");
 		QString file_path = QFileDialog::getSaveFileName(this, tr("Save As... "), file_name, tr("Files csv (*.csv)"));
 		if (!file_path.isEmpty())
 		{
@@ -84,7 +87,7 @@ int BOMExportDialog::exec()
 			if (!error.isEmpty() || !BomExport::writeCsv(file_path, csv, &error)) {
 				QMessageBox::critical(
 						this, tr("Error"),
-						tr("Unable to save the parts list to %1.\n%2")
+						tr("Unable to save the device list to %1.\n%2")
 								.arg(file_path, error));
 			}
 		}
@@ -125,6 +128,8 @@ QByteArray BOMExportDialog::getBom(QString *error)
 			const auto field_name = record_.fieldName(i);
 			if (field_name == QLatin1String("position")) {
 				header_names << tr("Position");
+			} else if (field_name == PartImages::deviceListKey()) {
+				header_names << tr("Image");
 			} else if (field_name == QLatin1String("diagram_position")) {
 				header_names << tr("Sheet position");
 			} else if (field_name == QLatin1String("designation_qty")) {
@@ -137,8 +142,27 @@ QByteArray BOMExportDialog::getBom(QString *error)
 			}
 		}
 	}
+		//The image of the part of a device is written as the file name
+		//of the image (Brandon, 2026-12-14)
+	const int image_column = query_.record().indexOf(PartImages::deviceListKey());
+	std::unique_ptr<PartsDatabase> parts;
+	if (image_column >= 0) {
+		parts = PartImages::openDatabase();
+	}
+	auto value_of = [&](int column, const QString &value) {
+		if (column != image_column) {
+			return value;
+		}
+		QString manufacturer, order;
+		if (!PartImages::mainPart(m_project->dataBase()->elementInformation(QUuid(value)),
+								  &manufacturer, &order)) {
+			return QString();
+		}
+		return PartImages::fileName(parts.get(), manufacturer, order);
+	};
 	return BomExport::toCsv(
-			query_, header_names, ui->m_include_headers->isChecked());
+			query_, header_names, ui->m_include_headers->isChecked(),
+			nullptr, value_of);
 }
 
 /**

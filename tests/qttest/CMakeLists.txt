@@ -709,6 +709,10 @@ qet_add_app_test(tst_elementparts tst_elementparts.cpp)
 # added up, described from the parts database, exclusions honoured.
 qet_add_app_test(tst_partsbom tst_partsbom.cpp)
 
+# The image of a part in the device list and the bill of materials:
+# an optional column, read from the parts database, rows as high as it.
+qet_add_app_test(tst_partimages tst_partimages.cpp)
+
 # The terminal diagram style of a terminal strip: core colour and device
 # of each terminal, the style saved by name, one column per terminal.
 qet_add_app_test(tst_terminaldiagram tst_terminaldiagram.cpp)
