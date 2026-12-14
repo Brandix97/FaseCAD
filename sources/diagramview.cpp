@@ -3900,6 +3900,14 @@ QETDiagramEditor *DiagramView::diagramEditor() const
 */
 void DiagramView::mouseDoubleClickEvent(QMouseEvent *e)
 {
+		//A double-click of the middle button shows the whole page, in the
+		//middle of the view (Brandon, 2026-12-13)
+	if (e->button() == Qt::MiddleButton) {
+		e->accept();
+		zoomFit();
+		return;
+	}
+
 	if (m_event_interface && m_event_interface -> mouseDoubleClickEvent(e)) return;
 
 		//A drawing tool on the folio has this double-click (see
