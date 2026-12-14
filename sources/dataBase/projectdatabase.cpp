@@ -4831,7 +4831,12 @@ void projectDataBase::createWiringListView()
 						 " JOIN terminal t2 ON c.terminal2_uuid = t2.uuid AND c.terminal2_element_uuid = t2.element_uuid"
 						 " LEFT JOIN element_info ei1 ON t1.element_uuid = ei1.element_uuid"
 						 " LEFT JOIN element_info ei2 ON t2.element_uuid = ei2.element_uuid"
-						 " LEFT JOIN diagram d ON c.diagram_uuid = d.uuid");
+						 " LEFT JOIN diagram d ON c.diagram_uuid = d.uuid"
+							//A core of a cable is listed with its cable,
+							//not as a wire of its own
+						 " WHERE NOT EXISTS (SELECT 1 FROM conductor_properties p"
+						 " WHERE p.conductor_uuid = c.uuid AND p.name = 'cable_uuid'"
+						 " AND p.value <> '')");
 
 	QSqlQuery query(m_data_base);
 	if (!query.exec(create_view)) {

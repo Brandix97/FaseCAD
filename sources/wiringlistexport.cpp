@@ -211,6 +211,9 @@ QList<ConductorData> WiringListExport::collectConductors(const QDomElement &root
         QDomElement cond = conductorNodes.at(i).toElement();
 
         if (cond.attribute("num") == "Brücke") continue;
+            // A core of a cable is not a wire of its own: the cable
+            // stands for it in the wiring list and in the routing
+        if (!cond.attribute("cable_uuid").isEmpty()) continue;
 
         ConductorData data;
         data.index = i;

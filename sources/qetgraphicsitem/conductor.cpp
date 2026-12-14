@@ -2550,6 +2550,7 @@ void Conductor::setCableReference(const QString &label,
 		return;
 	}
 
+	const bool was_core = !m_properties.m_cable_uuid.isNull();
 	m_properties.m_cable = label;
 	m_properties.m_cable_uuid = cable_uuid;
 	m_properties.m_cable_slot = slot;
@@ -2561,6 +2562,13 @@ void Conductor::setCableReference(const QString &label,
 		m_properties.m_wire_section.clear();
 		m_properties.m_conductor_type.clear();
 	}
+		//A core is drawn as the cable's mark, not as a wire of its own:
+		//its "Visible text" is off while it is a core, on again when the
+		//cable leaves it (Brandon, 2026-12-14)
+	if (was_core == cable_uuid.isNull()) {
+		m_properties.m_show_text = cable_uuid.isNull();
+	}
+	updateTextVisibility();
 	storeProperties();
 	emit propertiesChange();
 }

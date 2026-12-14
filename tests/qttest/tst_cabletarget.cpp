@@ -15,6 +15,9 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "wiringlistexport.h"
+#include "dataBase/projectdatabase.h"
+#include <QSqlQuery>
 #include "qetapptest.h"
 
 #include "TerminalStrip/GraphicsItem/realisticterminalstripdrawer.h"
@@ -756,12 +759,31 @@ void tst_cabletarget::aCoreShowsNoTextOfItsOwn()
 		if (wire) break;
 	}
 	QVERIFY(wire);
-	claimCable(wire, QUuid::createUuid());
+	const auto listed = [this]() {
+		return WiringListExport(m_project, nullptr).wires().size();
+	};
+	const auto listedInTheDatabase = [this]() {
+		m_project->dataBase()->updateDB();
+		QSqlQuery query = m_project->dataBase()->newQuery(
+					QStringLiteral("SELECT COUNT(*) FROM wiring_list_view"));
+		return query.exec() && query.next() ? query.value(0).toInt() : -1;
+	};
+	const int before = listed();
+	const int before_in_the_database = listedInTheDatabase();
+	wire->setCableReference(QStringLiteral("W1:bk"), QUuid::createUuid(), 0);
 	QVERIFY(wire->isCableCore());
 	QVERIFY(!wire->textItem()->isVisible());
-	claimCable(wire, QUuid());
+		//The core leaves the wiring list, the routing and the database
+		//list, and its "Visible text" is off (Brandon, 2026-12-14)
+	QVERIFY(!wire->properties().m_show_text);
+	QCOMPARE(listed(), before - 1);
+	QCOMPARE(listedInTheDatabase(), before_in_the_database - 1);
+	wire->setCableReference(QString(), QUuid(), -1);
 	QVERIFY(!wire->isCableCore());
+	QVERIFY(wire->properties().m_show_text);
 	QVERIFY(wire->textItem()->isVisible());
+	QCOMPARE(listed(), before);
+	QCOMPARE(listedInTheDatabase(), before_in_the_database);
 }
 
 /**
