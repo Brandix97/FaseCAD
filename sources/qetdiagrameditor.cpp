@@ -110,6 +110,7 @@
 #include "partsdb/partsmanagerdialog.h"
 #include "partsdb/partscatalogdialog.h"
 #include "partsdb/partsdbsettingsdialog.h"
+#include "partsdb/terminalpartsdialog.h"
 #include "partsdb/parttexts.h"
 #include "partsdb/partssymbolfiles.h"
 #include "partsdb/partsdbsymbols.h"
@@ -1475,6 +1476,15 @@ void QETDiagramEditor::setUpActions()
 	ShortcutManager::instance().registerAction(m_parts_db_settings, "diagrameditor.parts_database_settings", tr("Diagram editors"), QKeySequence());
 	connect(m_parts_db_settings, &QAction::triggered, this, [this]() {
 		PartsDbSettingsDialog dialog(this);
+		dialog.exec();
+	});
+		//The default terminal blocks, from Devices › Terminals (Brandon,
+		//2026-12-14)
+	m_terminal_parts = new QAction(QET::Icons::Configure, tr("Default terminal blocks..."), this);
+	m_terminal_parts->setStatusTip(tr("Chooses the terminal blocks and the end bracket a terminal gets by itself"));
+	ShortcutManager::instance().registerAction(m_terminal_parts, "diagrameditor.terminal_parts", tr("Diagram editors"), QKeySequence());
+	connect(m_terminal_parts, &QAction::triggered, this, [this]() {
+		TerminalPartsDialog dialog(this);
 		dialog.exec();
 	});
 		//Grey, as Sign in, until the services of fasecad.com are open

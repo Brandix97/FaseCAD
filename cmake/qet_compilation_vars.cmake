@@ -1182,6 +1182,12 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/partsdb/partthumbnails.h
   ${QET_DIR}/sources/partsdb/partsplacement.cpp
   ${QET_DIR}/sources/partsdb/partsplacement.h
+  ${QET_DIR}/sources/partsdb/terminalparts.cpp
+  ${QET_DIR}/sources/partsdb/terminalparts.h
+  ${QET_DIR}/sources/partsdb/terminalpartsdialog.cpp
+  ${QET_DIR}/sources/partsdb/terminalpartsdialog.h
+  ${QET_DIR}/sources/cabinet/cabinetterminalrow.cpp
+  ${QET_DIR}/sources/cabinet/cabinetterminalrow.h
   ${QET_DIR}/sources/partsdb/partssymbolfiles.cpp
   ${QET_DIR}/sources/partsdb/partssymbolfiles.h
   ${QET_DIR}/sources/partsdb/partsmanagerdialog.h

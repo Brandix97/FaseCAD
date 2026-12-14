@@ -96,7 +96,9 @@ namespace
 			{
 				if (!m_database) return 0;
 				const CabinetItem::Properties properties = device->properties();
-				QString parts = m_by_symbol.value(properties.device);
+				QString parts = properties.parts;
+				if (parts.isEmpty())
+					parts = m_by_symbol.value(properties.device);
 				if (parts.isEmpty())
 					parts = m_by_label.value(properties.device_label.trimmed());
 				for (const PartsLinks::Link &link : PartsLinks::decode(parts))
@@ -106,6 +108,7 @@ namespace
 					const std::optional<Part> part = m_database->part(id);
 					if (!part) continue;
 					solid.part = QStringLiteral("%1 %2").arg(link.manufacturer, PartsDatabase::shownOrder(link.order_number)).trimmed();
+					if (solid.name.isEmpty()) solid.name = part->description;
 					solid.clearance.top = float(part->clearance_top.value_or(0));
 					solid.clearance.bottom = float(part->clearance_bottom.value_or(0));
 					solid.clearance.left = float(part->clearance_left.value_or(0));
@@ -260,8 +263,11 @@ QList<Solid> solidsOf(Diagram *cabinet, bool with_parts)
 		solid.elsewhere = aside.contains(item);
 		solid.color = QColor(226, 226, 220);
 		solid.name = properties.device_label.trimmed();
-		if (solid.name.isEmpty()) solid.name = QFileInfo(properties.source).completeBaseName();
-		if (solid.name.isEmpty()) solid.name = item->name();
+		solid.row = properties.row;
+			//A part on its own (the end bracket of a row) is named by
+			//its part below, never by the file of its drawing
+		const bool own_part = properties.device.isNull() && !properties.parts.isEmpty();
+		if (solid.name.isEmpty() && !own_part) solid.name = QFileInfo(properties.source).completeBaseName();
 		const QRectF rect = mm(item);
 			//On the rails under it
 		float base = 0;
@@ -270,6 +276,7 @@ QList<Solid> solidsOf(Diagram *cabinet, bool with_parts)
 			if (rail.first.intersects(rect)) base = qMax(base, rail.second);
 		}
 		double depth = parts ? parts->fill(item, solid) : 0;
+		if (solid.name.isEmpty()) solid.name = item->name();
 		if (depth <= 0) depth = default_device_depth;
 		place(solid, rect, base, base + float(depth));
 		solids << solid;

@@ -92,6 +92,10 @@ namespace Cabinet3d
 			/// Drawn on another sheet, on a plate of the same cabinet
 		bool elsewhere = false;
 		int mounted = -1;
+			/// A part of a row of terminal blocks (Brandon, 2026-12-14):
+			/// the strip, written once on the front of the whole row
+			/// instead of a label on each part
+		QString row;
 			/// A device on the plate: the free space its part asks
 		Clearance clearance;
 			/// A busbar: its bars, the distance between their middles

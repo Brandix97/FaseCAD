@@ -76,6 +76,14 @@ class CabinetItem : public QetGraphicsItem
 				/// The label of that device, written in the middle of
 				/// the drawing; it follows the device when renamed
 			QString device_label;
+				/// A drawing standing for no device: the parts it is
+				/// made of, as PartsLinks writes them, for its model in
+				/// 3D -- the end bracket of a row of terminal blocks
+				/// (Brandon, 2026-12-14)
+			QString parts;
+				/// A drawing of a row of terminal blocks: its strip
+				/// ("-X1"), written once in 3D for the whole row
+			QString row;
 				/// A mounting plate: the enclosure it stands in, in 3D,
 				/// and what is hidden there (CabinetEnclosure, as JSON)
 			QString enclosure;

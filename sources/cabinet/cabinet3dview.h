@@ -108,6 +108,16 @@ class Cabinet3dView : public QOpenGLWidget, protected QOpenGLFunctions
 		void nodeBox(int index, QVector3D &min, QVector3D &max) const;
 			/// What is under @p point of the widget
 		Pick pickAt(const QPoint &point) const;
+			/// A text on the front of devices: the solid it is drawn for,
+			/// the box it is centred on, mm, and that centre on the front
+		struct Label {
+			int solid = -1;
+			QString text;
+			QVector3D min;
+			QVector3D max;
+			QVector3D at;
+		};
+		QList<Label> deviceLabels() const;
 			/// Models read since the solids were given: draw them
 		void modelsChanged();
 			/// The next click on a face says where a device goes

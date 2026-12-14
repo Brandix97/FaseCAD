@@ -2551,6 +2551,7 @@ qet_add_app_test(tst_cabinetbusbar tst_cabinetbusbar.cpp)
 qet_add_app_test(tst_partsmanager tst_partsmanager.cpp)
 qet_add_app_test(tst_elementscatalog tst_elementscatalog.cpp)
 qet_add_app_test(tst_partsdefaults tst_partsdefaults.cpp)
+qet_add_app_test(tst_terminalparts tst_terminalparts.cpp)
 qet_add_app_test(tst_pasteddevices tst_pasteddevices.cpp)
 qet_add_app_test(tst_functiontext tst_functiontext.cpp)
 qet_add_app_test(tst_conductortextends tst_conductortextends.cpp)
@@ -2560,6 +2561,7 @@ qet_add_app_test(tst_cabinetplates tst_cabinetplates.cpp)
 
 # A bookmark per folio in an exported PDF
 qet_add_app_test(tst_pdfbookmarks tst_pdfbookmarks.cpp)
+
 
 # A symbol file kept in the parts database for a part: its location, put in
 # the collection once where a symbol of the collection is needed, and in

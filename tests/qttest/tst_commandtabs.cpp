@@ -55,6 +55,7 @@ class TstCommandTabs : public QObject
 		void menusHoldWhatExists();
 		void noPlaceholderLeft();
 		void stripFolds();
+		void terminalsHaveTheirSettings();
 };
 
 void TstCommandTabs::initTestCase()
@@ -214,6 +215,27 @@ void TstCommandTabs::stripFolds()
 	tabs.setFolded(false);
 	QVERIFY(!tabs.isFolded());
 	QCOMPARE(tabs.maximumHeight(), QWIDGETSIZE_MAX);
+}
+
+/**
+	The default terminal blocks are set from Devices › Terminals
+	(Brandon, 2026-12-14)
+*/
+void TstCommandTabs::terminalsHaveTheirSettings()
+{
+	bool found = false;
+	for (const CommandTabs::Tab &tab : CommandTabs::layout()) {
+		for (const CommandTabs::Group &group : tab.groups) {
+			for (const CommandTabs::Command &command : group.commands) {
+				if (command.id == QLatin1String("diagrameditor.terminal_parts")) {
+					found = true;
+					QCOMPARE(tab.title, QCoreApplication::translate("CommandTabs", "Devices"));
+					QCOMPARE(group.title, QCoreApplication::translate("CommandTabs", "Terminals"));
+				}
+			}
+		}
+	}
+	QVERIFY(found);
 }
 
 QTEST_MAIN(TstCommandTabs)

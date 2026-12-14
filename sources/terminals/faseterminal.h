@@ -148,6 +148,7 @@ namespace FaseTerminal
 			void build();
 			void step(QUndoCommand *command);
 			void scheduleLabels();
+			void defaultParts();
 
 			QList<QUndoCommand *> m_steps;
 

@@ -18,6 +18,7 @@
 #include "diagrameventaddelement.h"
 #include "../qetmessagebox.h"
 #include "../qetinformation.h"
+#include "../partsdb/terminalparts.h"
 #include "../dataBase/projectdatabase.h"
 #include <QSqlQuery>
 #include <QInputDialog>
@@ -619,6 +620,9 @@ void DiagramEventAddElement::addElement()
 	giveSummaryLabel(element);
 	if (m_prepare)
 		m_prepare(element, undo_object);
+	else
+			//A terminal gets the default terminal block (2026-12-14)
+		TerminalParts::giveDefault(element, undo_object);
 		//Put in a structure box: its plant and location (2026-11-28)
 	StructureBoxes::apply(m_diagram, undo_object, {element});
 
@@ -773,6 +777,9 @@ void DiagramEventAddElement::addElements(const QList<QPointF> &positions)
 	if (m_prepare)
 		for (Element *element : std::as_const(added))
 			m_prepare(element, undo_object);
+	else
+		for (Element *element : std::as_const(added))
+			TerminalParts::giveDefault(element, undo_object);
 	m_diagram->undoStack().push(undo_object);
 	for (Element *element : std::as_const(added))
 		element->freezeNewAddedElement();

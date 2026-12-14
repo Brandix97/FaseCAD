@@ -43,6 +43,21 @@ namespace PartsDefaults
 		/// The generic example parts (Brandon, 2026-12-12), those
 		/// @p database has not: one or two in each category
 	void addExampleParts(PartsDatabase &database);
+		/// The terminal blocks (Brandon, 2026-12-14): under the terminal
+		/// blocks, a subcategory for each section from 2.5 to 16 mm²
+		/// with a grey, a blue and a green-yellow one; a category for
+		/// 2, 3 and 4 levels with the same colours; and an end bracket
+	void addTerminalBlocks(PartsDatabase &database);
+		/// In a database which has them already: the drawn files of the
+		/// terminal blocks in place of those made of their measures, and
+		/// the colours they had not (Brandon, 2026-12-14)
+	void updateTerminalBlocks(PartsDatabase &database);
+		/// How the models of the terminal blocks stand: their axes as
+		/// they are, 5 mm into the plate, over the rail (StepPose)
+	QString terminalPose();
+		/// That pose on the models of the terminal blocks of @p database
+		/// which have none: one set by hand stays
+	void poseTerminalBlocks(PartsDatabase &database);
 		/// The enclosure of 1000 x 1000 x 300 mm with its plate; false
 		/// when its model cannot be made
 	bool addEnclosure(PartsDatabase &database);

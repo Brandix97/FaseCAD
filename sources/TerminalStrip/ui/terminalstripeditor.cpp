@@ -36,6 +36,8 @@
 #include "../realterminal.h"
 #include "../../qetinformation.h"
 #include "../../cable/cable.h"
+#include "../../partsdb/terminalparts.h"
+#include "../../qetgraphicsitem/element.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -371,6 +373,12 @@ void TerminalStripEditor::apply()
 				RealTerminal::applyCatalogEntry(current_data.m_informations,
 												data_.width_mm_ > 0 ? data_.catalog_entry_ : QString());
 				set_info(RealTerminal::separatorInfoKey(), data_.separator_ ? QStringLiteral("true") : QString());
+					//Another section or colour: the terminal block of it,
+					//unless the part was chosen by hand (Brandon, 2026-12-14)
+				if (element) {
+					TerminalParts::updateInfo(current_data.m_informations,
+											  TerminalParts::levelsOf(element));
+				}
 
 				if (old_data != current_data)
 				{
@@ -677,9 +685,17 @@ void TerminalStripEditor::on_m_group_terminals_pb_clicked()
 				vector_.removeOne(real_t);
 			}
 
-			m_project->undoStack()->push(new GroupTerminalsCommand(m_current_strip,
-																   receiver_,
-																   vector_));
+				//The levels get the default terminal block of as many
+				//levels (Brandon, 2026-12-14), in the same step
+			auto *undo = new QUndoCommand(tr("Group a set of terminals"));
+			new GroupTerminalsCommand(m_current_strip, receiver_, vector_, undo);
+			QList<Element *> elements;
+			for (const auto &real_t : receiver_->realTerminals())
+				elements << real_t->element();
+			for (const auto &real_t : std::as_const(vector_))
+				elements << real_t->element();
+			TerminalParts::applyDefaults(elements, undo, int(elements.size()));
+			m_project->undoStack()->push(undo);
 		}
 	}
 }
@@ -697,7 +713,14 @@ void TerminalStripEditor::on_m_ungroup_pb_clicked()
 		for (const auto &mrtd : mrtd_vector) {
 			vector_.append(mrtd.real_terminal.toStrongRef());
 		}
-		m_project->undoStack()->push(new UnGroupTerminalsCommand(m_current_strip,vector_));
+		auto *undo = new QUndoCommand(tr("Ungroup a set of terminals"));
+		new UnGroupTerminalsCommand(m_current_strip, vector_, undo);
+			//Alone again: the default terminal block of one level
+		QList<Element *> elements;
+		for (const auto &real_t : std::as_const(vector_))
+			if (real_t) elements << real_t->element();
+		TerminalParts::applyDefaults(elements, undo, 1);
+		m_project->undoStack()->push(undo);
 	}
 }
 

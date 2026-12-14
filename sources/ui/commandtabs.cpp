@@ -245,7 +245,8 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 					 Size::Small,
 					 {editor("terminal_strip_labels"),
 					  editor("terminal_strip_bridges"),
-					  editor("terminal_strip_plugin")})}},
+					  editor("terminal_strip_plugin")}),
+				small(editor("terminal_parts"), tr("Settings"))}},
 				//The busbars as the terminals (Brandon, 2026-12-08)
 			{tr("Busbars"), {
 				large(editor("add_busbar_tap"), tr("Busbar tap")),

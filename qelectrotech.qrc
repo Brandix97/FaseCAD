@@ -492,6 +492,36 @@
 	<file>parts-examples/generic_3p.dxf</file>
 	<file>parts-examples/generic_3p.step</file>
 	<file>parts-examples/generic_3p.png</file>
+	<file>parts-examples/terminals/tb-10-bg.step</file>
+	<file>parts-examples/terminals/tb-10-bk.step</file>
+	<file>parts-examples/terminals/tb-10-bu.step</file>
+	<file>parts-examples/terminals/tb-10-gnye.step</file>
+	<file>parts-examples/terminals/tb-10-gy.step</file>
+	<file>parts-examples/terminals/tb-10-rd.step</file>
+	<file>parts-examples/terminals/tb-10.dxf</file>
+	<file>parts-examples/terminals/tb-2.5-bg.step</file>
+	<file>parts-examples/terminals/tb-2.5-bk.step</file>
+	<file>parts-examples/terminals/tb-2.5-bu.step</file>
+	<file>parts-examples/terminals/tb-2.5-gnye.step</file>
+	<file>parts-examples/terminals/tb-2.5-gy.step</file>
+	<file>parts-examples/terminals/tb-2.5-rd.step</file>
+	<file>parts-examples/terminals/tb-2.5.dxf</file>
+	<file>parts-examples/terminals/tb-4-bg.step</file>
+	<file>parts-examples/terminals/tb-4-bk.step</file>
+	<file>parts-examples/terminals/tb-4-bu.step</file>
+	<file>parts-examples/terminals/tb-4-gnye.step</file>
+	<file>parts-examples/terminals/tb-4-gy.step</file>
+	<file>parts-examples/terminals/tb-4-rd.step</file>
+	<file>parts-examples/terminals/tb-4.dxf</file>
+	<file>parts-examples/terminals/tb-6-bg.step</file>
+	<file>parts-examples/terminals/tb-6-bk.step</file>
+	<file>parts-examples/terminals/tb-6-bu.step</file>
+	<file>parts-examples/terminals/tb-6-gnye.step</file>
+	<file>parts-examples/terminals/tb-6-gy.step</file>
+	<file>parts-examples/terminals/tb-6-rd.step</file>
+	<file>parts-examples/terminals/tb-6.dxf</file>
+	<file>parts-examples/terminals/tb-end.dxf</file>
+	<file>parts-examples/terminals/tb-end.step</file>
 	<file>ico/categories/circuit_breaker_1p.svg</file>
 	<file>ico/categories/circuit_breaker_2p.svg</file>
 	<file>ico/categories/circuit_breaker_3p.svg</file>
@@ -523,6 +553,9 @@
 	<file>ico/categories/signal_conditioner.svg</file>
 	<file>ico/categories/signal_tower.svg</file>
 	<file>ico/categories/terminal_block.svg</file>
+	<file>ico/categories/terminal_block_2l.svg</file>
+	<file>ico/categories/terminal_block_3l.svg</file>
+	<file>ico/categories/terminal_block_4l.svg</file>
 	<file>ico/categories/tools.svg</file>
 	<file>ico/categories/transformer.svg</file>
 	<file>ico/format-copy.svg</file>

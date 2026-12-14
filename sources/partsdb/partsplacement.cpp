@@ -77,16 +77,34 @@ std::optional<PartsPlacement::Key> PartsPlacement::decode(const QMimeData *data)
 	article of the part in its information, as the Parts tab writes it.
 */
 void PartsPlacement::addPart(Element *element, const Key &key,
-							 bool with_article, QUndoCommand *parent)
+							 bool with_article, QUndoCommand *parent,
+							 bool replace)
 {
 	if (!element) {
 		return;
 	}
 	const DiagramContext before = element->elementInformations();
+	const DiagramContext after = withPart(before, key, with_article, replace);
+	if (after != before) {
+		new ChangeElementInformationCommand(element, before, after, parent);
+	}
+}
+
+/**
+	@brief PartsPlacement::withPart
+	@return @p before with the part @p key added, or in the place of the
+	parts it has with @p replace, and its article when it is the first
+*/
+DiagramContext PartsPlacement::withPart(const DiagramContext &before, const Key &key,
+										 bool with_article, bool replace)
+{
 	DiagramContext after = before;
 
 	QList<PartsLinks::Link> links = PartsLinks::decode(
 				before.value(PartsLinks::infoKey()).toString());
+	if (replace) {
+		links.clear();
+	}
 	const bool first = links.isEmpty();
 	bool found = false;
 	for (PartsLinks::Link &link : links) {
@@ -128,9 +146,7 @@ void PartsPlacement::addPart(Element *element, const Key &key,
 		}
 	}
 
-	if (after != before) {
-		new ChangeElementInformationCommand(element, before, after, parent);
-	}
+	return after;
 }
 
 /**

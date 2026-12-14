@@ -81,6 +81,8 @@ bool CabinetItem::Properties::operator==(const Properties &other) const
 			&& source == other.source
 			&& device == other.device
 			&& device_label == other.device_label
+			&& parts == other.parts
+			&& row == other.row
 			&& enclosure == other.enclosure
 			&& passages == other.passages
 			&& plate_label == other.plate_label
@@ -328,6 +330,10 @@ QDomElement CabinetItem::toXml(QDomDocument &document) const
 			xml.setAttribute(QStringLiteral("device"), m_properties.device.toString());
 		if (!m_properties.device_label.isEmpty())
 			xml.setAttribute(QStringLiteral("device_label"), m_properties.device_label);
+		if (!m_properties.parts.isEmpty())
+			xml.setAttribute(QStringLiteral("parts"), m_properties.parts);
+		if (!m_properties.row.isEmpty())
+			xml.setAttribute(QStringLiteral("row"), m_properties.row);
 		QDomElement path = document.createElement(QStringLiteral("path"));
 		path.setAttribute(QStringLiteral("d"), DxfReader::pathToString(m_properties.drawing));
 		xml.appendChild(path);
@@ -383,6 +389,8 @@ bool CabinetItem::fromXml(const QDomElement &element)
 		properties.source = element.attribute(QStringLiteral("source"));
 		properties.device = QUuid(element.attribute(QStringLiteral("device")));
 		properties.device_label = element.attribute(QStringLiteral("device_label"));
+		properties.parts = element.attribute(QStringLiteral("parts"));
+		properties.row = element.attribute(QStringLiteral("row"));
 		properties.drawing = DxfReader::pathFromString(
 					element.firstChildElement(QStringLiteral("path"))
 					.attribute(QStringLiteral("d")), &path_read);
@@ -459,7 +467,10 @@ void CabinetItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *optio
 		case Kind::Drawing:       paintDrawing(painter);        break;
 		case Kind::Busbar:        paintBusbar(painter, outline); break;
 	}
-	if (m_properties.kind == Kind::Drawing && !m_properties.device_label.isEmpty())
+		//A terminal of a row: the strip is written once on the row
+		//(Brandon, 2026-12-14), not on each terminal
+	if (m_properties.kind == Kind::Drawing && !m_properties.device_label.isEmpty()
+			&& m_properties.row.isEmpty())
 		paintDeviceLabel(painter);
 		//The free space the part asks, dashed in amber; in red while a
 		//DXF is being placed (Brandon, 2026-11-25): what to keep free
@@ -599,7 +610,8 @@ QFont CabinetItem::deviceLabelFont(const QFont &base) const
 */
 QRectF CabinetItem::deviceLabelRect(const QFont &base) const
 {
-	if (m_properties.kind != Kind::Drawing || m_properties.device_label.isEmpty())
+	if (m_properties.kind != Kind::Drawing || m_properties.device_label.isEmpty()
+			|| !m_properties.row.isEmpty())
 		return QRectF();
 	const QFont font = deviceLabelFont(base);
 	const QFontMetricsF metrics(font);

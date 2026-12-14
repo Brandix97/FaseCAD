@@ -22,9 +22,11 @@
 #include "diagrameventinterface.h"
 
 #include <QPoint>
+#include <functional>
 #include <QPointF>
 
 class CabinetReadoutItem;
+class QUndoCommand;
 
 /**
 	@brief The DiagramEventAddCabinetItem class
@@ -86,6 +88,19 @@ class DiagramEventAddCabinetItem : public DiagramEventInterface
 			/// What the status bar says instead of the usual hint (a
 			/// queue of drawings says which one this is), empty for that
 		void setHint(const QString &hint);
+			/**
+				Put down a row of drawings instead of the one this tool
+				was made with, which is the whole row following the
+				mouse (Brandon, 2026-12-14: a terminal strip). Each of
+				@p items goes at its place of @p positions, mm from the
+				top left corner of the row, all in one step of undo
+				named @p text. @p label is written once, in the middle
+				of the row; @p more adds what goes with it to that step.
+			*/
+		void setRow(const QList<CabinetItem::Properties> &items,
+					const QList<QPointF> &positions, const QString &text,
+					const QString &label = QString(),
+					const std::function<void(QUndoCommand *)> &more = {});
 
 			/// The part being drawn, nullptr between two parts
 		CabinetItem *preview() const {return m_item;}
@@ -105,6 +120,11 @@ class DiagramEventAddCabinetItem : public DiagramEventInterface
 		qreal typedLength(bool *ok) const;
 
 		CabinetItem::Properties m_properties;
+		QList<CabinetItem::Properties> m_row;
+		QList<QPointF> m_row_positions;
+		QString m_row_text;
+		QString m_row_label;
+		std::function<void(QUndoCommand *)> m_row_more;
 		CabinetItem *m_item = nullptr;
 			/// The free space of the parts drawn in red (a DXF)
 		bool m_red_zones = false;

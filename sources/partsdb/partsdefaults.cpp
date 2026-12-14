@@ -21,15 +21,18 @@
 #include "partsdatabase.h"
 #include "partsmanagerdialog.h"
 #include "../cabinet/cabinetstep.h"
+#include "../cabinet/dxfreader.h"
 #include "../qetapp.h"
 
 #include <QBuffer>
 #include <QCoreApplication>
 #include <QImage>
+#include <QLocale>
 #include <QPainter>
 #include <QFile>
 #include <QHash>
 #include <QMap>
+#include <QSet>
 #include <QSettings>
 #include <QTranslator>
 #include <QTemporaryDir>
@@ -77,6 +80,40 @@ namespace
 		{"circuit_breaker_2p", QT_TRANSLATE_NOOP("PartsDefaults", "2 Poles")},
 		{"circuit_breaker_3p", QT_TRANSLATE_NOOP("PartsDefaults", "3 Poles")},
 		{"circuit_breaker_1pn", QT_TRANSLATE_NOOP("PartsDefaults", "1P + N")},
+	};
+
+		/// The categories of the terminal blocks of several levels
+		/// (Brandon, 2026-12-14), each found by its icon
+	const Default terminal_levels[] = {
+		{"terminal_block_2l", QT_TRANSLATE_NOOP("PartsDefaults", "2-level terminal blocks")},
+		{"terminal_block_3l", QT_TRANSLATE_NOOP("PartsDefaults", "3-level terminal blocks")},
+		{"terminal_block_4l", QT_TRANSLATE_NOOP("PartsDefaults", "4-level terminal blocks")},
+	};
+
+		/// The colours a terminal block comes in: the order number ends
+		/// with the code
+	struct TerminalColour {const char *code; const char *name; QRgb body;};
+	const TerminalColour terminal_colours[] = {
+		//The grey of the terminal colours (FaseTerminal::colorChoices())
+		{"GY", QT_TRANSLATE_NOOP("PartsDefaults", "Grey"), qRgb(0x9e, 0x9e, 0x9e)},
+		{"BU", QT_TRANSLATE_NOOP("PartsDefaults", "Blue"), qRgb(45, 95, 175)},
+		{"GNYE", QT_TRANSLATE_NOOP("PartsDefaults", "Green-yellow"), qRgb(60, 150, 70)},
+		{"RD", QT_TRANSLATE_NOOP("PartsDefaults", "Red"), qRgb(200, 45, 40)},
+		{"BK", QT_TRANSLATE_NOOP("PartsDefaults", "Black"), qRgb(45, 45, 45)},
+		{"BG", QT_TRANSLATE_NOOP("PartsDefaults", "Beige"), qRgb(0xd4, 0xb6, 0x90)},
+	};
+
+		/// The sections of the terminal blocks of one level: generic
+		/// round sizes, mm
+	struct TerminalSection {const char *order; double section; const char *current;
+						   double width, height, depth;};
+	const TerminalSection terminal_sections[] = {
+			//The depths of the models drawn (2026-12-14)
+		{"2.5", 2.5, "24 A", 5.2, 45, 35.25},
+		{"4", 4, "32 A", 6.2, 48, 35.25},
+		{"6", 6, "41 A", 8.2, 52, 42.2},
+		{"10", 10, "57 A", 10.2, 56, 49.55},
+		{"16", 16, "76 A", 12.2, 62, 52},
 	};
 
 		/// A generic example part: no maker's data, round sizes
@@ -269,7 +306,8 @@ namespace
 
 		/// A picture of the front of @p each, as a PNG, its model written
 		/// on it when there is room
-	QByteArray pictureOf(const Example &each, const QList<QRectF> &shapes)
+	QByteArray pictureOf(const Example &each, const QList<QRectF> &shapes,
+						 const QColor &colour = QColor())
 	{
 		const qreal side = 256;
 		const qreal scale = side / qMax(each.width, each.height);
@@ -280,7 +318,7 @@ namespace
 		painter.setRenderHint(QPainter::Antialiasing);
 		painter.translate(4, 4);
 		painter.scale(scale, scale);
-		const QColor body = bodyColor(QLatin1String(each.icon));
+		const QColor body = colour.isValid() ? colour : bodyColor(QLatin1String(each.icon));
 		QPen pen(body.darker(170));
 		pen.setCosmetic(true);
 		pen.setWidthF(1.5);
@@ -328,7 +366,7 @@ namespace
 
 		/// A box of the size of @p each, as a STEP model; empty when it
 		/// cannot be made
-	QByteArray modelOf(const Example &each)
+	QByteArray modelOf(const Example &each, const QColor &colour = QColor())
 	{
 		if (!CabinetStep::available()) return QByteArray();
 		Cabinet3d::Solid solid;
@@ -336,12 +374,173 @@ namespace
 		solid.name = QString::fromUtf8(each.model);
 		solid.min = QVector3D(0, 0, 0);
 		solid.max = QVector3D(each.width, each.height, each.depth);
-		solid.color = bodyColor(QLatin1String(each.icon));
+		solid.color = colour.isValid() ? colour : bodyColor(QLatin1String(each.icon));
 		QTemporaryDir folder;
 		const QString path = folder.filePath(QStringLiteral("model.stp"));
 		if (!folder.isValid() || !CabinetStep::write({solid}, path)) return QByteArray();
 		QFile file(path);
 		return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+	}
+
+		/// The front of a terminal block of @p levels levels, mm, y down:
+		/// its outline, a screw for each level at each end and the strip
+		/// its marker goes in
+	QList<QRectF> terminalFront(double width, double height, int levels)
+	{
+		QList<QRectF> shapes{QRectF(0, 0, width, height)};
+		const double screw = width * 0.6;
+		for (int level = 0 ; level < levels ; ++level) {
+			const double from_end = 3 + level * (screw + 2);
+			shapes << QRectF((width - screw) / 2, from_end, screw, screw)
+				   << QRectF((width - screw) / 2, height - from_end - screw, screw, screw);
+		}
+		shapes << QRectF(width * 0.15, height * 0.45, width * 0.7, height * 0.1);
+		return shapes;
+	}
+
+		/// The drawing and the models drawn for a terminal block of one
+		/// level (Brandon, 2026-12-14), in the resources under
+		/// :/parts-examples/terminals/: one DXF for each section, a STEP
+		/// for each colour of it; empty when there are none
+	struct DrawnTerminal {
+		QByteArray dxf;
+		QByteArray step;
+		QPainterPath path;
+		QString base;
+	};
+	DrawnTerminal drawnTerminal(const QString &order)
+	{
+		DrawnTerminal drawn;
+			//EX-TB-2.5-BU: tb-2.5.dxf and tb-2.5-bu.step; EX-TB-END:
+			//tb-end.dxf and tb-end.step
+		QStringList parts = order.mid(3).toLower().split(QLatin1Char('-'));
+		if (parts.size() == 2) parts << QString();
+		if (parts.size() != 3) return drawn;
+		const QString folder = QStringLiteral(":/parts-examples/terminals/");
+		QFile dxf(folder + parts.at(0) + QLatin1Char('-') + parts.at(1) + QStringLiteral(".dxf"));
+		if (!dxf.open(QIODevice::ReadOnly)) return drawn;
+		const DxfReader::Result read = DxfReader::read(dxf.readAll());
+		dxf.seek(0);
+		if (!read.ok) return drawn;
+		drawn.dxf = dxf.readAll();
+		drawn.path = read.path.translated(-read.path.boundingRect().topLeft());
+		drawn.base = parts.at(0) + QLatin1Char('-') + parts.at(1);
+		if (parts.last().isEmpty()) parts.removeLast();
+		QFile step(folder + parts.join(QLatin1Char('-')) + QStringLiteral(".step"));
+		if (step.open(QIODevice::ReadOnly)) drawn.step = step.readAll();
+		return drawn;
+	}
+
+		/// A picture of the drawing @p path in @p colour, as a PNG
+	QByteArray pictureOfDrawing(const QPainterPath &path, const QColor &colour)
+	{
+		const QRectF bounds = path.boundingRect();
+		const qreal scale = 256 / qMax<qreal>(1, qMax(bounds.width(), bounds.height()));
+		QImage image(QSize(qMax(16, qRound(bounds.width() * scale)) + 8,
+						   qMax(16, qRound(bounds.height() * scale)) + 8), QImage::Format_ARGB32);
+		image.fill(Qt::transparent);
+		QPainter painter(&image);
+		painter.setRenderHint(QPainter::Antialiasing);
+		painter.translate(4, 4);
+		painter.scale(scale, scale);
+		painter.translate(-bounds.topLeft());
+		painter.fillRect(bounds, colour);
+		QPen pen(colour.darker(170));
+		pen.setCosmetic(true);
+		pen.setWidthF(1.2);
+		painter.setPen(pen);
+		painter.setBrush(Qt::NoBrush);
+		painter.drawPath(path);
+		painter.end();
+		QByteArray png;
+		QBuffer buffer(&png);
+		buffer.open(QIODevice::WriteOnly);
+		image.save(&buffer, "PNG");
+		return png;
+	}
+
+		/// The files of the terminal block @p order: its drawing and its
+		/// model where they were drawn, otherwise made of its measures
+	void putTerminalFiles(PartsDatabase &database, qint64 id, const QString &order,
+						  const QString &model, double width, double height,
+						  double depth, int levels, const QColor &colour,
+						  bool picture = true, bool drawing = true, bool with_model = true)
+	{
+		const DrawnTerminal drawn = drawnTerminal(order);
+		const QString own = order.toLower().mid(3);
+		if (!drawn.dxf.isEmpty()) {
+			if (picture)
+				database.addFile(id, PartFileKind::Image, own + QStringLiteral(".png"),
+								 pictureOfDrawing(drawn.path, colour));
+			if (drawing)
+				database.addFile(id, PartFileKind::Dxf, drawn.base + QStringLiteral(".dxf"), drawn.dxf);
+			picture = drawing = false;
+		}
+		if (with_model && !drawn.step.isEmpty()) {
+			const qint64 file = database.addFile(id, PartFileKind::Step, own + QStringLiteral(".step"), drawn.step);
+			if (file > 0) database.setStepPose(file, PartsDefaults::terminalPose());
+			with_model = false;
+		}
+		if (!picture && !drawing && !with_model) return;
+
+		const QByteArray order_utf8 = order.toUtf8();
+		const QByteArray model_utf8 = model.toUtf8();
+		const Example each{"terminal_block", order_utf8.constData(), "", model_utf8.constData(),
+						   "", "", "XDA", "", width, height, depth, "", 0, ""};
+		const QList<QRectF> shapes = levels > 0
+				? terminalFront(width, height, levels)
+				: QList<QRectF>{QRectF(0, 0, width, height),
+								QRectF(width * 0.25, height * 0.2, width * 0.5, height * 0.6)};
+		const QString name = QStringLiteral("example-") + own;
+		if (picture)
+			database.addFile(id, PartFileKind::Image, name + QStringLiteral(".png"),
+							 pictureOf(each, shapes, colour));
+		if (drawing)
+			database.addFile(id, PartFileKind::Dxf, name + QStringLiteral(".dxf"),
+							 dxfOf(shapes, height));
+		const QByteArray step = with_model ? modelOf(each, colour) : QByteArray();
+		if (!step.isEmpty())
+		{
+			const qint64 file = database.addFile(id, PartFileKind::Step, name + QStringLiteral(".stp"), step);
+			if (file > 0) database.setStepPose(file, PartsDefaults::terminalPose());
+		}
+	}
+
+		/// One generic terminal block, its picture, DXF and model in
+		/// @p colour, unless @p database has its order number already
+	void addTerminal(PartsDatabase &database, const QString &category,
+					 const QString &order, const QString &description,
+					 const QString &model, const QString &voltage,
+					 const QString &current, double width, double height,
+					 double depth, int levels, const QString &section,
+					 const QList<QPair<QString, QString>> &data,
+					 const QColor &colour)
+	{
+		Part part;
+		part.manufacturer = QStringLiteral("FaseCAD");
+		part.order_number = order;
+		if (database.findPart(part.manufacturer, part.order_number) > 0) return;
+		part.description = description;
+		part.model = model;
+		part.voltage = voltage;
+		part.current = current;
+		part.code_letter = QStringLiteral("XDA");
+		part.category = category;
+			//The measures of its drawing, where it was drawn
+		const DrawnTerminal drawn = drawnTerminal(order);
+		if (!drawn.dxf.isEmpty()) {
+			width = drawn.path.boundingRect().width();
+			height = drawn.path.boundingRect().height();
+		}
+		part.width = width;
+		part.height = height;
+		part.depth = depth;
+		part.technical_data = data;
+		part.section = section;
+		const qint64 id = database.addPart(part);
+		if (id <= 0) return;
+
+		putTerminalFiles(database, id, order, model, width, height, depth, levels, colour);
 	}
 
 		/// An enclosure open at the front and its mounting plate, inset
@@ -417,6 +616,26 @@ void PartsDefaults::atStart()
 	if (database.metaValue(QStringLiteral("example_parts")).isEmpty()) {
 		addExampleParts(database);
 		database.setMetaValue(QStringLiteral("example_parts"), QStringLiteral("1"));
+		changed = true;
+	}
+		//The terminal blocks by section and colour, and of several
+		//levels (Brandon, 2026-12-14)
+	if (database.metaValue(QStringLiteral("default_terminal_blocks")).isEmpty()) {
+		addTerminalBlocks(database);
+		database.setMetaValue(QStringLiteral("default_terminal_blocks"), QStringLiteral("1"));
+		changed = true;
+	}
+		//The terminal blocks drawn (Brandon, 2026-12-14): in place of
+		//those made of their measures, and the colours they had not
+	if (database.metaValue(QStringLiteral("drawn_terminal_blocks")).isEmpty()) {
+		updateTerminalBlocks(database);
+		database.setMetaValue(QStringLiteral("drawn_terminal_blocks"), QStringLiteral("1"));
+		changed = true;
+	}
+		//Their models 5 mm into the plate, where no pose was set
+	if (database.metaValue(QStringLiteral("terminal_block_pose")).isEmpty()) {
+		poseTerminalBlocks(database);
+		database.setMetaValue(QStringLiteral("terminal_block_pose"), QStringLiteral("1"));
 		changed = true;
 	}
 	if (database.metaValue(QStringLiteral("default_category_texts")).isEmpty()) {
@@ -518,6 +737,183 @@ void PartsDefaults::addExampleParts(PartsDatabase &database)
 	}
 }
 
+namespace
+{
+	QList<QPair<QString, QString>> terminalData(const QString &levels, const QString &section,
+												const char *colour)
+	{
+		QList<QPair<QString, QString>> list;
+		list << qMakePair(tr("Colour"), tr(colour));
+		list << qMakePair(tr("Connection"), tr("Screw"));
+		if (!levels.isEmpty()) list << qMakePair(tr("Levels"), levels);
+		list << qMakePair(tr("Section"), section);
+		return list;
+	}
+
+	QString terminalOrder(const TerminalSection &size, const TerminalColour &colour)
+	{
+		return QStringLiteral("EX-TB-%1-%2").arg(QLatin1String(size.order), QLatin1String(colour.code));
+	}
+
+	QString sectionCategory(const QString &parent, const TerminalSection &size)
+	{
+		return PartCategoryPath::join({parent, tr("%1 mm²").arg(QLocale().toString(size.section))});
+	}
+
+		/// The files of @p order made of its measures replaced by those
+		/// drawn for it (Brandon, 2026-12-14); those the user put stay
+	void replaceMadeFiles(PartsDatabase &database, qint64 id, const QString &order,
+						  double depth, int levels, const QColor &colour)
+	{
+		const DrawnTerminal drawn = drawnTerminal(order);
+		if (drawn.dxf.isEmpty()) return;
+			//Only the files made of its measures: those the user put
+			//in their place stay
+		const QString made = QStringLiteral("example-") + order.toLower().mid(3);
+		bool picture = false, drawing = false, model = false;
+		for (const PartFile &file : database.files(id))
+		{
+			if (!file.file_name.startsWith(made + QLatin1Char('.'))) continue;
+			if (file.kind == PartFileKind::Step && drawn.step.isEmpty()) continue;
+			if (!database.removeFile(file.id)) continue;
+			picture = picture || file.kind == PartFileKind::Image;
+			drawing = drawing || file.kind == PartFileKind::Dxf;
+			model = model || file.kind == PartFileKind::Step;
+		}
+		if (!picture && !drawing && !model) return;
+		std::optional<Part> part = database.part(id);
+		if (part && (drawing || (model && !drawn.step.isEmpty()))) {
+			if (drawing) {
+				part->width = drawn.path.boundingRect().width();
+				part->height = drawn.path.boundingRect().height();
+			}
+			if (model && !drawn.step.isEmpty()) part->depth = depth;
+			database.updatePart(*part);
+		}
+		putTerminalFiles(database, id, order, part ? part->model : QString(),
+						 part ? part->width.value_or(0) : 0,
+						 part ? part->height.value_or(0) : 0,
+						 depth, levels, colour, picture, drawing, model);
+	}
+
+		/// The terminal block of one level of @p size in @p colour
+	void addOneLevel(PartsDatabase &database, const QString &category,
+					 const TerminalSection &size, const TerminalColour &colour)
+	{
+		const QString shown = QLocale().toString(size.section);
+		const QString section = QString::number(size.section).replace(QLatin1Char('.'), QLatin1Char(','))
+				+ QStringLiteral(" mm²");
+		const bool earth = qstrcmp(colour.code, "GNYE") == 0;
+		addTerminal(database, category, terminalOrder(size, colour),
+					earth ? tr("Protective earth terminal block, %1 mm²").arg(shown)
+						  : tr("Feed-through terminal block, %1 mm², %2").arg(shown, tr(colour.name)),
+					QStringLiteral("TB %1 %2").arg(QLatin1String(size.order), QLatin1String(colour.code)),
+					earth ? QString() : QStringLiteral("800 V"),
+					earth ? QString() : QString::fromLatin1(size.current),
+					size.width, size.height, size.depth, 1, section,
+					terminalData(QString(), QStringLiteral("0.2 - %1 mm²").arg(shown), colour.name),
+					QColor(colour.body));
+	}
+}
+
+void PartsDefaults::addTerminalBlocks(PartsDatabase &database)
+{
+	const QString parent = categoryWith(database, PartCategoryIcons::builtinData(QStringLiteral("terminal_block")));
+	if (parent.isEmpty()) return;
+	auto data = terminalData;
+
+		//One level: a subcategory for each section, a part for each colour
+	for (const TerminalSection &size : terminal_sections)
+	{
+		const QString category = sectionCategory(parent, size);
+		database.addCategory(category);
+		for (const TerminalColour &colour : terminal_colours)
+			addOneLevel(database, category, size, colour);
+	}
+
+		//Several levels: a category for each, 2.5 mm², grey, blue and
+		//green-yellow
+	for (int levels = 2 ; levels <= 4 ; ++levels)
+	{
+		const Default &each = terminal_levels[levels - 2];
+		const QByteArray icon = PartCategoryIcons::builtinData(QLatin1String(each.icon));
+		QString category = categoryWith(database, icon);
+		if (category.isEmpty()) {
+			category = tr(each.name);
+			database.addCategory(category);
+			database.setCategoryIcon(category, icon);
+		}
+		for (int c = 0 ; c < 3 ; ++c)
+		{
+			const TerminalColour &colour = terminal_colours[c];
+			const QString shown = QLocale().toString(2.5);
+			addTerminal(database, category,
+						QStringLiteral("EX-TB-%1L-%2").arg(levels).arg(QLatin1String(colour.code)),
+						tr("%1-level terminal block, %2 mm², %3").arg(levels).arg(shown, tr(colour.name)),
+						QStringLiteral("TB 2.5 %1L %2").arg(levels).arg(QLatin1String(colour.code)),
+						QStringLiteral("500 V"), QStringLiteral("24 A"),
+						5.2, 45 + 15 * (levels - 1), 40 + 10 * (levels - 1), levels,
+						QStringLiteral("2,5 mm²"),
+						data(QString::number(levels), QStringLiteral("0.2 - %1 mm²").arg(shown), colour.name),
+						QColor(colour.body));
+		}
+	}
+
+		//The end bracket at the start of a row of terminal blocks
+	addTerminal(database, parent, QStringLiteral("EX-TB-END"),
+				tr("End bracket for terminal blocks on a DIN rail"),
+				QStringLiteral("END BRACKET"), QString(), QString(),
+				9.5, 45, 36.05, 0, QString(), {}, QColor(70, 74, 80));
+}
+
+void PartsDefaults::updateTerminalBlocks(PartsDatabase &database)
+{
+	const QString parent = categoryWith(database, PartCategoryIcons::builtinData(QStringLiteral("terminal_block")));
+	QSet<QString> categories;
+	for (const PartCategory &category : database.categoryList())
+		categories.insert(category.name);
+	for (const TerminalSection &size : terminal_sections)
+	{
+		for (const TerminalColour &colour : terminal_colours)
+		{
+			const QString order = terminalOrder(size, colour);
+			const qint64 id = database.findPart(QStringLiteral("FaseCAD"), order);
+			if (id <= 0) {
+					//A colour it had not, where its section still is
+				const QString category = sectionCategory(parent, size);
+				if (!parent.isEmpty() && categories.contains(category))
+					addOneLevel(database, category, size, colour);
+				continue;
+			}
+			replaceMadeFiles(database, id, order, size.depth, 1, QColor(colour.body));
+		}
+	}
+		//The end bracket
+	const qint64 bracket = database.findPart(QStringLiteral("FaseCAD"), QStringLiteral("EX-TB-END"));
+	if (bracket > 0) replaceMadeFiles(database, bracket, QStringLiteral("EX-TB-END"), 36.05, 0, QColor(70, 74, 80));
+}
+
+QString PartsDefaults::terminalPose()
+{
+		//Its axes as they are, 5 mm into the plate: a terminal block
+		//clips over the DIN rail, which goes into its foot (Brandon,
+		//2026-12-14)
+	return QStringLiteral("1 2 0 0 -5");
+}
+
+void PartsDefaults::poseTerminalBlocks(PartsDatabase &database)
+{
+	for (const Part &part : database.parts())
+	{
+		if (part.manufacturer != QLatin1String("FaseCAD")
+				|| !part.order_number.startsWith(QLatin1String("EX-TB-")))
+			continue;
+		for (const PartFile &file : database.files(part.id))
+			if (file.kind == PartFileKind::Step && database.stepPose(file.id).isEmpty())
+				database.setStepPose(file.id, terminalPose());
+	}
+}
+
 void PartsDefaults::translateCategories(PartsDatabase &database, const QString &folder)
 {
 	const QStringList languages{"es", "en", "de", "fr", "it", "pt", "tr", "zh", "ru", "uk", "pl", "cs"};
@@ -527,7 +923,9 @@ void PartsDefaults::translateCategories(PartsDatabase &database, const QString &
 		QTranslator translator;
 		const bool loaded = translator.load(QStringLiteral("qet_") + language, folder);
 		if (!loaded && language != QLatin1String("en")) continue;
-		for (const Default &each : categories)
+		QList<Default> all(std::begin(categories), std::end(categories));
+		all << terminal_levels[0] << terminal_levels[1] << terminal_levels[2];
+		for (const Default &each : std::as_const(all))
 		{
 			const QString text = language == QLatin1String("en") ? QString::fromLatin1(each.name)
 					: translator.translate("PartsDefaults", each.name);

@@ -29,6 +29,7 @@
 #include "../TerminalStrip/terminalstrip.h"
 #include "../TerminalStrip/terminalstriplabels.h"
 #include "../diagram.h"
+#include "../partsdb/terminalparts.h"
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/terminalelement.h"
 #include "../qetproject.h"
@@ -75,6 +76,8 @@ bool FaseTerminal::Settings::operator==(const Settings &other) const
 QVector<FaseTerminal::ColorChoice> FaseTerminal::colorChoices()
 {
 	return {
+			//Grey, the plain feed-through terminal (Brandon, 2026-12-14)
+		{translated("Grey"), QStringLiteral("GY"), colorSpec("Gray")},
 		{translated("Red"), QStringLiteral("RD"), colorSpec("Red")},
 		{translated("Blue"), QStringLiteral("BU"), colorSpec("Blue")},
 		{translated("Beige"), QStringLiteral("BG"), colorSpec("Beige")},
@@ -115,11 +118,10 @@ QString FaseTerminal::typeName(ElementData::TerminalType type, bool led)
 
 QStringList FaseTerminal::sections()
 {
-	return {QStringLiteral("0.5"), QStringLiteral("0.75"), QStringLiteral("1"),
-			QStringLiteral("1.5"), QStringLiteral("2.5"), QStringLiteral("4"),
-			QStringLiteral("6"), QStringLiteral("10"), QStringLiteral("16"),
-			QStringLiteral("25"), QStringLiteral("35"), QStringLiteral("50"),
-			QStringLiteral("70"), QStringLiteral("95")};
+		//From 2.5 to 16 mm², the terminals FaseCAD has parts for (Brandon,
+		//2026-12-14); a terminal saved with another section keeps it
+	return {QStringLiteral("2.5"), QStringLiteral("4"), QStringLiteral("6"),
+			QStringLiteral("10"), QStringLiteral("16")};
 }
 
 QString FaseTerminal::label(const QString &strip, const QString &number)
@@ -441,10 +443,12 @@ void FaseTerminal::ChangeCommand::build()
 	QETProject *project = m_element->diagram()
 			? m_element->diagram()->project() : nullptr;
 	if (!terminal || !project || m_settings.strip.isEmpty()) {
+		defaultParts();
 		return;
 	}
 	const QSharedPointer<RealTerminal> real = terminal->realTerminal();
 	if (!real) {
+		defaultParts();
 		return;
 	}
 	TerminalStrip *target = nullptr;
@@ -503,6 +507,35 @@ void FaseTerminal::ChangeCommand::build()
 			&& real->physicalTerminal()->realTerminalCount() > 1
 			&& real->level() != level) {
 		step(new ChangeTerminalLevel(target, real, level));
+	}
+	defaultParts();
+}
+
+/**
+	@brief FaseTerminal::ChangeCommand::defaultParts
+	The terminal, and the other levels of its terminal, get the terminal
+	block of their section, colour and levels where their part was not
+	chosen by hand (Brandon, 2026-12-14)
+*/
+void FaseTerminal::ChangeCommand::defaultParts()
+{
+	QList<Element *> elements{m_element.data()};
+	if (auto *terminal = qobject_cast<TerminalElement *>(m_element.data())) {
+		const auto real = terminal->realTerminal();
+		if (real && real->physicalTerminal()) {
+			for (const auto &other : real->physicalTerminal()->realTerminals()) {
+				if (other && other->element() && !elements.contains(other->element())) {
+					elements << other->element();
+				}
+			}
+		}
+	}
+	auto *parts = new QUndoCommand();
+	TerminalParts::applyDefaults(elements, parts);
+	if (parts->childCount()) {
+		step(parts);
+	} else {
+		delete parts;
 	}
 }
 

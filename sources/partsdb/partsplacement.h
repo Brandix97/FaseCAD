@@ -18,6 +18,8 @@
 #ifndef PARTSPLACEMENT_H
 #define PARTSPLACEMENT_H
 
+#include "../diagramcontext.h"
+
 #include <QByteArray>
 #include <QString>
 #include <QStringList>
@@ -58,9 +60,14 @@ namespace PartsPlacement
 	QByteArray encode(const Key &key);
 	std::optional<Key> decode(const QMimeData *data);
 
+		/// @p replace: the part takes the place of those the symbol has
+		/// (TerminalParts, Brandon 2026-12-14)
 	void addPart(Element *element, const Key &key, bool with_article,
-				 QUndoCommand *parent);
+				 QUndoCommand *parent, bool replace = false);
 	std::function<void(Element *, QUndoCommand *)> preparer(const Key &key);
+		/// What addPart() gives the information of a symbol
+	DiagramContext withPart(const DiagramContext &before, const Key &key,
+							bool with_article, bool replace = false);
 }
 
 #endif // PARTSPLACEMENT_H

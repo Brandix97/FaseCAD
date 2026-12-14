@@ -56,6 +56,17 @@ namespace TerminalCatalog
 	}
 
 	/**
+	 * The sections the lists offer for a terminal: from 2.5 to 16 mm², the
+	 * terminals FaseCAD has parts for (Brandon, 2026-12-14). A terminal
+	 * saved with another section keeps it.
+	 */
+	inline const QVector<double> &offeredSections()
+	{
+		static const QVector<double> sections_ {2.5, 4, 6, 10, 16};
+		return sections_;
+	}
+
+	/**
 	 * @brief awgForSection
 	 * @param mm2 : a section in mm2
 	 * @return the nearest AWG / kcmil size, as text ("14", "1/0", "250 kcmil"),

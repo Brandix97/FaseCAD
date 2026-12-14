@@ -935,23 +935,59 @@ void Cabinet3dView::paintGL()
 	QFont font = this->font();
 	font.setBold(true);
 	painter.setFont(font);
-	for (int i = 0 ; i < m_solids.size() && i < m_boxes.size() ; ++i)
+	const QList<Label> labels = deviceLabels();
+	for (const Label &label : labels)
 	{
-		const Cabinet3d::Solid &solid = m_solids.at(i);
-		if (solid.kind != Cabinet3d::Solid::Kind::Device || solid.name.isEmpty() || !isShown(i)) continue;
-		const QVector3D front((m_boxes.at(i).first.x() + m_boxes.at(i).second.x()) / 2,
-							  (m_boxes.at(i).first.y() + m_boxes.at(i).second.y()) / 2,
-							  m_boxes.at(i).second.z());
+		const int i = label.solid;
+		const QVector3D &front = label.at;
 		const QVector4D clip = mvp * QVector4D(front, 1);
 		if (clip.w() <= 0) continue;
 		const QPointF at((clip.x() / clip.w() + 1) / 2 * width(), (1 - clip.y() / clip.w()) / 2 * height());
 		QPainterPath text;
-		text.addText(0, 0, font, solid.name);
+		text.addText(0, 0, font, label.text);
 		const QRectF bounds = text.boundingRect();
 		text.translate(at.x() - bounds.center().x(), at.y() - bounds.center().y());
 		painter.strokePath(text, QPen(QColor(255, 255, 255, 220), 3));
 		painter.fillPath(text, i == m_selected.solid ? accent : QColor(30, 30, 30));
 	}
+}
+
+/**
+	@brief Cabinet3dView::deviceLabels
+	@return what is written on the front of the devices: the label of
+	each, and the strip of a row of terminal blocks once, in the middle
+	of the whole row (Brandon, 2026-12-14)
+*/
+QList<Cabinet3dView::Label> Cabinet3dView::deviceLabels() const
+{
+	QList<Label> labels;
+	QHash<QString, int> rows;
+	for (int i = 0 ; i < m_solids.size() && i < m_boxes.size() ; ++i)
+	{
+		const Cabinet3d::Solid &solid = m_solids.at(i);
+		if (solid.kind != Cabinet3d::Solid::Kind::Device || !isShown(i)) continue;
+		const QVector3D min = m_boxes.at(i).first;
+		const QVector3D max = m_boxes.at(i).second;
+		if (!solid.row.isEmpty()) {
+			if (!rows.contains(solid.row)) {
+				rows.insert(solid.row, int(labels.size()));
+				labels << Label{i, solid.row, min, max, QVector3D()};
+			} else {
+				Label &row = labels[rows.value(solid.row)];
+				for (int axis = 0 ; axis < 3 ; ++axis) {
+					row.min[axis] = qMin(row.min[axis], min[axis]);
+					row.max[axis] = qMax(row.max[axis], max[axis]);
+				}
+			}
+			continue;
+		}
+		if (solid.name.isEmpty()) continue;
+		labels << Label{i, solid.name, min, max, QVector3D()};
+	}
+	for (Label &label : labels)
+		label.at = QVector3D((label.min.x() + label.max.x()) / 2,
+							 (label.min.y() + label.max.y()) / 2, label.max.z());
+	return labels;
 }
 
 Pick Cabinet3dView::pickAt(const QPoint &point) const

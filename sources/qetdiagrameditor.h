@@ -347,6 +347,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_export_cable_list,          ///< Export the cable list of the project to CSV
 		*m_parts_manager,              ///< Open the parts manager, the window of the parts database
 		*m_parts_db_settings,          ///< Where the parts database is (PartsDbSettingsDialog)
+		*m_terminal_parts,             ///< The default terminal blocks (TerminalPartsDialog)
 		*m_parts_catalog,              ///< The official parts catalog of FaseCAD (PartsCatalogDialog)
 		*m_cable_manager,              ///< Open the cable manager of the current project
 		*m_add_cable_plan,             ///< Add a cable plan (one row per core) graphics item

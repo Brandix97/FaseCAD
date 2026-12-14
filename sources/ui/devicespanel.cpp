@@ -23,6 +23,9 @@
 
 #include "../cabinet/cabinetdevices.h"
 #include "../cabinet/cabinetdialogs.h"
+#include "../cabinet/cabinetterminalrow.h"
+#include "../partsdb/terminalparts.h"
+#include "../qetgraphicsitem/terminalelement.h"
 #include "../dataBase/projectdatabase.h"
 #include "../diagram.h"
 #include "../diagramcontent.h"
@@ -44,6 +47,7 @@
 #include "../qetproject.h"
 
 #include <QInputDialog>
+#include <QPointer>
 #include <QCollator>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -160,6 +164,23 @@ Element *elementOf(Diagram *folio, const QUuid &uuid)
 	if (!folio) return nullptr;
 	for (Element *element : folio->elements()) {
 		if (element->uuid() == uuid) return element;
+	}
+	return nullptr;
+}
+
+	/// The terminal strip the symbols of a line are terminals of, nullptr
+	/// when they are none (Brandon, 2026-12-14)
+TerminalStrip *stripOf(QETProject *project, const QList<QPair<QString, QString>> &symbols)
+{
+	if (!project) return nullptr;
+	QSet<QUuid> uuids;
+	for (const auto &each : symbols) uuids.insert(QUuid(each.first));
+	project->buildFoliosHoldingSymbols(uuids);
+	for (const auto &each : symbols) {
+		auto *terminal = dynamic_cast<TerminalElement *>(
+					elementOf(project->diagramByUuid(QUuid(each.second)), QUuid(each.first)));
+		if (terminal && terminal->parentTerminalStrip())
+			return terminal->parentTerminalStrip();
 	}
 	return nullptr;
 }
@@ -786,15 +807,37 @@ void DevicesPanel::placeNextDrawing()
 		}
 		const Pending device = m_queue.takeFirst();
 		++m_queue_position;
-		QUuid symbol;
 		CabinetItem::Properties properties;
-		if (!drawingOf(device, symbol, properties)) {
-			continue;
+			//A terminal strip goes in whole, its terminals in a row after
+			//an end bracket (Brandon, 2026-12-14)
+		const CabinetTerminalRow::Row row = CabinetTerminalRow::of(
+					stripOf(m_project, device.symbols));
+		if (!row.items.isEmpty()) {
+			properties = row.outline;
+		} else {
+			QUuid symbol;
+			if (!drawingOf(device, symbol, properties)) {
+				continue;
+			}
+			properties.device = symbol;
+			properties.device_label = device.label;
 		}
-		properties.device = symbol;
-		properties.device_label = device.label;
 
 		auto *tool = new DiagramEventAddCabinetItem(folio, properties);
+		if (!row.items.isEmpty()) {
+				//The terminals without a part get the one they are drawn
+				//of, in the same step
+			QList<QPointer<Element>> without;
+			for (Element *element : row.without_part) without << element;
+			tool->setRow(row.items, row.positions,
+						 tr("Insert the terminal strip %1").arg(device.label), row.name,
+						 [without](QUndoCommand *undo) {
+				QList<Element *> elements;
+				for (const QPointer<Element> &element : without)
+					if (element) elements << element.data();
+				TerminalParts::applyDefaults(elements, undo);
+			});
+		}
 		tool->setAnchor(DiagramEventAddCabinetItem::Anchor(m_queue_anchor));
 		if (m_queue_total > 1) {
 			tool->setHint(tr("%1 (%2 of %3): click where it goes | Right click"

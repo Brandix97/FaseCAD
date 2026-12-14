@@ -90,6 +90,9 @@ QList<PartCategoryIcons::Builtin> PartCategoryIcons::builtins()
 {
 	return {
 		{QStringLiteral("terminal_block"), QCoreApplication::translate("PartCategoryIcons", "Terminal block")},
+		{QStringLiteral("terminal_block_2l"), QCoreApplication::translate("PartCategoryIcons", "Terminal block, 2 levels")},
+		{QStringLiteral("terminal_block_3l"), QCoreApplication::translate("PartCategoryIcons", "Terminal block, 3 levels")},
+		{QStringLiteral("terminal_block_4l"), QCoreApplication::translate("PartCategoryIcons", "Terminal block, 4 levels")},
 		{QStringLiteral("circuit_breaker"), QCoreApplication::translate("PartCategoryIcons", "Circuit breaker")},
 		{QStringLiteral("circuit_breaker_1p"), QCoreApplication::translate("PartCategoryIcons", "Circuit breaker, 1 pole")},
 		{QStringLiteral("circuit_breaker_2p"), QCoreApplication::translate("PartCategoryIcons", "Circuit breaker, 2 poles")},

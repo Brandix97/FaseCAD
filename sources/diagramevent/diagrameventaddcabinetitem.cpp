@@ -23,6 +23,7 @@
 #include "../qetapp.h"
 #include "../qetdiagrameditor.h"
 #include "../undocommand/addgraphicsobjectcommand.h"
+#include "../qetgraphicsitem/independenttextitem.h"
 
 #include <QFontMetricsF>
 #include <QGraphicsSceneMouseEvent>
@@ -490,10 +491,33 @@ bool DiagramEventAddCabinetItem::commit()
 	if (!m_item) return false;
 	if (isDrawn() && m_item->properties().length < 1.0) return false;
 
-	m_item->show();
-		//The command puts the part where it is told, each time it is redone
-	m_diagram->undoStack().push(
-				new AddGraphicsObjectCommand(m_item, m_diagram, m_item->pos()));
+	if (!m_row.isEmpty()) {
+			//A row: its drawings, each at its place, in one step; the
+			//row that followed the mouse goes
+		const qreal pixels = m_item->pixelsPerMm();
+		const QPointF origin = m_item->pos();
+		auto *undo = new QUndoCommand(m_row_text);
+		for (int i = 0 ; i < m_row.size() ; ++i) {
+			auto *item = new CabinetItem(m_row.at(i));
+			new AddGraphicsObjectCommand(item, m_diagram,
+										 origin + m_row_positions.value(i) * pixels, undo);
+		}
+			//Its name once, in the middle of the row
+		if (!m_row_label.isEmpty()) {
+			auto *label = new IndependentTextItem(m_row_label);
+			const QPointF middle = origin + QPointF(m_properties.length, m_properties.width) * pixels / 2;
+			new AddGraphicsObjectCommand(label, m_diagram,
+										 middle - label->boundingRect().center(), undo);
+		}
+		if (m_row_more) m_row_more(undo);
+		dropPreview();
+		m_diagram->undoStack().push(undo);
+	} else {
+		m_item->show();
+			//The command puts the part where it is told, each time it is redone
+		m_diagram->undoStack().push(
+					new AddGraphicsObjectCommand(m_item, m_diagram, m_item->pos()));
+	}
 	m_item = nullptr;   //The folio and the undo stack have it now
 	CabinetSnap::hideMarker(m_diagram);
 	m_drawing = false;
@@ -598,6 +622,18 @@ QString DiagramEventAddCabinetItem::anchorName(Anchor anchor)
 		case Anchor::Center:       return tr("centre");
 	}
 	return QString();
+}
+
+void DiagramEventAddCabinetItem::setRow(const QList<CabinetItem::Properties> &items,
+										const QList<QPointF> &positions,
+										const QString &text, const QString &label,
+										const std::function<void(QUndoCommand *)> &more)
+{
+	m_row = items;
+	m_row_positions = positions;
+	m_row_text = text;
+	m_row_label = label;
+	m_row_more = more;
 }
 
 void DiagramEventAddCabinetItem::setHint(const QString &hint)

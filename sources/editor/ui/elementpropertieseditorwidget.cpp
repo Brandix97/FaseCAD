@@ -534,7 +534,7 @@ void ElementPropertiesEditorWidget::populateTerminalSizeCombos(double section, d
 	QSignalBlocker blocker(ui->m_terminal_section_cb);
 	ui->m_terminal_section_cb->clear();
 	ui->m_terminal_section_cb->addItem(tr("None (default)"), 0.0);
-	for (const auto section_ : TerminalCatalog::sections()) {
+	for (const auto section_ : TerminalCatalog::offeredSections()) {
 		ui->m_terminal_section_cb->addItem(
 			TerminalCatalog::sectionText(section_, tr("%1 mm²").arg(QLocale().toString(section_, 'g', 6))),
 			section_);
