@@ -18,6 +18,7 @@
 #include "qetapptest.h"
 
 #include "dataBase/projectdatabase.h"
+#include "dataBase/ui/elementquerywidget.h"
 #include "diagramcontext.h"
 #include "partsdb/partimages.h"
 #include "partsdb/partsbom.h"
@@ -29,6 +30,7 @@
 
 #include <QBuffer>
 #include <QImage>
+#include <QListWidget>
 #include <QStandardItemModel>
 #include <QTemporaryDir>
 #include <QUuid>
@@ -159,6 +161,69 @@ private slots:
 		QetGraphicsTableItem table_with_image;
 		table_with_image.setModel(with_image);
 		QVERIFY(table_with_image.minimumRowHeight() >= PartImages::cellSide());
+	}
+
+		/// The columns of the device list (Brandon, 2026-12-14): the
+		/// cross reference and the auxiliary blocks no part fills are not
+		/// offered any more; the size of the part is
+	void theDeadColumnsAreNotOffered()
+	{
+		ElementQueryWidget widget;
+		auto *offered = widget.findChild<QListWidget *>(QStringLiteral("m_var_list"));
+		QVERIFY(offered);
+		QStringList shown;
+		for (int row = 0 ; row < offered->count() ; ++row) {
+			if (!offered->item(row)->isHidden()) {
+				shown << offered->item(row)->data(Qt::UserRole).toString();
+			}
+		}
+		for (const QString &gone : {QStringLiteral("xref"), QStringLiteral("auxiliary1"),
+									QStringLiteral("auxiliary2"),
+									QStringLiteral("manufacturer_auxiliary2"),
+									QStringLiteral("description_auxiliary4")}) {
+			QVERIFY2(!shown.contains(gone), qPrintable(gone));
+		}
+		for (const QString &kept : {QStringLiteral("manufacturer_auxiliary1"),
+									QStringLiteral("model"), QStringLiteral("width"),
+									QStringLiteral("height"), QStringLiteral("depth"),
+									QStringLiteral("plc_address"),
+									PartImages::deviceListKey()}) {
+			QVERIFY2(shown.contains(kept), qPrintable(kept));
+		}
+	}
+
+		/// A table of an old project using a column no longer offered
+		/// still opens, shows it and keeps it when edited
+	void anOldTableKeepsItsDeadColumn()
+	{
+		const QString query = QStringLiteral(
+			"SELECT label, manufacturer_auxiliary2, auxiliary1 FROM element_nomenclature_view");
+		ElementQueryWidget widget;
+		widget.setQuery(query);
+		auto *chosen = widget.findChild<QListWidget *>(QStringLiteral("m_choosen_list"));
+		QVERIFY(chosen);
+		QCOMPARE(chosen->count(), 3);
+		for (int row = 0 ; row < chosen->count() ; ++row) {
+			QVERIFY(!chosen->item(row)->isHidden());
+		}
+		QVERIFY(widget.queryStr().contains(QStringLiteral("manufacturer_auxiliary2")));
+
+		const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+		QVERIFY(!fixture.isEmpty());
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.dataBase()->updateDB();
+		ProjectDBModel model(&project);
+		model.setQuery(query);
+		QVERIFY(model.rowCount() > 0);
+		QCOMPARE(model.columnCount(), 3);
+
+			//The size of the part is a column of the view
+		ProjectDBModel size(&project);
+		size.setQuery(QStringLiteral(
+			"SELECT label, width, height, depth FROM element_nomenclature_view"));
+		QVERIFY(size.rowCount() > 0);
+		QCOMPARE(size.columnCount(), 4);
 	}
 };
 

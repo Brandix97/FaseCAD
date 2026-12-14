@@ -4640,6 +4640,10 @@ void projectDataBase::createElementNomenclatureView()
 						 "ei.category AS category,"
 						 "ei.voltage_rating AS voltage_rating,"
 						 "ei.current_rating AS current_rating,"
+						 //The size of the part (Brandon, 2026-12-14)
+						 "ei.width AS width,"
+						 "ei.height AS height,"
+						 "ei.depth AS depth,"
 						 "ei.notes AS notes,"
 						 "ei.machine_manufacturer_reference AS machine_manufacturer_reference,"
 						 "ei.supplier AS supplier,"

@@ -140,6 +140,7 @@ void ElementQueryWidget::setQuery(const QString &query)
 				if (item->data(Qt::UserRole).toString() == str) {
 					ui->m_var_list->takeItem(ui->m_var_list->row(item));
 					ui->m_choosen_list->addItem(item);
+					item->setHidden(false);
 					continue;
 				}
 			}
@@ -568,6 +569,7 @@ void ElementQueryWidget::setUpItems()
 
 		auto item = new QListWidgetItem(QETInformation::translatedInfoKey(key), ui->m_var_list);
 		item->setData(Qt::UserRole, key);
+		item->setHidden(!isOffered(key));
 		m_items_list << item;
 	}
 
@@ -643,7 +645,7 @@ void ElementQueryWidget::on_m_add_pb_clicked()
 void ElementQueryWidget::on_m_remove_pb_clicked()
 {
 	if (auto *item = ui->m_choosen_list->takeItem(ui->m_choosen_list->currentRow())) {
-		ui->m_var_list->addItem(item);
+		putBack(item);
 	}
 
 	updateQueryLine();
@@ -989,6 +991,25 @@ void ElementQueryWidget::on_m_choosen_list_itemDoubleClicked(QListWidgetItem *it
 	on_m_remove_pb_clicked();
 }
 
+bool ElementQueryWidget::isOffered(const QString &key)
+{
+	static const QRegularExpression block_name(QStringLiteral("^auxiliary[1-9]$"));
+	return key != QETInformation::ELMT_XREF
+			&& !block_name.match(key).hasMatch()
+			&& !QETInformation::isExtraAuxiliaryInfo(key);
+}
+
+/**
+	@brief ElementQueryWidget::putBack
+	Put @p item back among the columns to choose from, hidden when it is
+	no longer offered
+*/
+void ElementQueryWidget::putBack(QListWidgetItem *item)
+{
+	ui->m_var_list->addItem(item);
+	item->setHidden(!isOffered(item->data(Qt::UserRole).toString()));
+}
+
 /**
 	@brief ElementQueryWidget::reset
 	Clear this widget aka set to initial state
@@ -997,7 +1018,7 @@ void ElementQueryWidget::reset()
 {
 		//Ugly hack to force to remove all selected infos
 	while (auto item = ui->m_choosen_list->takeItem(0)) {
-		ui->m_var_list->addItem(item);
+		putBack(item);
 	}
 
 	ui->m_all_cb->setChecked(true);

@@ -49,6 +49,11 @@ class ElementQueryWidget : public QWidget
 		void setExtraFilter(const QString &text, bool set = true);
 
 		static QString modelIdentifier() {return "nomenclature";}
+			/// Whether the column @p key is offered to be chosen: the
+			/// cross reference and the auxiliary blocks no part fills any
+			/// more are not (Brandon, 2026-12-14), though a table using
+			/// them still shows them
+		static bool isOffered(const QString &key);
 
 	private slots:
 		void on_m_up_pb_clicked();
@@ -78,6 +83,7 @@ class ElementQueryWidget : public QWidget
 
 
 		void reset();
+		void putBack(QListWidgetItem *item);
 
 		private:
 		Ui::ElementQueryWidget *ui;
