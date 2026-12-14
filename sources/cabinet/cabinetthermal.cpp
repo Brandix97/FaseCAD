@@ -139,7 +139,41 @@ CabinetThermal::Result CabinetThermal::compute(const Inputs &inputs, const QList
 	return result;
 }
 
-QList<CabinetThermal::Device> CabinetThermal::devicesOf(Diagram *folio)
+QList<CabinetItem *> CabinetThermal::platesOf(Diagram *folio)
+{
+	QList<CabinetItem *> plates;
+	if (!folio) return plates;
+	for (QGraphicsItem *item : folio->items(Qt::AscendingOrder)) {
+		auto *plate = qgraphicsitem_cast<CabinetItem *>(item);
+		if (plate && plate->properties().kind == CabinetItem::Kind::MountingPlate
+				&& plate->isVisible())
+			plates << plate;
+	}
+		//Left to right, then top to bottom, as they are seen
+	std::stable_sort(plates.begin(), plates.end(), [](CabinetItem *a, CabinetItem *b) {
+		const QPointF pa = a->scenePos(), pb = b->scenePos();
+		return qFuzzyCompare(pa.x(), pb.x()) ? pa.y() < pb.y() : pa.x() < pb.x();
+	});
+	return plates;
+}
+
+QString CabinetThermal::plateName(const CabinetItem *plate, int index)
+{
+	QString text;
+	if (plate) {
+		const CabinetItem::Properties properties = plate->properties();
+		text = properties.plate_label.trimmed();
+		if (text.isEmpty() && !properties.enclosure.isEmpty())
+			text = CabinetEnclosure::Enclosure::fromString(properties.enclosure).plateText().trimmed();
+		const QString size = QCoreApplication::translate("CabinetThermal", "%1 × %2 mm")
+				.arg(QLocale().toString(properties.length, 'f', 0),
+					 QLocale().toString(properties.width, 'f', 0));
+		text = text.isEmpty() ? size : text + QStringLiteral(" (") + size + QLatin1Char(')');
+	}
+	return QCoreApplication::translate("CabinetThermal", "Plate %1: %2").arg(index + 1).arg(text);
+}
+
+QList<CabinetThermal::Device> CabinetThermal::devicesOf(Diagram *folio, const CabinetItem *plate)
 {
 	QList<Device> devices;
 	if (!folio) return devices;
@@ -157,10 +191,14 @@ QList<CabinetThermal::Device> CabinetThermal::devicesOf(Diagram *folio)
 		placed.append({symbol, label.trimmed(), links, !links.isEmpty(), area});
 		if (!symbol.isNull()) symbols.insert(symbol);
 	};
+	const QRectF on = plate ? plate->mapRectToScene(plate->rect()) : QRectF();
 	for (QGraphicsItem *item : folio->items()) {
 		auto *part = qgraphicsitem_cast<CabinetItem *>(item);
 		if (!part || !part->isVisible()) continue;
 		const CabinetItem::Properties properties = part->properties();
+		if (plate && properties.kind == CabinetItem::Kind::MountingPlate && part != plate) continue;
+		if (plate && properties.kind == CabinetItem::Kind::Drawing
+				&& !on.contains(part->mapRectToScene(part->rect()).center())) continue;
 		if (properties.kind == CabinetItem::Kind::Drawing) {
 			add(properties.device, properties.device_label, {}, part->mapRectToScene(part->rect()));
 		} else if (properties.kind == CabinetItem::Kind::MountingPlate && !properties.enclosure.isEmpty()) {
@@ -205,10 +243,13 @@ QList<CabinetThermal::Device> CabinetThermal::devicesOf(Diagram *folio)
 	return devices;
 }
 
-bool CabinetThermal::enclosureSize(Diagram *folio, double *width, double *height, double *depth)
+bool CabinetThermal::enclosureSize(Diagram *folio, double *width, double *height, double *depth,
+								   const CabinetItem *chosen)
 {
 	if (!folio) return false;
-	for (QGraphicsItem *item : folio->items()) {
+	QList<QGraphicsItem *> items = folio->items();
+	if (chosen) items.prepend(const_cast<CabinetItem *>(chosen));
+	for (QGraphicsItem *item : items) {
 		auto *plate = qgraphicsitem_cast<CabinetItem *>(item);
 		if (!plate || plate->properties().kind != CabinetItem::Kind::MountingPlate) continue;
 		const QString text = plate->properties().enclosure;
@@ -260,9 +301,15 @@ QIcon CabinetThermalDialog::icon(const QColor &color)
 	return QIcon(pixmap);
 }
 
-bool CabinetThermal::plateOf(Diagram *folio, QRectF *area, qreal *per_mm)
+bool CabinetThermal::plateOf(Diagram *folio, QRectF *area, qreal *per_mm,
+							 const CabinetItem *chosen)
 {
 	if (!folio) return false;
+	if (chosen) {
+		*area = chosen->mapRectToScene(chosen->rect());
+		*per_mm = chosen->pixelsPerMm() > 0 ? chosen->pixelsPerMm() : 1;
+		return true;
+	}
 	for (QGraphicsItem *item : folio->items()) {
 		auto *plate = qgraphicsitem_cast<CabinetItem *>(item);
 		if (!plate || plate->properties().kind != CabinetItem::Kind::MountingPlate || !plate->isVisible())
@@ -433,10 +480,22 @@ CabinetThermalDialog::CabinetThermalDialog(Diagram *folio, QWidget *parent) :
 	QDialog(parent)
 {
 	setWindowTitle(tr("Thermal analysis of the cabinet"));
-	m_devices = CabinetThermal::devicesOf(folio);
+	m_folio = folio;
+	m_plates = CabinetThermal::platesOf(folio);
+		//With several plates (a plate and a front...), the one to work
+		//out, alone with its devices (Brandon, 2026-12-13)
+	const CabinetItem *plate = m_plates.size() > 1 ? m_plates.first() : nullptr;
+	m_devices = CabinetThermal::devicesOf(folio, plate);
 
 	auto *layout = new QVBoxLayout(this);
 	auto *form = new QFormLayout();
+	if (m_plates.size() > 1) {
+		m_plate_choice = new QComboBox(this);
+		m_plate_choice->setObjectName(QStringLiteral("thermal_plate"));
+		for (int i = 0 ; i < m_plates.size() ; ++i)
+			m_plate_choice->addItem(CabinetThermal::plateName(m_plates.at(i), i));
+		form->addRow(tr("Mounting plate:"), m_plate_choice);
+	}
 	auto *size = new QHBoxLayout();
 	m_width = spin(this, 50, 10000, tr(" mm"), QStringLiteral("thermal_width"));
 	m_height = spin(this, 50, 10000, tr(" mm"), QStringLiteral("thermal_height"));
@@ -477,7 +536,7 @@ CabinetThermalDialog::CabinetThermalDialog(Diagram *folio, QWidget *parent) :
 	layout->addWidget(m_warning);
 
 		//Where the heat is (Brandon, 2026-11-26)
-	CabinetThermal::plateOf(folio, &m_plate, &m_per_mm);
+	CabinetThermal::plateOf(folio, &m_plate, &m_per_mm, plate);
 	m_map = new CabinetHeatMap(this);
 	layout->addWidget(m_map, 2);
 	auto *map_note = new QLabel(tr("Where the heat is: the hot air goes up, and each device warms "
@@ -492,18 +551,7 @@ CabinetThermalDialog::CabinetThermalDialog(Diagram *folio, QWidget *parent) :
 	m_list->setRootIsDecorated(false);
 	m_list->setHeaderLabels({tr("Device"), tr("Part"), tr("Power loss")});
 	m_list->header()->setSectionResizeMode(1, QHeaderView::Stretch);
-	for (const CabinetThermal::Device &device : std::as_const(m_devices)) {
-		auto *row = new QTreeWidgetItem(m_list);
-		row->setText(0, device.label);
-		row->setText(1, device.parts.isEmpty() ? tr("(no part)") : device.parts);
-		row->setText(2, device.known ? tr("%1 W").arg(QLocale().toString(device.watts, 'f', 1))
-									 : tr("not given"));
-		row->setTextAlignment(2, Qt::AlignRight | Qt::AlignVCenter);
-		if (!device.known) {
-			for (int column = 0 ; column < 3 ; ++column)
-				row->setForeground(column, QColor(180, 90, 0));
-		}
-	}
+	fillList();
 	layout->addWidget(m_list, 1);
 
 	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
@@ -519,13 +567,16 @@ CabinetThermalDialog::CabinetThermalDialog(Diagram *folio, QWidget *parent) :
 															  int(inputs.material)).toInt());
 	inputs.ambient = settings.value(QStringLiteral("cabinet-thermal/ambient"), inputs.ambient).toDouble();
 	inputs.maximum = settings.value(QStringLiteral("cabinet-thermal/maximum"), inputs.maximum).toDouble();
-	CabinetThermal::enclosureSize(folio, &inputs.width, &inputs.height, &inputs.depth);
+	CabinetThermal::enclosureSize(folio, &inputs.width, &inputs.height, &inputs.depth, plate);
 	setInputs(inputs);
 
 	for (QDoubleSpinBox *box : {m_width, m_height, m_depth, m_ambient, m_maximum})
 		connect(box, qOverload<double>(&QDoubleSpinBox::valueChanged), this, &CabinetThermalDialog::update);
 	for (QComboBox *box : {m_placement, m_material})
 		connect(box, qOverload<int>(&QComboBox::currentIndexChanged), this, &CabinetThermalDialog::update);
+	if (m_plate_choice)
+		connect(m_plate_choice, qOverload<int>(&QComboBox::currentIndexChanged),
+				this, &CabinetThermalDialog::choosePlate);
 	connect(this, &QDialog::finished, this, [this]() {
 		QSettings settings;
 		const CabinetThermal::Inputs now = this->inputs();
@@ -574,6 +625,37 @@ QString CabinetThermalDialog::resultText() const
 QString CabinetThermalDialog::warningText() const
 {
 	return m_warning->isHidden() ? QString() : m_warning->text();
+}
+
+void CabinetThermalDialog::fillList()
+{
+	m_list->clear();
+	for (const CabinetThermal::Device &device : std::as_const(m_devices)) {
+		auto *row = new QTreeWidgetItem(m_list);
+		row->setText(0, device.label);
+		row->setText(1, device.parts.isEmpty() ? tr("(no part)") : device.parts);
+		row->setText(2, device.known ? tr("%1 W").arg(QLocale().toString(device.watts, 'f', 1))
+									 : tr("not given"));
+		row->setTextAlignment(2, Qt::AlignRight | Qt::AlignVCenter);
+		if (!device.known) {
+			for (int column = 0 ; column < 3 ; ++column)
+				row->setForeground(column, QColor(180, 90, 0));
+		}
+	}
+}
+
+void CabinetThermalDialog::choosePlate()
+{
+	const int index = m_plate_choice ? m_plate_choice->currentIndex() : -1;
+	if (index < 0 || index >= m_plates.size()) return;
+	const CabinetItem *plate = m_plates.at(index);
+	m_devices = CabinetThermal::devicesOf(m_folio, plate);
+	CabinetThermal::plateOf(m_folio, &m_plate, &m_per_mm, plate);
+	CabinetThermal::Inputs now = inputs();
+	CabinetThermal::enclosureSize(m_folio, &now.width, &now.height, &now.depth, plate);
+	fillList();
+	setInputs(now);
+	update();
 }
 
 void CabinetThermalDialog::update()

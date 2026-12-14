@@ -38,6 +38,7 @@
 #include "qetinformation.h"
 #include "qetproject.h"
 
+#include <QComboBox>
 #include <QDir>
 #include <QHash>
 
@@ -896,6 +897,27 @@ private slots:
 		auto *map = dialog.findChild<CabinetHeatMap *>(QStringLiteral("thermal_map"));
 		QVERIFY(map);
 		QVERIFY(map->hottest() > dialog.inputs().ambient);
+
+			//A plate and a front (Brandon, 2026-12-13): each plate is
+			//worked out alone, with the devices on it
+		part(cabinet, CabinetItem::Kind::MountingPlate, 400, 300, {700, 0});
+		part(cabinet, CabinetItem::Kind::Drawing, 30, 30, {750, 50}, QStringLiteral("-S1"));
+		const QList<CabinetItem *> plates = platesOf(cabinet);
+		QCOMPARE(plates.size(), 2);
+		QStringList on_first, on_front;
+		for (const Device &device : devicesOf(cabinet, plates.at(0))) on_first << device.label;
+		for (const Device &device : devicesOf(cabinet, plates.at(1))) on_front << device.label;
+		QCOMPARE(on_first, (QStringList{QStringLiteral("-K1"), QStringLiteral("-Q2")}));
+		QCOMPARE(on_front, QStringList{QStringLiteral("-S1")});
+		CabinetThermalDialog both(cabinet);
+		auto *choice = both.findChild<QComboBox *>(QStringLiteral("thermal_plate"));
+		QVERIFY(choice);
+		QCOMPARE(choice->count(), 2);
+		QCOMPARE(both.result().losses, 25.0);
+		choice->setCurrentIndex(1);
+		QCOMPARE(both.result().losses, 0.0);
+		QVERIFY(both.warningText().contains(QStringLiteral("-S1")));
+		QVERIFY(!both.warningText().contains(QStringLiteral("-Q2")));
 
 		PartsDatabase::setConfiguredPath(was_path);
 		PartsDatabase::setEnabled(was_enabled);

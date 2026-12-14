@@ -27,6 +27,7 @@
 #include <QStringList>
 #include <QUuid>
 
+class CabinetItem;
 class Diagram;
 class QColor;
 class QComboBox;
@@ -113,14 +114,25 @@ namespace CabinetThermal
 
 		/// The devices of the cabinet folio @p folio: its drawings and the
 		/// devices placed in 3D only, one per device of the schematic,
-		/// with the power loss of their parts
-	QList<Device> devicesOf(Diagram *folio);
+		/// with the power loss of their parts. With @p plate, only the
+		/// drawings on that mounting plate and the devices placed in 3D
+		/// in its enclosure (Brandon, 2026-12-13)
+	QList<Device> devicesOf(Diagram *folio, const CabinetItem *plate = nullptr);
 		/// The measures of the enclosure of the plate of @p folio, mm,
-		/// when it has one; false otherwise
-	bool enclosureSize(Diagram *folio, double *width, double *height, double *depth);
+		/// when it has one; false otherwise. With @p plate, its enclosure
+		/// first
+	bool enclosureSize(Diagram *folio, double *width, double *height, double *depth,
+					   const CabinetItem *plate = nullptr);
+		/// The mounting plates of @p folio, as they are shown, in the
+		/// order of the folio
+	QList<CabinetItem *> platesOf(Diagram *folio);
+		/// The name of @p plate to choose it: what is written on it
+	QString plateName(const CabinetItem *plate, int index);
 		/// The mounting plate of @p folio on the folio (scene), and how
-		/// many units of the folio a millimetre is; false without a plate
-	bool plateOf(Diagram *folio, QRectF *area, qreal *per_mm);
+		/// many units of the folio a millimetre is; false without a plate.
+		/// With @p plate, that one
+	bool plateOf(Diagram *folio, QRectF *area, qreal *per_mm,
+				 const CabinetItem *plate = nullptr);
 		/// The temperature (°C) at @p point of the plate: the air heated by
 		/// the walls' rise, warmer at the top where hot air goes, and the
 		/// heat around each device (Brandon, 2026-11-26). A picture of
@@ -182,7 +194,12 @@ class CabinetThermalDialog : public QDialog
 
 	private:
 		void update();
+		void choosePlate();
+		void fillList();
 
+		Diagram *m_folio = nullptr;
+		QList<CabinetItem *> m_plates;
+		QComboBox *m_plate_choice = nullptr;
 		QList<CabinetThermal::Device> m_devices;
 		CabinetThermal::Result m_result;
 		QDoubleSpinBox *m_width = nullptr;
