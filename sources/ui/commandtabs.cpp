@@ -131,6 +131,7 @@ QString CommandTabs::searchCommandId()
 */
 QList<CommandTabs::Tab> CommandTabs::layout()
 {
+		//Each command on one tab only (Brandon, 2026-12-13)
 	return {
 		{tr("File"), {
 			{tr("Menus"), {
@@ -151,7 +152,8 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 				small(editor("titleblock_designer"), tr("Title block")),
 				small(editor("titleblock_data"), tr("Title block data")),
 				small(editor("project_languages"), tr("Languages")),
-				small(editor("project_history"), tr("History"))}}}},
+				small(editor("project_history"), tr("History")),
+				small(editor("set_version"), tr("Set version"))}}}},
 		{tr("Home"), {
 			{tr("Clipboard"), {
 				large(editor("paste"), tr("Paste")),
@@ -160,23 +162,15 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 				small(editor("delete_selection"), tr("Delete")),
 				small(editor("copy_text_format"), tr("Copy format")),
 				small(editor("apply_text_format"), tr("Apply format"))}},
-			{tr("Sheet"), {
-				large(QStringLiteral("panel.projects"), tr("Navigator")),
-				small(editor("project_add_diagram"), tr("New")),
-				small(editor("remove_diagram_from_project"), tr("Remove")),
-				small(editor("edit_diagram_properties"), tr("Properties"))}},
 			{tr("History"), {
 				small(editor("undo"), tr("Undo")),
 				small(editor("redo"), tr("Redo"))}},
-			{tr("Text"), {
-				menu(QStringLiteral("menu.text"), tr("Insert"), Size::Small,
-					 {editor("add_text"), editor("add_function_text"), editor("place_symbol_texts"),
-					  editor("text_destination")}),
-				small(editor("rotate_texts"), tr("Rotate")),
-				small(editor("group_selected_texts"), tr("Group"))}},
-			{tr("Edit"), {
-				small(editor("edit_selection"), tr("Properties")),
-				small(editor("wiring_list_view"), tr("Wiring list"))}},
+			{tr("Select"), {
+				small(editor("select_all"), tr("All")),
+				small(editor("select_nothing"), tr("None")),
+				small(editor("select_invert"), tr("Invert")),
+				small(editor("select_all_conductors"), tr("Wires")),
+				small(editor("select_all_text_fields"), tr("Texts"))}},
 			{tr("Find"), {
 				small(editor("find"), tr("Find")),
 				small(editor("find_element"), tr("Find symbol")),
@@ -184,24 +178,19 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 		{tr("Insert"), {
 			{tr("Symbols"), {
 				large(editor("show_element_picker"), tr("Navigator")),
-				small(editor("insert_last_element"), tr("Last symbol"))}},
+				small(editor("insert_last_element"), tr("Last symbol")),
+				small(editor("add_generic_device"), tr("Device"))}},
 				//Only the reports (Brandon, 2026-11-27)
 			{tr("Connection symbols"), {
 				symbol(iconOnly(editor("place_report_outgoing"), tr("Outgoing report"))),
 				symbol(iconOnly(editor("place_report_incoming"), tr("Incoming report")))}},
-			{tr("Devices"), {
-				small(editor("add_generic_device"), tr("Device")),
-				small(editor("add_terminal"), tr("Terminal")),
-				small(editor("add_busbar_tap"), tr("Busbar tap")),
-				small(editor("add_terminal_strip"), tr("Terminal strip")),
-				small(editor("parts_manager"), tr("Part definition"))}},
-			{tr("Cables / connections"), {
-				small(editor("add_cable"), tr("Cable")),
-				small(editor("auto_conductor"), tr("Connection"))}},
 			{tr("Text"), {
-				small(editor("add_text"), tr("Text")),
+				menu(QStringLiteral("menu.text"), tr("Text"), Size::Small,
+					 {editor("add_text"), editor("add_function_text"),
+					  editor("text_destination")}),
 				small(editor("add_image"), tr("Image")),
-				small(editor("add_pdf"), tr("PDF"))}},
+				small(editor("add_pdf"), tr("PDF")),
+				small(editor("add_dxf"), tr("DXF"))}},
 			{tr("Graphic"), {
 				iconOnly(editor("add_line"), tr("Line")),
 				iconOnly(editor("add_rectangle"), tr("Rectangle")),
@@ -210,48 +199,97 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 				iconOnly(editor("add_polyline"), tr("Polyline")),
 				iconOnly(editor("add_path"), tr("Path"))}},
 			{tr("Structure"), {
-				large(editor("add_structure_box"), tr("Structure\nbox"))}},
-			{tr("Dimension"), {
-				large(editor("add_dimension_linear"), tr("Linear")),
-				small(editor("add_dimension_chain"), tr("Chain"))}},
-			{tr("Cabinet construction 2D"), {
-				symbol(large(QStringLiteral("menu.cabinet"),
-							 tr("Cabinet\nconstruction 2D"))),
-				symbol(large(editor("add_dxf"), tr("Insert\nDXF"))),
-				symbol(large(editor("cabinet_3d"), tr("Cabinet\nin 3D"))),
-				symbol(large(editor("cabinet_thermal"), tr("Thermal\nanalysis")))}}}},
+				large(editor("add_structure_box"), tr("Structure\nbox"))}}}},
 		{tr("Edit"), {
-			{tr("Clipboard"), {
-				large(editor("paste"), tr("Paste")),
-				small(editor("cut"), tr("Cut")),
-				small(editor("copy"), tr("Copy")),
-				small(editor("delete_selection"), tr("Delete"))}},
-			{tr("Graphic"), {
+			{tr("Transform"), {
 				small(editor("rotate_selection"), tr("Rotate")),
 				small(editor("mirror_horizontal"), tr("Mirror")),
 				small(editor("mirror_vertical"), tr("Flip")),
 				small(editor("duplicate"), tr("Duplicate")),
 				small(editor("add_fillet"), tr("Fillet")),
-				small(editor("rotate_group_selection"), tr("Rotate group"))}},
+				small(editor("rotate_group_selection"), tr("Rotate group")),
+				small(editor("snap_selection_to_grid"), tr("Align to grid"))}},
 			{tr("Group"), {
 				small(editor("group_selection"), tr("Group")),
 				small(editor("ungroup_selection"), tr("Ungroup")),
-				small(editor("group_selected_texts"), tr("Group texts"))}},
-			{tr("Organize"), {
-				small(editor("snap_selection_to_grid"), tr("Align to grid")),
-				small(editor("connect_aligned"), tr("Connect aligned")),
+				small(editor("group_selected_texts"), tr("Group texts")),
+				small(editor("rotate_texts"), tr("Rotate texts")),
 				small(editor("place_symbol_texts"), tr("Place texts"))}},
 			{tr("Depth"), {
 				small(QStringLiteral("depth.forward"), tr("Bring to front")),
 				small(QStringLiteral("depth.raise"), tr("Raise")),
 				small(QStringLiteral("depth.lower"), tr("Lower")),
 				small(QStringLiteral("depth.backward"), tr("Send to back"))}},
-			{tr("Select"), {
-				small(editor("select_all"), tr("All")),
-				small(editor("select_nothing"), tr("None")),
-				small(editor("select_invert"), tr("Invert")),
-				small(editor("select_all_conductors"), tr("Wires")),
-				small(editor("select_all_text_fields"), tr("Texts"))}}}},
+			{tr("Properties"), {
+				large(editor("edit_selection"), tr("Properties"))}}}},
+		{tr("Connections"), {
+			{tr("Wires"), {
+				large(editor("auto_conductor"), tr("Automatic")),
+				small(editor("auto_break_conductor"), tr("Break")),
+				small(editor("conductor_reset"), tr("Reset")),
+				small(editor("connect_aligned"), tr("Connect aligned")),
+				small(editor("wire_numbering"), tr("Number")),
+				small(editor("wire_sections"), tr("Calculate sections")),
+				small(editor("wiring_list_view"), tr("Wiring list"))}},
+			{tr("Cables"), {
+				large(editor("cable_manager"), tr("Navigator")),
+				small(editor("add_cable"), tr("Cable")),
+				small(editor("cable_numbering"), tr("Number"))}}}},
+		{tr("Devices"), {
+			{tr("Terminals"), {
+				large(editor("add_terminal"), tr("Terminal")),
+				large(editor("terminal_strip_dialog"), tr("Navigator")),
+				small(editor("terminal_numbering"), tr("Number")),
+				small(editor("add_terminal_strip"), tr("Terminal strip")),
+				menu(QStringLiteral("menu.terminal_extras"), tr("Extras"),
+					 Size::Small,
+					 {editor("terminal_strip_labels"),
+					  editor("terminal_strip_bridges"),
+					  editor("terminal_strip_plugin")})}},
+				//The busbars as the terminals (Brandon, 2026-12-08)
+			{tr("Busbars"), {
+				large(editor("add_busbar_tap"), tr("Busbar tap")),
+				large(editor("busbar_dialog"), tr("Navigator")),
+				small(editor("add_busbar"), tr("Busbar")),
+				small(editor("add_busbar_summary"), tr("Summary"))}}}},
+		{tr("Cabinet"), {
+			{tr("Cabinet construction"), {
+				symbol(large(QStringLiteral("menu.cabinet"),
+							 tr("Cabinet\nconstruction 2D"))),
+				symbol(large(editor("cabinet_3d"), tr("Cabinet\nin 3D"))),
+				symbol(large(editor("cabinet_thermal"), tr("Thermal\nanalysis")))}},
+			{tr("Dimension"), {
+				large(editor("add_dimension_linear"), tr("Linear")),
+				small(editor("add_dimension_chain"), tr("Chain"))}}}},
+		{tr("Reports"), {
+			{tr("Reports"), {
+				small(editor("add_summary"), tr("Summary")),
+				small(editor("add_nomenclature"), tr("Bill of materials")),
+				small(editor("add_parts_bom"), tr("Parts list")),
+				small(editor("add_cable_list"), tr("Cable list")),
+				small(editor("add_cable_plan"), tr("Cable plan"))}},
+			{tr("Export"), {
+				small(editor("csv_export"), tr("Bill of materials")),
+				small(editor("export_parts_bom"), tr("Parts list")),
+				small(editor("export_wiring_list"), tr("Wiring list")),
+				small(editor("export_conductor_names"), tr("Wire names")),
+				small(editor("export_cable_list"), tr("Cable list")),
+				small(editor("export_cable_plan"), tr("Cable plan")),
+				small(editor("export_project_db"), tr("Database"))}},
+			{tr("Checks"), {
+				small(editor("check_potential_types"), tr("Potentials")),
+				small(editor("find_duplicate_labels"), tr("Duplicate labels")),
+				small(editor("clean_project"), tr("Clean project"))}}}},
+		{tr("Master data"), {
+			{tr("Parts"), {
+				large(editor("parts_manager"), tr("Parts\nmanager")),
+				large(editor("parts_catalog"), tr("Official\ncatalog")),
+				large(editor("parts_database_settings"), tr("Settings"))}},
+			{tr("Symbols"), {
+				small(editor("update_elements_from_collections"),
+					  tr("Update symbols")),
+				small(editor("reload_element_drawings"), tr("Redraw symbols")),
+				small(QStringLiteral("panel.collections"), tr("Collections"))}}}},
 		{tr("View"), {
 			{tr("Mode"), {
 				large(editor("mode_selection"), tr("Select")),
@@ -273,7 +311,6 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 				large(editor("dark_mode"), tr("Dark sheet"))}},
 			{tr("Panels"), {
 				small(QStringLiteral("panel.projects"), tr("Projects")),
-				small(QStringLiteral("panel.collections"), tr("Collections")),
 				small(QStringLiteral("panel.devices"), tr("Devices")),
 				small(QStringLiteral("panel.undo"), tr("Undo list"))}},
 			{tr("Windows"), {
@@ -281,88 +318,14 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 				small(editor("windowed_view_mode"), tr("Windows")),
 				small(editor("tile_windows"), tr("Tile")),
 				small(editor("cascade_windows"), tr("Cascade"))}}}},
-		{tr("Devices"), {
-			{tr("Devices"), {
-				large(editor("parts_manager"), tr("Navigator")),
-				large(editor("add_nomenclature"), tr("Bill of\nmaterials")),
-				large(editor("add_parts_bom"), tr("Parts\nlist")),
-				small(editor("update_elements_from_collections"),
-					  tr("Update symbols")),
-				small(editor("reload_element_drawings"), tr("Redraw symbols"))}},
-			{tr("Terminals"), {
-				large(editor("add_terminal"), tr("Terminal")),
-				large(editor("terminal_strip_dialog"), tr("Navigator")),
-				small(editor("terminal_numbering"), tr("Number")),
-				small(editor("add_terminal_strip"), tr("Terminal strip")),
-				menu(QStringLiteral("menu.terminal_extras"), tr("Extras"),
-					 Size::Small,
-					 {editor("terminal_strip_labels"),
-					  editor("terminal_strip_bridges"),
-					  editor("terminal_strip_plugin")})}},
-				//The busbars as the terminals (Brandon, 2026-12-08)
-			{tr("Busbars"), {
-				large(editor("add_busbar_tap"), tr("Busbar tap")),
-				large(editor("busbar_dialog"), tr("Navigator")),
-				small(editor("add_busbar"), tr("Busbar")),
-				small(editor("add_busbar_summary"), tr("Summary"))}}}},
-		{tr("Connections"), {
-			{tr("Wires"), {
-				large(editor("auto_conductor"), tr("Automatic")),
-				small(editor("auto_break_conductor"), tr("Break")),
-				small(editor("conductor_reset"), tr("Reset")),
-				small(editor("connect_aligned"), tr("Connect aligned")),
-				small(editor("wire_numbering"), tr("Number")),
-				small(editor("wire_sections"), tr("Calculate sections"))}},
-			{tr("Cables"), {
-				large(editor("cable_manager"), tr("Navigator")),
-				small(editor("add_cable"), tr("Cable")),
-				small(editor("cable_numbering"), tr("Number")),
-				small(editor("add_cable_plan"), tr("Cable plan"))}},
-			{tr("Connection symbols"), {
-				symbol(small(editor("place_report_outgoing"), tr("Outgoing report"))),
-				symbol(small(editor("place_report_incoming"), tr("Incoming report")))}},
-			{tr("Bridges"), {
-				small(editor("terminal_strip_bridges"), tr("Terminal bridges"))}}}},
 		{tr("Tools"), {
-			{tr("Reports"), {
-				small(editor("add_summary"), tr("Summary")),
-				small(editor("add_nomenclature"), tr("Bill of materials")),
-				small(editor("add_parts_bom"), tr("Parts list")),
-				small(editor("add_cable_list"), tr("Cable list")),
-				small(editor("add_cable_plan"), tr("Cable plan"))}},
-			{tr("Export"), {
-				small(editor("csv_export"), tr("Bill of materials")),
-				small(editor("export_parts_bom"), tr("Parts list")),
-				small(editor("export_wiring_list"), tr("Wiring list")),
-				small(editor("export_conductor_names"), tr("Wire names")),
-				small(editor("export_cable_list"), tr("Cable list")),
-				small(editor("export_cable_plan"), tr("Cable plan")),
-				small(editor("export_project_db"), tr("Database"))}},
-			{tr("Versions"), {
-				large(editor("set_version"), tr("Set\nversion"))}},
-			{tr("Checks"), {
-				small(editor("check_potential_types"), tr("Potentials")),
-				small(editor("find_duplicate_labels"), tr("Duplicate labels")),
-				small(editor("clean_project"), tr("Clean project"))}},
 			{tr("Scripts"), {
 				large(editor("run_script"), tr("Run")),
 				small(editor("record_macro"), tr("Record")),
 				small(editor("manage_scripts"), tr("Manage")),
 				small(editor("open_scripts_folder"), tr("Folder"))}},
 			{tr("Plugins"), {
-				large(editor("manage_plugins"), tr("Plugins"))}}}},
-		{tr("Master data"), {
-			{tr("Parts"), {
-				large(editor("parts_manager"), tr("Parts\nmanager")),
-				large(editor("parts_catalog"), tr("Official\ncatalog"))}},
-			{tr("Symbols"), {
-				small(editor("update_elements_from_collections"),
-					  tr("Update symbols")),
-				small(editor("reload_element_drawings"), tr("Redraw symbols")),
-				small(QStringLiteral("panel.collections"), tr("Collections"))}},
-			{tr("Project"), {
-				small(editor("project_edit_properties"), tr("Properties")),
-				small(editor("project_languages"), tr("Languages"))}}}}
+				large(editor("manage_plugins"), tr("Plugins"))}}}}
 	};
 }
 

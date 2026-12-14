@@ -47,8 +47,8 @@ class TstCommandTabs : public QObject
 
 	private slots:
 		void initTestCase();
-		void layoutHasNineTabs();
-		void noCommandTwiceOnATab();
+		void layoutHasElevenTabs();
+		void noCommandTwice();
 		void buttonFollowsItsAction();
 		void sizesLayTheTextOut();
 		void missingCommandsAreLeftOut();
@@ -65,10 +65,10 @@ void TstCommandTabs::initTestCase()
 	QSettings().clear();
 }
 
-void TstCommandTabs::layoutHasNineTabs()
+void TstCommandTabs::layoutHasElevenTabs()
 {
 	const QList<CommandTabs::Tab> tabs = CommandTabs::layout();
-	QCOMPARE(tabs.size(), 9);
+	QCOMPARE(tabs.size(), 11);
 	for (const CommandTabs::Tab &tab : tabs) {
 		QVERIFY(!tab.title.isEmpty());
 		QVERIFY2(!tab.groups.isEmpty(), qPrintable(tab.title));
@@ -78,14 +78,15 @@ void TstCommandTabs::layoutHasNineTabs()
 	}
 }
 
-void TstCommandTabs::noCommandTwiceOnATab()
+void TstCommandTabs::noCommandTwice()
 {
 	const QStringList prefixes = {
 		QStringLiteral("diagrameditor."), QStringLiteral("depth."),
 		QStringLiteral("panel."), QStringLiteral("menu."),
 		QStringLiteral("placeholder.")};
+		//Each command on one tab only (Brandon, 2026-12-13)
+	QSet<QString> seen;
 	for (const CommandTabs::Tab &tab : CommandTabs::layout()) {
-		QSet<QString> seen;
 		for (const CommandTabs::Group &group : tab.groups) {
 			for (const CommandTabs::Command &command : group.commands) {
 				bool known = false;
@@ -152,7 +153,7 @@ void TstCommandTabs::missingCommandsAreLeftOut()
 		if (id == QLatin1String("diagrameditor.redo")) return &redo;
 		return nullptr;
 	});
-	QCOMPARE(tabs.count(), 9);
+	QCOMPARE(tabs.count(), 11);
 		//Opens on Home, not on File
 	QCOMPARE(tabs.currentIndex(), 1);
 
