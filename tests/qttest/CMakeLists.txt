@@ -713,6 +713,10 @@ qet_add_app_test(tst_partsbom tst_partsbom.cpp)
 # an optional column, read from the parts database, rows as high as it.
 qet_add_app_test(tst_partimages tst_partimages.cpp)
 
+# The image of a part on a folio fills the box the symbol editor shows,
+# in each alignment.
+qet_add_app_test(tst_partimagebox tst_partimagebox.cpp)
+
 # The terminal diagram style of a terminal strip: core colour and device
 # of each terminal, the style saved by name, one column per terminal.
 qet_add_app_test(tst_terminaldiagram tst_terminaldiagram.cpp)

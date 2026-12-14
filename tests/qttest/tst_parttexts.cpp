@@ -359,7 +359,7 @@ private slots:
 		text->setTextFrom(DynamicElementTextItem::PartInfo);
 		QVERIFY(text->showsImage());
 		QCOMPARE(text->imageSize(), QSizeF(20, 10));
-		QCOMPARE(text->boundingRect().size(), QSizeF(20, 10));
+		QCOMPARE(text->boundingRect().size(), QSizeF(20, 20));	//the box of the editor, the image in its middle
 		text->setTextWidth(30);
 		QCOMPARE(text->imageSize(), QSizeF(30, 15));
 			//A height too: the smaller of the two, never stretched

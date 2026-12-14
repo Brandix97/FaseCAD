@@ -154,7 +154,12 @@ class DynamicElementTextItem : public DiagramTextItem
 		QByteArray partImage() const {return m_part_image;}
 		bool showsImage() const;
 		QSizeF imageSize() const;
+			///Where the image is drawn, in the middle of boundingRect()
+		QRectF imageRect() const;
 		static QSizeF imageBox(qreal width, qreal height, const QSizeF &image);
+			///The box an image takes, the symbol editor shows it: width x
+			///height, one "auto" as the other, both "auto" 20 x 20
+		static QSizeF imageFrame(qreal width, qreal height);
 		void refreshConductorText() {elementInfoChanged();}
 		void setFrame(const bool frame);
 		bool frame() const;

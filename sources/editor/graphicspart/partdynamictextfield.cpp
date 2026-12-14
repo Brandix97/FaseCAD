@@ -567,14 +567,13 @@ bool PartDynamicTextField::showsImage() const
 	@brief PartDynamicTextField::imageRect
 	Where the image will be on a sheet, its size estimated: which part the
 	symbol is made of is not known here, so as a square image
-	(DynamicElementTextItem::imageBox())
+	(DynamicElementTextItem::imageFrame())
 */
 QRectF PartDynamicTextField::imageRect() const
 {
 	if (!showsImage())
 		return QRectF();
-	QRectF box(QPointF(0, 0), DynamicElementTextItem::imageBox(
-				   m_text_width, m_text_height, QSizeF(1, 1)));
+	QRectF box(QPointF(0, 0), DynamicElementTextItem::imageFrame(m_text_width, m_text_height));
 		//On the sheet the image keeps the anchor of the text
 	const QRectF text = QGraphicsTextItem::boundingRect();
 	if (m_alignment & Qt::AlignRight)
@@ -590,10 +589,18 @@ QRectF PartDynamicTextField::imageRect() const
 
 QRectF PartDynamicTextField::boundingRect() const
 {
-	QRectF rect = QGraphicsTextItem::boundingRect();
+		//An image: its box and the size written under it, the name
+		//shown in its place is cut to the box (paint())
 	if (showsImage())
-		rect = rect.united(imageRect().adjusted(-1, -1, 1, 12));
-	return rect;
+		return imageRect().adjusted(-1, -1, 1, 12);
+	return QGraphicsTextItem::boundingRect();
+}
+
+qreal PartDynamicTextField::textWidth() const
+{
+	if (showsImage())
+		return m_text_width;
+	return QGraphicsTextItem::textWidth();
 }
 
 void PartDynamicTextField::setPlainText(const QString &text) {
@@ -773,7 +780,14 @@ QVariant PartDynamicTextField::itemChange(QGraphicsItem::GraphicsItemChange chan
 }
 
 void PartDynamicTextField::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) {
-	QGraphicsTextItem::paint(painter, option, widget);
+	if (showsImage()) {
+		painter -> save();
+		painter -> setClipRect(imageRect(), Qt::IntersectClip);
+		QGraphicsTextItem::paint(painter, option, widget);
+		painter -> restore();
+	} else {
+		QGraphicsTextItem::paint(painter, option, widget);
+	}
 
 		//The image of a part: the box it will take on a sheet, and its size
 	if (showsImage()) {

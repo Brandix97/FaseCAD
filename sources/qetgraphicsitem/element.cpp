@@ -45,6 +45,8 @@
 #include "terminalelement.h"
 #include "../TerminalStrip/terminalstrip.h"
 #include "dynamicelementtextitem.h"
+#include "../editor/graphicspart/partdynamictextfield.h"
+#include "../textanchor.h"
 #include "elementtextitemgroup.h"
 #include "iostream"
 
@@ -1101,6 +1103,19 @@ DynamicElementTextItem *Element::parseDynamicText(
 		deti->setPos(deti->pos() + PartTexts::emptiedShift(
 				QStringLiteral("[%1]").arg(PartTexts::savedFieldName(part_id)),
 				deti->font(), deti->alignment(), deti->rotation()));
+	}
+		//The image of a part fills the box the symbol editor shows for it
+		//(Brandon, 2026-12-14): the anchor of that box is the editor's, an
+		//empty text with a width or a height set has another one
+	if (!part.isNull()
+			&& PartTexts::decode(part.attribute(QStringLiteral("reference")), nullptr, nullptr, &part_id)
+			&& PartTexts::isImage(part_id))
+	{
+		PartDynamicTextField editor(nullptr);
+		editor.fromXml(dom_element);
+		const QRectF box = editor.imageRect();
+		deti->setAnchorPos(editor.mapToParent(box.topLeft() + TextAnchor::localPoint(
+				QRectF(QPointF(0, 0), box.size()), editor.alignment())));
 	}
 	this->addDynamicTextItem(deti);
 	return deti;

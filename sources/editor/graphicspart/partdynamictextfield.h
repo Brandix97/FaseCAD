@@ -112,6 +112,9 @@ class PartDynamicTextField : public QGraphicsTextItem, public CustomElementPart
 		bool showsImage() const;
 		QRectF imageRect() const;
 		QRectF boundingRect() const override;
+			///The width set; of an image, the width of its box, whatever
+			///the name shown in its place takes
+		qreal textWidth() const;
 		void setPlainText(const QString &text);
 		void setAlignment(Qt::Alignment alignment);
 		Qt::Alignment alignment() const;

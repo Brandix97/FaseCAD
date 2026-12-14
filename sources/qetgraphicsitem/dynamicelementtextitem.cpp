@@ -847,14 +847,32 @@ bool DynamicElementTextItem::showsImage() const
 
 /**
 	@brief DynamicElementTextItem::imageSize
-	@return the size the image is drawn at (imageBox())
+	@return the size the image is drawn at: as large as fits in the box
+	the symbol editor shows for it (imageBox() of a square), never
+	stretched (Brandon, 2026-12-14)
 */
 QSizeF DynamicElementTextItem::imageSize() const
 {
 	if (m_image.isNull()) {
 		return QSizeF();
 	}
-	return imageBox(m_text_width, m_text_height, m_image.size());
+	const QSizeF box = imageFrame(m_text_width, m_text_height);
+	return imageBox(box.width(), box.height(), m_image.size());
+}
+
+/**
+	@brief DynamicElementTextItem::imageRect
+	@return where the image is drawn: imageSize(), in the middle of the box
+	(boundingRect()) the editor shows
+*/
+QRectF DynamicElementTextItem::imageRect() const
+{
+	if (!showsImage()) {
+		return QRectF();
+	}
+	QRectF image(QPointF(0, 0), imageSize());
+	image.moveCenter(boundingRect().center());
+	return image;
 }
 
 /**
@@ -878,6 +896,15 @@ QSizeF DynamicElementTextItem::imageBox(qreal width, qreal height, const QSizeF 
 		scale = (width > 0 ? width : 20.0) / image.width();
 	}
 	return QSizeF(image.width() * scale, image.height() * scale);
+}
+
+QSizeF DynamicElementTextItem::imageFrame(qreal width, qreal height)
+{
+	if (width <= 0)
+		width = height > 0 ? height : 20.0;
+	if (height <= 0)
+		height = width;
+	return QSizeF(width, height);
 }
 
 void DynamicElementTextItem::setPartValue(const QString &value)
@@ -1160,7 +1187,7 @@ void DynamicElementTextItem::paint(QPainter *painter, const QStyleOptionGraphics
 			m_image_pixmap_key = m_image.cacheKey();
 		}
 		if (!m_image_pixmap.isNull()) {
-			const QRectF place = boundingRect();
+			const QRectF place = imageRect();
 			painter->save();
 			painter->translate(place.topLeft());
 			painter->scale(place.width() / m_image_pixmap.width(),
@@ -2550,7 +2577,8 @@ void DynamicElementTextItem::setTextHeight(qreal height)
 QRectF DynamicElementTextItem::boundingRect() const
 {
 	if (showsImage()) {
-		return QRectF(QPointF(0, 0), imageSize());
+			//The box of the symbol editor (PartDynamicTextField::imageRect())
+		return QRectF(QPointF(0, 0), imageFrame(m_text_width, m_text_height));
 	}
 	QRectF rect = DiagramTextItem::boundingRect();
 	if (m_text_height > 0)
