@@ -414,6 +414,12 @@ class PartsDatabase
 		static QString shownOrder(const QString &order_number);
 		qint64 findPart(const QString &manufacturer,
 						const QString &order_number) const;
+			/// Make findPart(@p manufacturer, @p order_number) give @p id:
+			/// a copy of a part with no order number keeps the "#<id>" of
+			/// the database it came from (Brandon, 2026-12-15)
+		void setAlias(const QString &manufacturer, const QString &order_number, qint64 id);
+			/// The parts of @p manufacturer with no order number
+		QList<qint64> unnumberedParts(const QString &manufacturer) const;
 		QList<Part> parts(const QString &search = QString()) const;
 		QStringList categories() const;
 		QStringList manufacturers() const;
@@ -520,6 +526,7 @@ class PartsDatabase
 		QString m_connection_name;
 		QSqlDatabase m_db;
 		QList<std::shared_ptr<const PartsDatabase>> m_copies;
+		QHash<QString, qint64> m_aliases;
 		bool m_server = false;
 		QString m_server_url;
 };

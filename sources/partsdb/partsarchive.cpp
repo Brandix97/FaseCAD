@@ -109,11 +109,12 @@ QString PartsArchive::fileNameFor(const Part &part)
 	@return what the .faspart of the part @p id of @p database holds: the
 	part, its accessories by manufacturer and order number, its files
 	(linked ones read from where they are; one that cannot be read is
-	left out) and its symbols, read by @p reader
+	left out) and its symbols, read by @p reader; @p unread, if given, gets
+	the symbols that could not be read
 */
 std::optional<PartsArchive::Content> PartsArchive::contentOf(
 		const PartsDatabase &database, qint64 id, const SymbolReader &reader,
-		QString *error)
+		QString *error, QStringList *unread)
 {
 	const std::optional<Part> part = database.part(id);
 	if (!part) {
@@ -152,6 +153,9 @@ std::optional<PartsArchive::Content> PartsArchive::contentOf(
 				: (reader ? reader(symbol) : SymbolFile());
 		if (!read.name.isEmpty() && !read.definition.isEmpty()) {
 			content.symbols.append(read);
+		} else if (unread) {
+				//Said to whoever asked, not left out without a word
+			unread->append(symbol);
 		}
 	}
 	return content;
@@ -331,7 +335,7 @@ qint64 PartsArchive::store(PartsDatabase &database, const Content &content,
 	part.symbols.clear();
 	for (const SymbolFile &symbol : content.symbols) {
 		const QString location = writer ? writer(symbol, part) : QString();
-		if (!location.isEmpty()) {
+		if (!location.isEmpty() && !part.symbols.contains(location)) {
 			part.symbols << location;
 		}
 	}

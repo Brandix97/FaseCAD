@@ -1920,12 +1920,36 @@ qint64 PartsDatabase::findPart(const QString &manufacturer,
 	return own;
 }
 
+void PartsDatabase::setAlias(const QString &manufacturer, const QString &order_number,
+							 qint64 id)
+{
+	m_aliases.insert(manufacturer.trimmed().toLower() + QLatin1Char('\t')
+					 + order_number.trimmed().toLower(), id);
+}
+
+QList<qint64> PartsDatabase::unnumberedParts(const QString &manufacturer) const
+{
+	QList<qint64> result;
+	if (!m_db.isOpen()) return result;
+	QSqlQuery query(m_db);
+	query.prepare(sql(QStringLiteral("SELECT id FROM part WHERE manufacturer = ? COLLATE NOCASE "
+									 "AND (order_number = '' OR order_number IS NULL) ORDER BY id")));
+	query.addBindValue(manufacturer.trimmed());
+	if (query.exec()) {
+		while (query.next()) result << query.value(0).toLongLong();
+	}
+	return result;
+}
+
 qint64 PartsDatabase::findOwnPart(const QString &manufacturer,
 								  const QString &order_number) const
 {
 	if (order_number.trimmed().isEmpty()) {
 		return 0;
 	}
+	const auto alias = m_aliases.constFind(manufacturer.trimmed().toLower() + QLatin1Char('\t')
+										   + order_number.trimmed().toLower());
+	if (alias != m_aliases.cend()) return *alias;
 		//A part with no order number: by its id ("#<id>", orderKey()),
 		//still of this manufacturer and still with no number
 	static const QRegularExpression by_id(QStringLiteral("^#(\\d+)$"));

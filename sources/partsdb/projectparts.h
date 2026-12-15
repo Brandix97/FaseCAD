@@ -55,10 +55,14 @@ class ProjectParts
 			QString order_number;
 			QByteArray faspart;
 			QByteArray fingerprint;
+				/// Made with its symbols (1.7.9 on): no symbol is none,
+				/// not one left out (Brandon, 2026-12-15)
+			bool with_symbols = false;
 			bool operator==(const Copy &other) const {
 				return manufacturer == other.manufacturer
 						&& order_number == other.order_number
-						&& faspart == other.faspart;
+						&& faspart == other.faspart
+						&& with_symbols == other.with_symbols;
 			}
 		};
 
@@ -75,6 +79,31 @@ class ProjectParts
 										  QString *error = nullptr);
 		static std::optional<PartsArchive::Content> contentOf(const Copy &copy,
 															  QString *error = nullptr);
+			/// A symbol of a part read for its copy: from the collection,
+			/// a symbol of an open project from it, else the same of the
+			/// collection (Brandon, 2026-12-15)
+		static PartsArchive::SymbolFile readSymbol(const QString &location);
+			/// What the part @p id of @p database gives a copy, its
+			/// symbols with it; @p unread gets those that could not be
+			/// read
+		static std::optional<PartsArchive::Content> databaseContent(
+				const PartsDatabase &database, qint64 id,
+				QStringList *unread = nullptr);
+			/// The part of @p database a copy named @p manufacturer and
+			/// @p order_number stands for. A part with no order number is
+			/// named by its "#<id>", the id of the database the copy came
+			/// from: here that id may be another part, or none; the same
+			/// part is then one of that manufacturer, with no order number,
+			/// the same as @p fingerprint (Brandon, 2026-12-15)
+		static qint64 localPart(const PartsDatabase &database, const QString &manufacturer,
+								const QString &order_number, const QByteArray &fingerprint,
+								bool with_symbols = true);
+			/// The fingerprint of @p content to compare with @p copy: its
+			/// symbols left out for a copy made without them (before 1.7.9)
+		static QByteArray fingerprintAgainst(const Copy &copy, PartsArchive::Content content);
+			/// The symbols the last refresh() could not read, with the
+			/// part naming them ("ACME K-100: custom://x.elmt")
+		QStringList unreadSymbols() const {return m_unread;}
 
 		bool isEmpty() const {return m_copies.isEmpty();}
 		QList<Copy> copies() const {return m_copies.values();}
@@ -109,6 +138,7 @@ class ProjectParts
 
 	private:
 		QMap<QString, Copy> m_copies;
+		QStringList m_unread;
 		mutable std::shared_ptr<PartsDatabase> m_database;
 		mutable std::shared_ptr<class QTemporaryDir> m_database_dir;
 };

@@ -57,10 +57,17 @@ namespace PartsSync
 		/// Copy the parts of @p rows each into what @p directions says:
 		/// into @p database at once, into @p project through its undo
 		/// stack (one step). False with @p error when a part could not be
-		/// written.
+		/// written. @p unread gets the symbols of the parts copied into
+		/// the project that could not be read.
 	bool apply(QETProject *project, PartsDatabase &database,
 			   const QList<Row> &rows, const QList<Direction> &directions,
-			   QString *error = nullptr);
+			   QString *error = nullptr, QStringList *unread = nullptr);
+		/// Every row of @p rows copied to @p direction, where it can be
+		/// (Brandon, 2026-12-15: "Copy all")
+	QList<Direction> allTo(const QList<Row> &rows, Direction direction);
+		/// How many parts @p directions would overwrite: different on
+		/// both sides, and copied
+	int overwritten(const QList<Row> &rows, const QList<Direction> &directions);
 }
 
 /**
@@ -99,6 +106,8 @@ class PartsSyncDialog : public QDialog
 	private:
 		void fill();
 		void apply();
+		void copyAll(PartsSync::Direction direction);
+		void run(const QList<PartsSync::Direction> &directions);
 
 		QETProject *m_project;
 		PartsDatabase m_database;

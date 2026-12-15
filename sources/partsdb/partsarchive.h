@@ -24,6 +24,7 @@
 #include <QByteArray>
 #include <QList>
 #include <QString>
+#include <QStringList>
 
 #include <functional>
 #include <optional>
@@ -86,7 +87,8 @@ namespace PartsArchive
 	QString fileNameFor(const Part &part);
 	std::optional<Content> contentOf(const PartsDatabase &database, qint64 id,
 									 const SymbolReader &reader,
-									 QString *error = nullptr);
+									 QString *error = nullptr,
+									 QStringList *unread = nullptr);
 	bool write(const QString &path, const Content &content,
 			   QString *error = nullptr);
 	std::optional<Content> read(const QString &path, QString *error = nullptr);

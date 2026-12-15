@@ -17,6 +17,7 @@
 */
 #include "partssyncdialog.h"
 
+#include "partssymbolfiles.h"
 #include "../qetproject.h"
 
 #include <QComboBox>
@@ -39,11 +40,16 @@ namespace {
 	}
 
 	std::optional<PartsArchive::Content> databaseContent(const PartsDatabase &database,
-														 qint64 id)
+														 qint64 id, QStringList *unread = nullptr)
 	{
-		return PartsArchive::contentOf(database, id, [](const QString &) {
-			return PartsArchive::SymbolFile();
-		});
+			//Its symbols with it, as a save copies it (Brandon, 2026-12-15)
+		return ProjectParts::databaseContent(database, id, unread);
+	}
+
+	qint64 localPart(const PartsDatabase &database, const ProjectParts::Copy &copy)
+	{
+		return ProjectParts::localPart(database, copy.manufacturer, copy.order_number,
+									   copy.fingerprint, copy.with_symbols);
 	}
 }
 
@@ -67,14 +73,14 @@ QList<PartsSync::Row> PartsSync::rows(QETProject *project, const PartsDatabase &
 			row.project_description = content->part.description;
 			row.project_files = fileNames(content->files);
 		}
-		const qint64 id = database.isOpen() ? database.findPart(copy.manufacturer, copy.order_number) : 0;
+		const qint64 id = localPart(database, copy);
 		if (id <= 0) {
 			row.state = State::NotInDatabase;
 			result << row;
 			continue;
 		}
 		const auto content = databaseContent(database, id);
-		if (!content || ProjectParts::fingerprint(*content) == copy.fingerprint) continue;
+		if (!content || ProjectParts::fingerprintAgainst(copy, *content) == copy.fingerprint) continue;
 		row.state = State::Different;
 		row.database_description = content->part.description;
 		row.database_files = fileNames(content->files);
@@ -88,8 +94,9 @@ QList<PartsSync::Row> PartsSync::rows(QETProject *project, const PartsDatabase &
 		const auto content = databaseContent(database, id);
 		if (!content) continue;
 		Row row;
-		row.manufacturer = content->part.manufacturer;
-		row.order_number = content->part.order_number;
+			//As the project names it: "#<id>" for a part with no number
+		row.manufacturer = used.first;
+		row.order_number = used.second;
 		row.state = State::NotInProject;
 		row.database_description = content->part.description;
 		row.database_files = fileNames(content->files);
@@ -98,9 +105,30 @@ QList<PartsSync::Row> PartsSync::rows(QETProject *project, const PartsDatabase &
 	return result;
 }
 
+QList<PartsSync::Direction> PartsSync::allTo(const QList<Row> &rows, Direction direction)
+{
+	QList<Direction> result;
+	for (const Row &row : rows) {
+		const bool possible = direction == Direction::ToDatabase
+				? row.state != State::NotInProject
+				: direction == Direction::ToProject && row.state != State::NotInDatabase;
+		result << (possible ? direction : Direction::None);
+	}
+	return result;
+}
+
+int PartsSync::overwritten(const QList<Row> &rows, const QList<Direction> &directions)
+{
+	int count = 0;
+	for (int i = 0 ; i < rows.size() && i < directions.size() ; ++i)
+		if (rows.at(i).state == State::Different && directions.at(i) != Direction::None)
+			++count;
+	return count;
+}
+
 bool PartsSync::apply(QETProject *project, PartsDatabase &database,
 					  const QList<Row> &rows, const QList<Direction> &directions,
-					  QString *error)
+					  QString *error, QStringList *unread)
 {
 	if (!project) return false;
 	const QList<ProjectParts::Copy> before = project->parts().copies();
@@ -121,12 +149,16 @@ bool PartsSync::apply(QETProject *project, PartsDatabase &database,
 			if (!copy) continue;
 			const auto content = ProjectParts::contentOf(*copy, error);
 			if (!content) return false;
-			const qint64 old = database.findPart(row.manufacturer, row.order_number);
-				//A part replaced keeps its symbols: a copy has none
-			const QStringList symbols = old > 0 && database.part(old)
+			const qint64 old = localPart(database, *copy);
+				//The symbols of the copy go to the collection, under
+				//"Imported parts". A copy made before 1.7.9 has none: a part
+				//replaced then keeps its own. A copy made since with none
+				//means the part has none (Brandon, 2026-12-15)
+			const QStringList symbols = !copy->with_symbols && content->symbols.isEmpty()
+					&& old > 0 && database.part(old)
 					? database.part(old)->symbols : QStringList();
 			const qint64 id = PartsArchive::store(database, *content, qMax<qint64>(old, 0),
-												  PartsArchive::SymbolWriter(), error);
+												  &PartsSymbolFiles::write, error);
 			if (id <= 0) return false;
 			if (!symbols.isEmpty()) {
 				if (std::optional<Part> stored = database.part(id)) {
@@ -135,12 +167,25 @@ bool PartsSync::apply(QETProject *project, PartsDatabase &database,
 				}
 			}
 		} else if (directions.at(i) == Direction::ToProject) {
-			const qint64 id = database.findPart(row.manufacturer, row.order_number);
+			const std::optional<ProjectParts::Copy> kept =
+					project->parts().copy(row.manufacturer, row.order_number);
+			const qint64 id = kept ? localPart(database, *kept)
+								   : database.findPart(row.manufacturer, row.order_number);
 			if (id <= 0) continue;
-			const auto content = databaseContent(database, id);
+			QStringList missing;
+			const auto content = databaseContent(database, id, &missing);
 			if (!content) continue;
-			const std::optional<ProjectParts::Copy> copy = ProjectParts::copyOf(*content, error);
+			if (unread) {
+				for (const QString &location : std::as_const(missing))
+					unread->append(QStringLiteral("%1 %2: %3")
+								   .arg(row.manufacturer, row.order_number, location));
+			}
+			std::optional<ProjectParts::Copy> copy = ProjectParts::copyOf(*content, error);
 			if (!copy) return false;
+				//Named as the project names it: "#<id>" for a part with no
+				//order number
+			copy->manufacturer = row.manufacturer;
+			copy->order_number = row.order_number;
 			const int at = indexOf(row.manufacturer, row.order_number);
 			if (at < 0) after << *copy;
 			else after[at] = *copy;
@@ -206,6 +251,17 @@ PartsSyncDialog::PartsSyncDialog(QETProject *project, QWidget *parent) :
 	auto *copy = buttons->addButton(tr("Copy"), QDialogButtonBox::ApplyRole);
 	copy->setObjectName(QStringLiteral("parts_sync_copy"));
 	connect(copy, &QPushButton::clicked, this, &PartsSyncDialog::apply);
+		//Every part at once, instead of one by one (Brandon, 2026-12-15)
+	auto *to_database = buttons->addButton(tr("Copy all to my database"),
+										   QDialogButtonBox::ActionRole);
+	to_database->setObjectName(QStringLiteral("parts_sync_all_to_database"));
+	connect(to_database, &QPushButton::clicked, this,
+			[this]() {copyAll(PartsSync::Direction::ToDatabase);});
+	auto *to_project = buttons->addButton(tr("Copy all to the project"),
+										  QDialogButtonBox::ActionRole);
+	to_project->setObjectName(QStringLiteral("parts_sync_all_to_project"));
+	connect(to_project, &QPushButton::clicked, this,
+			[this]() {copyAll(PartsSync::Direction::ToProject);});
 	connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
 	layout->addWidget(buttons);
 
@@ -254,6 +310,12 @@ void PartsSyncDialog::fill()
 					 ? tr("The project takes every part it uses from your parts database.")
 					 : tr("The project takes these parts from its own copies, your parts "
 						  "database does not have them: %1").arg(taken.join(QStringLiteral(", "))));
+		//The symbols the last save could not copy into the project
+	const QStringList unread = m_project->parts().unreadSymbols();
+	if (!unread.isEmpty())
+		m_taken->setText(m_taken->text() + QStringLiteral("\n\n")
+						 + tr("The last save could not copy these symbols into the project: %1")
+						 .arg(unread.join(QStringLiteral(", "))));
 	m_table->setVisible(!m_rows.isEmpty());
 }
 
@@ -265,9 +327,37 @@ void PartsSyncDialog::apply()
 		directions << (box ? PartsSync::Direction(box->currentData().toInt())
 						   : PartsSync::Direction::None);
 	}
+	run(directions);
+}
+
+void PartsSyncDialog::copyAll(PartsSync::Direction direction)
+{
+	if (direction == PartsSync::Direction::ToDatabase && !m_database.isOpen()) return;
+	const QList<PartsSync::Direction> directions = PartsSync::allTo(m_rows, direction);
+	if (!directions.contains(direction)) return;
+	const int replaced = PartsSync::overwritten(m_rows, directions);
+	if (replaced > 0) {
+		const QString question = direction == PartsSync::Direction::ToDatabase
+				? tr("%n part(s) of your parts database differ from the project and "
+					 "will be replaced by the project's copy. Continue?", nullptr, replaced)
+				: tr("%n part(s) of the project differ from your parts database and "
+					 "will be replaced by your database's version. Continue?", nullptr, replaced);
+		if (QMessageBox::question(this, windowTitle(), question) != QMessageBox::Yes)
+			return;
+	}
+	run(directions);
+}
+
+void PartsSyncDialog::run(const QList<PartsSync::Direction> &directions)
+{
 	QString error;
-	if (!PartsSync::apply(m_project, m_database, m_rows, directions, &error)) {
+	QStringList unread;
+	if (!PartsSync::apply(m_project, m_database, m_rows, directions, &error, &unread)) {
 		QMessageBox::warning(this, windowTitle(), error);
+	} else if (!unread.isEmpty()) {
+		QMessageBox::warning(this, windowTitle(),
+							 tr("These symbols could not be read and were left out:\n%1")
+							 .arg(unread.join(QLatin1Char('\n'))));
 	}
 	fill();
 }
