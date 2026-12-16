@@ -79,9 +79,17 @@ QStringList TerminalParts::rows()
 QStringList TerminalParts::colours(const QString &row)
 {
 	if (row.endsWith(QLatin1Char('L')))
-		return {QStringLiteral("GY"), QStringLiteral("BU"), QStringLiteral("GNYE")};
+		return {QStringLiteral("GY")}; //Grey only (Brandon, 2026-12-16)
 	return {QStringLiteral("GY"), QStringLiteral("BU"), QStringLiteral("GNYE"),
 			QStringLiteral("RD"), QStringLiteral("BK"), QStringLiteral("BG")};
+}
+
+void TerminalParts::forgetLevelColours()
+{
+	QSettings settings;
+	for (const QString &row : {QStringLiteral("2L"), QStringLiteral("3L"), QStringLiteral("4L")})
+		for (const QString &code : {QStringLiteral("BU"), QStringLiteral("GNYE")})
+			settings.remove(cellKey(row, code));
 }
 
 PartsPlacement::Key TerminalParts::defaultPart(const QString &row, const QString &code)

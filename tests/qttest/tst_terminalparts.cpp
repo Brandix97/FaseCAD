@@ -160,12 +160,12 @@ class tst_terminalparts : public QObject
 					if (each.order_number.startsWith(QLatin1String("EX-TB-"))) ++found;
 				return found;
 			};
-				//5 sections in 6 colours, 3 numbers of levels in 3, and
+				//5 sections in 6 colours, 3 numbers of levels in grey, and
 				//the end bracket
-			QCOMPARE(count(), 5 * 6 + 3 * 3 + 1);
+			QCOMPARE(count(), 5 * 6 + 3 + 1);
 			const int categories = database.categoryList().size();
 			PartsDefaults::addTerminalBlocks(database);
-			QCOMPARE(count(), 40);
+			QCOMPARE(count(), 34);
 			for (const QString &colour : {"GY", "BU", "GNYE", "RD", "BK", "BG"})
 				QVERIFY2(database.findPart(QStringLiteral("FaseCAD"),
 										   QStringLiteral("EX-TB-10-") + colour) > 0, qPrintable(colour));
@@ -180,15 +180,19 @@ class tst_terminalparts : public QObject
 			QCOMPARE(PartCategoryPath::leaf(four.category), QStringLiteral("4 mm²"));
 			QVERIFY(PartCategoryIcons::isBusbarCategory(database, four.category) == false);
 			const Part levels = *database.part(database.findPart(
-						QStringLiteral("FaseCAD"), QStringLiteral("EX-TB-3L-GNYE")));
+						QStringLiteral("FaseCAD"), QStringLiteral("EX-TB-3L-GY")));
 			bool icon = false;
 			for (const PartCategory &category : database.categoryList())
 				if (category.name == levels.category)
 					icon = category.icon == PartCategoryIcons::builtinData(QStringLiteral("terminal_block_3l"));
 			QVERIFY2(icon, qPrintable(levels.category));
-			QCOMPARE(levels.height.value_or(0), 75.0);
+				//Under the 2.5 mm² ones (Brandon, 2026-12-16)
+			QCOMPARE(PartCategoryPath::leaf(PartCategoryPath::parent(levels.category)),
+					 QLocale().toString(2.5) + QStringLiteral(" mm²"));
+			QVERIFY(qAbs(levels.height.value_or(0) - 102.2) < 0.1);
+			QCOMPARE(levels.depth.value_or(0), 56.45);
 			QVERIFY(levels.technical_data.contains(qMakePair(QStringLiteral("Colour"),
-															 QStringLiteral("Green-yellow"))));
+															 QStringLiteral("Grey"))));
 
 				//Each with its picture, its DXF and, when models can be
 				//made, its model
@@ -248,10 +252,85 @@ class tst_terminalparts : public QObject
 			QCOMPARE(modelOf(QStringLiteral("EX-TB-END")), QStringLiteral("tb-end.step"));
 			if (CabinetStep::available()) {
 				QCOMPARE(modelOf(QStringLiteral("EX-TB-16-BG")), QStringLiteral("example-tb-16-bg.stp"));
-				QCOMPARE(modelOf(QStringLiteral("EX-TB-3L-GY")), QStringLiteral("example-tb-3l-gy.stp"));
+				QCOMPARE(modelOf(QStringLiteral("EX-TB-3L-GY")), QStringLiteral("tb-3l-gy.step"));
 			}
 			const qint64 grey = database.findPart(QStringLiteral("FaseCAD"), QStringLiteral("EX-TB-2.5-GY"));
 			QVERIFY(qAbs(database.part(grey)->width.value_or(0) - 5.2) < 0.3);
+		}
+
+			/// A database made before 2026-12-16: the categories of
+			/// several levels at the top and blue and green-yellow ones;
+			/// the categories go under the 2.5 mm², the parts FaseCAD put
+			/// go, one the user changed stays
+		void anOldDatabaseGetsTheLevelsUnder25()
+		{
+			PartsDatabase database;
+			QString error;
+			QVERIFY2(database.open(m_dir.filePath(QStringLiteral("levels.sqlite")), &error),
+					 qPrintable(error));
+			PartsDefaults::addCategories(database);
+			PartsDefaults::addTerminalBlocks(database);
+				//The old layout: each category of levels at the top
+			const QByteArray icon2 = PartCategoryIcons::builtinData(QStringLiteral("terminal_block_2l"));
+			QString two;
+			for (const PartCategory &category : database.categoryList())
+				if (category.icon == icon2) two = category.name;
+			QVERIFY(!two.isEmpty());
+			QVERIFY(database.renameCategory(two, PartCategoryPath::leaf(two)));
+			two = PartCategoryPath::leaf(two);
+			//Blue and green-yellow as FaseCAD put them then
+		for (const QString &code : {QStringLiteral("BU"), QStringLiteral("GNYE")}) {
+			Part old;
+			old.manufacturer = QStringLiteral("FaseCAD");
+			old.order_number = QStringLiteral("EX-TB-2L-") + code;
+			old.description = QStringLiteral("2-level terminal block, %1 mm², %2")
+					.arg(QLocale().toString(2.5), code == QLatin1String("BU") ? QStringLiteral("Blue")
+																			 : QStringLiteral("Green-yellow"));
+			old.model = QStringLiteral("TB 2.5 2L ") + code;
+			old.voltage = QStringLiteral("500 V");
+			old.current = QStringLiteral("24 A");
+			old.code_letter = QStringLiteral("XDA");
+			old.section = QStringLiteral("2,5 mm²");
+			old.category = two;
+			old.width = 5.2;
+			old.height = 60;
+			old.depth = 50;
+			const qint64 id = database.addPart(old);
+			QVERIFY(id > 0);
+			database.addFile(id, PartFileKind::Dxf, QStringLiteral("example-tb-2l-") + code.toLower()
+							 + QStringLiteral(".dxf"), QByteArray("0\nEOF\n"));
+		}
+			const qint64 changed = database.findPart(QStringLiteral("FaseCAD"), QStringLiteral("EX-TB-2L-GNYE"));
+			Part edited = *database.part(changed);
+			edited.voltage = QStringLiteral("400 V");
+			QVERIFY(database.updatePart(edited));
+			QVERIFY(database.findPart(QStringLiteral("FaseCAD"), QStringLiteral("EX-TB-2L-BU")) > 0);
+
+				//The grey one with files made of its measures, as before
+			const qint64 grey_id = database.findPart(QStringLiteral("FaseCAD"), QStringLiteral("EX-TB-2L-GY"));
+			for (const PartFile &file : database.files(grey_id)) database.removeFile(file.id);
+			database.addFile(grey_id, PartFileKind::Dxf, QStringLiteral("example-tb-2l-gy.dxf"), QByteArray("0\nEOF\n"));
+			database.addFile(grey_id, PartFileKind::Image, QStringLiteral("own.png"), QByteArray("x"));
+			PartsDefaults::moveLevelTerminalBlocks(database);
+			QVERIFY(database.findPart(QStringLiteral("FaseCAD"), QStringLiteral("EX-TB-2L-BU")) <= 0);
+				//Its drawn files in place of the made one; the user's stays
+			QStringList names;
+			for (const PartFile &file : database.files(grey_id)) names << file.file_name;
+			QVERIFY2(names.contains(QStringLiteral("tb-2l.dxf")), qPrintable(names.join(',')));
+			QVERIFY(names.contains(QStringLiteral("own.png")));
+			QVERIFY(!names.contains(QStringLiteral("example-tb-2l-gy.dxf")));
+			QVERIFY(qAbs(database.part(grey_id)->height.value_or(0) - 68.15) < 0.1);
+			QVERIFY(database.findPart(QStringLiteral("FaseCAD"), QStringLiteral("EX-TB-2L-GNYE")) > 0);
+			const Part grey = *database.part(database.findPart(QStringLiteral("FaseCAD"), QStringLiteral("EX-TB-2L-GY")));
+			QCOMPARE(PartCategoryPath::leaf(PartCategoryPath::parent(grey.category)), QLocale().toString(2.5) + QStringLiteral(" mm²"));
+			bool icon = false;
+			for (const PartCategory &category : database.categoryList())
+				if (category.name == grey.category) icon = category.icon == icon2;
+			QVERIFY(icon);
+				//Once there, nothing moves again
+			PartsDefaults::moveLevelTerminalBlocks(database);
+			QCOMPARE(database.part(database.findPart(QStringLiteral("FaseCAD"), QStringLiteral("EX-TB-2L-GY")))->category,
+					 grey.category);
 		}
 
 			/// A database with the parts made of their measures: their
@@ -314,7 +393,7 @@ class tst_terminalparts : public QObject
 					QCOMPARE(pose.move, QVector3D(0, 0, -5));
 				}
 			}
-			QVERIFY(models >= 40);
+			QVERIFY(models >= 34);
 
 			PartsDatabase old;
 			QVERIFY(old.open(m_dir.filePath(QStringLiteral("posed.sqlite"))));
@@ -349,10 +428,10 @@ class tst_terminalparts : public QObject
 			QCOMPARE(order(QString(), QStringLiteral("RD"), 1), QStringLiteral("EX-TB-2.5-RD"));
 			QCOMPARE(order(QStringLiteral("35"), QStringLiteral("BK"), 1), QStringLiteral("EX-TB-2.5-BK"));
 			QCOMPARE(order(QStringLiteral("6"), QString(), 1), QStringLiteral("EX-TB-6-GY"));
-				//Several levels: 2.5 mm², grey, blue or green-yellow
-			QCOMPARE(order(QStringLiteral("10"), QStringLiteral("BU"), 2), QStringLiteral("EX-TB-2L-BU"));
+				//Several levels: 2.5 mm², grey only
+			QCOMPARE(order(QStringLiteral("10"), QStringLiteral("BU"), 2), QStringLiteral("EX-TB-2L-GY"));
 			QCOMPARE(order(QStringLiteral("2.5"), QStringLiteral("RD"), 3), QStringLiteral("EX-TB-3L-GY"));
-			QCOMPARE(order(QString(), QStringLiteral("GNYE"), 4), QStringLiteral("EX-TB-4L-GNYE"));
+			QCOMPARE(order(QString(), QStringLiteral("GNYE"), 4), QStringLiteral("EX-TB-4L-GY"));
 		}
 
 		void aPlacedTerminalGetsTheDefault()
@@ -452,9 +531,9 @@ class tst_terminalparts : public QObject
 			undo = new QUndoCommand();
 			TerminalParts::applyDefaults({a, b, c}, undo);
 			project.undoStack()->push(undo);
-				//Blue of 3 levels, grey of 3 for b without colour, the
+				//Grey of 3 levels for a blue one and for b without colour, the
 				//one chosen by hand stays
-			QCOMPARE(orderOf(a), QStringLiteral("EX-TB-3L-BU"));
+			QCOMPARE(orderOf(a), QStringLiteral("EX-TB-3L-GY"));
 			QCOMPARE(orderOf(b), QStringLiteral("EX-TB-3L-GY"));
 			QCOMPARE(orderOf(c), QStringLiteral("BY-HAND"));
 
@@ -463,7 +542,7 @@ class tst_terminalparts : public QObject
 			project.undoStack()->push(undo);
 			QCOMPARE(orderOf(a), QStringLiteral("EX-TB-4-BU"));
 			project.undoStack()->undo();
-			QCOMPARE(orderOf(a), QStringLiteral("EX-TB-3L-BU"));
+			QCOMPARE(orderOf(a), QStringLiteral("EX-TB-3L-GY"));
 		}
 
 		void theDialogShowsTheTable()
@@ -479,7 +558,8 @@ class tst_terminalparts : public QObject
 			QCOMPARE(table->item(four, blue)->text(), QStringLiteral("EX-TB-4-BU"));
 			QVERIFY(table->item(four, red)->flags() & Qt::ItemIsEnabled);
 			QCOMPARE(table->item(two_levels, red)->flags(), Qt::NoItemFlags);
-			QCOMPARE(table->item(two_levels, blue)->text(), QStringLiteral("EX-TB-2L-BU"));
+			QCOMPARE(table->item(two_levels, blue)->flags(), Qt::NoItemFlags);
+			QCOMPARE(table->item(two_levels, 0)->text(), QStringLiteral("EX-TB-2L-GY"));
 			auto *bracket = dialog.findChild<QLineEdit *>(QStringLiteral("end_bracket"));
 			QVERIFY(bracket && bracket->text().contains(QLatin1String("END")));
 
@@ -525,17 +605,17 @@ class tst_terminalparts : public QObject
 			QCOMPARE(row.items.at(1).device, a->uuid());
 			QVERIFY(row.items.at(2).device == b->uuid() || row.items.at(2).device == c->uuid());
 				//The end bracket and a with their drawings, b and c with
-				//the 2 levels of 60 mm high
+				//the 2 levels of 68.15 mm high (drawing)
 			const qreal bracket = row.items.at(0).length;
 			const qreal single = row.items.at(1).length;
 			QFile end(QStringLiteral(":/parts-examples/terminals/tb-end.dxf"));
 			QVERIFY(end.open(QIODevice::ReadOnly));
 			QVERIFY(qAbs(bracket - DxfReader::read(end.readAll()).path.boundingRect().width()) < 0.01);
 			QVERIFY(single > 4.5 && single < 6);
-			QVERIFY(qAbs(row.items.at(2).width - 60) < 0.01);
+			QVERIFY(qAbs(row.items.at(2).width - 68.15) < 0.1);
 			QVERIFY(qAbs(row.positions.at(1).x() - bracket) < 0.01);
 			QVERIFY(qAbs(row.positions.at(2).x() - bracket - single) < 0.01);
-			const qreal height = qMax(qMax(row.items.at(0).width, row.items.at(1).width), 60.0);
+			const qreal height = qMax(qMax(row.items.at(0).width, row.items.at(1).width), row.items.at(2).width);
 			QVERIFY(qAbs(row.positions.at(0).y() - (height - row.items.at(0).width) / 2) < 0.01);
 			QVERIFY(qAbs(row.positions.at(1).y() - (height - row.items.at(1).width) / 2) < 0.01);
 			QVERIFY(qAbs(row.outline.length - bracket - single - row.items.at(2).length) < 0.01);

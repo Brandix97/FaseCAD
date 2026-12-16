@@ -47,8 +47,11 @@ namespace TerminalParts
 		/// The rows of the table: "2.5" ... "16", then "2L", "3L", "4L"
 	QStringList rows();
 		/// The colour codes of @p row: GY, BU, GNYE, RD, BK, BG, or the
-		/// first three for a row of several levels
+		/// grey only for a row of several levels (Brandon, 2026-12-16)
 	QStringList colours(const QString &row = QString());
+		/// The blue and green-yellow cells of several levels forgotten:
+		/// those parts are no more (2026-12-16)
+	void forgetLevelColours();
 		/// The default of a cell: unless the user chose, EX-TB-<row>-<code>
 	PartsPlacement::Key defaultPart(const QString &row, const QString &code);
 	void setDefaultPart(const QString &row, const QString &code,

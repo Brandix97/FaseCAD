@@ -45,8 +45,8 @@ namespace PartsDefaults
 	void addExampleParts(PartsDatabase &database);
 		/// The terminal blocks (Brandon, 2026-12-14): under the terminal
 		/// blocks, a subcategory for each section from 2.5 to 16 mm²
-		/// with a grey, a blue and a green-yellow one; a category for
-		/// 2, 3 and 4 levels with the same colours; and an end bracket
+		/// in six colours; under the 2.5 mm² one a category for 2, 3
+		/// and 4 levels, grey only; and an end bracket
 	void addTerminalBlocks(PartsDatabase &database);
 		/// In a database which has them already: the drawn files of the
 		/// terminal blocks in place of those made of their measures, and
@@ -58,6 +58,10 @@ namespace PartsDefaults
 		/// That pose on the models of the terminal blocks of @p database
 		/// which have none: one set by hand stays
 	void poseTerminalBlocks(PartsDatabase &database);
+		/// In a database made before 2026-12-16: the categories of terminal
+		/// blocks of several levels moved under the 2.5 mm² one, and the
+		/// blue and green-yellow ones FaseCAD put removed, unless changed
+	void moveLevelTerminalBlocks(PartsDatabase &database);
 		/// The enclosure of 1000 x 1000 x 300 mm with its plate; false
 		/// when its model cannot be made
 	bool addEnclosure(PartsDatabase &database);

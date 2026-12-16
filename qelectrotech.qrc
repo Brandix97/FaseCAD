@@ -522,6 +522,12 @@
 	<file>parts-examples/terminals/tb-6.dxf</file>
 	<file>parts-examples/terminals/tb-end.dxf</file>
 	<file>parts-examples/terminals/tb-end.step</file>
+	<file>parts-examples/terminals/tb-2l.dxf</file>
+	<file>parts-examples/terminals/tb-2l-gy.step</file>
+	<file>parts-examples/terminals/tb-3l.dxf</file>
+	<file>parts-examples/terminals/tb-3l-gy.step</file>
+	<file>parts-examples/terminals/tb-4l.dxf</file>
+	<file>parts-examples/terminals/tb-4l-gy.step</file>
 	<file>ico/categories/circuit_breaker_1p.svg</file>
 	<file>ico/categories/circuit_breaker_2p.svg</file>
 	<file>ico/categories/circuit_breaker_3p.svg</file>

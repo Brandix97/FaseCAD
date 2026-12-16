@@ -20,6 +20,7 @@
 #include "partcategories.h"
 #include "partsdatabase.h"
 #include "partsmanagerdialog.h"
+#include "terminalparts.h"
 #include "../cabinet/cabinetstep.h"
 #include "../cabinet/dxfreader.h"
 #include "../qetapp.h"
@@ -638,6 +639,13 @@ void PartsDefaults::atStart()
 		database.setMetaValue(QStringLiteral("terminal_block_pose"), QStringLiteral("1"));
 		changed = true;
 	}
+		//The terminal blocks of several levels: 2.5 mm² and grey only,
+		//under the 2.5 mm² (Brandon, 2026-12-16)
+	if (database.metaValue(QStringLiteral("level_terminal_blocks_2_5")).isEmpty()) {
+		moveLevelTerminalBlocks(database);
+		database.setMetaValue(QStringLiteral("level_terminal_blocks_2_5"), QStringLiteral("1"));
+		changed = true;
+	}
 	if (database.metaValue(QStringLiteral("default_category_texts")).isEmpty()) {
 		translateCategories(database, QETApp::languagesPath());
 		database.setMetaValue(QStringLiteral("default_category_texts"), QStringLiteral("1"));
@@ -814,14 +822,126 @@ namespace
 					terminalData(QString(), QStringLiteral("0.2 - %1 mm²").arg(shown), colour.name),
 					QColor(colour.body));
 	}
+
+		/// The depth of the terminal block of @p levels levels, mm
+	double levelDepth(int levels)
+	{
+			//Those of the models drawn (2026-12-16)
+		const double depths[] = {45.85, 56.45, 67.05};
+		return depths[qBound(2, levels, 4) - 2];
+	}
+
+		/// The terminal block of @p levels levels, 2.5 mm², in @p colour
+	void addLevels(PartsDatabase &database, const QString &category, int levels,
+				   const TerminalColour &colour)
+	{
+		const QString shown = QLocale().toString(2.5);
+		addTerminal(database, category,
+					QStringLiteral("EX-TB-%1L-%2").arg(levels).arg(QLatin1String(colour.code)),
+					tr("%1-level terminal block, %2 mm², %3").arg(levels).arg(shown, tr(colour.name)),
+					QStringLiteral("TB 2.5 %1L %2").arg(levels).arg(QLatin1String(colour.code)),
+					QStringLiteral("500 V"), QStringLiteral("24 A"),
+					5.2, 45 + 15 * (levels - 1), levelDepth(levels), levels,
+					QStringLiteral("2,5 mm²"),
+					terminalData(QString::number(levels), QStringLiteral("0.2 - %1 mm²").arg(shown), colour.name),
+					QColor(colour.body));
+	}
+
+		/// The 2.5 mm² subcategory of the terminal blocks
+	QString section25(const QString &parent)
+	{
+		return sectionCategory(parent, terminal_sections[0]);
+	}
+
+		/// The category of the terminal blocks of @p levels levels, made
+		/// with its icon under the 2.5 mm² one when there is none
+	QString levelCategory(PartsDatabase &database, const QString &parent, int levels)
+	{
+		const Default &each = terminal_levels[levels - 2];
+		const QByteArray icon = PartCategoryIcons::builtinData(QLatin1String(each.icon));
+		QString category = categoryWith(database, icon);
+		if (category.isEmpty()) {
+			category = PartCategoryPath::join({section25(parent), tr(each.name)});
+			database.addCategory(category);
+			database.setCategoryIcon(category, icon);
+		}
+		return category;
+	}
+}
+
+void PartsDefaults::moveLevelTerminalBlocks(PartsDatabase &database)
+{
+	const QString parent = categoryWith(database, PartCategoryIcons::builtinData(QStringLiteral("terminal_block")));
+	if (parent.isEmpty()) return;
+	const QString target = section25(parent);
+
+		//The categories of several levels under the 2.5 mm² one, with
+		//their parts, icons and names in other languages
+	for (int levels = 2 ; levels <= 4 ; ++levels)
+	{
+		const QByteArray icon = PartCategoryIcons::builtinData(QLatin1String(terminal_levels[levels - 2].icon));
+		const QString category = categoryWith(database, icon);
+		if (category.isEmpty()
+				|| PartCategoryPath::parent(category).compare(target, Qt::CaseInsensitive) == 0)
+			continue;
+		database.addCategory(target);
+		const QMap<QString, QString> texts = database.categoryTexts(category);
+		const QString moved = PartCategoryPath::join({target, PartCategoryPath::leaf(category)});
+		if (database.renameCategory(category, moved) && !texts.isEmpty())
+			database.setCategoryTexts(moved, texts);
+	}
+
+		//The blue and green-yellow ones FaseCAD put, as it put them: its
+		//texts and measures of then, and only the files it made of them
+	for (int levels = 2 ; levels <= 4 ; ++levels)
+	{
+		for (int c = 1 ; c <= 2 ; ++c)
+		{
+			const TerminalColour &colour = terminal_colours[c];
+			const QString order = QStringLiteral("EX-TB-%1L-%2").arg(levels).arg(QLatin1String(colour.code));
+			const qint64 id = database.findPart(QStringLiteral("FaseCAD"), order);
+						if (id <= 0) continue;
+			const std::optional<Part> part = database.part(id);
+			if (!part) continue;
+			const QString shown = QLocale().toString(2.5);
+			const QStringList texts{
+				tr("%1-level terminal block, %2 mm², %3").arg(levels).arg(shown, tr(colour.name)),
+				QStringLiteral("%1-level terminal block, %2 mm², %3").arg(levels).arg(shown, QLatin1String(colour.name)),
+				QStringLiteral("%1-level terminal block, 2.5 mm², %2").arg(levels).arg(QLatin1String(colour.name))};
+			auto near = [](const std::optional<double> &value, double expected) {
+				return value && qAbs(*value - expected) < 0.01;
+			};
+			bool same = texts.contains(part->description)
+					&& part->model == QStringLiteral("TB 2.5 %1L %2").arg(levels).arg(QLatin1String(colour.code))
+					&& part->voltage == QLatin1String("500 V") && part->current == QLatin1String("24 A")
+					&& part->code_letter == QLatin1String("XDA")
+					&& part->section == QStringLiteral("2,5 mm²")
+					&& near(part->width, 5.2) && near(part->height, 45 + 15 * (levels - 1))
+					&& near(part->depth, 40 + 10 * (levels - 1));
+			const QString made = QStringLiteral("example-") + order.toLower().mid(3) + QLatin1Char('.');
+			for (const PartFile &file : database.files(id))
+				same = same && file.file_name.startsWith(made);
+						if (same) database.removePart(id);
+		}
+	}
+	TerminalParts::forgetLevelColours();
+
+		//The grey ones get their drawn files in place of those made of
+		//their measures; files the user put stay (replaceMadeFiles)
+	for (int levels = 2 ; levels <= 4 ; ++levels)
+	{
+		const QString order = QStringLiteral("EX-TB-%1L-GY").arg(levels);
+		const qint64 id = database.findPart(QStringLiteral("FaseCAD"), order);
+		if (id > 0)
+			replaceMadeFiles(database, id, order, levelDepth(levels), levels,
+							 QColor(terminal_colours[0].body));
+	}
 }
 
 void PartsDefaults::addTerminalBlocks(PartsDatabase &database)
 {
 	const QString parent = categoryWith(database, PartCategoryIcons::builtinData(QStringLiteral("terminal_block")));
 	if (parent.isEmpty()) return;
-	auto data = terminalData;
-
 		//One level: a subcategory for each section, a part for each colour
 	for (const TerminalSection &size : terminal_sections)
 	{
@@ -831,32 +951,12 @@ void PartsDefaults::addTerminalBlocks(PartsDatabase &database)
 			addOneLevel(database, category, size, colour);
 	}
 
-		//Several levels: a category for each, 2.5 mm², grey, blue and
-		//green-yellow
+		//Several levels: 2.5 mm² and grey only, a subcategory of the
+		//2.5 mm² for each (Brandon, 2026-12-16)
 	for (int levels = 2 ; levels <= 4 ; ++levels)
 	{
-		const Default &each = terminal_levels[levels - 2];
-		const QByteArray icon = PartCategoryIcons::builtinData(QLatin1String(each.icon));
-		QString category = categoryWith(database, icon);
-		if (category.isEmpty()) {
-			category = tr(each.name);
-			database.addCategory(category);
-			database.setCategoryIcon(category, icon);
-		}
-		for (int c = 0 ; c < 3 ; ++c)
-		{
-			const TerminalColour &colour = terminal_colours[c];
-			const QString shown = QLocale().toString(2.5);
-			addTerminal(database, category,
-						QStringLiteral("EX-TB-%1L-%2").arg(levels).arg(QLatin1String(colour.code)),
-						tr("%1-level terminal block, %2 mm², %3").arg(levels).arg(shown, tr(colour.name)),
-						QStringLiteral("TB 2.5 %1L %2").arg(levels).arg(QLatin1String(colour.code)),
-						QStringLiteral("500 V"), QStringLiteral("24 A"),
-						5.2, 45 + 15 * (levels - 1), 40 + 10 * (levels - 1), levels,
-						QStringLiteral("2,5 mm²"),
-						data(QString::number(levels), QStringLiteral("0.2 - %1 mm²").arg(shown), colour.name),
-						QColor(colour.body));
-		}
+		const QString category = levelCategory(database, parent, levels);
+		addLevels(database, category, levels, terminal_colours[0]);
 	}
 
 		//The end bracket at the start of a row of terminal blocks
