@@ -149,6 +149,10 @@ endif()
 
 find_package(SQLite3 REQUIRED)
 
+# Manufacturer part packages (.edz, 7z archives) are read with libarchive
+# in the parts manager's Import... (Brandon, 2026-12-16)
+find_package(LibArchive REQUIRED)
+
 # CMake < 4.3 only creates the SQLite::SQLite3 target (no SQLite3::SQLite3
 # alias yet), while CMake >= 4.3's bundled FindSQLite3 creates SQLite3::SQLite3
 # and deprecates the old name. Add the missing alias ourselves so we can use
@@ -371,6 +375,7 @@ target_link_libraries(
     pugixml::pugixml
     SingleApplication::SingleApplication
     SQLite3::SQLite3
+    LibArchive::LibArchive
     ${KF_PRIVATE_LIBRARIES}
     ${QET_PRIVATE_LIBRARIES}
     ${QET_SPACEMOUSE_LIBRARIES}

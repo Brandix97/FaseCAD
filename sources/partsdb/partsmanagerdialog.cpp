@@ -18,6 +18,8 @@
 #include "stepplatedialog.h"
 #include "partpreview.h"
 #include "partsmanagerdialog.h"
+#include "edz/edzpackage.h"
+#include "edz/edzreviewdialog.h"
 #include "partcategories.h"
 #include "partsdbsymbols.h"
 #include "partthumbnails.h"
@@ -389,7 +391,8 @@ void PartsManagerDialog::buildUi()
 	});
 	auto *import_pb = new QPushButton(tr("Import..."), parts_widget);
 	import_pb->setObjectName(QStringLiteral("import_parts_pb"));
-	import_pb->setToolTip(tr("Add the parts of .faspart files to the parts database"));
+	import_pb->setToolTip(tr("Add the parts of .faspart files, or of manufacturer part"
+							   " packages (.edz), to the parts database"));
 	connect(import_pb, &QPushButton::clicked, this, &PartsManagerDialog::importParts);
 	parts_buttons->addWidget(export_pb);
 	parts_buttons->addWidget(import_pb);
@@ -1124,7 +1127,8 @@ void PartsManagerDialog::importParts()
 	const QStringList paths = QFileDialog::getOpenFileNames(
 				this, tr("Import parts"),
 				settings.value(faspart_dir_key, QDir::homePath()).toString(),
-				tr("FaseCAD parts (*.faspart)"));
+				tr("Parts (*.faspart *.edz);;FaseCAD parts (*.faspart)"
+				   ";;Manufacturer part packages (*.edz)"));
 	if (paths.isEmpty()) {
 		return;
 	}
@@ -1136,13 +1140,57 @@ void PartsManagerDialog::importParts()
 	int kept = 0;
 	qint64 last = 0;
 	QStringList failed;
+		//The parts to import: a .faspart as it is, each part of a .edz as
+		//the user checked it in its review window (Brandon, 2026-12-16)
+	struct Pending {
+		QString file;
+		PartsArchive::Content content;
+	};
+	QList<Pending> pending;
+	int skipped = 0;
+	QList<QPair<QString, QString>> categories;
+	for (const PartCategory &category : m_db.categoryList()) {
+		categories.append({m_db.categoryLabel(category.name), category.name});
+	}
 	for (const QString &path : paths) {
+		const QString file = QFileInfo(path).fileName();
 		QString error;
-		const auto content = PartsArchive::read(path, &error);
-		if (!content) {
-			failed << QStringLiteral("%1: %2").arg(QFileInfo(path).fileName(), error);
+		if (!path.endsWith(QLatin1String(".edz"), Qt::CaseInsensitive)) {
+			const auto content = PartsArchive::read(path, &error);
+			if (content) {
+				pending.append({file, *content});
+			} else {
+				failed << QStringLiteral("%1: %2").arg(file, error);
+			}
 			continue;
 		}
+		EdzPackage package;
+		if (!package.open(path, &error)) {
+			failed << QStringLiteral("%1: %2").arg(file, error);
+			continue;
+		}
+		const int count = int(package.articleNames().size());
+		for (int i = 0 ; i < count ; ++i) {
+			const EdzPackage::Article article = package.article(i);
+			EdzReviewDialog review(article.content, article.remarks,
+								   categories, file, this);
+			review.exec();
+				//Nothing is imported, the parts checked before either
+			if (review.answer() == EdzReviewDialog::Answer::CancelAll) {
+				return;
+			}
+			if (review.answer() == EdzReviewDialog::Answer::Skip) {
+				++skipped;
+				continue;
+			}
+			pending.append({file, review.content()});
+		}
+	}
+
+	for (const Pending &item : std::as_const(pending)) {
+		const QString &path = item.file;
+		const PartsArchive::Content *content = &item.content;
+		QString error;
 		const Part &part = content->part;
 		const qint64 existing = part.order_number.isEmpty()
 				? 0 : m_db.findPart(part.manufacturer, part.order_number);
@@ -1181,7 +1229,7 @@ void PartsManagerDialog::importParts()
 			++imported;
 			last = id;
 		} else {
-			failed << QStringLiteral("%1: %2").arg(QFileInfo(path).fileName(), error);
+			failed << QStringLiteral("%1: %2").arg(path, error);
 		}
 	}
 
@@ -1197,6 +1245,9 @@ void PartsManagerDialog::importParts()
 	QString text = tr("%n part(s) imported.", nullptr, imported);
 	if (kept) {
 		text += QLatin1Char(' ') + tr("%n part(s) kept as they were.", nullptr, kept);
+	}
+	if (skipped) {
+		text += QLatin1Char(' ') + tr("%n part(s) skipped.", nullptr, skipped);
 	}
 	if (!failed.isEmpty()) {
 		text += QLatin1Char('\n') + tr("Not imported:") + QLatin1Char('\n')

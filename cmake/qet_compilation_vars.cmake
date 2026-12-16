@@ -1179,6 +1179,12 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/partsdb/partscabletypes.h
   ${QET_DIR}/sources/partsdb/partsarchive.cpp
   ${QET_DIR}/sources/partsdb/partsarchive.h
+  ${QET_DIR}/sources/partsdb/edz/edzpackage.cpp
+  ${QET_DIR}/sources/partsdb/edz/edzpackage.h
+  ${QET_DIR}/sources/partsdb/edz/edzreviewdialog.cpp
+  ${QET_DIR}/sources/partsdb/edz/edzreviewdialog.h
+  ${QET_DIR}/sources/partsdb/edz/macrodxf.cpp
+  ${QET_DIR}/sources/partsdb/edz/macrodxf.h
   ${QET_DIR}/sources/partsdb/projectparts.cpp
   ${QET_DIR}/sources/partsdb/projectparts.h
   ${QET_DIR}/sources/partsdb/partssyncdialog.cpp
