@@ -44,7 +44,6 @@ TerminalSettingsWidget::TerminalSettingsWidget(QETProject *project,
 	layout->addRow(tr("Terminal number:"), m_number);
 
 	m_color = new QComboBox(this);
-	m_color->addItem(tr("None"), QString());
 	for (const FaseTerminal::ColorChoice &choice : FaseTerminal::colorChoices()) {
 		QColor main, stripe;
 		TerminalColor::parse(choice.spec, &main, &stripe);
@@ -61,7 +60,6 @@ TerminalSettingsWidget::TerminalSettingsWidget(QETProject *project,
 	layout->addRow(tr("Type:"), m_type);
 
 	m_section = new QComboBox(this);
-	m_section->addItem(tr("None"), QString());
 	for (const QString &section : FaseTerminal::sections()) {
 		m_section->addItem(tr("%1 mm²").arg(section), section);
 	}
@@ -121,9 +119,16 @@ void TerminalSettingsWidget::setSettings(const FaseTerminal::Settings &settings)
 	m_filling = true;
 	m_strip->setCurrentText(settings.strip);
 	m_number->setText(settings.number);
+		//No colour or no section shows grey and 2.5 mm², there being no
+		//None to choose (Brandon, 2026-12-17)
+	QString color = settings.color;
+	if (color.isEmpty()) {
+		for (const FaseTerminal::ColorChoice &choice : FaseTerminal::colorChoices())
+			if (choice.code == QLatin1String("GY")) color = choice.spec;
+	}
 	QColor main, stripe;
-	TerminalColor::parse(settings.color, &main, &stripe);
-	selectData(m_color, settings.color,
+	TerminalColor::parse(color, &main, &stripe);
+	selectData(m_color, color,
 			   TerminalColor::displayName(main, stripe));
 	int type = 0;
 	const auto types = FaseTerminal::typeChoices();
@@ -134,8 +139,9 @@ void TerminalSettingsWidget::setSettings(const FaseTerminal::Settings &settings)
 		}
 	}
 	m_type->setCurrentIndex(m_type->findData(type));
-	selectData(m_section, settings.section,
-			   tr("%1 mm²").arg(settings.section));
+	const QString section = settings.section.isEmpty()
+			? QStringLiteral("2.5") : settings.section;
+	selectData(m_section, section, tr("%1 mm²").arg(section));
 	selectData(m_level, settings.level, QString::number(settings.level));
 	m_filling = false;
 }
