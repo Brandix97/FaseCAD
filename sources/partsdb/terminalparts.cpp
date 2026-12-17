@@ -179,7 +179,17 @@ void TerminalParts::giveDefault(Element *element, QUndoCommand *parent)
 	const DiagramContext before = element->elementInformations();
 	if (!before.value(PartsLinks::infoKey()).toString().trimmed().isEmpty()) return;
 	DiagramContext after = before;
-	if (updateInfo(after, 1))
+		//A terminal placed without section or colour is a grey one of
+		//2.5 mm² (Brandon, 2026-12-17)
+	if (after.value(RealTerminal::sectionInfoKey()).toString().isEmpty())
+		after.addValue(RealTerminal::sectionInfoKey(), QStringLiteral("2.5"));
+	if (after.value(RealTerminal::colorInfoKey()).toString().isEmpty()) {
+		for (const FaseTerminal::ColorChoice &choice : FaseTerminal::colorChoices())
+			if (choice.code == QLatin1String("GY"))
+				after.addValue(RealTerminal::colorInfoKey(), choice.spec);
+	}
+	updateInfo(after, 1);
+	if (after != before)
 		new ChangeElementInformationCommand(element, before, after, parent);
 }
 

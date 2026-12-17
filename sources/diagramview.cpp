@@ -3749,6 +3749,15 @@ void DiagramView::addTerminal()
 		//The last terminals placed give the next ones their colour,
 		//type and cross-section
 	static FaseTerminal::Settings last;
+		//The first ones: grey, 2.5 mm² (Brandon, 2026-12-17)
+	static bool first = true;
+	if (first) {
+		first = false;
+		last.section = QStringLiteral("2.5");
+		for (const FaseTerminal::ColorChoice &choice : FaseTerminal::colorChoices())
+			if (choice.code == QLatin1String("GY"))
+				last.color = choice.spec;
+	}
 	FaseTerminal::Settings settings = last;
 	if (settings.strip.isEmpty()) {
 		const QStringList strips = FaseTerminal::stripNames(project);

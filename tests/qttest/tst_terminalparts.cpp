@@ -452,6 +452,13 @@ class tst_terminalparts : public QObject
 			QCOMPARE(orderOf(a), QStringLiteral("EX-TB-6-BK"));
 			QCOMPARE(orderOf(b), QStringLiteral("BY-HAND"));
 			QCOMPARE(orderOf(plain), QStringLiteral("EX-TB-2.5-GY"));
+				//The plain one shows 2.5 mm² and grey
+			QCOMPARE(plain->elementInformations().value(RealTerminal::sectionInfoKey()).toString(),
+					 QStringLiteral("2.5"));
+			QCOMPARE(FaseTerminal::colorCode(plain->elementInformations()
+					 .value(RealTerminal::colorInfoKey()).toString()), QStringLiteral("GY"));
+				//The one chosen by hand gets nothing
+			QVERIFY(b->elementInformations().value(RealTerminal::sectionInfoKey()).toString().isEmpty());
 			project.undoStack()->undo();
 			QCOMPARE(orderOf(a), QString());
 
