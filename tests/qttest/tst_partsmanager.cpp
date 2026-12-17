@@ -203,7 +203,8 @@ class tst_partsmanager : public QObject
 
 	void aSymbolFileIsKeptInTheDatabase()
 	{
-			//A symbol not in the collection (Brandon, 2026-11-20)
+			//A symbol not in the collection (Brandon, 2026-11-20), kept as
+			//"Manufacturer-Order number" (2026-12-17)
 		const QString path = m_dir.filePath(QStringLiteral("button.elmt"));
 		{
 			QFile file(path);
@@ -217,13 +218,13 @@ class tst_partsmanager : public QObject
 		const int before = symbols->count();
 		QVERIFY(manager()->importSymbolFile(path));
 		QCOMPARE(symbols->count(), before + 1);
-		const QString location = PartsDbSymbols::location(m_part_id, QStringLiteral("button.elmt"));
+		const QString location = PartsDbSymbols::location(m_part_id, QStringLiteral("ACME-PLC-1214.elmt"));
 		QCOMPARE(symbols->item(before)->data(Qt::UserRole).toString(), location);
 		PartsDatabase db;
 		QVERIFY(db.open(PartsDatabase::path()));
 		int kept = 0;
 		for (const PartFile &file : db.files(m_part_id))
-			kept += file.kind == PartFileKind::Symbol && file.file_name == QLatin1String("button.elmt");
+			kept += file.kind == PartFileKind::Symbol && file.file_name == QLatin1String("ACME-PLC-1214.elmt");
 		QCOMPARE(kept, 1);
 			//The same file again: neither another row nor another copy
 		QVERIFY(manager()->importSymbolFile(path));

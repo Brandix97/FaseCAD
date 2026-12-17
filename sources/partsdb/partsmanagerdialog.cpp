@@ -1315,6 +1315,19 @@ QWidget *PartsManagerDialog::buildSymbolsTab()
 		if (symbol.isEmpty()) {
 			return;
 		}
+			//A symbol of the collection is copied into the parts database,
+			//not linked: a symbol edited for one part does not change the
+			//others (Brandon, 2026-12-17)
+		if (symbol_reader && !PartsDbSymbols::isStored(symbol)) {
+			const PartsArchive::SymbolFile file = symbol_reader(symbol);
+			if (file.definition.isEmpty()) {
+				showError(tr("%1 cannot be read.").arg(symbol));
+				return;
+			}
+			importSymbolDefinition(QFileInfo(file.name).completeBaseName(),
+								   file.definition, symbol);
+			return;
+		}
 		addSymbolRow(symbol);
 		m_symbols_list->setCurrentRow(m_symbols_list->count() - 1);
 		setModified(true);
@@ -1368,40 +1381,41 @@ bool PartsManagerDialog::importSymbolFile(const QString &path)
 		showError(tr("%1 cannot be read: %2").arg(QDir::toNativeSeparators(path), file.errorString()));
 		return false;
 	}
-	const QByteArray definition = file.readAll();
-	if (!PartsDbSymbols::isSymbol(definition)) {
-		showError(tr("%1 is not a symbol.").arg(QDir::toNativeSeparators(path)));
+	return importSymbolDefinition(QFileInfo(path).completeBaseName(),
+								  file.readAll(),
+								  QDir::toNativeSeparators(path));
+}
+
+/**
+	@brief PartsManagerDialog::importSymbolDefinition
+	Keep the symbol @p definition in the parts database, as a file of the
+	part named after @p base, and add it to its symbols; @p shown names
+	where it comes from in an error
+	@return false, saying why, when it cannot
+*/
+bool PartsManagerDialog::importSymbolDefinition(const QString &base_name,
+												const QByteArray &definition,
+												const QString &shown)
+{
+	if (m_is_new || !m_current.id || !m_db_ok) {
+		showError(tr("Save the part first: the symbol is kept with it in the parts database."));
 		return false;
 	}
-		//The same symbol imported before is the one used; another one
-		//with the same name takes another name
-	QString base = QFileInfo(path).completeBaseName();
-	QString name;
-	const QList<PartFile> files = m_db.files(m_current.id);
-	for (int attempt = 1 ; attempt < 1000 && name.isEmpty() ; ++attempt) {
-		const QString candidate = attempt == 1 ? base + QStringLiteral(".elmt")
-											   : QStringLiteral("%1-%2.elmt").arg(base).arg(attempt);
-		bool taken = false;
-		for (const PartFile &existing : files) {
-			if (existing.kind != PartFileKind::Symbol || existing.file_name != candidate) {
-				continue;
-			}
-			if (m_db.fileContent(existing.id) == definition) {
-				name = candidate;
-			}
-			taken = true;
-			break;
-		}
-		if (!taken) {
-			QString error;
-			if (m_db.addFile(m_current.id, PartFileKind::Symbol, candidate, definition, &error) <= 0) {
-				showError(error);
-				return false;
-			}
-			name = candidate;
-		}
+	if (!PartsDbSymbols::isSymbol(definition)) {
+		showError(tr("%1 is not a symbol.").arg(shown));
+		return false;
 	}
-	const QString location = PartsDbSymbols::location(m_current.id, name);
+		//Named "Manufacturer-Order number" (Brandon, 2026-12-17); the same
+		//symbol kept before is the one used
+	QString base = PartsDbSymbols::copyBaseName(m_current);
+	if (base.isEmpty()) base = base_name;
+	QString error;
+	const QString location = PartsDbSymbols::store(m_db, m_current.id, base,
+												   definition, &error);
+	if (location.isEmpty()) {
+		showError(error.isEmpty() ? tr("The symbol cannot be kept.") : error);
+		return false;
+	}
 	for (int row = 0 ; row < m_symbols_list->count() ; ++row) {
 		if (m_symbols_list->item(row)->data(Qt::UserRole).toString() == location) {
 			m_symbols_list->setCurrentRow(row);

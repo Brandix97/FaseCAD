@@ -23,6 +23,7 @@
 #include <QString>
 
 class PartsDatabase;
+struct Part;
 
 /**
 	@brief Symbols kept inside the parts database (Brandon, 2026-11-20): a
@@ -51,6 +52,18 @@ namespace PartsDbSymbols
 		/// of the collection as it is, a stored one put in the collection
 		/// first; empty when it cannot be
 	QString resolve(const PartsDatabase &database, const QString &location);
+		/// "Manufacturer-Order number" of @p part, fit for a file name: the
+		/// name of the copy of a symbol kept for it (Brandon, 2026-12-17)
+	QString copyBaseName(const Part &part);
+		/// Keep @p definition among the symbols of part @p part_id, named
+		/// after @p base_name, the same one kept before used again; its
+		/// location, empty when it cannot
+	QString store(PartsDatabase &database, qint64 part_id, const QString &base_name,
+				  const QByteArray &definition, QString *error = nullptr);
+		/// Each symbol of the collection a part is linked to, replaced by a
+		/// copy kept with the part: a symbol edited for one part does not
+		/// change the others; how many were copied
+	int copyLinked(PartsDatabase &database, const PartsArchive::SymbolReader &reader);
 }
 
 #endif // PARTSDBSYMBOLS_H

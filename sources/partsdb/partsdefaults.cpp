@@ -19,7 +19,9 @@
 
 #include "partcategories.h"
 #include "partsdatabase.h"
+#include "partsdbsymbols.h"
 #include "partsmanagerdialog.h"
+#include "partssymbolfiles.h"
 #include "terminalparts.h"
 #include "../cabinet/cabinetstep.h"
 #include "../cabinet/dxfreader.h"
@@ -589,6 +591,11 @@ namespace
 	}
 }
 
+namespace
+{
+	void putSectionIcons(PartsDatabase &database);
+}
+
 void PartsDefaults::atStart()
 {
 	PartsDatabase::setDisplayLanguage(QETApp::langFromSetting());
@@ -644,6 +651,19 @@ void PartsDefaults::atStart()
 	if (database.metaValue(QStringLiteral("level_terminal_blocks_2_5")).isEmpty()) {
 		moveLevelTerminalBlocks(database);
 		database.setMetaValue(QStringLiteral("level_terminal_blocks_2_5"), QStringLiteral("1"));
+		changed = true;
+	}
+		//Each symbol linked from the collection, copied into the part
+		//(Brandon, 2026-12-17): editing it changes only that part
+		//The sections of the terminal blocks with their icons
+	if (database.metaValue(QStringLiteral("terminal_section_icons")).isEmpty()) {
+		putSectionIcons(database);
+		database.setMetaValue(QStringLiteral("terminal_section_icons"), QStringLiteral("1"));
+		changed = true;
+	}
+	if (database.metaValue(QStringLiteral("copied_linked_symbols")).isEmpty()) {
+		PartsDbSymbols::copyLinked(database, &PartsSymbolFiles::read);
+		database.setMetaValue(QStringLiteral("copied_linked_symbols"), QStringLiteral("1"));
 		changed = true;
 	}
 	if (database.metaValue(QStringLiteral("default_category_texts")).isEmpty()) {
@@ -766,6 +786,30 @@ namespace
 	QString sectionCategory(const QString &parent, const TerminalSection &size)
 	{
 		return PartCategoryPath::join({parent, tr("%1 mm²").arg(QLocale().toString(size.section))});
+	}
+
+		/// The icon of the subcategory of the terminal blocks of @p size:
+		/// its section, "2,5" (Brandon, 2026-12-17)
+	QByteArray sectionIcon(const TerminalSection &size)
+	{
+		return PartCategoryIcons::builtinData(QStringLiteral("terminal_block_s")
+				+ QString::fromLatin1(size.order).replace(QLatin1Char('.'), QLatin1Char('_')));
+	}
+
+		/// Each subcategory of a section of terminal blocks without an icon
+		/// given its own
+	void putSectionIcons(PartsDatabase &database)
+	{
+		const QString parent = categoryWith(database, PartCategoryIcons::builtinData(QStringLiteral("terminal_block")));
+		if (parent.isEmpty()) return;
+		const QList<PartCategory> categories = database.categoryList();
+		for (const TerminalSection &size : terminal_sections)
+		{
+			const QString name = sectionCategory(parent, size);
+			for (const PartCategory &category : categories)
+				if (category.name == name && category.icon.isEmpty())
+					database.setCategoryIcon(name, sectionIcon(size));
+		}
 	}
 
 		/// The files of @p order made of its measures replaced by those
@@ -947,6 +991,7 @@ void PartsDefaults::addTerminalBlocks(PartsDatabase &database)
 	{
 		const QString category = sectionCategory(parent, size);
 		database.addCategory(category);
+		database.setCategoryIcon(category, sectionIcon(size));
 		for (const TerminalColour &colour : terminal_colours)
 			addOneLevel(database, category, size, colour);
 	}

@@ -128,6 +128,9 @@ class PartsManagerDialog : public QDialog
 	public:
 			/// Keep a symbol file in the parts database for the part shown
 		bool importSymbolFile(const QString &path);
+		bool importSymbolDefinition(const QString &base_name,
+									const QByteArray &definition,
+									const QString &shown);
 	private:
 		QLineEdit *addNumberEdit(QFormLayout *layout, const QString &label,
 								 std::optional<double> Part::*member);

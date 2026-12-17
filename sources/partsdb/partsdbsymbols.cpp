@@ -20,6 +20,7 @@
 #include "partsdatabase.h"
 
 #include <QDomDocument>
+#include <QFileInfo>
 #include <QUrl>
 
 namespace PartsDbSymbols
@@ -86,6 +87,69 @@ PartsArchive::SymbolFile read(const PartsDatabase &database, const QString &loca
 	}
 	return symbol;
 }
+QString copyBaseName(const Part &part)
+{
+	QStringList words;
+	for (const QString &word : {part.manufacturer.trimmed(), part.order_number.trimmed()})
+		if (!word.isEmpty()) words << word;
+	QString name = words.join(QLatin1Char('-'));
+	for (QChar &c : name)
+		if (QStringLiteral("\\/:*?\"<>|").contains(c) || c.unicode() < 32)
+			c = QLatin1Char('_');
+	return name;
+}
+
+QString store(PartsDatabase &database, qint64 part_id, const QString &base_name,
+			  const QByteArray &definition, QString *error)
+{
+	const QString base = base_name.isEmpty() ? QStringLiteral("symbol") : base_name;
+	const QList<PartFile> files = database.files(part_id);
+	for (int attempt = 1 ; attempt < 1000 ; ++attempt) {
+		const QString candidate = attempt == 1
+				? base + QStringLiteral(".elmt")
+				: QStringLiteral("%1-%2.elmt").arg(base).arg(attempt);
+		bool taken = false;
+		for (const PartFile &existing : files) {
+			if (existing.kind != PartFileKind::Symbol || existing.file_name != candidate)
+				continue;
+			if (database.fileContent(existing.id) == definition)
+				return location(part_id, candidate);
+			taken = true;
+			break;
+		}
+		if (taken) continue;
+		if (database.addFile(part_id, PartFileKind::Symbol, candidate, definition, error) <= 0)
+			return QString();
+		return location(part_id, candidate);
+	}
+	return QString();
+}
+
+int copyLinked(PartsDatabase &database, const PartsArchive::SymbolReader &reader)
+{
+	int copied = 0;
+	if (!reader) return copied;
+	for (const Part &listed : database.parts()) {
+		std::optional<Part> part = database.part(listed.id);
+		if (!part) continue;
+		bool changed = false;
+		for (QString &symbol : part->symbols) {
+			if (symbol.trimmed().isEmpty() || isStored(symbol)) continue;
+			const PartsArchive::SymbolFile file = reader(symbol);
+			if (!isSymbol(file.definition)) continue;
+			QString name = copyBaseName(*part);
+			if (name.isEmpty()) name = QFileInfo(file.name).completeBaseName();
+			const QString stored = store(database, part->id, name, file.definition, nullptr);
+			if (stored.isEmpty()) continue;
+			symbol = stored;
+			changed = true;
+			++copied;
+		}
+		if (changed) database.updatePart(*part);
+	}
+	return copied;
+}
+
 	//resolve() is in partssymbolfiles.cpp, with the collection: what is
 	//here is read by the tests of the database alone
 }
