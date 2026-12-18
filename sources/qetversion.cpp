@@ -28,7 +28,7 @@ namespace QetVersion
 
 	QString productVersion()
 	{
-		return QStringLiteral("1.8");
+		return QStringLiteral("1.8.1");
 	}
 
 	QString displayedVersion()
