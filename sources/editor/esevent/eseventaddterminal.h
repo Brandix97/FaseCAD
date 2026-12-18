@@ -24,7 +24,10 @@
 #include <QPointF>
 
 class ElementScene;
+class PartArc;
 class PartEllipse;
+class PartLine;
+class PartRectangle;
 class PartTerminal;
 class QGraphicsSceneMouseEvent;
 
@@ -35,9 +38,9 @@ class QGraphicsSceneMouseEvent;
 class ESEventAddTerminal : public ESEventInterface
 {
 	public:
-			/// @p with_circle: the terminal sits on a small circle,
-			/// both placed together (Brandon, 2026-12-14)
-		ESEventAddTerminal(ElementScene *scene, bool with_circle = false);
+			/// What is drawn with the terminal, placed together with it
+		enum class Style { Plain, Circle, Pin };
+		ESEventAddTerminal(ElementScene *scene, Style style = Style::Plain);
 		~ESEventAddTerminal() override;
 
 		bool mouseMoveEvent    (QGraphicsSceneMouseEvent *event) override;
@@ -46,12 +49,17 @@ class ESEventAddTerminal : public ESEventInterface
 
 	private:
 		void newParts(Qet::Orientation orientation, const QPointF &pos);
-		void placeCircle();
+		void placeParts();
 
 		PartTerminal *m_terminal;
-			/// The circle the terminal sits on, null without one
+			/// The circle the terminal sits on (Style::Circle)
 		PartEllipse *m_circle = nullptr;
-		bool m_with_circle = false;
+			/// The arc and the filled contact of a connector pin (Style::Pin)
+		PartArc *m_arc = nullptr;
+		PartRectangle *m_contact = nullptr;
+			/// The stroke of 5 the wire leaves along (Circle and Pin)
+		PartLine *m_stroke = nullptr;
+		Style m_style = Style::Plain;
 };
 
 #endif // ESEVENTADDTERMINAL_H

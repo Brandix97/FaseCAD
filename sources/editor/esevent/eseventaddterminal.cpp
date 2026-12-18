@@ -19,7 +19,10 @@
 
 #include "../UndoCommand/addpartcommand.h"
 #include "../elementscene.h"
+#include "../graphicspart/partarc.h"
 #include "../graphicspart/partellipse.h"
+#include "../graphicspart/partline.h"
+#include "../graphicspart/partrectangle.h"
 #include "../graphicspart/partterminal.h"
 
 #include <QObject>
@@ -28,9 +31,9 @@
 	@brief ESEventAddTerminal::ESEventAddTerminal
 	@param scene
 */
-ESEventAddTerminal::ESEventAddTerminal(ElementScene *scene, bool with_circle) :
+ESEventAddTerminal::ESEventAddTerminal(ElementScene *scene, Style style) :
 	ESEventInterface(scene),
-	m_with_circle(with_circle)
+	m_style(style)
 {
 		//On the left of the symbol to start with (Brandon, 2026-12-03)
 	newParts(Qet::West, QPointF());
@@ -47,30 +50,62 @@ void ESEventAddTerminal::newParts(Qet::Orientation orientation, const QPointF &p
 	m_scene -> addItem(m_terminal);
 	m_terminal -> setOrientation(orientation);
 	m_terminal -> setPos(pos);
-	if (m_with_circle) {
+	if (m_style == Style::Circle) {
 		m_circle = new PartEllipse(m_editor);
 		m_scene -> addItem(m_circle);
+	} else if (m_style == Style::Pin) {
+		m_arc = new PartArc(m_editor);
+		m_scene -> addItem(m_arc);
+		m_contact = new PartRectangle(m_editor);
+		m_contact -> setFilling(CustomElementGraphicPart::BlackFilling);
+		m_scene -> addItem(m_contact);
 	}
-	placeCircle();
+	if (m_style != Style::Plain) {
+		m_stroke = new PartLine(m_editor);
+		m_scene -> addItem(m_stroke);
+	}
+	placeParts();
 }
 
 /**
-	@brief ESEventAddTerminal::placeCircle
-	The circle of 8 drawn behind the terminal: the terminal stands on its
-	edge, the wire leaving away from the circle (Brandon, 2026-12-14)
+	@brief ESEventAddTerminal::placeParts
+	Places what is drawn with the terminal, the wire leaving away from it:
+	a circle of 8 with the terminal on its edge (Brandon, 2026-12-14), or a
+	connector pin, an arc of 12 open towards the symbol over a filled
+	contact (Brandon, 2026-12-18)
 */
-void ESEventAddTerminal::placeCircle()
+void ESEventAddTerminal::placeParts()
 {
-	if (!m_circle) return;
-	QPointF away;
+	QPointF away;   // unit vector the wire leaves along
+	int angle = 180;
 	switch (m_terminal -> orientation()) {
-		case Qet::North : away = QPointF(0, -4); break;
-		case Qet::East  : away = QPointF(4, 0);  break;
-		case Qet::South : away = QPointF(0, 4);  break;
-		default         : away = QPointF(-4, 0); break;
+		case Qet::North : away = QPointF(0, -1); angle = 90;  break;
+		case Qet::East  : away = QPointF(1, 0);  angle = 0;   break;
+		case Qet::South : away = QPointF(0, 1);  angle = 270; break;
+		default         : away = QPointF(-1, 0); angle = 180; break;
 	}
-	m_circle -> setPos(m_terminal -> pos() - away);
-	m_circle -> setRect(QRectF(-4, -4, 8, 8));
+	const QPointF p = m_terminal -> pos();
+	if (m_circle) {
+		m_circle -> setPos(p - away * 4);
+		m_circle -> setRect(QRectF(-4, -4, 8, 8));
+	}
+	if (m_arc) {
+		m_arc -> setPos(p - away * 6);
+		m_arc -> setRect(QRectF(-6, -6, 12, 12));
+		m_arc -> setStartAngle((angle - 90) * 16);
+		m_arc -> setSpanAngle(180 * 16);
+	}
+	if (m_stroke) {
+			//From the edge, where the terminal stands, outwards (Brandon, 2026-12-18)
+		m_stroke -> setPos(p);
+		m_stroke -> setLine(QLineF(QPointF(), away * 5));
+	}
+	if (m_contact) {
+		const bool vertical = away.x() == 0;
+		const qreal w = vertical ? 6 : 8, h = vertical ? 8 : 6;
+		m_contact -> setPos(p - away * 7);
+		m_contact -> setRect(QRectF(-w / 2, -h / 2, w, h));
+	}
 }
 
 /**
@@ -80,6 +115,9 @@ ESEventAddTerminal::~ESEventAddTerminal()
 {
 	delete m_terminal;
 	delete m_circle;
+	delete m_arc;
+	delete m_contact;
+	delete m_stroke;
 }
 
 /**
@@ -91,7 +129,7 @@ bool ESEventAddTerminal::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
 	QPointF pos = m_scene -> snapToGrid(event -> scenePos());
 	updateHelpCross(pos);
 	m_terminal -> setPos(pos);
-	placeCircle();
+	placeParts();
 	return true;
 }
 
@@ -105,7 +143,10 @@ bool ESEventAddTerminal::mouseReleaseEvent(QGraphicsSceneMouseEvent *event) {
 		if (m_circle) {
 				//The circle and its terminal in one step
 			m_scene -> undoStack().push(new AddPartCommand(QObject::tr("Terminal"), m_scene,
-					QVector<QGraphicsItem *>{m_circle, m_terminal}));
+					QVector<QGraphicsItem *>{m_circle, m_stroke, m_terminal}));
+		} else if (m_arc) {
+			m_scene -> undoStack().push(new AddPartCommand(QObject::tr("Terminal"), m_scene,
+					QVector<QGraphicsItem *>{m_arc, m_contact, m_stroke, m_terminal}));
 		} else {
 			m_scene -> undoStack().push(new AddPartCommand(QObject::tr("Terminal"), m_scene, m_terminal));
 		}
@@ -148,7 +189,7 @@ bool ESEventAddTerminal::keyPressEvent(QKeyEvent *event) {
 				m_terminal -> setOrientation(Qet::North);
 				break;
 		}
-		placeCircle();
+		placeParts();
 		return true;
 	}
 	return (ESEventInterface::keyPressEvent(event));
