@@ -76,6 +76,7 @@ const TextColumn text_columns[] = {
 	{"sheath_color", &Part::sheath_color},
 	{"gtin", &Part::gtin},
 	{"code_letter", &Part::code_letter},
+	{"climate_kind", &Part::climate_kind},
 	{"translations", &Part::translations}
 };
 
@@ -96,7 +97,9 @@ const NumberColumn number_columns[] = {
 	{"bar_width", &Part::bar_width},
 	{"bar_thickness", &Part::bar_thickness},
 	{"bar_length", &Part::bar_length},
-	{"bar_poles", &Part::bar_poles}
+	{"bar_poles", &Part::bar_poles},
+	{"cooling_power", &Part::cooling_power},
+	{"airflow", &Part::airflow}
 };
 
 	///The text columns a search looks into.
@@ -422,7 +425,7 @@ QString PartsDatabase::path()
 */
 int PartsDatabase::schemaVersion()
 {
-	return 7;
+	return 9;
 }
 
 /**
@@ -1028,6 +1031,8 @@ bool PartsDatabase::createSchema(QString *error)
 					   "max_current REAL, "
 					   "bar_width REAL, bar_thickness REAL, "
 					   "bar_length REAL, bar_poles REAL, "
+					   "cooling_power REAL, airflow REAL, "
+					   "climate_kind TEXT NOT NULL DEFAULT '', "
 					   "translations TEXT NOT NULL DEFAULT '', "
 					   "created TEXT NOT NULL, modified TEXT NOT NULL)"),
 			//The manufacturer and the order number identify a part, as
@@ -1140,6 +1145,20 @@ bool PartsDatabase::upgradeSchema(int version, QString *error)
 						  .arg(QLatin1String(column));
 		}
 	}
+		//Version 8 : the cooling and the airflow of a climate control part
+	if (version < 8) {
+			//Not those a step above made the table again with
+		const QSqlRecord columns = m_db.record(QStringLiteral("part"));
+		for (const char *column : {"cooling_power", "airflow"}) {
+			if (columns.contains(QLatin1String(column))) continue;
+			statements << QStringLiteral("ALTER TABLE part ADD COLUMN %1 REAL")
+						  .arg(QLatin1String(column));
+		}
+	}
+		//Version 9 : what a climate control part is
+	if (version < 9 && !m_db.record(QStringLiteral("part")).contains(QStringLiteral("climate_kind")))
+		statements << QStringLiteral("ALTER TABLE part ADD COLUMN "
+									 "climate_kind TEXT NOT NULL DEFAULT ''");
 	statements << categoryTable() << poseTable() << plateTable() << categoryTextTable()
 			   << QStringLiteral("UPDATE meta SET value = '%1' "
 								 "WHERE key = 'schema_version'")

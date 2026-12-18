@@ -21,7 +21,15 @@
 #include "cabinetenclosure.h"
 #include "cabinetitem.h"
 #include "cabinetparts.h"
+#include "cabinetplates.h"
+#include "cabinetstep.h"
+#include "cabinet3d.h"
 #include "../diagram.h"
+#include "../dataBase/projectdatabase.h"
+#include "../qetgraphicsitem/element.h"
+#include "../qetinformation.h"
+#include "../qetproject.h"
+#include "../undocommand/changeelementinformationcommand.h"
 
 #include <QComboBox>
 #include <QCoreApplication>
@@ -36,10 +44,15 @@
 #include <QPixmap>
 #include <QLabel>
 #include <QLinearGradient>
+#include <QLineF>
+#include <QRadialGradient>
 #include <QLocale>
+#include <QMatrix4x4>
 #include <QSet>
 #include <QSettings>
+#include <QSpinBox>
 #include <QTreeWidget>
+#include <QUndoStack>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -117,23 +130,57 @@ double CabinetThermal::effectiveSurface(double width, double height, double dept
 	return 0;
 }
 
+double CabinetThermal::factorOf(const QString &info)
+{
+	QString text = info.trimmed();
+	text.remove(QLatin1Char('%'));
+	text.replace(QLatin1Char(','), QLatin1Char('.'));
+	bool ok = false;
+	const double percent = text.trimmed().toDouble(&ok);
+	return ok ? std::clamp(percent, 0.0, 100.0) / 100.0 : 1.0;
+}
+
+QString CabinetThermal::climateText(const Device &device)
+{
+	QStringList said;
+	if (device.cooling > 0)
+		said << QCoreApplication::translate("CabinetThermal", "-%1 W").arg(QLocale().toString(device.cooling, 'f', 0));
+	if (device.airflow > 0)
+		said << QCoreApplication::translate("CabinetThermal", "%1 m³/h").arg(QLocale().toString(device.airflow, 'f', 0));
+	if (said.isEmpty() && device.kind == QLatin1String("outlet"))
+		said << QCoreApplication::translate("CabinetThermal", "Air outlet");
+	return said.join(QStringLiteral(", "));
+}
+
 CabinetThermal::Result CabinetThermal::compute(const Inputs &inputs, const QList<Device> &devices)
 {
 	Result result;
 	for (const Device &device : devices) {
-		result.losses += device.watts;
+		if (device.climate) {
+			result.cooling_given += device.cooling;
+			result.airflow_given += device.airflow;
+			continue;
+		}
+		result.losses += device.watts * device.factor;
 		if (!device.known) result.missing << device.label;
 	}
 	result.surface = effectiveSurface(inputs.width, inputs.height, inputs.depth, inputs.placement);
 	const double k = transferCoefficient(inputs.material);
-	const double gives_out = k * result.surface;
-	result.rise = gives_out > 0 ? result.losses / gives_out : 0;
-	result.inside = inputs.ambient + result.rise;
+		//W per K out: through the walls, and with the outside air the fans
+		//blow through (3.1 m³ K per Wh: air at sea level)
+	const double gives_out = k * result.surface + result.airflow_given / 3.1;
+	double inside = gives_out > 0 ? inputs.ambient + result.losses / gives_out : inputs.ambient;
+		//A cooling unit works when it is too hot, its thermostat at the
+		//highest temperature
+	if (result.cooling_given > 0 && inside > inputs.maximum && gives_out > 0)
+		inside = qMax(inputs.maximum, inputs.ambient + (result.losses - result.cooling_given) / gives_out);
+	result.inside = inside;
+	result.rise = inside - inputs.ambient;
 	if (result.inside > inputs.maximum + 1e-9) {
-			//What the walls give out at the maximum, outside the rest
-		result.cooling = result.losses - gives_out * (inputs.maximum - inputs.ambient);
+			//What is still to take out at the maximum
+		result.cooling = result.losses - result.cooling_given
+				- gives_out * (inputs.maximum - inputs.ambient);
 		const double margin = inputs.maximum - inputs.ambient;
-			//3.1 m³ K per Wh: air at sea level
 		result.airflow = margin > 0 ? 3.1 * result.cooling / margin : 0;
 	}
 	return result;
@@ -173,6 +220,117 @@ QString CabinetThermal::plateName(const CabinetItem *plate, int index)
 	return QCoreApplication::translate("CabinetThermal", "Plate %1: %2").arg(index + 1).arg(text);
 }
 
+namespace {
+		/// The plates of one enclosure seen from the front of its main
+		/// plate (Brandon, 2026-12-18): they share its air
+	struct Front
+	{
+		CabinetItem *main = nullptr;
+		qreal per_mm = 1;
+			/// Each other plate, and how a point of it (mm from the top
+			/// left of its rectangle) stands in the world
+		QList<QPair<CabinetItem *, QMatrix4x4>> others;
+			/// The devices placed in 3D only, points of the main plate's
+			/// folio, by their label
+		QHash<QString, QPointF> mounted;
+
+		bool holds(const CabinetItem *plate) const
+		{
+			if (plate == main) return true;
+			for (const auto &other : others)
+				if (other.first == plate) return true;
+			return false;
+		}
+			/// A world point (mm, y up) on the folio of the main plate,
+			/// kept within it
+		QPointF onMain(const QVector3D &world) const
+		{
+			const QRectF rect = main->sceneRect();
+			return QPointF(qBound(rect.left(), qreal(world.x()) * per_mm, rect.right()),
+						   qBound(rect.top(), qreal(-world.y()) * per_mm, rect.bottom()));
+		}
+			/// @p area of the folio on the other plate @p plate, seen on
+			/// the main plate; null when it is not on one
+		QRectF onMain(const CabinetItem *plate, const QRectF &area) const
+		{
+			for (const auto &other : others) {
+				if (other.first != plate) continue;
+				const QRectF rect = plate->sceneRect();
+				const qreal pixels = plate->pixelsPerMm();
+				QRectF seen;
+				for (const QPointF &corner : {area.topLeft(), area.bottomRight()}) {
+					const QVector3D local(float((corner.x() - rect.left()) / pixels),
+										  float((corner.y() - rect.top()) / pixels), 0);
+					const QPointF at = onMain(other.second.map(local));
+					seen = seen.isNull() ? QRectF(at, QSizeF(0, 0)) : seen.united(QRectF(at, QSizeF(0, 0)));
+				}
+					//Seen edgewise (a side wall): a strip, not a line
+				const qreal least = 40 * per_mm;
+				if (seen.width() < least) seen.adjust(-(least - seen.width()) / 2, 0, (least - seen.width()) / 2, 0);
+				if (seen.height() < least) seen.adjust(0, -(least - seen.height()) / 2, 0, (least - seen.height()) / 2);
+				return seen;
+			}
+			return QRectF();
+		}
+	};
+
+	Cabinet3d::Solid solidOf(const CabinetItem *item)
+	{
+		const qreal pixels = item->pixelsPerMm();
+		const QRectF rect = item->sceneRect();
+		Cabinet3d::Solid solid;
+		solid.kind = Cabinet3d::Solid::Kind::Plate;
+		solid.min = QVector3D(float(rect.left() / pixels), float(-rect.bottom() / pixels),
+							  -Cabinet3d::plate_thickness);
+		solid.max = QVector3D(float(rect.right() / pixels), float(-rect.top() / pixels), 0);
+		return solid;
+	}
+
+		/// The enclosure @p plate is a plate of, as Front; no main plate
+		/// when it has none
+	Front frontOf(QETProject *project, const CabinetItem *plate)
+	{
+		Front front;
+		if (!project || !plate) return front;
+		const CabinetPlates::Cabinet cabinet = CabinetPlates::cabinetOf(project, plate->uuid());
+		if (cabinet.isNull()) return front;
+		front.main = CabinetPlates::plateItem(project, cabinet.plate, true);
+		if (!front.main) return front;
+		front.per_mm = front.main->pixelsPerMm();
+		const CabinetStep::Model model =
+				cabinet.enclosure.source == CabinetEnclosure::Enclosure::Source::Manual
+				? CabinetEnclosure::manualModel(cabinet.enclosure)
+				: CabinetStep::read(CabinetEnclosure::stepOf(cabinet.enclosure));
+		bool placed = false;
+		QMatrix4x4 place;
+		if (model.ok)
+			place = CabinetEnclosure::placement(model, cabinet.enclosure, solidOf(front.main), &placed);
+		if (placed) {
+			for (const CabinetEnclosure::OtherPlate &other : cabinet.enclosure.others) {
+				CabinetItem *item = CabinetPlates::plateItem(project, other.item, true);
+				if (!item) continue;
+				const Cabinet3d::Solid solid = solidOf(item);
+				bool ok = false;
+				const QMatrix4x4 own = CabinetEnclosure::placement(
+							model, CabinetEnclosure::asPlate(cabinet.enclosure, other), solid, &ok);
+				if (!ok) continue;
+					//mm from its top left, y down: the world of its sheet
+				const QMatrix4x4 local(1, 0, 0, solid.min.x(),
+									   0, -1, 0, solid.max.y(),
+									   0, 0, 1, solid.max.z(),
+									   0, 0, 0, 1);
+				front.others.append({item, place * own.inverted() * local});
+			}
+		}
+		for (const CabinetEnclosure::Mounted &each : cabinet.enclosure.mounted) {
+			if (each.label.trimmed().isEmpty() || (!each.node.isEmpty() && !placed)) continue;
+			front.mounted.insert(each.label.trimmed(),
+								 front.onMain(each.node.isEmpty() ? each.at : place.map(each.at)));
+		}
+		return front;
+	}
+}
+
 QList<CabinetThermal::Device> CabinetThermal::devicesOf(Diagram *folio, const CabinetItem *plate)
 {
 	QList<Device> devices;
@@ -191,25 +349,52 @@ QList<CabinetThermal::Device> CabinetThermal::devicesOf(Diagram *folio, const Ca
 		placed.append({symbol, label.trimmed(), links, !links.isEmpty(), area});
 		if (!symbol.isNull()) symbols.insert(symbol);
 	};
-	const QRectF on = plate ? plate->mapRectToScene(plate->rect()) : QRectF();
+		//The plate looked at: the one chosen, else the first one
+	const CabinetItem *view = plate;
+	QList<CabinetItem *> plates;
+	for (QGraphicsItem *item : folio->items()) {
+		auto *part = qgraphicsitem_cast<CabinetItem *>(item);
+		if (part && part->isVisible() && part->properties().kind == CabinetItem::Kind::MountingPlate)
+			plates << part;
+	}
+	if (!view && !plates.isEmpty()) view = plates.first();
+		//Every plate of its enclosure counts: they share its air
+	const Front front = frontOf(folio->project(), view);
+	auto counted = [&](const CabinetItem *each) {
+		return !plate || each == plate || (front.main && front.holds(each));
+	};
+	auto plateUnder = [&](const QPointF &point) -> CabinetItem * {
+		for (CabinetItem *each : std::as_const(plates))
+			if (each->mapRectToScene(each->rect()).contains(point)) return each;
+		return nullptr;
+	};
 	for (QGraphicsItem *item : folio->items()) {
 		auto *part = qgraphicsitem_cast<CabinetItem *>(item);
 		if (!part || !part->isVisible()) continue;
 		const CabinetItem::Properties properties = part->properties();
-		if (plate && properties.kind == CabinetItem::Kind::MountingPlate && part != plate) continue;
-		if (plate && properties.kind == CabinetItem::Kind::Drawing
-				&& !on.contains(part->mapRectToScene(part->rect()).center())) continue;
+		if (properties.kind == CabinetItem::Kind::MountingPlate && !counted(part)) continue;
 		if (properties.kind == CabinetItem::Kind::Drawing) {
-			add(properties.device, properties.device_label, {}, part->mapRectToScene(part->rect()));
+			const QRectF area = part->mapRectToScene(part->rect());
+			CabinetItem *under = plateUnder(area.center());
+			if (plate && !(under && counted(under))) continue;
+				//Drawn where it is seen from the plate looked at
+			QRectF shown;
+			if (!under || under == view) shown = area;
+			else if (view == front.main) shown = front.onMain(under, area);
+			add(properties.device, properties.device_label, {}, shown);
 		} else if (properties.kind == CabinetItem::Kind::MountingPlate && !properties.enclosure.isEmpty()) {
 				//The devices placed in 3D only: on the door, a side, the roof
 			const CabinetEnclosure::Enclosure enclosure =
 					CabinetEnclosure::Enclosure::fromString(properties.enclosure);
+			const qreal side = 60 * front.per_mm;
 			for (const CabinetEnclosure::Mounted &mounted : enclosure.mounted) {
 				QList<PartsLinks::Link> links;
 				if (!mounted.order_number.isEmpty())
 					links.append({mounted.manufacturer, mounted.order_number, 1});
-				add(mounted.symbol, mounted.label, links, QRectF());
+				const auto point = front.mounted.constFind(mounted.label.trimmed());
+				add(mounted.symbol, mounted.label, links,
+					point == front.mounted.constEnd() || view != front.main ? QRectF()
+					: QRectF(point.value() - QPointF(side / 2, side / 2), QSizeF(side, side)));
 			}
 		}
 	}
@@ -226,14 +411,24 @@ QList<CabinetThermal::Device> CabinetThermal::devicesOf(Diagram *folio, const Ca
 		for (const PartsLinks::Link &link : links) {
 			names << QStringLiteral("%1 %2").arg(link.manufacturer, PartsDatabase::shownOrder(link.order_number)).trimmed();
 			const std::optional<Part> part = parts.part(link);
-			if (part && part->power_loss) {
+			if (part && (!part->climate_kind.isEmpty() || part->cooling_power || part->airflow)) {
+				device.climate = true;
+				if (device.kind.isEmpty())
+					device.kind = !part->climate_kind.isEmpty() ? part->climate_kind
+								: part->cooling_power ? QStringLiteral("cooler") : QStringLiteral("fan");
+				device.cooling += part->cooling_power.value_or(0) * std::max(1.0, link.units);
+				device.airflow += part->airflow.value_or(0) * std::max(1.0, link.units);
+			} else if (part && part->power_loss) {
 				device.watts += *part->power_loss * std::max(1.0, link.units);
 			} else {
 				every_known = false;
 			}
 		}
 		device.parts = names.join(QStringLiteral(", "));
-		device.known = every_known;
+		device.known = every_known || device.climate;
+		if (!each.symbol.isNull() && folio->project() && folio->project()->dataBase())
+			device.factor = factorOf(folio->project()->dataBase()->elementInformation(each.symbol)
+									 .value(QETInformation::ELMT_SIMULTANEITY).toString());
 		device.area = each.area;
 		devices << device;
 	}
@@ -327,20 +522,19 @@ double CabinetThermal::temperatureAt(const QPointF &point, const QRectF &plate, 
 {
 		//The air: warmer at the top, 0.7 of the mean rise at the bottom
 		//to 1.3 at the top
+		//Only the air by its height, as IEC TR 60890 draws it: no heat
+		//around a device is made up (Brandon, 2026-12-18)
 	const double height = plate.height() > 0 ? (plate.bottom() - point.y()) / plate.height() : 0.5;
 	double t = inputs.ambient + result.rise * (0.7 + 0.6 * qBound(0.0, height, 1.0));
-		//Around each device, what it gives off over its faces and the air
-		//right around it
+		//Outside air blown in by a fan: about the outside temperature where
+		//it comes in, warming as it goes on (Brandon, 2026-12-18)
 	for (const Device &device : devices) {
-		if (device.area.isNull() || device.watts <= 0) continue;
-		const double w = device.area.width() / per_mm / 1000.0;
-		const double h = device.area.height() / per_mm / 1000.0;
-		const double rise = device.watts / (8.0 * (4.0 * w * h + 0.05));
-		const double dx = qMax(0.0, qMax(device.area.left() - point.x(), point.x() - device.area.right()));
-		const double dy = qMax(0.0, qMax(device.area.top() - point.y(), point.y() - device.area.bottom()));
-		const double distance = std::hypot(dx, dy) / per_mm;
-		const double sigma = qMax(device.area.width(), device.area.height()) / per_mm / 2.0 + 30.0;
-		t += rise * std::exp(-distance * distance / (2.0 * sigma * sigma));
+		if (device.kind != QLatin1String("fan") || device.area.isNull() || device.airflow <= 0)
+			continue;
+		const QPointF d = (point - device.area.center()) / qMax<qreal>(per_mm, 1e-6);
+		const double sigma = qBound(80.0, 120.0 * std::sqrt(device.airflow / 100.0), 300.0);
+		const double near = std::exp(-(d.x() * d.x() + d.y() * d.y()) / (2.0 * sigma * sigma));
+		t -= (t - inputs.ambient) * 0.85 * near;
 	}
 	return t;
 }
@@ -430,18 +624,91 @@ void CabinetHeatMap::paintEvent(QPaintEvent *event)
 	QFont small = font();
 	small.setPointSizeF(qMax(6.5, small.pointSizeF() - 1.5));
 	painter.setFont(small);
+		//A red glow around each device giving off heat, stronger the more
+		//of it (Brandon, 2026-12-18): to see where the heat comes from, no
+		//temperature of the scale
+	auto toView = [&](const QPointF &scene) {
+		return QPointF((scene.x() - m_plate.left()) * scale + drawn.left(),
+					   (scene.y() - m_plate.top()) * scale + drawn.top());
+	};
+		//The air the fans move, from each fan to the outlet nearest it; at
+		//the top on the other side when there is none (Brandon, 2026-12-18)
+	QList<QPointF> fans, outlets;
+	for (const CabinetThermal::Device &device : std::as_const(m_devices)) {
+		if (device.area.isNull()) continue;
+		if (device.kind == QLatin1String("fan") && device.airflow > 0) fans << toView(device.area.center());
+		if (device.kind == QLatin1String("outlet")) outlets << toView(device.area.center());
+	}
+	QPointF flow;	///< where the air goes, for the heat it takes along
+	painter.save();
+	painter.setClipRect(drawn);
+	for (const QPointF &fan : std::as_const(fans)) {
+		QPointF out(fan.x() < drawn.center().x() ? drawn.right() - drawn.width() * 0.1
+												 : drawn.left() + drawn.width() * 0.1,
+					drawn.top() + drawn.height() * 0.06);
+		qreal best = -1;
+		for (const QPointF &outlet : std::as_const(outlets)) {
+			const qreal far = QLineF(fan, outlet).length();
+			if (best < 0 || far < best) {best = far; out = outlet;}
+		}
+		flow += out - fan;
+			//A blue breath where the outside air comes in
+		const qreal radius = qMax(drawn.width(), drawn.height()) * 0.18;
+		QRadialGradient breath(fan, radius);
+		breath.setColorAt(0.0, QColor(40, 110, 230, 170));
+		breath.setColorAt(1.0, QColor(40, 110, 230, 0));
+		painter.setPen(Qt::NoPen);
+		painter.setBrush(breath);
+		painter.drawEllipse(fan, radius, radius);
+	}
+	painter.restore();
+	{
+		const qreal length = std::hypot(flow.x(), flow.y());
+		if (length > 0) flow /= length;
+	}
+
+	painter.save();
+	painter.setClipRect(drawn);
+	painter.setPen(Qt::NoPen);
+	for (const CabinetThermal::Device &device : std::as_const(m_devices)) {
+		if (device.area.isNull() || device.climate || m_result.losses <= 0) continue;
+		const double share = device.watts * device.factor / m_result.losses;
+		if (share <= 0) continue;
+		const QRectF box((device.area.left() - m_plate.left()) * scale + drawn.left(),
+						 (device.area.top() - m_plate.top()) * scale + drawn.top(),
+						 device.area.width() * scale, device.area.height() * scale);
+		const double radius = qMax(box.width(), box.height()) * 0.9 + 12.0;
+			//Rising, as the hot air does
+		QPointF centre = box.center() - QPointF(0, box.height() * 0.15);
+			//Taken along by the air the fans move
+		centre += flow * box.height() * 0.3;
+		QRadialGradient glow(centre, radius);
+		glow.setColorAt(0.0, QColor(230, 30, 20, int(90 + 140 * share)));
+		glow.setColorAt(0.45, QColor(230, 40, 20, int(50 + 90 * share)));
+		glow.setColorAt(1.0, QColor(230, 40, 20, 0));
+		painter.setBrush(glow);
+		painter.drawEllipse(centre, radius, radius);
+	}
+	painter.restore();
 	for (const CabinetThermal::Device &device : std::as_const(m_devices)) {
 		if (device.area.isNull()) continue;
 		const QRectF box((device.area.left() - m_plate.left()) * scale + drawn.left(),
 						 (device.area.top() - m_plate.top()) * scale + drawn.top(),
 						 device.area.width() * scale, device.area.height() * scale);
-		painter.setPen(QPen(QColor(20, 20, 20, 200), 1));
+			//Its outline by the share of the heat it gives off
+		const double share = m_result.losses > 0 ? device.watts * device.factor / m_result.losses : 0;
+		painter.setPen(QPen(device.climate ? QColor(40, 110, 220) : heatColor(0.5 + share / 2),
+							device.climate ? 2.0 : 1.0 + 3.0 * share));
 		painter.setBrush(QColor(255, 255, 255, device.known ? 60 : 30));
 		painter.drawRect(box);
 		painter.setPen(Qt::black);
-		const QString text = device.known
-				? QStringLiteral("%1\n%2 W").arg(device.label, QLocale().toString(device.watts, 'f', 1))
-				: device.label + QStringLiteral("\n? W");
+		QString text;
+		if (device.climate)
+			text = QStringLiteral("%1\n%2").arg(device.label, CabinetThermal::climateText(device));
+		else if (device.known)
+			text = QStringLiteral("%1\n%2 W").arg(device.label, QLocale().toString(device.watts * device.factor, 'f', 1));
+		else
+			text = device.label + QStringLiteral("\n? W");
 		painter.drawText(box.adjusted(-20, -2, 20, 2), Qt::AlignCenter, text);
 	}
 		//The legend: outside to the top of the scale
@@ -539,17 +806,29 @@ CabinetThermalDialog::CabinetThermalDialog(Diagram *folio, QWidget *parent) :
 	CabinetThermal::plateOf(folio, &m_plate, &m_per_mm, plate);
 	m_map = new CabinetHeatMap(this);
 	layout->addWidget(m_map, 2);
-	auto *map_note = new QLabel(tr("Where the heat is: the hot air goes up, and each device warms "
-								   "what is around it. An estimate to see the hot spots, not a "
-								   "simulation of the air."), this);
+	auto *map_note = new QLabel(tr("The air by its height: cooler at the bottom, warmest at the top, "
+								   "where the hot air goes. The red around a device shows where the "
+								   "heat comes from, stronger the more it gives off: it is not a "
+								   "temperature of the scale. The blue is where a fan blows "
+								   "the outside air in."), this);
 	map_note->setWordWrap(true);
 	map_note->setStyleSheet(QStringLiteral("color: gray;"));
 	layout->addWidget(map_note);
 
+		//What this is worth (Brandon, 2026-12-18)
+	auto *estimate = new QLabel(tr("This calculation is an estimate. For a verified temperature rise, "
+								   "calculate it as IEC TR 60890:2022 says."), this);
+	estimate->setObjectName(QStringLiteral("thermal_estimate"));
+	estimate->setWordWrap(true);
+	estimate->setStyleSheet(QStringLiteral("color: #b54708;"));
+	layout->addWidget(estimate);
+
 	m_list = new QTreeWidget(this);
 	m_list->setObjectName(QStringLiteral("thermal_devices"));
 	m_list->setRootIsDecorated(false);
-	m_list->setHeaderLabels({tr("Device"), tr("Part"), tr("Power loss")});
+	m_list->setHeaderLabels({tr("Device"), tr("Part"), tr("Power loss"), tr("Simultaneity")});
+	m_list->headerItem()->setToolTip(3, tr("The share of the time the device works: its heat "
+										   "counts as its power loss × this. Kept in the device."));
 	m_list->header()->setSectionResizeMode(1, QHeaderView::Stretch);
 	fillList();
 	layout->addWidget(m_list, 1);
@@ -634,14 +913,57 @@ void CabinetThermalDialog::fillList()
 		auto *row = new QTreeWidgetItem(m_list);
 		row->setText(0, device.label);
 		row->setText(1, device.parts.isEmpty() ? tr("(no part)") : device.parts);
-		row->setText(2, device.known ? tr("%1 W").arg(QLocale().toString(device.watts, 'f', 1))
-									 : tr("not given"));
+		row->setText(2, device.climate ? CabinetThermal::climateText(device)
+						: device.known ? tr("%1 W").arg(QLocale().toString(device.watts, 'f', 1))
+									   : tr("not given"));
 		row->setTextAlignment(2, Qt::AlignRight | Qt::AlignVCenter);
 		if (!device.known) {
 			for (int column = 0 ; column < 3 ; ++column)
 				row->setForeground(column, QColor(180, 90, 0));
 		}
+			//Of a device of the schematic, kept in it (Brandon, 2026-12-18)
+		if (device.climate) continue;
+		if (device.symbol.isNull()) {
+			row->setText(3, QStringLiteral("100 %"));
+			row->setToolTip(3, tr("Placed in 3D only: no device to keep it in"));
+			continue;
+		}
+		auto *percent = new QSpinBox(m_list);
+		percent->setRange(0, 100);
+		percent->setSingleStep(10);
+		percent->setSuffix(QStringLiteral(" %"));
+		percent->setValue(qRound(device.factor * 100));
+		m_list->setItemWidget(row, 3, percent);
+		const int index = m_list->indexOfTopLevelItem(row);
+		connect(percent, &QSpinBox::editingFinished, this, [this, index, percent]() {
+			setFactor(index, percent->value());
+		});
 	}
+}
+
+void CabinetThermalDialog::setFactor(int row, int percent)
+{
+	if (row < 0 || row >= m_devices.size() || !m_folio || !m_folio->project()) return;
+	CabinetThermal::Device &device = m_devices[row];
+	if (qRound(device.factor * 100) == percent) return;
+	device.factor = percent / 100.0;
+	QETProject *project = m_folio->project();
+	project->buildFoliosHoldingSymbols({device.symbol});
+	for (Diagram *folio : project->builtFolios()) {
+		for (Element *element : folio->elements()) {
+			if (element->uuid() != device.symbol) continue;
+			const DiagramContext before = element->elementInformations();
+			DiagramContext after = before;
+				//100 % is what an empty one means: nothing kept
+			after.addValue(QETInformation::ELMT_SIMULTANEITY,
+						   percent == 100 ? QString() : QString::number(percent));
+			if (after != before)
+				project->undoStack()->push(new ChangeElementInformationCommand(element, before, after));
+			update();
+			return;
+		}
+	}
+	update();
 }
 
 void CabinetThermalDialog::choosePlate()
@@ -669,23 +991,32 @@ void CabinetThermalDialog::update()
 	QString text = tr("Heat given off: <b>%1 W</b> by %n device(s).", "", int(m_devices.size()))
 			.arg(number(m_result.losses, 1));
 	text += QStringLiteral("<br>") + tr("Surface giving it out: %1 m².").arg(number(m_result.surface, 2));
+	if (m_result.cooling_given > 0 || m_result.airflow_given > 0)
+		text += QStringLiteral("<br>") + tr("Climate control counted: %1 W of cooling, %2 m³/h of outside air.")
+				.arg(number(m_result.cooling_given), number(m_result.airflow_given));
 	text += QStringLiteral("<br>") + tr("Temperature inside: <b>%1 °C</b>, %2 K above the outside.")
 			.arg(number(m_result.inside, 1), number(m_result.rise, 1));
 	if (!m_result.needsCooling()) {
 		text += QStringLiteral("<br><span style=\"color:#1a7f37\">")
 				+ tr("Below the highest temperature: the enclosure needs no cooling.")
 				+ QStringLiteral("</span>");
-	} else if (m_result.airflow > 0) {
-		text += QStringLiteral("<br><span style=\"color:#b42318\">")
-				+ tr("Too hot: %1 W to take out, with a filter fan of at least %2 m³/h, "
-					 "or a cooling unit of at least %1 W.")
-				  .arg(number(m_result.cooling), number(m_result.airflow))
-				+ QStringLiteral("</span>");
 	} else {
-		text += QStringLiteral("<br><span style=\"color:#b42318\">")
-				+ tr("Too hot: a cooling unit of at least %1 W. A fan cannot help: "
-					 "the outside is not cooler than the highest temperature.")
-				  .arg(number(m_result.cooling))
+			//With climate control already: what is still missing
+		const bool more = m_result.cooling_given > 0 || m_result.airflow_given > 0;
+		QString said;
+		if (m_result.airflow > 0)
+			said = more ? tr("Too hot: %1 W more to take out, with filter fans of at least %2 m³/h "
+							 "more, or a cooling unit of at least %1 W more.")
+						: tr("Too hot: %1 W to take out, with a filter fan of at least %2 m³/h, "
+							 "or a cooling unit of at least %1 W.");
+		else
+			said = more ? tr("Too hot: a cooling unit of at least %1 W more. A fan cannot help: "
+							 "the outside is not cooler than the highest temperature.")
+						: tr("Too hot: a cooling unit of at least %1 W. A fan cannot help: "
+							 "the outside is not cooler than the highest temperature.");
+		said = m_result.airflow > 0 ? said.arg(number(m_result.cooling), number(m_result.airflow))
+									: said.arg(number(m_result.cooling));
+		text += QStringLiteral("<br><span style=\"color:#b42318\">") + said
 				+ QStringLiteral("</span>");
 	}
 	m_result_label->setText(text);

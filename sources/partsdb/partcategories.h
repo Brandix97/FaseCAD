@@ -62,6 +62,9 @@ namespace PartCategoryIcons
 		/// one: a category with the built-in icon "busbar", whatever name
 		/// the user gave it (Brandon, 2026-12-06)
 	bool isBusbarCategory(const PartsDatabase &database, const QString &path);
+		/// The same for climate control: the built-in icon "fan"
+		/// (Brandon, 2026-12-18)
+	bool isClimateCategory(const PartsDatabase &database, const QString &path);
 }
 
 /**

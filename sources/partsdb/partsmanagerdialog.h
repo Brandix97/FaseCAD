@@ -249,6 +249,11 @@ class PartsManagerDialog : public QDialog
 		QWidget *m_cable_tab = nullptr;
 			/// Shown only for a part of a busbar category
 		QWidget *m_busbar_tab = nullptr;
+		QFormLayout *m_mounting_layout = nullptr;
+		QLineEdit *m_power_loss_edit = nullptr;
+		QLineEdit *m_cooling_edit = nullptr;
+		QLineEdit *m_airflow_edit = nullptr;
+		QComboBox *m_climate_kind_cb = nullptr;
 		QWidget *buildBusbarTab();
 		QWidget *buildTranslationsTab();
 		void editTranslations(int column, const QString &label);

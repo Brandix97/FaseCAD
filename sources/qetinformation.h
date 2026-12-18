@@ -73,6 +73,9 @@ namespace QETInformation
 	static QString ELMT_VOLTAGE_RATING               = "voltage_rating";
 	static QString ELMT_CURRENT_RATING               = "current_rating";
 	static QString ELMT_NOTES                        = "notes";
+		//The share of the time a device works, % (100 when empty), for the
+		//heat of its cabinet (Brandon, 2026-12-18)
+	static QString ELMT_SIMULTANEITY                 = "simultaneity";
 	static QString ELMT_UNITY                        = "unity";
 	static QString ELMT_WIDTH						 = "width";
 	static QString ELMT_HEIGHT                       = "height";

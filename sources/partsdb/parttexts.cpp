@@ -63,6 +63,8 @@ namespace
 		{"depth", QT_TRANSLATE_NOOP("PartTexts", "Depth (mm)")},
 		{"weight", QT_TRANSLATE_NOOP("PartTexts", "Weight (kg)")},
 		{"power_loss", QT_TRANSLATE_NOOP("PartTexts", "Power loss (W)")},
+		{"cooling_power", QT_TRANSLATE_NOOP("PartTexts", "Cooling power (W)")},
+		{"airflow", QT_TRANSLATE_NOOP("PartTexts", "Airflow (m³/h)")},
 		{"price", QT_TRANSLATE_NOOP("PartTexts", "Price")},
 		{"core_count", QT_TRANSLATE_NOOP("PartTexts", "Number of cores")},
 		{"core_colors", QT_TRANSLATE_NOOP("PartTexts", "Core colors")},
@@ -236,6 +238,8 @@ QString PartTexts::valueOf(const Part &part, const QString &id)
 	if (id == QLatin1String("depth")) return number(part.depth);
 	if (id == QLatin1String("weight")) return number(part.weight);
 	if (id == QLatin1String("power_loss")) return number(part.power_loss);
+	if (id == QLatin1String("cooling_power")) return number(part.cooling_power);
+	if (id == QLatin1String("airflow")) return number(part.airflow);
 	if (id == QLatin1String("price")) return number(part.price);
 	if (id == QLatin1String("core_count")) {
 		return part.core_count > 0 ? QString::number(part.core_count) : QString();

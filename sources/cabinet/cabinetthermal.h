@@ -74,6 +74,17 @@ namespace CabinetThermal
 			/// Its parts, "manufacturer order number", one after the other
 		QString parts;
 		double watts = 0;
+			/// The share of the time it works, 0 to 1: its heat counts
+			/// as watts × factor (Brandon, 2026-12-18)
+		double factor = 1.0;
+			/// A climate control device (Brandon, 2026-12-18): the heat a
+			/// cooling unit takes out, W, and the outside air its fans
+			/// blow through, m³/h; it gives off no heat of its own
+		bool climate = false;
+			/// "fan", "outlet" or "cooler" (Part::climate_kind)
+		QString kind;
+		double cooling = 0;
+		double airflow = 0;
 			/// Every part of it says its power loss
 		bool known = false;
 			/// Where its drawing stands on the folio (scene); null for a
@@ -97,6 +108,9 @@ namespace CabinetThermal
 	struct Result
 	{
 		double losses = 0;		///< W, of every device
+			/// What the climate control devices of the cabinet do
+		double cooling_given = 0;	///< W
+		double airflow_given = 0;	///< m³/h
 		double surface = 0;		///< m²
 		double rise = 0;		///< K, inside above outside
 		double inside = 0;		///< °C
@@ -111,6 +125,11 @@ namespace CabinetThermal
 	};
 
 	Result compute(const Inputs &inputs, const QList<Device> &devices);
+		/// The simultaneity factor written in @p info (%), 0 to 1; 1 when
+		/// none is
+	double factorOf(const QString &info);
+		/// What climate control @p device does: "-500 W, 160 m³/h"
+	QString climateText(const Device &device);
 
 		/// The devices of the cabinet folio @p folio: its drawings and the
 		/// devices placed in 3D only, one per device of the schematic,
@@ -196,6 +215,7 @@ class CabinetThermalDialog : public QDialog
 		void update();
 		void choosePlate();
 		void fillList();
+		void setFactor(int row, int percent);
 
 		Diagram *m_folio = nullptr;
 		QList<CabinetItem *> m_plates;

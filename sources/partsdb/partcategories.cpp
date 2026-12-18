@@ -165,6 +165,17 @@ bool PartCategoryIcons::isBusbarCategory(const PartsDatabase &database, const QS
 	return false;
 }
 
+bool PartCategoryIcons::isClimateCategory(const PartsDatabase &database, const QString &path)
+{
+	if (path.isEmpty()) return false;
+	const QByteArray fan = builtinData(QStringLiteral("fan"));
+	if (fan.isEmpty()) return false;
+	for (const PartCategory &category : database.categoryList())
+		if (category.icon == fan && PartCategoryPath::isWithin(path, category.name))
+			return true;
+	return false;
+}
+
 PartCategoriesDialog::PartCategoriesDialog(PartsDatabase &database, QWidget *parent) :
 	QDialog(parent),
 	m_db(database)

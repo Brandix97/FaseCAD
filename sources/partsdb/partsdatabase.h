@@ -187,6 +187,15 @@ struct Part
 		/// from one to the next while the part is placed
 	QStringList symbols;
 	std::optional<double> power_loss;		///< W, for the cabinet heat
+		/// Of a climate control part (Brandon, 2026-12-18): the heat a
+		/// cooling unit takes out of the cabinet, W, and the outside air a
+		/// fan blows through it, m³/h
+	std::optional<double> cooling_power;
+	std::optional<double> airflow;
+		/// What a climate control part is: "fan" (blows outside air in),
+		/// "outlet" (lets the air out), "cooler" (a cooling unit); empty
+		/// for any other part
+	QString climate_kind;
 		/// A, the most current downstream of the device: the wires it
 		/// feeds get the section of it (WireSections, Brandon, 2026-11-27)
 	std::optional<double> max_current;

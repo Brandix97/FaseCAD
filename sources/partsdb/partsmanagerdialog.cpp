@@ -645,9 +645,28 @@ QWidget *PartsManagerDialog::buildMountingTab()
 				  &Part::clearance_right);
 	addNumberEdit(layout, tr("Free in front (mm)"), &Part::clearance_front);
 	addNumberEdit(layout, tr("Free behind (mm)"), &Part::clearance_rear);
-	addNumberEdit(layout, tr("Power loss (W)"), &Part::power_loss)
-			->setToolTip(tr("Heat the device gives off, for the heat balance"
-							" of the cabinet."));
+	m_power_loss_edit = addNumberEdit(layout, tr("Power loss (W)"), &Part::power_loss);
+	m_power_loss_edit->setToolTip(tr("Heat the device gives off, for the heat balance"
+									 " of the cabinet."));
+		//What a climate control part does in its place (Brandon, 2026-12-18)
+	m_climate_kind_cb = new QComboBox(widget);
+	m_climate_kind_cb->setObjectName(QStringLiteral("climate_kind_cb"));
+	m_climate_kind_cb->addItem(tr("Fan: blows outside air in"), QStringLiteral("fan"));
+	m_climate_kind_cb->addItem(tr("Air outlet: lets the air out"), QStringLiteral("outlet"));
+	m_climate_kind_cb->addItem(tr("Cooling unit"), QStringLiteral("cooler"));
+	layout->addRow(tr("Type"), m_climate_kind_cb);
+	connect(m_climate_kind_cb, qOverload<int>(&QComboBox::currentIndexChanged), this, [this]() {
+		if (!m_filling) setModified(true);
+		showCableTab();
+	});
+	m_cooling_edit = addNumberEdit(layout, tr("Cooling power (W)"), &Part::cooling_power);
+	m_cooling_edit->setObjectName(QStringLiteral("cooling_power_le"));
+	m_cooling_edit->setToolTip(tr("Heat a cooling unit takes out of the cabinet."));
+	m_airflow_edit = addNumberEdit(layout, tr("Airflow (m³/h)"), &Part::airflow);
+	m_airflow_edit->setObjectName(QStringLiteral("airflow_le"));
+	m_airflow_edit->setToolTip(tr("Outside air a fan blows through the cabinet, "
+								  "with the filters and the outlet it has."));
+	m_mounting_layout = layout;
 	return widget;
 }
 
@@ -758,6 +777,15 @@ void PartsManagerDialog::showCableTab()
 	if (busbar_index >= 0) {
 		m_tabs->setTabVisible(busbar_index,
 							  PartCategoryIcons::isBusbarCategory(m_db, m_category_shown));
+	}
+		//Climate control: the cooling and the airflow, not a power loss
+	if (m_mounting_layout && m_power_loss_edit && m_cooling_edit && m_airflow_edit) {
+		const bool climate = PartCategoryIcons::isClimateCategory(m_db, m_category_shown);
+		const QString kind = m_climate_kind_cb ? m_climate_kind_cb->currentData().toString() : QString();
+		m_mounting_layout->setRowVisible(m_power_loss_edit, !climate);
+		m_mounting_layout->setRowVisible(m_climate_kind_cb, climate);
+		m_mounting_layout->setRowVisible(m_cooling_edit, climate && kind == QLatin1String("cooler"));
+		m_mounting_layout->setRowVisible(m_airflow_edit, climate && kind == QLatin1String("fan"));
 	}
 }
 
@@ -1820,6 +1848,13 @@ void PartsManagerDialog::showPart(const Part &part, bool is_new)
 	for (const NumberEdit &field : m_number_edits) {
 		field.edit->setText(numberText(part.*field.member));
 	}
+	if (m_climate_kind_cb) {
+		const QSignalBlocker blocker(m_climate_kind_cb);
+			//A fan where it was not said: what a part with an airflow is
+		QString kind = part.climate_kind;
+		if (kind.isEmpty()) kind = part.cooling_power ? QStringLiteral("cooler") : QStringLiteral("fan");
+		m_climate_kind_cb->setCurrentIndex(qMax(0, m_climate_kind_cb->findData(kind)));
+	}
 	m_notes_te->setPlainText(part.notes);
 	m_cores_sb->setValue(part.core_count);
 	{
@@ -1897,6 +1932,17 @@ Part PartsManagerDialog::partFromForm() const
 	for (const NumberEdit &field : m_number_edits) {
 		bool ok = true;
 		part.*field.member = numberFromText(field.edit->text(), &ok);
+	}
+		//Only a climate control part says what it is, and only what that
+		//kind does
+	if (m_climate_kind_cb && PartCategoryIcons::isClimateCategory(m_db, m_category_shown)) {
+		part.climate_kind = m_climate_kind_cb->currentData().toString();
+		if (part.climate_kind != QLatin1String("cooler")) part.cooling_power.reset();
+		if (part.climate_kind != QLatin1String("fan")) part.airflow.reset();
+	} else {
+		part.climate_kind.clear();
+		part.cooling_power.reset();
+		part.airflow.reset();
 	}
 	part.notes = m_notes_te->toPlainText().trimmed();
 	part.core_count = m_cores_sb->value();

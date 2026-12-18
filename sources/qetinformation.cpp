@@ -187,6 +187,7 @@ QStringList QETInformation::elementInfoKeys()
 						 ELMT_VOLTAGE_RATING,
 						 ELMT_CURRENT_RATING,
 						 ELMT_NOTES,
+						 ELMT_SIMULTANEITY,
 						 ELMT_MACHINE_MANUFACTURER_REF,
 						 ELMT_SUPPLIER,
 						 ELMT_QUANTITY,
@@ -402,6 +403,7 @@ QString QETInformation::translatedInfoKey(const QString &info)
 	else if (info == ELMT_VOLTAGE_RATING)              return QObject::tr("Rated voltage");
 	else if (info == ELMT_CURRENT_RATING)              return QObject::tr("Rated current");
 	else if (info == ELMT_NOTES)                       return QObject::tr("Notes");
+	else if (info == ELMT_SIMULTANEITY)                return QObject::tr("Simultaneity factor (%)");
 	else if (info == DIA_AUTHOR)                       return QObject::tr("Author");
 	else if (info == DIA_DATE)                         return QObject::tr("Date");
 	else if (info == DIA_TITLE)                        return QObject::tr("Title");

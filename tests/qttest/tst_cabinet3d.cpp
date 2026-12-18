@@ -855,6 +855,42 @@ private slots:
 		QVERIFY(qAbs(result.cooling - (100 + gives_out * 5)) < 1e-9);
 		QCOMPARE(result.airflow, 0.0);
 		QVERIFY(result.missing.isEmpty());
+			//Working half the time: half its heat (Brandon, 2026-12-18)
+		Device half = known;
+		half.factor = factorOf(QStringLiteral("50"));
+		QCOMPARE(compute(inputs, {known, half}).losses, 150.0);
+		QCOMPARE(factorOf(QString()), 1.0);
+		QCOMPARE(factorOf(QStringLiteral("25 %")), 0.25);
+		QCOMPARE(factorOf(QStringLiteral("150")), 1.0);
+			//A filter fan: 310 m³/h take out 100 W per K more, and it
+			//gives off no heat of its own (Brandon, 2026-12-18)
+		inputs.ambient = 35;
+		Device fan;
+		fan.label = QStringLiteral("-E1");
+		fan.climate = true;
+		fan.known = true;
+		fan.airflow = 310;
+		result = compute(inputs, {known, fan});
+		QCOMPARE(result.losses, 100.0);
+		QCOMPARE(result.airflow_given, 310.0);
+		QVERIFY(qAbs(result.inside - (35 + 100 / (gives_out + 100))) < 1e-9);
+		QVERIFY(!result.needsCooling());
+			//A cooling unit larger than the heat: its thermostat holds
+			//the highest temperature, nothing more is needed
+		Device cooler;
+		cooler.label = QStringLiteral("-E2");
+		cooler.climate = true;
+		cooler.known = true;
+		cooler.cooling = 500;
+		Device hot = known;
+		hot.watts = 400;
+		result = compute(inputs, {hot, cooler});
+		QCOMPARE(result.inside, 40.0);
+		QVERIFY(!result.needsCooling());
+			//Too small: what is still missing
+		cooler.cooling = 100;
+		result = compute(inputs, {hot, cooler});
+		QVERIFY(qAbs(result.cooling - (400 - 100 - gives_out * 5)) < 1e-9);
 			//Cool enough
 		inputs.ambient = 20;
 		QVERIFY(!compute(inputs, {known}).needsCooling());
