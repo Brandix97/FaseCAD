@@ -451,6 +451,7 @@ QString QETInformation::translatedInfoKey(const QString &info)
 		return QObject::tr("Place of the terminal %1").arg(number);
 	}
 	else if (info == ELMT_TERMINAL_NUMBER)             return QObject::tr("Terminal number");
+	else if (info == ELMT_DEVICE_XREF)                 return QObject::tr("Device cross reference");
 	else if (info == ELMT_COMMENT)                     return QObject::tr("Annotation");
 	else if (info == ELMT_FUNCTION)                    return QObject::tr("Function");
 	else if (info == ELMT_DESCRIPTION)                 return QObject::tr("Short description");

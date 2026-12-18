@@ -21,15 +21,11 @@
 #include "diagram.h"
 #include "partsdb/partslinks.h"
 #include "qetapp.h"
-#include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetinformation.h"
 #include "qetproject.h"
 #include "summarysymbols.h"
 
-#include <QFontMetricsF>
-#include <QGraphicsSceneMouseEvent>
-#include <QPainter>
 #include <QRegularExpression>
 #include <QSqlQuery>
 #include <QTimer>
@@ -81,32 +77,10 @@ Follower *followerOf(QETProject *project)
 				   : nullptr;
 }
 
-DeviceXRefItem *itemOf(Element *element)
-{
-	for (QGraphicsItem *child : element->childItems()) {
-		if (child->type() == DeviceXRefItem::Type) {
-			return static_cast<DeviceXRefItem *>(child);
-		}
-	}
-	return nullptr;
-}
-
 QString formulaOf(QETProject *project)
 {
 	const QString formula = project->defaultXRefProperties(QStringLiteral("coil")).masterLabel();
 	return formula.isEmpty() ? QStringLiteral("%f-%l%c") : formula;
-}
-
-	/// The text of @p element showing its label, if it has one
-DynamicElementTextItem *labelTextOf(Element *element)
-{
-	for (DynamicElementTextItem *text : element->dynamicTextItems()) {
-		if (text->textFrom() == DynamicElementTextItem::ElementInfo
-			&& text->infoName() == QETInformation::ELMT_LABEL) {
-			return text;
-		}
-	}
-	return nullptr;
 }
 
 }
@@ -191,32 +165,30 @@ QString DeviceXRefs::placeText(const QString &formula, const Part &part)
 }
 
 QStringList DeviceXRefs::placesFor(const QUuid &element, const QHash<QString, QList<Part>> &devices,
-								   const QString &label, const DeviceXRefSettings &settings,
-								   const QString &formula, QList<QUuid> *targets)
+								   const QString &label, const QString &formula,
+								   QList<QUuid> *targets)
 {
 	QStringList places;
 	const auto found = devices.constFind(label);
-	if (!settings.enabled || found == devices.constEnd()) {
+	if (found == devices.constEnd()) {
 		return places;
 	}
 	const QList<Part> &parts = found.value();
-	const int main = mainOf(parts);
 	int self = -1;
+	bool any_parts = false;
 	for (int i = 0 ; i < parts.size() ; ++i) {
 		if (parts.at(i).element == element) self = i;
+		any_parts = any_parts || parts.at(i).has_parts;
 	}
 	if (self < 0) {
 		return places;
 	}
-	QList<int> shown;
-	if (self == main || settings.secondary == DeviceXRefSettings::Secondary::All) {
-		for (int i = 0 ; i < parts.size() ; ++i) {
-			if (i != self) shown << i;
-		}
-	} else if (settings.secondary == DeviceXRefSettings::Secondary::Main) {
-		shown << main;
-	}
-	for (int i : std::as_const(shown)) {
+		//One with an article shows every other one; one without shows
+		//those with an article, or every other one when none has any
+		//(Brandon, 2026-12-18)
+	const bool all = parts.at(self).has_parts || !any_parts;
+	for (int i = 0 ; i < parts.size() ; ++i) {
+		if (i == self || !(all || parts.at(i).has_parts)) continue;
 		places << placeText(formula, parts.at(i));
 		if (targets) *targets << parts.at(i).element;
 	}
@@ -242,134 +214,23 @@ void DeviceXRefs::refresh(QETProject *project)
 	if (!project) {
 		return;
 	}
-	const DeviceXRefSettings settings = project->deviceXRefs();
-	const QHash<QString, QList<Part>> parts = settings.enabled
-			? devices(project) : QHash<QString, QList<Part>>();
+	const QHash<QString, QList<Part>> parts = devices(project);
 	const QString formula = formulaOf(project);
+	QHash<Element *, QString> texts;
 	for (Diagram *folio : project->builtFolios()) {
 		for (Element *element : folio->elements()) {
-			const QString label = element->elementInformations()
-					.value(QETInformation::ELMT_LABEL).toString().trimmed();
-			QList<QUuid> targets;
-			const QStringList places = (element->linkType() & (Element::Simple | Element::Master))
-					? placesFor(element->uuid(), parts, label, settings, formula, &targets)
-					: QStringList();
-			DeviceXRefItem *item = itemOf(element);
-			if (places.isEmpty()) {
-				delete item;
+			if (!(element->linkType() & (Element::Simple | Element::Master))) {
 				continue;
 			}
-			if (!item) {
-				item = new DeviceXRefItem(element);
-			}
-			item->setPlaces(places, targets, settings.place);
-		}
-	}
-		//And the function texts and summary symbols, with the same changes
-	SummarySymbols::refresh(project);
-}
-
-DeviceXRefItem::DeviceXRefItem(Element *element) :
-	QGraphicsObject(element),
-	m_element(element)
-{
-	setFlag(QGraphicsItem::ItemIsSelectable, false);
-	setFlag(QGraphicsItem::ItemIsMovable, false);
-	setAcceptedMouseButtons(Qt::LeftButton);
-	setToolTip(tr("Where the other parts of this device are. Double-click one to show it."));
-}
-
-QFont DeviceXRefItem::font() const
-{
-	return QETApp::diagramTextsFont(6);
-}
-
-void DeviceXRefItem::setPlaces(const QStringList &places, const QList<QUuid> &targets,
-							   DeviceXRefSettings::Place place)
-{
-	if (places == m_places && targets == m_targets && place == m_place) {
-		reposition();
-		return;
-	}
-	prepareGeometryChange();
-	m_places = places;
-	m_targets = targets;
-	m_place = place;
-	const QFontMetricsF metrics(font());
-	m_line_height = metrics.height();
-	qreal width = 0.0;
-	for (const QString &text : std::as_const(m_places)) {
-		width = qMax(width, metrics.horizontalAdvance(text));
-	}
-	m_rect = QRectF(0, 0, width + 2, m_line_height * m_places.size());
-	reposition();
-	update();
-}
-
-void DeviceXRefItem::reposition()
-{
-	if (!m_element) {
-		return;
-	}
-	QPointF at;
-	DynamicElementTextItem *label = m_place == DeviceXRefSettings::Place::UnderLabel
-			? labelTextOf(m_element) : nullptr;
-	if (label && label->isVisible()) {
-		at = label->mapToItem(m_element, label->boundingRect().bottomLeft());
-	} else {
-		const QRectF symbol = m_element->boundingRect();
-		at = QPointF(symbol.left(), symbol.bottom() + 1);
-	}
-	setPos(at);
-}
-
-QRectF DeviceXRefItem::boundingRect() const
-{
-	return m_rect;
-}
-
-void DeviceXRefItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
-						   QWidget *widget)
-{
-	Q_UNUSED(option)
-	Q_UNUSED(widget)
-	painter->save();
-	painter->setFont(font());
-	painter->setPen(Qt::black);
-	for (int i = 0 ; i < m_places.size() ; ++i) {
-		painter->drawText(QRectF(1, i * m_line_height, m_rect.width(), m_line_height),
-						  Qt::AlignLeft | Qt::AlignVCenter, m_places.at(i));
-	}
-	painter->restore();
-}
-
-void DeviceXRefItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)
-{
-	event->accept();
-	const int line = int(event->pos().y() / qMax(1.0, m_line_height));
-	if (!m_element || line < 0 || line >= m_targets.size() || !m_element->diagram()) {
-		return;
-	}
-	QETProject *project = m_element->diagram()->project();
-	const QUuid target = m_targets.at(line);
-	for (Diagram *folio : project->folios()) {
-		const QList<Diagram *> one{folio};
-		if (!folio->isLoaded()) {
-				//Built only when it holds the part looked for
-			if (!project->dataBase()) continue;
-			QSqlQuery query = project->dataBase()->newQuery();
-			query.prepare(QStringLiteral(
-				"SELECT 1 FROM element WHERE uuid = :uuid AND diagram_uuid = :folio"));
-			query.bindValue(QStringLiteral(":uuid"), target.toString());
-			query.bindValue(QStringLiteral(":folio"), folio->uuid().toString());
-			if (!query.exec() || !query.next()) continue;
-			project->buildFolios(one);
-		}
-		for (Element *element : folio->elements()) {
-			if (element->uuid() == target) {
-				QetGraphicsItem::showItem(element);
-				return;
+			const QString label = element->elementInformations()
+					.value(QETInformation::ELMT_LABEL).toString().trimmed();
+			const QStringList places = placesFor(element->uuid(), parts, label, formula);
+			if (!places.isEmpty()) {
+				texts.insert(element, places.join(QLatin1Char('\n')));
 			}
 		}
 	}
+		//Shown by the texts reading it, with the function texts and the
+		//summary symbols
+	SummarySymbols::refresh(project, texts);
 }

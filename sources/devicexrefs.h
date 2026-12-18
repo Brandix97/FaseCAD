@@ -18,12 +18,9 @@
 #ifndef DEVICEXREFS_H
 #define DEVICEXREFS_H
 
-#include "properties/devicexrefsettings.h"
-
-#include <QGraphicsObject>
 #include <QHash>
+#include <QStringList>
 #include <QList>
-#include <QPointer>
 #include <QUuid>
 
 class Element;
@@ -34,13 +31,13 @@ class QTimer;
 	@brief The DeviceXRefs namespace makes the cross references between
 	the parts of one device: the symbols sharing a label that are no
 	contact of a coil (a PLC drawn as its supply, its inputs and its
-	outputs, a breaker and its auxiliary block...). The main part, the
-	one made of parts or else the first, lists where the others are;
-	each other one says where the main part is (DeviceXRefSettings).
+	outputs, a breaker and its auxiliary block...). A symbol shows them
+	only where one of its texts reads the information "device_xref"
+	(Brandon, 2026-12-18), put in the symbol editor or on the folio.
 
 	The places are read from the project database, so the parts on
-	folios not built count; the references are drawn on the built
-	folios, again each time the project changes. They are not saved.
+	folios not built count; they are worked out for the built folios,
+	again each time the project changes. They are not saved.
 */
 namespace DeviceXRefs
 {
@@ -64,56 +61,20 @@ namespace DeviceXRefs
 		/// the project: %f folio, %l row, %c column, %id folio number)
 	QString placeText(const QString &formula, const Part &part);
 		/// The places @p element shows: none when it is no part of a
-		/// device with others
+		/// device with others. One with an article lists every other
+		/// one, one without those with an article, or every other one
+		/// when none has any (Brandon, 2026-12-18)
 	QStringList placesFor(const QUuid &element, const QHash<QString, QList<Part>> &devices,
-						  const QString &label, const DeviceXRefSettings &settings,
-						  const QString &formula, QList<QUuid> *targets = nullptr);
+						  const QString &label, const QString &formula,
+						  QList<QUuid> *targets = nullptr);
 
 		/// Follow the changes of @p project to draw its references again
 	void follow(QETProject *project);
-		/// Draw the references of the built folios of @p project again, soon
+		/// Work the references of the built folios of @p project out again, soon
 	void scheduleRefresh(QETProject *project);
-		/// Draw them again now
+		/// Work them out now: a text of a symbol shows them with the
+		/// information QETInformation::ELMT_DEVICE_XREF
 	void refresh(QETProject *project);
 }
-
-/**
-	@brief The DeviceXRefItem class draws, under the label of a part of a
-	device (or below the symbol), the places of the other parts; a double
-	click on one shows that part on its folio. A child of its element,
-	not one of its saved texts.
-*/
-class DeviceXRefItem : public QGraphicsObject
-{
-	Q_OBJECT
-
-	public:
-		enum { Type = UserType + 1401 };
-		int type() const override { return Type; }
-
-		DeviceXRefItem(Element *element);
-
-		void setPlaces(const QStringList &places, const QList<QUuid> &targets,
-					   DeviceXRefSettings::Place place);
-		QStringList places() const {return m_places;}
-
-		QRectF boundingRect() const override;
-		void paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
-				   QWidget *widget) override;
-
-	protected:
-		void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) override;
-
-	private:
-		void reposition();
-		QFont font() const;
-
-		QPointer<Element> m_element;
-		QStringList m_places;
-		QList<QUuid> m_targets;
-		DeviceXRefSettings::Place m_place = DeviceXRefSettings::Place::UnderLabel;
-		QRectF m_rect;
-		qreal m_line_height = 10.0;
-};
 
 #endif // DEVICEXREFS_H

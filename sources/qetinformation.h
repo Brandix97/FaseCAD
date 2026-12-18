@@ -48,6 +48,9 @@ namespace QETInformation
 		//followed by _N for the wires of the Nth connection point only
 		//(@sa terminalConductorInfoKeys)
 	static QString ELMT_CONDUCTOR_TEXT               = "conductor_text";
+		//Not stored: where the other symbols of the same label are
+		//(@sa DeviceXRefs), for a text of the symbol (Brandon, 2026-12-18)
+	static QString ELMT_DEVICE_XREF                  = "device_xref";
 	static QString ELMT_FORMULA                      = "formula";
 	/**
 		Uuid of the project's element numbering scheme the element's

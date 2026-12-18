@@ -18,6 +18,7 @@
 #ifndef SUMMARYSYMBOLS_H
 #define SUMMARYSYMBOLS_H
 
+#include <QHash>
 #include <QList>
 #include <QStringList>
 #include <QRectF>
@@ -25,6 +26,7 @@
 #include <QString>
 
 class Diagram;
+class Element;
 class QETProject;
 
 /**
@@ -50,7 +52,8 @@ namespace SummarySymbols
 	QString functionTextAt(Diagram *folio, const QRectF &rect);
 		/// The functions, references and terminals shown on the built
 		/// folios of @p project, worked out again
-	void refresh(QETProject *project);
+	void refresh(QETProject *project,
+				 const QHash<Element *, QString> &device_xrefs = {});
 		/// The symbol a new PLC summary symbol starts with: a box with
 		/// four terminals, X1:1 to X1:4, each with its function text and
 		/// place on its left, to change at will

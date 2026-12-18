@@ -187,7 +187,8 @@ QString SummarySymbols::functionTextAt(Diagram *folio, const QRectF &rect)
 	return found;
 }
 
-void SummarySymbols::refresh(QETProject *project)
+void SummarySymbols::refresh(QETProject *project,
+							 const QHash<Element *, QString> &device_xrefs)
 {
 	if (!project) {
 		return;
@@ -209,6 +210,11 @@ void SummarySymbols::refresh(QETProject *project)
 				if (!function.isEmpty()) {
 					values.insert(QETInformation::ELMT_FUNCTION, function);
 				}
+			}
+				//Where the other symbols of its label are (DeviceXRefs)
+			const QString xref = device_xrefs.value(element);
+			if (!xref.isEmpty()) {
+				values.insert(QETInformation::ELMT_DEVICE_XREF, xref);
 			}
 			computed.insert(element, values);
 		}

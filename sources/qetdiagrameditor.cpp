@@ -3076,10 +3076,6 @@ static void useNewProjectWiring(QETProject *project)
 {
 	project -> setWireHops(WireHops::Mode::Horizontal);
 	project -> setWiresApart(true);
-		//The parts of a device show where the others are (2026-11-28)
-	DeviceXRefSettings xrefs = project -> deviceXRefs();
-	xrefs.enabled = true;
-	project -> setDeviceXRefs(xrefs);
 }
 
 /**

@@ -386,6 +386,9 @@ void DynamicTextFieldEditor::fillInfoComboBox()
 
 		if (is_slave) {
 			strl.prepend(QETInformation::ELMT_XREF);
+		} else {
+				//Where the other symbols of its label are, never stored
+			strl << QETInformation::ELMT_DEVICE_XREF;
 		}
 
 			//Read from the wires, never stored (#1585)

@@ -84,6 +84,11 @@ void CompositeTextEditDialog::setUpComboBox(bool is_report)
 		ui -> m_info_cb -> addItem(QETInformation::translatedInfoKey(qstrl[i]),
 								   is_report ? QETInformation::folioReportInfoToVar(qstrl[i]) : QETInformation::elementInfoToVar(qstrl[i]));
 	}
+		//Where the other symbols of its label are, never stored
+	if (!is_report) {
+		ui -> m_info_cb -> addItem(QETInformation::translatedInfoKey(QETInformation::ELMT_DEVICE_XREF),
+								   QETInformation::infoToVar(QETInformation::ELMT_DEVICE_XREF));
+	}
 }
 
 /**

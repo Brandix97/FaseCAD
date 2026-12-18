@@ -2272,6 +2272,9 @@ QStringList DynamicTextItemDelegate::availableInfo(
 			//Read from the wires, never stored (#1585)
 		if (elmt->elementData().m_type == ElementData::Terminal)
 			qstrl << QETInformation::terminalConductorInfoKeys(elmt->terminals().size());
+			//Where the other symbols of its label are, never stored
+		if (elmt->linkType() & (Element::Simple | Element::Master))
+			qstrl << QETInformation::ELMT_DEVICE_XREF;
 			//What a summary symbol shows of its terminal, worked out
 		if (elmt->linkType() == Element::PlcSummary || elmt->linkType() == Element::NetworkSummary) {
 			QStringList keys = QETInformation::summaryInfoKeys(int(elmt->terminals().size()));

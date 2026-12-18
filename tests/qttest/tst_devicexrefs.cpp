@@ -62,33 +62,32 @@ private slots:
 		QCOMPARE(DeviceXRefs::placeText(QStringLiteral("/%f.%c"), p), QStringLiteral("/=A1/12.4"));
 	}
 
-	void theMainPartListsTheOthers()
+	void oneWithAnArticleListsEveryOther()
 	{
+			//With an article: every other one; without: those with an
+			//article only (Brandon, 2026-12-18)
 		const QList<Part> parts{part(1, "A1"), part(2, "C3", true), part(5, "B7")};
-		QCOMPARE(DeviceXRefs::mainOf(parts), 1);
 		const QHash<QString, QList<Part>> devices{{QStringLiteral("-K1"), parts}};
-		DeviceXRefSettings settings;
-		settings.enabled = true;
 		const QString formula = QStringLiteral("%f-%l%c");
 
 		QList<QUuid> targets;
-		QCOMPARE(DeviceXRefs::placesFor(parts.at(1).element, devices, "-K1", settings, formula, &targets),
+		QCOMPARE(DeviceXRefs::placesFor(parts.at(1).element, devices, "-K1", formula, &targets),
 				 (QStringList{"1-A1", "5-B7"}));
 		QCOMPARE(targets, (QList<QUuid>{parts.at(0).element, parts.at(2).element}));
-		QCOMPARE(DeviceXRefs::placesFor(parts.at(2).element, devices, "-K1", settings, formula),
+		QCOMPARE(DeviceXRefs::placesFor(parts.at(2).element, devices, "-K1", formula),
 				 (QStringList{"2-C3"}));
+		QCOMPARE(DeviceXRefs::placesFor(parts.at(0).element, devices, "-K1", formula),
+				 (QStringList{"2-C3"}));
+			//Another one of the same label, not in the group: nothing
+		QVERIFY(DeviceXRefs::placesFor(QUuid::createUuid(), devices, "-K2", formula).isEmpty());
+	}
 
-		settings.secondary = DeviceXRefSettings::Secondary::All;
-		QCOMPARE(DeviceXRefs::placesFor(parts.at(2).element, devices, "-K1", settings, formula),
+	void noneWithAnArticleListsEveryOther()
+	{
+		const QList<Part> parts{part(1, "A1"), part(2, "C3"), part(5, "B7")};
+		const QHash<QString, QList<Part>> devices{{QStringLiteral("-K1"), parts}};
+		QCOMPARE(DeviceXRefs::placesFor(parts.at(2).element, devices, "-K1", QStringLiteral("%f-%l%c")),
 				 (QStringList{"1-A1", "2-C3"}));
-		settings.secondary = DeviceXRefSettings::Secondary::None;
-		QVERIFY(DeviceXRefs::placesFor(parts.at(2).element, devices, "-K1", settings, formula).isEmpty());
-
-			//Off, or no other part: nothing
-		settings.enabled = false;
-		QVERIFY(DeviceXRefs::placesFor(parts.at(1).element, devices, "-K1", settings, formula).isEmpty());
-		settings.enabled = true;
-		QVERIFY(DeviceXRefs::placesFor(QUuid::createUuid(), devices, "-K2", settings, formula).isEmpty());
 	}
 
 	void withoutPartsTheFirstIsTheMain()
