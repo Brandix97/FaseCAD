@@ -108,6 +108,7 @@
 #include "shortcutmanager.h"
 #include "cablelist/cableexportdialog.h"
 #include "partsdb/partsmanagerdialog.h"
+#include "editor/ui/qetelementeditor.h"
 #include "partsdb/partscatalogdialog.h"
 #include "partsdb/partssyncdialog.h"
 #include "partsdb/partsdbsettingsdialog.h"
@@ -1450,8 +1451,33 @@ void QETDiagramEditor::setUpActions()
 					? PartsDbSymbols::resolve(database, location) : QString();
 		}
 		const ElementsLocation symbol(resolved);
-		if (symbol.exist())
-			QETApp::instance()->openElementLocations({symbol});
+		if (!symbol.exist()) return;
+		QETApp::instance()->openElementLocations({symbol});
+			//A symbol of the parts database is edited in its copy in the
+			//collection: saved, it goes back into the database (Brandon,
+			//2026-12-18)
+		if (!PartsDbSymbols::isStored(location)) return;
+		for (QETElementEditor *editor : QETApp::elementEditors()) {
+			if (!editor->isEditing(symbol)
+				|| editor->property("partsdb_symbol").toString() == location) continue;
+			editor->setProperty("partsdb_symbol", location);
+			connect(editor, &QETElementEditor::saveToLocation, editor,
+					[editor, symbol](const ElementsLocation &saved) {
+				const QString stored = editor->property("partsdb_symbol").toString();
+				if (stored.isEmpty() || saved != symbol) return;
+				QFile file(saved.fileSystemPath());
+				if (!file.open(QIODevice::ReadOnly)) return;
+				PartsDatabase database;
+				QString error;
+				if (!database.open(PartsDatabase::path(), &error)
+					|| !PartsDbSymbols::replace(database, stored, file.readAll(), &error)) {
+					QMessageBox::warning(editor, tr("Symbol of the part"),
+						tr("The symbol was saved in the collection, but not in the parts database: %1").arg(error));
+					return;
+				}
+				emit PartsDatabaseChanges::instance()->changed();
+			});
+		}
 	});
 		//The symbols of a .faspart, from and to the collection
 	PartsManagerDialog::setSymbolArchiver(&PartsSymbolFiles::read,

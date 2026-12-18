@@ -150,6 +150,22 @@ int copyLinked(PartsDatabase &database, const PartsArchive::SymbolReader &reader
 	return copied;
 }
 
+bool replace(PartsDatabase &database, const QString &location,
+			 const QByteArray &definition, QString *error)
+{
+	qint64 part = 0;
+	QString name;
+	if (!decode(location, &part, &name) || !isSymbol(definition)) return false;
+	for (const PartFile &file : database.files(part))
+	{
+		if (file.kind != PartFileKind::Symbol || file.file_name != name) continue;
+		if (database.fileContent(file.id) == definition) return true;
+		if (!database.removeFile(file.id, error)) return false;
+		return database.addFile(part, PartFileKind::Symbol, name, definition, error) > 0;
+	}
+	return false;
+}
+
 	//resolve() is in partssymbolfiles.cpp, with the collection: what is
 	//here is read by the tests of the database alone
 }

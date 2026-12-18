@@ -64,6 +64,11 @@ namespace PartsDbSymbols
 		/// copy kept with the part: a symbol edited for one part does not
 		/// change the others; how many were copied
 	int copyLinked(PartsDatabase &database, const PartsArchive::SymbolReader &reader);
+		/// The stored symbol @p location given @p definition, edited in
+		/// the symbol editor (Brandon, 2026-12-18); false when it is not
+		/// there or cannot be written
+	bool replace(PartsDatabase &database, const QString &location,
+				 const QByteArray &definition, QString *error = nullptr);
 }
 
 #endif // PARTSDBSYMBOLS_H
