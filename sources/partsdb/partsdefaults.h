@@ -32,6 +32,10 @@ namespace PartsDefaults
 		/// At the start of the program: the parts database put in use
 		/// unless the user has chosen, and filled
 	void atStart();
+		/// Whether category @p path of @p database comes with FaseCAD:
+		/// it has the icon of one of the categories made here, whatever
+		/// its name; those are not removed (Brandon, 2026-12-18)
+	bool isBuiltinCategory(const PartsDatabase &database, const QString &path);
 		/// The categories @p database has not, in the language in use
 	void addCategories(PartsDatabase &database);
 		/// The names of those categories in the languages of FaseCAD, for

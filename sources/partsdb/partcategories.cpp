@@ -16,6 +16,7 @@
 	along with FaseCAD.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "partcategories.h"
+#include "partsdefaults.h"
 
 #include "partsdatabase.h"
 
@@ -272,13 +273,17 @@ void PartCategoriesDialog::reload(const QString &select)
 void PartCategoriesDialog::updateButtons()
 {
 	const bool fixed = PartsDatabase::isDefaultCategory(current());
+		//Every category that comes with FaseCAD is kept (Brandon,
+		//2026-12-18); only Cables is not renamed either
+	const bool builtin = fixed || PartsDefaults::isBuiltinCategory(m_db, current());
 	for (QPushButton *button : std::as_const(m_on_selection)) {
 		const QString name = button->objectName();
-		const bool kept = name == QLatin1String("rename_category_pb")
-				|| name == QLatin1String("remove_category_pb");
-		button->setEnabled(m_tree->currentItem() && !(kept && fixed));
-		if (kept)
-			button->setToolTip(fixed ? tr("This category comes with FaseCAD") : QString());
+		const bool locked = name == QLatin1String("rename_category_pb") ? fixed
+				: name == QLatin1String("remove_category_pb") ? builtin : false;
+		button->setEnabled(m_tree->currentItem() && !locked);
+		if (name == QLatin1String("remove_category_pb")
+				|| name == QLatin1String("rename_category_pb"))
+			button->setToolTip(locked ? tr("This category comes with FaseCAD") : QString());
 	}
 }
 
@@ -471,6 +476,9 @@ void PartCategoriesDialog::remove()
 {
 	const QString name = current();
 	if (name.isEmpty()) {
+		return;
+	}
+	if (PartsDefaults::isBuiltinCategory(m_db, name)) {
 		return;
 	}
 	const int count = m_db.partsInCategory(name);

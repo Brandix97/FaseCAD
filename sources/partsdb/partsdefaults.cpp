@@ -591,6 +591,24 @@ namespace
 	}
 }
 
+bool PartsDefaults::isBuiltinCategory(const PartsDatabase &database, const QString &path)
+{
+	QByteArray icon;
+	for (const PartCategory &category : database.categoryList())
+		if (category.name == path) icon = category.icon;
+	if (icon.isEmpty()) return false;
+	QStringList ids;
+	for (const Default &each : categories) ids << QLatin1String(each.icon);
+	for (const Default &each : breaker_poles) ids << QLatin1String(each.icon);
+	for (const Default &each : terminal_levels) ids << QLatin1String(each.icon);
+	for (const TerminalSection &size : terminal_sections)
+		ids << QStringLiteral("terminal_block_s")
+			   + QString::fromLatin1(size.order).replace(QLatin1Char('.'), QLatin1Char('_'));
+	for (const QString &id : std::as_const(ids))
+		if (PartCategoryIcons::builtinData(id) == icon) return true;
+	return false;
+}
+
 namespace
 {
 	void putSectionIcons(PartsDatabase &database);

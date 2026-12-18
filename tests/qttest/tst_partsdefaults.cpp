@@ -62,6 +62,27 @@ class tst_partsdefaults : public QObject
 			QCOMPARE(database.categoryList().size(), 30);
 		}
 
+		void theCategoriesThatComeAreKept()
+		{
+				//Those of FaseCAD are not removed, the user's are (2026-12-18)
+			PartsDatabase database;
+			QString error;
+			QVERIFY2(database.open(m_dir.filePath(QStringLiteral("kept.sqlite")), &error), qPrintable(error));
+			PartsDefaults::addCategories(database);
+			PartsDefaults::addTerminalBlocks(database);
+			QVERIFY(database.addCategory(QStringLiteral("Bare")));
+			int builtin = 0;
+			for (const PartCategory &category : database.categoryList()) {
+				if (category.name == QLatin1String("Bare")) {
+					QVERIFY(!PartsDefaults::isBuiltinCategory(database, category.name));
+					continue;
+				}
+				builtin += PartsDefaults::isBuiltinCategory(database, category.name) ? 1 : 0;
+			}
+				//Every one but the user's without an icon
+			QCOMPARE(builtin, database.categoryList().size() - 1);
+		}
+
 		void theExamplePartsComeOnceInTheirCategories()
 		{
 			PartsDatabase database;
