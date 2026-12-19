@@ -434,6 +434,22 @@ class tst_cabinetplates : public QObject
 				QVERIFY(!read.others.first().front);
 				QCOMPARE(read.plateText(), old);
 			}
+				//An offset: a fifth field, the others written as needed
+				//(Brandon, 2026-12-19)
+			{
+				CabinetEnclosure::Enclosure moved;
+				moved.setPlateText(QStringLiteral("p1|+z|||-12.5;d1||||20"));
+				QCOMPARE(moved.plate_offset, -12.5);
+				QCOMPARE(moved.others.first().offset, 20.0);
+				QVERIFY(!moved.others.first().front);
+				QCOMPARE(moved.plateText(), QStringLiteral("p1|+z|||-12.5;d1||||20"));
+				moved.source = CabinetEnclosure::Enclosure::Source::File;
+				const CabinetEnclosure::Enclosure json
+						= CabinetEnclosure::Enclosure::fromString(moved.toString());
+				QCOMPARE(json.plate_offset, -12.5);
+				QCOMPARE(json.others.first().offset, 20.0);
+				QCOMPARE(CabinetEnclosure::asPlate(json, json.others.first()).plate_offset, 20.0);
+			}
 				//Kept as JSON too
 			enclosure.source = CabinetEnclosure::Enclosure::Source::File;
 			const CabinetEnclosure::Enclosure back
@@ -444,7 +460,7 @@ class tst_cabinetplates : public QObject
 			QVERIFY(CabinetEnclosure::asPlate(back, back.others.first()).plate_front);
 		}
 
-		void aFrontPanelLooksOutAndHoldsItsDevicesBuiltIn()
+		void aFrontPanelLooksOutAndHoldsItsPartsInside()
 		{
 			QFile file(m_step);
 			QVERIFY(file.open(QIODevice::ReadOnly));
@@ -468,9 +484,17 @@ class tst_cabinetplates : public QObject
 			door.front = true;
 			place = CabinetEnclosure::placement(model, CabinetEnclosure::asPlate(enclosure, door), sheet, &ok);
 			QVERIFY(place.mapVector(QVector3D(0, 0, 1)).z() > 0.9f);
+				//An offset moves what is drawn on it along its normal
+			CabinetEnclosure::OtherPlate moved = door;
+			moved.offset = 15;
+			const QMatrix4x4 shifted = CabinetEnclosure::placement(
+						model, CabinetEnclosure::asPlate(enclosure, moved), sheet, &ok);
+			const QVector3D face = place.inverted().map(QVector3D(500, 500, 0));
+			const QVector3D away = shifted.inverted().map(QVector3D(500, 500, 0));
+			QVERIFY2(qAbs((away - face).length() - 15) < 0.01f, qPrintable(QString::number((away - face).length())));
 
-				//In 3D: a device of 40 mm, its front on the outer face
-				//(z 300), its body into the enclosure
+				//In 3D: a device of 40 mm, on the inner face (behind the
+				//outer face at z 300), looking into the enclosure
 			Cabinet3d::Solid main = sheet;
 			main.item = QUuid::createUuid();
 			main.max = QVector3D(900, 900, 0);
@@ -493,8 +517,25 @@ class tst_cabinetplates : public QObject
 			const QVector3D front = (world * view.sheetFrame(2)).map(QVector3D(2450, 450, 40));
 			const QVector3D back = (world * view.sheetFrame(2)).map(QVector3D(2450, 450, 0));
 			QVERIFY2(qAbs(outer.z() - 300) < 0.5f, qPrintable(QString::number(outer.z())));
-			QVERIFY((front - outer).length() < 0.5f);
-			QVERIFY2(qAbs(back.z() - 260) < 0.5f, qPrintable(QString::number(back.z())));
+			QVERIFY2(qAbs(back.z() - 298) < 0.5f, qPrintable(QString::number(back.z())));
+			QVERIFY2(qAbs(front.z() - 258) < 0.5f, qPrintable(QString::number(front.z())));
+
+				//A rail on it: on the inner face, looking in, where it is
+				//drawn (Brandon, 2026-12-19)
+			Cabinet3d::Solid rail;
+			rail.kind = Cabinet3d::Solid::Kind::Rail;
+			rail.min = QVector3D(2100, 600, 0);
+			rail.max = QVector3D(2300, 635, 7.5f);
+			Cabinet3dView inside;
+			inside.setSolids({main, panel, device, rail});
+			inside.setEnclosure(0, enclosure, model);
+			const QMatrix4x4 frame = world * inside.sheetFrame(3);
+			QVERIFY(frame.mapVector(QVector3D(0, 0, 1)).z() < -0.9f);
+			const QVector3D left = frame.map(QVector3D(2100, 600, 0));
+			const QVector3D right = frame.map(QVector3D(2300, 600, 0));
+			QVERIFY(left.z() < 300 - 0.5f);
+			QVERIFY(qAbs((left.x() + right.x()) / 2
+					- ((world * inside.sheetFrame(1)).map(QVector3D(2200, 600, 0))).x()) < 0.5f);
 
 		}
 
@@ -569,12 +610,13 @@ class tst_cabinetplates : public QObject
 			QCOMPARE(enclosure.others.size(), 1);
 			QVERIFY(enclosure.others.first().front);
 
-				//The columns: Name, Type, Size, Mounting face, It opens, Remove
+				//The columns: Name, Type, Size, Mounting face, Offset, It opens, Remove
 			auto *table = dialog.findChild<QTableWidget *>(QStringLiteral("plates"));
-			QCOMPARE(table->columnCount(), 6);
+			QCOMPARE(table->columnCount(), 7);
 			QCOMPARE(table->horizontalHeaderItem(1)->text(), QStringLiteral("Type"));
 			QCOMPARE(table->horizontalHeaderItem(3)->text(), QStringLiteral("Mounting face"));
-			QCOMPARE(table->horizontalHeaderItem(4)->text(), QStringLiteral("It opens"));
+			QCOMPARE(table->horizontalHeaderItem(4)->text(), QStringLiteral("Offset (mm)"));
+			QCOMPARE(table->horizontalHeaderItem(5)->text(), QStringLiteral("It opens"));
 			auto *first_type = qobject_cast<QComboBox *>(table->cellWidget(0, 1));
 			auto *type = qobject_cast<QComboBox *>(table->cellWidget(1, 1));
 			QVERIFY(first_type && type);
@@ -585,13 +627,13 @@ class tst_cabinetplates : public QObject
 			QVERIFY(type->currentData().toBool());
 			QVERIFY(table->item(1, 2)->text().endsWith(QStringLiteral("mm")));
 			QVERIFY(qobject_cast<QComboBox *>(table->cellWidget(1, 3)));
-			QVERIFY(qobject_cast<QCheckBox *>(table->cellWidget(1, 4)));
-			QVERIFY(qobject_cast<QPushButton *>(table->cellWidget(1, 5)));
+			QVERIFY(qobject_cast<QCheckBox *>(table->cellWidget(1, 5)));
+			QVERIFY(qobject_cast<QPushButton *>(table->cellWidget(1, 6)));
 
 				//Name, face and door still go where they did; front stays
 			table->item(1, 0)->setText(QStringLiteral("Front door"));
 			dialog.addPlate(m_door, QStringLiteral("+z"));
-			qobject_cast<QCheckBox *>(table->cellWidget(1, 4))->setChecked(true);
+			qobject_cast<QCheckBox *>(table->cellWidget(1, 5))->setChecked(true);
 			QCoreApplication::processEvents();
 			enclosure.setPlateText(dialog.plate());
 			QCOMPARE(enclosure.others.first().name, QStringLiteral("Front door"));

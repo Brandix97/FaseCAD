@@ -56,6 +56,8 @@ class StepPlateDialog : public QDialog
 		void setName(const QString &id, const QString &name);
 			/// Say that part @p id opens: a door
 		void setDoor(const QString &id, bool door);
+			/// Move what is drawn on plate @p id along its normal, mm
+		void setOffset(const QString &id, double offset);
 		Cabinet3dView *view() const {return m_view;}
 			/// The actions of the menu of part @p id
 		void addPartActions(QMenu *menu, const QString &id);
@@ -66,7 +68,7 @@ class StepPlateDialog : public QDialog
 		bool m_fitting = false;
 		bool m_columns_dragged = false;
 
-		struct Plate {QString id; QString face; QString name; bool front = false;};
+		struct Plate {QString id; QString face; QString name; bool front = false; double offset = 0;};
 		QString current() const;
 		void fillPlates();
 		void showEnclosure(bool fit);

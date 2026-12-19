@@ -23,6 +23,7 @@
 #include <QComboBox>
 #include <QCursor>
 #include <QDialogButtonBox>
+#include <QDoubleSpinBox>
 #include <QHBoxLayout>
 #include <QEvent>
 #include <QHeaderView>
@@ -55,9 +56,9 @@ StepPlateDialog::StepPlateDialog(const QByteArray &step, const QString &plates, 
 	row->addWidget(m_hide);
 	row->addWidget(show_all);
 
-	m_table = new QTableWidget(0, 6, this);
+	m_table = new QTableWidget(0, 7, this);
 	m_table->setObjectName(QStringLiteral("plates"));
-	m_table->setHorizontalHeaderLabels({tr("Name (click to change it)"), tr("Type"), tr("Size"), tr("Mounting face"), tr("It opens"), QString()});
+	m_table->setHorizontalHeaderLabels({tr("Name (click to change it)"), tr("Type"), tr("Size"), tr("Mounting face"), tr("Offset (mm)"), tr("It opens"), QString()});
 		//Every edge is dragged; until the user drags one, what is written
 		//in each column fits and the name takes the rest
 	m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
@@ -116,9 +117,9 @@ StepPlateDialog::StepPlateDialog(const QByteArray &step, const QString &plates, 
 	CabinetEnclosure::Enclosure kept;
 	kept.setPlateText(plates);
 	m_doors = kept.doors;
-	if (!kept.plate.isEmpty()) m_plates << Plate{kept.plate, kept.plate_face, kept.plate_name};
+	if (!kept.plate.isEmpty()) m_plates << Plate{kept.plate, kept.plate_face, kept.plate_name, false, kept.plate_offset};
 	for (const CabinetEnclosure::OtherPlate &other : std::as_const(kept.others))
-		m_plates << Plate{other.node, other.face, other.name, other.front};
+		m_plates << Plate{other.node, other.face, other.name, other.front, other.offset};
 
 	connect(m_tree, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem *item) {
 		if (!m_filling)
@@ -196,6 +197,7 @@ QString StepPlateDialog::plate() const
 			enclosure.plate = m_plates.at(i).id;
 			enclosure.plate_face = m_plates.at(i).face;
 			enclosure.plate_name = m_plates.at(i).name;
+			enclosure.plate_offset = m_plates.at(i).offset;
 			continue;
 		}
 		CabinetEnclosure::OtherPlate other;
@@ -203,6 +205,7 @@ QString StepPlateDialog::plate() const
 		other.face = m_plates.at(i).face;
 		other.name = m_plates.at(i).name;
 		other.front = m_plates.at(i).front;
+		other.offset = m_plates.at(i).offset;
 		enclosure.others << other;
 	}
 	enclosure.doors = m_doors;
@@ -272,6 +275,13 @@ void StepPlateDialog::setName(const QString &id, const QString &name)
 		if (plate.id == id) plate.name = name.trimmed() == own ? QString() : name.trimmed();
 }
 
+void StepPlateDialog::setOffset(const QString &id, double offset)
+{
+	for (Plate &plate : m_plates)
+		if (plate.id == id) plate.offset = offset;
+	showEnclosure(false);
+}
+
 void StepPlateDialog::setDoor(const QString &id, bool door)
 {
 	m_doors.removeAll(id);
@@ -335,12 +345,24 @@ void StepPlateDialog::fillPlates()
 		auto *remove = new QPushButton(tr("Remove"), m_table);
 		connect(remove, &QPushButton::clicked, this, [this, id = plate.id]() {removePlate(id);},
 				Qt::QueuedConnection);
-		m_table->setCellWidget(i, 5, remove);
+		m_table->setCellWidget(i, 6, remove);
+			//How far what is drawn on it stands from the face of the part
+			//(Brandon, 2026-12-19)
+		auto *offset = new QDoubleSpinBox(m_table);
+		offset->setRange(-500, 500);
+		offset->setDecimals(1);
+		offset->setValue(plate.offset);
+		offset->setToolTip(tr("Moves what is mounted on this plate along its face, mm:"
+							  " positive towards the devices, negative into the plate"));
+		connect(offset, &QDoubleSpinBox::valueChanged, this, [this, id = plate.id](double value) {
+			setOffset(id, value);
+		});
+		m_table->setCellWidget(i, 4, offset);
 		auto *opens = new QCheckBox(m_table);
 		opens->setChecked(m_doors.contains(plate.id));
 		opens->setToolTip(tr("A door: a wire going to it is left longer for it to open"));
 		connect(opens, &QCheckBox::toggled, this, [this, id = plate.id](bool on) {setDoor(id, on);}, Qt::QueuedConnection);
-		m_table->setCellWidget(i, 4, opens);
+		m_table->setCellWidget(i, 5, opens);
 	}
 	m_filling = filling;
 	fitColumns();
@@ -396,12 +418,14 @@ void StepPlateDialog::showEnclosure(bool fit)
 			if (i == 0) {
 				enclosure.plate = m_plates.at(0).id;
 				enclosure.plate_face = m_plates.at(0).face;
+				enclosure.plate_offset = m_plates.at(0).offset;
 			} else {
 				CabinetEnclosure::OtherPlate other;
 				other.item = plate.item;
 				other.node = m_plates.at(i).id;
 				other.face = m_plates.at(i).face;
 				other.front = m_plates.at(i).front;
+				other.offset = m_plates.at(i).offset;
 				enclosure.others << other;
 			}
 		}

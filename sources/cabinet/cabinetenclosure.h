@@ -91,6 +91,9 @@ namespace CabinetEnclosure
 			/// A front panel: its devices are built in, their front on its
 			/// outer face; its automatic face looks out of the enclosure
 		bool front = false;
+			/// What is drawn on it moved along its normal, mm: towards
+			/// the devices when positive (Brandon, 2026-12-19)
+		double offset = 0;
 	};
 
 	struct Enclosure
@@ -115,6 +118,8 @@ namespace CabinetEnclosure
 			/// "+y"... in the axes of the model; empty: the one looking at
 			/// the middle of the enclosure (Brandon, 2026-12-03)
 		QString plate_face;
+			/// The plate moved along its normal (OtherPlate::offset)
+		double plate_offset = 0;
 		/// Set by asPlate() for a front panel (OtherPlate::front); not saved
 		bool plate_front = false;
 			/// The device the enclosure is (Brandon, 2026-12-03): "-U1"

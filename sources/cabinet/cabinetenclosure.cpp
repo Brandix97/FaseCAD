@@ -139,19 +139,19 @@ QString Enclosure::plateText() const
 {
 		//A name the user gave: nothing in it stands for a separator
 	auto text = [](const QString &node, const QString &face, const QString &name,
-				   bool front = false) {
-		QString result = node;
-		if (!face.isEmpty() || !name.isEmpty() || front) result += QLatin1Char('|') + face;
-		if (!name.isEmpty() || front)
-			result += QLatin1Char('|') + QString::fromLatin1(QUrl::toPercentEncoding(name));
-			//A front panel: a fourth field; none, a mounting plate
-		if (front) result += QStringLiteral("|front");
-		return result;
+				   bool front = false, double offset = 0) {
+			//A front panel: a fourth field; none, a mounting plate. The
+			//offset: a fifth (2026-12-19). Empty fields at the end go.
+		QStringList fields{node, face, QString::fromLatin1(QUrl::toPercentEncoding(name)),
+						   front ? QStringLiteral("front") : QString(),
+						   qAbs(offset) > 1e-6 ? QString::number(offset) : QString()};
+		while (fields.size() > 1 && fields.last().isEmpty()) fields.removeLast();
+		return fields.join(QLatin1Char('|'));
 	};
 	QStringList plates;
-	if (!plate.isEmpty()) plates << text(plate, plate_face, plate_name);
+	if (!plate.isEmpty()) plates << text(plate, plate_face, plate_name, false, plate_offset);
 	for (const OtherPlate &other : others)
-		plates << text(other.node, other.face, other.name, other.front);
+		plates << text(other.node, other.face, other.name, other.front, other.offset);
 	for (const QString &door : doors)
 		plates << QStringLiteral("door:") + door;
 	return plates.join(QLatin1Char(';'));
@@ -161,6 +161,7 @@ void Enclosure::setPlateText(const QString &text)
 {
 	plate.clear();
 	plate_face.clear();
+	plate_offset = 0;
 	plate_name.clear();
 	others.clear();
 	doors.clear();
@@ -177,6 +178,7 @@ void Enclosure::setPlateText(const QString &text)
 		if (i == 0) {
 			plate = node;
 			plate_face = face;
+			plate_offset = plates.at(i).section(QLatin1Char('|'), 4, 4).toDouble();
 			plate_name = name;
 			continue;
 		}
@@ -185,6 +187,7 @@ void Enclosure::setPlateText(const QString &text)
 		other.face = face;
 		other.name = name;
 		other.front = plates.at(i).section(QLatin1Char('|'), 3, 3) == QLatin1String("front");
+		other.offset = plates.at(i).section(QLatin1Char('|'), 4, 4).toDouble();
 		others << other;
 	}
 }
@@ -223,6 +226,7 @@ Enclosure asPlate(const Enclosure &enclosure, const OtherPlate &other)
 	result.plate_face = other.face;
 	result.quarter_turns = other.quarter_turns;
 	result.plate_front = other.front;
+	result.plate_offset = other.offset;
 	return result;
 }
 
@@ -272,6 +276,8 @@ QString Enclosure::toString() const
 	if (source != Source::Manual && !plate.isEmpty()) object.insert(QStringLiteral("plate"), plate);
 	if (source != Source::Manual && !plate_face.isEmpty())
 		object.insert(QStringLiteral("plate_face"), plate_face);
+	if (source != Source::Manual && qAbs(plate_offset) > 1e-6)
+		object.insert(QStringLiteral("plate_offset"), plate_offset);
 	if (!label.isEmpty()) object.insert(QStringLiteral("label"), label);
 	if (!plate_name.isEmpty()) object.insert(QStringLiteral("plate_name"), plate_name);
 	if (!doors.isEmpty()) object.insert(QStringLiteral("doors"), QJsonArray::fromStringList(doors));
@@ -289,6 +295,7 @@ QString Enclosure::toString() const
 				each.insert(QStringLiteral("item"), other.item.toString(QUuid::WithoutBraces));
 			if (!other.face.isEmpty()) each.insert(QStringLiteral("face"), other.face);
 			if (other.front) each.insert(QStringLiteral("front"), true);
+			if (qAbs(other.offset) > 1e-6) each.insert(QStringLiteral("offset"), other.offset);
 			if (other.quarter_turns % 4) each.insert(QStringLiteral("quarter_turns"), other.quarter_turns % 4);
 			plates.append(each);
 		}
@@ -343,6 +350,7 @@ Enclosure Enclosure::fromString(const QString &text)
 	enclosure.plate = enclosure.source == Source::Manual
 			? QStringLiteral("plate") : object.value(QStringLiteral("plate")).toString();
 	enclosure.plate_face = object.value(QStringLiteral("plate_face")).toString();
+	enclosure.plate_offset = object.value(QStringLiteral("plate_offset")).toDouble();
 	enclosure.label = object.value(QStringLiteral("label")).toString();
 	enclosure.plate_name = object.value(QStringLiteral("plate_name")).toString();
 	for (const QJsonValue &value : object.value(QStringLiteral("doors")).toArray())
@@ -361,6 +369,7 @@ Enclosure Enclosure::fromString(const QString &text)
 		other.face = each.value(QStringLiteral("face")).toString();
 		other.quarter_turns = each.value(QStringLiteral("quarter_turns")).toInt();
 		other.front = each.value(QStringLiteral("front")).toBool();
+		other.offset = each.value(QStringLiteral("offset")).toDouble();
 		enclosure.others << other;
 	}
 	enclosure.quarter_turns = object.value(QStringLiteral("quarter_turns")).toInt();
@@ -511,7 +520,10 @@ QMatrix4x4 placement(const CabinetStep::Model &model, const Enclosure &enclosure
 	if (index < 0 || model.nodes.at(index).count <= 0) return QMatrix4x4();
 	QVector3D front;
 	const QMatrix4x4 turn = turnOf(model, index, enclosure, front);
-	const QVector3D target(plate.center().x(), plate.center().y(), plate.max.z());
+		//Moved along its normal as the user set it: what is drawn on it
+		//stands that far from the face of the part
+	const QVector3D target(plate.center().x(), plate.center().y(),
+						   plate.max.z() - float(enclosure.plate_offset));
 	QMatrix4x4 move;
 	move.translate(target - turn.map(front));
 	if (ok) *ok = true;

@@ -325,8 +325,14 @@ QMatrix4x4 Cabinet3dView::sheetFrame(int index) const
 	const int frame = m_frame_of.value(index, -1);
 	if (frame < 0 || frame >= m_frames.size()) return QMatrix4x4();
 	QMatrix4x4 result = m_frames.at(frame);
-		//Built into a front panel: its front on the outer face
-	if (m_built_in.contains(index)) result.translate(0, 0, -m_built_in.value(index));
+		//On the inner face of a front panel: turned about its own middle
+		//to look in, where it is drawn seen from outside
+	if (m_inside.contains(index) && index < m_solids.size()) {
+		const float middle = m_solids.at(index).center().x();
+		result.translate(middle, 0, -m_inside.value(index));
+		result.rotate(180.0f, 0, 1, 0);
+		result.translate(-middle, 0, 0);
+	}
 	return result;
 }
 
@@ -439,7 +445,7 @@ void Cabinet3dView::setSolids(const QList<Cabinet3d::Solid> &solids)
 	m_enclosure_placed = false;
 	m_frames.clear();
 	m_frame_of.clear();
-	m_built_in.clear();
+	m_inside.clear();
 	m_other_plates.clear();
 	build();
 	m_dirty = true;
@@ -455,21 +461,36 @@ void Cabinet3dView::setEnclosure(int plate, const Enclosure &enclosure, const Ca
 	const bool new_model = model.ok && !m_enclosure_model.ok;
 	m_enclosure_plate = plate >= 0 && plate < m_solids.size() ? plate : -1;
 	m_enclosure = enclosure;
+		//The offsets of the plates as its part says now, set in the
+		//parts manager after the enclosure was chosen (Brandon,
+		//2026-12-19); the project's copy without the part
+	if (enclosure.source == Enclosure::Source::Parts) {
+		const QString text = CabinetEnclosure::plateOfPart(enclosure);
+		if (!text.isEmpty()) {
+			Enclosure part;
+			part.setPlateText(text);
+			if (part.plate == m_enclosure.plate) m_enclosure.plate_offset = part.plate_offset;
+			for (CabinetEnclosure::OtherPlate &other : m_enclosure.others)
+				for (const CabinetEnclosure::OtherPlate &each : std::as_const(part.others))
+					if (each.node == other.node && each.front == other.front) other.offset = each.offset;
+		}
+	}
 	m_enclosure_model = m_enclosure_plate >= 0 ? model : CabinetStep::Model();
 	m_enclosure_placed = false;
 	m_enclosure_place = QMatrix4x4();
 	m_node_boxes.clear();
 	m_frames.clear();
 	m_frame_of.clear();
+	m_inside.clear();
 	m_other_plates.clear();
 	if (m_enclosure_model.ok) {
 		const Cabinet3d::Solid &solid = m_solids.at(m_enclosure_plate);
 		bool ok = false;
-		if (enclosure.placed())
-			m_enclosure_place = CabinetEnclosure::placement(m_enclosure_model, enclosure, solid, &ok);
+		if (m_enclosure.placed())
+			m_enclosure_place = CabinetEnclosure::placement(m_enclosure_model, m_enclosure, solid, &ok);
 		m_enclosure_placed = ok;
 			//The other plates: what is drawn on each goes where it stands
-		for (const CabinetEnclosure::OtherPlate &other : enclosure.others)
+		for (const CabinetEnclosure::OtherPlate &other : std::as_const(m_enclosure.others))
 		{
 			if (!ok) break;
 			int index = -1;
@@ -479,11 +500,16 @@ void Cabinet3dView::setEnclosure(int plate, const Enclosure &enclosure, const Ca
 			if (index < 0 || index == m_enclosure_plate) continue;
 			bool placed = false;
 			const QMatrix4x4 own = CabinetEnclosure::placement(
-						m_enclosure_model, CabinetEnclosure::asPlate(enclosure, other),
+						m_enclosure_model, CabinetEnclosure::asPlate(m_enclosure, other),
 						m_solids.at(index), &placed);
 			if (!placed) continue;
 			const int frame = int(m_frames.size());
 			m_frames << m_enclosure_place * own.inverted();
+				//How thick the sheet of the panel is: its inner face, behind
+				//the one things are drawn on. Not the box of the panel node,
+				//which takes its bent edges in too and left what is inside
+				//standing off the sheet (Brandon, 2026-12-19)
+			const float thickness = Cabinet3d::plate_thickness;
 			m_other_plates.insert(index);
 			m_frame_of.insert(index, frame);
 			const Cabinet3d::Solid &sheet = m_solids.at(index);
@@ -496,7 +522,10 @@ void Cabinet3dView::setEnclosure(int plate, const Enclosure &enclosure, const Ca
 						&& middle.y() >= sheet.min.y() && middle.y() <= sheet.max.y())
 				{
 					m_frame_of.insert(i, frame);
-					if (other.front) m_built_in.insert(i, on.max.z() - on.min.z());
+					if (!other.front) continue;
+						//Of a front panel: on its inner face, looking
+						//into the enclosure (Brandon, 2026-12-19)
+					m_inside.insert(i, thickness);
 				}
 			}
 		}
