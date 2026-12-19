@@ -58,7 +58,7 @@ namespace DeviceXRefs
 		/// Which of @p parts is the main one
 	int mainOf(const QList<Part> &parts);
 		/// @p part written with @p formula (the cross reference format of
-		/// the project: %f folio, %l row, %c column, %id folio number)
+		/// the project: %f folio number, %F folio text, %l row, %c column, %id folio number)
 	QString placeText(const QString &formula, const Part &part);
 		/// The places @p element shows: none when it is no part of a
 		/// device with others. One with an article lists every other

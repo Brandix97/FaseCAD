@@ -158,7 +158,9 @@ QString DeviceXRefs::placeText(const QString &formula, const Part &part)
 	QString text = formula;
 	text.replace(QStringLiteral("%id"), number);
 	text.replace(QStringLiteral("%F"), part.folio_label.isEmpty() ? number : part.folio_label);
-	text.replace(QStringLiteral("%f"), part.folio_label.isEmpty() ? number : part.folio_label);
+		//%f the folio number alone, as everywhere else: the title block
+		//text ("%id/%total") is %F
+	text.replace(QStringLiteral("%f"), number);
 	text.replace(QStringLiteral("%l"), row);
 	text.replace(QStringLiteral("%c"), column);
 	return text;

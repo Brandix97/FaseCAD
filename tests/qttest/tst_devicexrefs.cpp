@@ -59,7 +59,8 @@ private slots:
 		QCOMPARE(DeviceXRefs::placeText(QStringLiteral("%f-%l%c"), p), QStringLiteral("3-B4"));
 		QCOMPARE(DeviceXRefs::placeText(QStringLiteral("%f.%c"), p), QStringLiteral("3.4"));
 		p.folio_label = QStringLiteral("=A1/12");
-		QCOMPARE(DeviceXRefs::placeText(QStringLiteral("/%f.%c"), p), QStringLiteral("/=A1/12.4"));
+		QCOMPARE(DeviceXRefs::placeText(QStringLiteral("%f-%l%c"), p), QStringLiteral("3-B4"));
+		QCOMPARE(DeviceXRefs::placeText(QStringLiteral("/%F.%c"), p), QStringLiteral("/=A1/12.4"));
 	}
 
 	void oneWithAnArticleListsEveryOther()
