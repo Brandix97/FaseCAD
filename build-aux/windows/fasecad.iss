@@ -77,6 +77,7 @@ cs.SymbolsNotKept=The symbols you had changed could not be copied to:%n%n%1%n%nN
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 Name: "association"; Description: "{cm:AssocFileExtension,FaseCAD,.edrwz / .edrw}"
+Name: "elmtassociation"; Description: "{cm:AssocFileExtension,FaseCAD,.elmt}"
 
 [Files]
 Source: "{#Folder}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -93,6 +94,13 @@ Root: HKA; Subkey: "Software\Classes\.edrw\OpenWithProgids"; ValueType: string; 
 Root: HKA; Subkey: "Software\Classes\FaseCAD.Project"; ValueType: string; ValueName: ""; ValueData: "FaseCAD"; Flags: uninsdeletekey; Tasks: association
 Root: HKA; Subkey: "Software\Classes\FaseCAD.Project\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\FaseCAD.exe,0"; Tasks: association
 Root: HKA; Subkey: "Software\Classes\FaseCAD.Project\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\FaseCAD.exe"" ""%1"""; Tasks: association
+
+; Symbols open in FaseCAD with a double click (Brandon, 2026-12-18)
+Root: HKA; Subkey: "Software\Classes\.elmt"; ValueType: string; ValueName: ""; ValueData: "FaseCAD.Element"; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: elmtassociation
+Root: HKA; Subkey: "Software\Classes\.elmt\OpenWithProgids"; ValueType: string; ValueName: "FaseCAD.Element"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: elmtassociation
+Root: HKA; Subkey: "Software\Classes\FaseCAD.Element"; ValueType: string; ValueName: ""; ValueData: "FaseCAD symbol"; Flags: uninsdeletekey; Tasks: elmtassociation
+Root: HKA; Subkey: "Software\Classes\FaseCAD.Element\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\FaseCAD.exe,0"; Tasks: elmtassociation
+Root: HKA; Subkey: "Software\Classes\FaseCAD.Element\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\FaseCAD.exe"" ""%1"""; Tasks: elmtassociation
 
 [Run]
 Filename: "{app}\FaseCAD.exe"; Description: "{cm:LaunchProgram,FaseCAD}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
