@@ -3577,6 +3577,18 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
         <source>Plate %1: %2</source>
         <translation type="unfinished">安裝板 %1：%2</translation>
     </message>
+    <message>
+        <source>-%1 W</source>
+        <translation type="unfinished">-%1 W</translation>
+    </message>
+    <message>
+        <source>%1 m³/h</source>
+        <translation type="unfinished">%1 m³/h</translation>
+    </message>
+    <message>
+        <source>Air outlet</source>
+        <translation type="unfinished">出風口</translation>
+    </message>
 </context>
 <context>
     <name>CabinetThermalDialog</name>
@@ -3706,6 +3718,38 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
         <location filename="../sources/cabinet/cabinetthermal.cpp" line="497"/>
         <source>Mounting plate:</source>
         <translation type="unfinished">安裝板：</translation>
+    </message>
+    <message>
+        <source>The air by its height: cooler at the bottom, warmest at the top, where the hot air goes. The red around a device shows where the heat comes from, stronger the more it gives off: it is not a temperature of the scale. The blue is where a fan blows the outside air in.</source>
+        <translation type="unfinished">按高度顯示的空氣：底部較涼，頂部最熱，熱空氣上升到那裡。設備周圍的紅色表示熱量來源，散熱越多顏色越強：它不是刻度上的溫度。藍色是風扇將外部空氣吹入的位置。</translation>
+    </message>
+    <message>
+        <source>This calculation is an estimate. For a verified temperature rise, calculate it as IEC TR 60890:2022 says.</source>
+        <translation type="unfinished">此計算為估算。如需經驗證的溫升，請按 IEC TR 60890:2022 的規定計算。</translation>
+    </message>
+    <message>
+        <source>Simultaneity</source>
+        <translation type="unfinished">同時係數</translation>
+    </message>
+    <message>
+        <source>The share of the time the device works: its heat counts as its power loss × this. Kept in the device.</source>
+        <translation type="unfinished">設備工作時間所佔比例：其熱量按功率損耗 × 此值計算。儲存在設備中。</translation>
+    </message>
+    <message>
+        <source>Placed in 3D only: no device to keep it in</source>
+        <translation type="unfinished">僅在 3D 中放置：沒有可儲存它的設備</translation>
+    </message>
+    <message>
+        <source>Climate control counted: %1 W of cooling, %2 m³/h of outside air.</source>
+        <translation type="unfinished">已計入的溫控：%1 W 製冷，%2 m³/h 外部空氣。</translation>
+    </message>
+    <message>
+        <source>Too hot: %1 W more to take out, with filter fans of at least %2 m³/h more, or a cooling unit of at least %1 W more.</source>
+        <translation type="unfinished">過熱：需再排出 %1 W，使用至少再多 %2 m³/h 的過濾風扇，或至少再多 %1 W 的製冷單元。</translation>
+    </message>
+    <message>
+        <source>Too hot: a cooling unit of at least %1 W more. A fan cannot help: the outside is not cooler than the highest temperature.</source>
+        <translation type="unfinished">過熱：需要至少再多 %1 W 的製冷單元。風扇無濟於事：外部並不比最高溫度涼。</translation>
     </message>
 </context>
 <context>
@@ -17036,6 +17080,50 @@ Do you still want to link this slave contact?</source>
         <source>Circuit breaker, 1 pole + N</source>
         <translation type="unfinished">斷路器，1 極 + N</translation>
     </message>
+    <message>
+        <source>Terminal block, 2.5 mm²</source>
+        <translation type="unfinished">接線端子，2.5 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 4 mm²</source>
+        <translation type="unfinished">接線端子，4 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 6 mm²</source>
+        <translation type="unfinished">接線端子，6 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 10 mm²</source>
+        <translation type="unfinished">接線端子，10 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 16 mm²</source>
+        <translation type="unfinished">接線端子，16 mm²</translation>
+    </message>
+    <message>
+        <source>PLC CPU</source>
+        <translation type="unfinished">PLC CPU</translation>
+    </message>
+    <message>
+        <source>PLC digital inputs</source>
+        <translation type="unfinished">PLC 數位輸入</translation>
+    </message>
+    <message>
+        <source>PLC digital outputs</source>
+        <translation type="unfinished">PLC 數位輸出</translation>
+    </message>
+    <message>
+        <source>PLC analog inputs</source>
+        <translation type="unfinished">PLC 類比輸入</translation>
+    </message>
+    <message>
+        <source>PLC analog outputs</source>
+        <translation type="unfinished">PLC 類比輸出</translation>
+    </message>
+    <message>
+        <source>PLC, others</source>
+        <translation type="unfinished">PLC，其他</translation>
+    </message>
 </context>
 <context>
     <name>PartDynamicTextField</name>
@@ -17547,6 +17635,14 @@ Do you still want to link this slave contact?</source>
         <source>%1, main part</source>
         <comment>the data a text of a symbol shows, of whichever part the element is made of first</comment>
         <translation type="unfinished">%1，主零件</translation>
+    </message>
+    <message>
+        <source>Cooling power (W)</source>
+        <translation type="unfinished">製冷功率 (W)</translation>
+    </message>
+    <message>
+        <source>Airflow (m³/h)</source>
+        <translation type="unfinished">風量 (m³/h)</translation>
     </message>
 </context>
 <context>
@@ -18274,6 +18370,26 @@ Do you still want to link this slave contact?</source>
         <location filename="../sources/partsdb/partsdefaults.cpp" line="964"/>
         <source>End bracket for terminal blocks on a DIN rail</source>
         <translation type="unfinished">DIN 導軌端子用終端固定件</translation>
+    </message>
+    <message>
+        <source>CPU</source>
+        <translation type="unfinished">CPU</translation>
+    </message>
+    <message>
+        <source>Digital inputs</source>
+        <translation type="unfinished">數位輸入</translation>
+    </message>
+    <message>
+        <source>Digital outputs</source>
+        <translation type="unfinished">數位輸出</translation>
+    </message>
+    <message>
+        <source>Analog inputs</source>
+        <translation type="unfinished">類比輸入</translation>
+    </message>
+    <message>
+        <source>Analog outputs</source>
+        <translation type="unfinished">類比輸出</translation>
     </message>
 </context>
 <context>
@@ -19156,6 +19272,58 @@ Replace it with the part of the file?</source>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2027"/>
         <source>These files could not be copied: %1</source>
         <translation type="unfinished">無法複製以下檔案：%1</translation>
+    </message>
+    <message>
+        <source>Fan: blows outside air in</source>
+        <translation type="unfinished">風扇：將外部空氣吹入</translation>
+    </message>
+    <message>
+        <source>Air outlet: lets the air out</source>
+        <translation type="unfinished">出風口：讓空氣排出</translation>
+    </message>
+    <message>
+        <source>Cooling unit</source>
+        <translation type="unfinished">製冷單元</translation>
+    </message>
+    <message>
+        <source>Cooling power (W)</source>
+        <translation type="unfinished">製冷功率 (W)</translation>
+    </message>
+    <message>
+        <source>Heat a cooling unit takes out of the cabinet.</source>
+        <translation type="unfinished">製冷單元從機櫃中帶走的熱量。</translation>
+    </message>
+    <message>
+        <source>Airflow (m³/h)</source>
+        <translation type="unfinished">風量 (m³/h)</translation>
+    </message>
+    <message>
+        <source>Outside air a fan blows through the cabinet, with the filters and the outlet it has.</source>
+        <translation type="unfinished">風扇連同其過濾器和出風口吹過機櫃的外部空氣。</translation>
+    </message>
+    <message>
+        <source>The symbol cannot be kept.</source>
+        <translation type="unfinished">無法儲存該符號。</translation>
+    </message>
+    <message>
+        <source>Add a cut-out drawing...</source>
+        <translation type="unfinished">新增開孔圖...</translation>
+    </message>
+    <message>
+        <source>A DXF of the cut-out the part needs in a mounting plate, for the cut-out sheets of the cabinet.</source>
+        <translation type="unfinished">零件在安裝板上所需開孔的 DXF，用於機櫃的開孔圖頁。</translation>
+    </message>
+    <message>
+        <source>Cut-out (DXF)</source>
+        <translation type="unfinished">開孔 (DXF)</translation>
+    </message>
+    <message>
+        <source>Add a cut-out drawing</source>
+        <translation type="unfinished">新增開孔圖</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished">類型</translation>
     </message>
 </context>
 <context>
@@ -25420,6 +25588,30 @@ To make a script of it, ask your AI assistant: the button below copies the reque
         <source>Conductor format copied</source>
         <translation type="unfinished">已複製導線格式</translation>
     </message>
+    <message>
+        <source>Cut-out sheets of a cabinet sheet</source>
+        <translation type="unfinished">機櫃圖頁的開孔圖頁</translation>
+    </message>
+    <message>
+        <source>Adds after a cabinet sheet a sheet for each mounting plate with the cut-outs of its devices</source>
+        <translation type="unfinished">在機櫃圖頁之後為每塊安裝板新增一張圖頁，顯示其設備的開孔</translation>
+    </message>
+    <message>
+        <source>Export the cut-out to DXF…</source>
+        <translation type="unfinished">將開孔匯出為 DXF…</translation>
+    </message>
+    <message>
+        <source>Writes the plate of this cut-out sheet and its cut-outs to a DXF file at full size, in millimetres</source>
+        <translation type="unfinished">將此開孔圖頁的安裝板及其開孔按實際尺寸（公釐）寫入 DXF 檔案</translation>
+    </message>
+    <message>
+        <source>Symbol of the part</source>
+        <translation type="unfinished">零件的符號</translation>
+    </message>
+    <message>
+        <source>The symbol was saved in the collection, but not in the parts database: %1</source>
+        <translation type="unfinished">符號已儲存到集合中，但未儲存到零件資料庫：%1</translation>
+    </message>
 </context>
 <context>
     <name>QETElementEditor</name>
@@ -26484,6 +26676,10 @@ the conditions are not valid</source>
         <source>Add a terminal on a circle</source>
         <translation type="unfinished">在圓上新增端子</translation>
     </message>
+    <message>
+        <source>Add a connector pin</source>
+        <translation type="unfinished">新增連接器針腳</translation>
+    </message>
 </context>
 <context>
     <name>QETMainWindow</name>
@@ -26867,6 +27063,11 @@ What do you wish to do ?</source>
         <source>Network summary</source>
         <comment>title of a new network summary folio</comment>
         <translation type="unfinished">網路匯總</translation>
+    </message>
+    <message>
+        <source>Cut-out</source>
+        <comment>title of a new cut-out sheet</comment>
+        <translation type="unfinished">開孔</translation>
     </message>
 </context>
 <context>
@@ -30387,6 +30588,14 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
             <numerusform>貼上 %n 個圖頁</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Device cross reference</source>
+        <translation type="unfinished">設備交叉參照</translation>
+    </message>
+    <message>
+        <source>Simultaneity factor (%)</source>
+        <translation type="unfinished">同時係數 (%)</translation>
+    </message>
 </context>
 <context>
     <name>QTextOrientationWidget</name>
@@ -32983,6 +33192,14 @@ The other fields are not used.</source>
         <location filename="../sources/partsdb/stepplatedialog.cpp" line="442"/>
         <source>Add a mounting plate first: the first plate is always the mounting plate</source>
         <translation type="unfinished">請先新增安裝板：第一塊板始終是安裝板</translation>
+    </message>
+    <message>
+        <source>Offset (mm)</source>
+        <translation type="unfinished">偏移 (mm)</translation>
+    </message>
+    <message>
+        <source>Moves what is mounted on this plate along its face, mm: positive towards the devices, negative into the plate</source>
+        <translation type="unfinished">沿板面移動安裝在此板上的內容，單位 mm：正值朝向設備，負值進入板內</translation>
     </message>
 </context>
 <context>
@@ -39486,6 +39703,49 @@ The following variables can be used:
         <location filename="../sources/SearchAndReplace/ui/replaceadvanceddialog.ui" line="92"/>
         <source>What:</source>
         <translation>型別：</translation>
+    </message>
+</context>
+<context>
+    <name>CabinetCutout</name>
+    <message>
+        <source>Cut-out sheets</source>
+        <translation type="unfinished">開孔圖頁</translation>
+    </message>
+    <message>
+        <source>Put a mounting plate on this cabinet sheet first: a cut-out sheet shows the cut-outs of a plate.</source>
+        <translation type="unfinished">請先在此機櫃圖頁上放置安裝板：開孔圖頁顯示一塊板上的開孔。</translation>
+    </message>
+    <message>
+        <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the parts manager.</source>
+        <translation type="unfinished">此機櫃圖頁的安裝板上沒有任何設備帶開孔圖：請在零件管理器中為其零件新增。</translation>
+    </message>
+    <message>
+        <source>Export the cut-out to DXF</source>
+        <translation type="unfinished">將開孔匯出為 DXF</translation>
+    </message>
+    <message>
+        <source>The mounting plate of this cut-out sheet is no longer on its cabinet sheet.</source>
+        <translation type="unfinished">此開孔圖頁的安裝板已不在其機櫃圖頁上。</translation>
+    </message>
+    <message>
+        <source>cut-out</source>
+        <comment>file name of an exported cut-out</comment>
+        <translation type="unfinished">開孔</translation>
+    </message>
+    <message>
+        <source>The file could not be written.
+
+%1</source>
+        <translation type="unfinished">無法寫入檔案。
+
+%1</translation>
+    </message>
+</context>
+<context>
+    <name>CutoutBackdrop</name>
+    <message>
+        <source>The mounting plate of this cut-out sheet is no longer on its cabinet sheet.</source>
+        <translation type="unfinished">此開孔圖頁的安裝板已不在其機櫃圖頁上。</translation>
     </message>
 </context>
 </TS>

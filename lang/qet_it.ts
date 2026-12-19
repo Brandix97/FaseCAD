@@ -3613,6 +3613,18 @@ Nota: queste opzioni non consentono attivare o disattivare la numerazione automa
         <source>Plate %1: %2</source>
         <translation type="unfinished">Piastra %1: %2</translation>
     </message>
+    <message>
+        <source>-%1 W</source>
+        <translation type="unfinished">-%1 W</translation>
+    </message>
+    <message>
+        <source>%1 m³/h</source>
+        <translation type="unfinished">%1 m³/h</translation>
+    </message>
+    <message>
+        <source>Air outlet</source>
+        <translation type="unfinished">Uscita dell’aria</translation>
+    </message>
 </context>
 <context>
     <name>CabinetThermalDialog</name>
@@ -3744,6 +3756,38 @@ Nota: queste opzioni non consentono attivare o disattivare la numerazione automa
         <location filename="../sources/cabinet/cabinetthermal.cpp" line="497"/>
         <source>Mounting plate:</source>
         <translation type="unfinished">Piastra di montaggio:</translation>
+    </message>
+    <message>
+        <source>The air by its height: cooler at the bottom, warmest at the top, where the hot air goes. The red around a device shows where the heat comes from, stronger the more it gives off: it is not a temperature of the scale. The blue is where a fan blows the outside air in.</source>
+        <translation type="unfinished">L’aria secondo l’altezza: più fresca in basso, più calda in alto, dove va l’aria calda. Il rosso attorno a un dispositivo mostra da dove viene il calore, più intenso quanto più ne dissipa: non è una temperatura della scala. Il blu è dove un ventilatore soffia dentro l’aria esterna.</translation>
+    </message>
+    <message>
+        <source>This calculation is an estimate. For a verified temperature rise, calculate it as IEC TR 60890:2022 says.</source>
+        <translation type="unfinished">Questo calcolo è una stima. Per una sovratemperatura verificata, calcolala come indica la IEC TR 60890:2022.</translation>
+    </message>
+    <message>
+        <source>Simultaneity</source>
+        <translation type="unfinished">Contemporaneità</translation>
+    </message>
+    <message>
+        <source>The share of the time the device works: its heat counts as its power loss × this. Kept in the device.</source>
+        <translation type="unfinished">La quota di tempo in cui il dispositivo funziona: il suo calore conta come la sua potenza dissipata × questo valore. Salvata nel dispositivo.</translation>
+    </message>
+    <message>
+        <source>Placed in 3D only: no device to keep it in</source>
+        <translation type="unfinished">Posizionato solo in 3D: nessun dispositivo in cui salvarlo</translation>
+    </message>
+    <message>
+        <source>Climate control counted: %1 W of cooling, %2 m³/h of outside air.</source>
+        <translation type="unfinished">Climatizzazione considerata: %1 W di raffreddamento, %2 m³/h di aria esterna.</translation>
+    </message>
+    <message>
+        <source>Too hot: %1 W more to take out, with filter fans of at least %2 m³/h more, or a cooling unit of at least %1 W more.</source>
+        <translation type="unfinished">Troppo caldo: %1 W in più da smaltire, con ventilatori con filtro di almeno %2 m³/h in più, o un condizionatore di almeno %1 W in più.</translation>
+    </message>
+    <message>
+        <source>Too hot: a cooling unit of at least %1 W more. A fan cannot help: the outside is not cooler than the highest temperature.</source>
+        <translation type="unfinished">Troppo caldo: un condizionatore di almeno %1 W in più. Un ventilatore non può aiutare: all’esterno non è più fresco della temperatura massima.</translation>
     </message>
 </context>
 <context>
@@ -17113,6 +17157,50 @@ Vuoi comunque collegare questo contatto slave?</translation>
         <source>Circuit breaker, 1 pole + N</source>
         <translation type="unfinished">Interruttore automatico, 1 polo + N</translation>
     </message>
+    <message>
+        <source>Terminal block, 2.5 mm²</source>
+        <translation type="unfinished">Morsetto, 2,5 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 4 mm²</source>
+        <translation type="unfinished">Morsetto, 4 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 6 mm²</source>
+        <translation type="unfinished">Morsetto, 6 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 10 mm²</source>
+        <translation type="unfinished">Morsetto, 10 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 16 mm²</source>
+        <translation type="unfinished">Morsetto, 16 mm²</translation>
+    </message>
+    <message>
+        <source>PLC CPU</source>
+        <translation type="unfinished">CPU del PLC</translation>
+    </message>
+    <message>
+        <source>PLC digital inputs</source>
+        <translation type="unfinished">Ingressi digitali del PLC</translation>
+    </message>
+    <message>
+        <source>PLC digital outputs</source>
+        <translation type="unfinished">Uscite digitali del PLC</translation>
+    </message>
+    <message>
+        <source>PLC analog inputs</source>
+        <translation type="unfinished">Ingressi analogici del PLC</translation>
+    </message>
+    <message>
+        <source>PLC analog outputs</source>
+        <translation type="unfinished">Uscite analogiche del PLC</translation>
+    </message>
+    <message>
+        <source>PLC, others</source>
+        <translation type="unfinished">PLC, altro</translation>
+    </message>
 </context>
 <context>
     <name>PartDynamicTextField</name>
@@ -17625,6 +17713,14 @@ Vuoi comunque collegare questo contatto slave?</translation>
         <source>%1, main part</source>
         <comment>the data a text of a symbol shows, of whichever part the element is made of first</comment>
         <translation type="unfinished">%1, articolo principale</translation>
+    </message>
+    <message>
+        <source>Cooling power (W)</source>
+        <translation type="unfinished">Potenza frigorifera (W)</translation>
+    </message>
+    <message>
+        <source>Airflow (m³/h)</source>
+        <translation type="unfinished">Portata d’aria (m³/h)</translation>
     </message>
 </context>
 <context>
@@ -18354,6 +18450,26 @@ Vuoi comunque collegare questo contatto slave?</translation>
         <location filename="../sources/partsdb/partsdefaults.cpp" line="964"/>
         <source>End bracket for terminal blocks on a DIN rail</source>
         <translation type="unfinished">Fermo per morsetti su guida DIN</translation>
+    </message>
+    <message>
+        <source>CPU</source>
+        <translation type="unfinished">CPU</translation>
+    </message>
+    <message>
+        <source>Digital inputs</source>
+        <translation type="unfinished">Ingressi digitali</translation>
+    </message>
+    <message>
+        <source>Digital outputs</source>
+        <translation type="unfinished">Uscite digitali</translation>
+    </message>
+    <message>
+        <source>Analog inputs</source>
+        <translation type="unfinished">Ingressi analogici</translation>
+    </message>
+    <message>
+        <source>Analog outputs</source>
+        <translation type="unfinished">Uscite analogiche</translation>
     </message>
 </context>
 <context>
@@ -19241,6 +19357,54 @@ Sostituirlo con l&apos;articolo del file?</translation>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2027"/>
         <source>These files could not be copied: %1</source>
         <translation type="unfinished">Impossibile copiare questi file: %1</translation>
+    </message>
+    <message>
+        <source>Fan: blows outside air in</source>
+        <translation type="unfinished">Ventilatore: soffia dentro l’aria esterna</translation>
+    </message>
+    <message>
+        <source>Air outlet: lets the air out</source>
+        <translation type="unfinished">Uscita dell’aria: lascia uscire l’aria</translation>
+    </message>
+    <message>
+        <source>Cooling unit</source>
+        <translation type="unfinished">Condizionatore</translation>
+    </message>
+    <message>
+        <source>Cooling power (W)</source>
+        <translation type="unfinished">Potenza frigorifera (W)</translation>
+    </message>
+    <message>
+        <source>Heat a cooling unit takes out of the cabinet.</source>
+        <translation type="unfinished">Calore che un condizionatore toglie dall’armadio.</translation>
+    </message>
+    <message>
+        <source>Airflow (m³/h)</source>
+        <translation type="unfinished">Portata d’aria (m³/h)</translation>
+    </message>
+    <message>
+        <source>Outside air a fan blows through the cabinet, with the filters and the outlet it has.</source>
+        <translation type="unfinished">Aria esterna che un ventilatore fa passare nell’armadio, con i suoi filtri e la sua uscita.</translation>
+    </message>
+    <message>
+        <source>The symbol cannot be kept.</source>
+        <translation type="unfinished">Il simbolo non può essere salvato.</translation>
+    </message>
+    <message>
+        <source>Add a cut-out drawing...</source>
+        <translation type="unfinished">Aggiungi un disegno di foratura...</translation>
+    </message>
+    <message>
+        <source>A DXF of the cut-out the part needs in a mounting plate, for the cut-out sheets of the cabinet.</source>
+        <translation type="unfinished">Un DXF della foratura di cui l’articolo ha bisogno in una piastra di montaggio, per i fogli di foratura dell’armadio.</translation>
+    </message>
+    <message>
+        <source>Cut-out (DXF)</source>
+        <translation type="unfinished">Foratura (DXF)</translation>
+    </message>
+    <message>
+        <source>Add a cut-out drawing</source>
+        <translation type="unfinished">Aggiungi un disegno di foratura</translation>
     </message>
 </context>
 <context>
@@ -25571,6 +25735,30 @@ Tieni premuto Ctrl durante lo spostamento per posizionare liberamente.</translat
         <source>Conductor format copied</source>
         <translation type="unfinished">Formato conduttore copiato</translation>
     </message>
+    <message>
+        <source>Cut-out sheets of a cabinet sheet</source>
+        <translation type="unfinished">Fogli di foratura di un foglio dell’armadio</translation>
+    </message>
+    <message>
+        <source>Adds after a cabinet sheet a sheet for each mounting plate with the cut-outs of its devices</source>
+        <translation type="unfinished">Aggiunge dopo un foglio dell’armadio un foglio per ogni piastra di montaggio con le forature dei suoi dispositivi</translation>
+    </message>
+    <message>
+        <source>Export the cut-out to DXF…</source>
+        <translation type="unfinished">Esporta la foratura in DXF…</translation>
+    </message>
+    <message>
+        <source>Writes the plate of this cut-out sheet and its cut-outs to a DXF file at full size, in millimetres</source>
+        <translation type="unfinished">Scrive la piastra di questo foglio di foratura e le sue forature in un file DXF a grandezza reale, in millimetri</translation>
+    </message>
+    <message>
+        <source>Symbol of the part</source>
+        <translation type="unfinished">Simbolo dell’articolo</translation>
+    </message>
+    <message>
+        <source>The symbol was saved in the collection, but not in the parts database: %1</source>
+        <translation type="unfinished">Il simbolo è stato salvato nella collezione, ma non nel database degli articoli: %1</translation>
+    </message>
 </context>
 <context>
     <name>QETElementEditor</name>
@@ -26641,6 +26829,10 @@ le condizioni richieste non sono validi</translation>
         <source>Add a terminal on a circle</source>
         <translation type="unfinished">Aggiungi un terminale su un cerchio</translation>
     </message>
+    <message>
+        <source>Add a connector pin</source>
+        <translation type="unfinished">Aggiungi un pin del connettore</translation>
+    </message>
 </context>
 <context>
     <name>QETMainWindow</name>
@@ -27024,6 +27216,11 @@ Cosa vuoi fare?</translation>
         <source>Network summary</source>
         <comment>title of a new network summary folio</comment>
         <translation type="unfinished">Riepilogo rete</translation>
+    </message>
+    <message>
+        <source>Cut-out</source>
+        <comment>title of a new cut-out sheet</comment>
+        <translation type="unfinished">Foratura</translation>
     </message>
 </context>
 <context>
@@ -30575,6 +30772,14 @@ Per attivarla: Configura QElectroTech &gt; Generale &gt; Progetti, oppure impost
             <numerusform>Incolla %n pagine</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Device cross reference</source>
+        <translation type="unfinished">Riferimento incrociato del dispositivo</translation>
+    </message>
+    <message>
+        <source>Simultaneity factor (%)</source>
+        <translation type="unfinished">Fattore di contemporaneità (%)</translation>
+    </message>
 </context>
 <context>
     <name>QTextOrientationWidget</name>
@@ -33176,6 +33381,14 @@ Gli altri campi non vengono usati.</translation>
         <location filename="../sources/partsdb/stepplatedialog.cpp" line="442"/>
         <source>Add a mounting plate first: the first plate is always the mounting plate</source>
         <translation type="unfinished">Aggiungi prima una piastra di montaggio: la prima piastra è sempre la piastra di montaggio</translation>
+    </message>
+    <message>
+        <source>Offset (mm)</source>
+        <translation type="unfinished">Scostamento (mm)</translation>
+    </message>
+    <message>
+        <source>Moves what is mounted on this plate along its face, mm: positive towards the devices, negative into the plate</source>
+        <translation type="unfinished">Sposta ciò che è montato su questa piastra lungo la sua faccia, in mm: positivo verso i dispositivi, negativo dentro la piastra</translation>
     </message>
 </context>
 <context>
@@ -39692,6 +39905,49 @@ si possono utilizzare le seguenti variabili:
         <location filename="../sources/SearchAndReplace/ui/replaceadvanceddialog.ui" line="79"/>
         <source>Conductor</source>
         <translation>Conduttore</translation>
+    </message>
+</context>
+<context>
+    <name>CabinetCutout</name>
+    <message>
+        <source>Cut-out sheets</source>
+        <translation type="unfinished">Fogli di foratura</translation>
+    </message>
+    <message>
+        <source>Put a mounting plate on this cabinet sheet first: a cut-out sheet shows the cut-outs of a plate.</source>
+        <translation type="unfinished">Metti prima una piastra di montaggio su questo foglio dell’armadio: un foglio di foratura mostra le forature di una piastra.</translation>
+    </message>
+    <message>
+        <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the parts manager.</source>
+        <translation type="unfinished">Nessun dispositivo sulle piastre di questo foglio dell’armadio ha un disegno di foratura: aggiungilo al suo articolo nel gestore degli articoli.</translation>
+    </message>
+    <message>
+        <source>Export the cut-out to DXF</source>
+        <translation type="unfinished">Esporta la foratura in DXF</translation>
+    </message>
+    <message>
+        <source>The mounting plate of this cut-out sheet is no longer on its cabinet sheet.</source>
+        <translation type="unfinished">La piastra di montaggio di questo foglio di foratura non è più sul suo foglio dell’armadio.</translation>
+    </message>
+    <message>
+        <source>cut-out</source>
+        <comment>file name of an exported cut-out</comment>
+        <translation type="unfinished">foratura</translation>
+    </message>
+    <message>
+        <source>The file could not be written.
+
+%1</source>
+        <translation type="unfinished">Impossibile scrivere il file.
+
+%1</translation>
+    </message>
+</context>
+<context>
+    <name>CutoutBackdrop</name>
+    <message>
+        <source>The mounting plate of this cut-out sheet is no longer on its cabinet sheet.</source>
+        <translation type="unfinished">La piastra di montaggio di questo foglio di foratura non è più sul suo foglio dell’armadio.</translation>
     </message>
 </context>
 </TS>

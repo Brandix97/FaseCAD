@@ -3580,6 +3580,18 @@ Not: Bu durum &quot;Otomatik Numaralandırma&quot;&apos;ya engel koymaz veya izi
         <source>Plate %1: %2</source>
         <translation type="unfinished">Plaka %1: %2</translation>
     </message>
+    <message>
+        <source>-%1 W</source>
+        <translation type="unfinished">-%1 W</translation>
+    </message>
+    <message>
+        <source>%1 m³/h</source>
+        <translation type="unfinished">%1 m³/h</translation>
+    </message>
+    <message>
+        <source>Air outlet</source>
+        <translation type="unfinished">Hava çıkışı</translation>
+    </message>
 </context>
 <context>
     <name>CabinetThermalDialog</name>
@@ -3709,6 +3721,38 @@ Not: Bu durum &quot;Otomatik Numaralandırma&quot;&apos;ya engel koymaz veya izi
         <location filename="../sources/cabinet/cabinetthermal.cpp" line="497"/>
         <source>Mounting plate:</source>
         <translation type="unfinished">Montaj plakası:</translation>
+    </message>
+    <message>
+        <source>The air by its height: cooler at the bottom, warmest at the top, where the hot air goes. The red around a device shows where the heat comes from, stronger the more it gives off: it is not a temperature of the scale. The blue is where a fan blows the outside air in.</source>
+        <translation type="unfinished">Yüksekliğe göre hava: altta daha serin, sıcak havanın gittiği üstte en sıcak. Bir cihazın etrafındaki kırmızı ısının nereden geldiğini gösterir, ne kadar çok ısı verirse o kadar güçlü: ölçeğin bir sıcaklığı değildir. Mavi, bir fanın dış havayı içeri üflediği yerdir.</translation>
+    </message>
+    <message>
+        <source>This calculation is an estimate. For a verified temperature rise, calculate it as IEC TR 60890:2022 says.</source>
+        <translation type="unfinished">Bu hesap bir tahmindir. Doğrulanmış bir sıcaklık artışı için IEC TR 60890:2022'nin dediği gibi hesaplayın.</translation>
+    </message>
+    <message>
+        <source>Simultaneity</source>
+        <translation type="unfinished">Eşzamanlılık</translation>
+    </message>
+    <message>
+        <source>The share of the time the device works: its heat counts as its power loss × this. Kept in the device.</source>
+        <translation type="unfinished">Cihazın çalıştığı zamanın payı: ısısı, güç kaybı × bu değer olarak sayılır. Cihazda saklanır.</translation>
+    </message>
+    <message>
+        <source>Placed in 3D only: no device to keep it in</source>
+        <translation type="unfinished">Yalnızca 3B'de yerleştirildi: saklanacağı bir cihaz yok</translation>
+    </message>
+    <message>
+        <source>Climate control counted: %1 W of cooling, %2 m³/h of outside air.</source>
+        <translation type="unfinished">Hesaba katılan iklimlendirme: %1 W soğutma, %2 m³/h dış hava.</translation>
+    </message>
+    <message>
+        <source>Too hot: %1 W more to take out, with filter fans of at least %2 m³/h more, or a cooling unit of at least %1 W more.</source>
+        <translation type="unfinished">Çok sıcak: %1 W daha atılmalı, en az %2 m³/h daha fazla filtreli fanla veya en az %1 W daha fazla soğutma ünitesiyle.</translation>
+    </message>
+    <message>
+        <source>Too hot: a cooling unit of at least %1 W more. A fan cannot help: the outside is not cooler than the highest temperature.</source>
+        <translation type="unfinished">Çok sıcak: en az %1 W daha fazla bir soğutma ünitesi. Fan yardımcı olamaz: dışarısı en yüksek sıcaklıktan daha serin değil.</translation>
     </message>
 </context>
 <context>
@@ -17048,6 +17092,50 @@ Yine de bu bağımlı kontağı bağlamak istiyor musunuz?</translation>
         <source>Circuit breaker, 1 pole + N</source>
         <translation type="unfinished">Devre kesici, 1 kutup + N</translation>
     </message>
+    <message>
+        <source>Terminal block, 2.5 mm²</source>
+        <translation type="unfinished">Klemens, 2.5 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 4 mm²</source>
+        <translation type="unfinished">Klemens, 4 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 6 mm²</source>
+        <translation type="unfinished">Klemens, 6 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 10 mm²</source>
+        <translation type="unfinished">Klemens, 10 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 16 mm²</source>
+        <translation type="unfinished">Klemens, 16 mm²</translation>
+    </message>
+    <message>
+        <source>PLC CPU</source>
+        <translation type="unfinished">PLC CPU</translation>
+    </message>
+    <message>
+        <source>PLC digital inputs</source>
+        <translation type="unfinished">PLC dijital girişler</translation>
+    </message>
+    <message>
+        <source>PLC digital outputs</source>
+        <translation type="unfinished">PLC dijital çıkışlar</translation>
+    </message>
+    <message>
+        <source>PLC analog inputs</source>
+        <translation type="unfinished">PLC analog girişler</translation>
+    </message>
+    <message>
+        <source>PLC analog outputs</source>
+        <translation type="unfinished">PLC analog çıkışlar</translation>
+    </message>
+    <message>
+        <source>PLC, others</source>
+        <translation type="unfinished">PLC, diğer</translation>
+    </message>
 </context>
 <context>
     <name>PartDynamicTextField</name>
@@ -17559,6 +17647,14 @@ Yine de bu bağımlı kontağı bağlamak istiyor musunuz?</translation>
         <source>%1, main part</source>
         <comment>the data a text of a symbol shows, of whichever part the element is made of first</comment>
         <translation type="unfinished">%1, ana parça</translation>
+    </message>
+    <message>
+        <source>Cooling power (W)</source>
+        <translation type="unfinished">Soğutma gücü (W)</translation>
+    </message>
+    <message>
+        <source>Airflow (m³/h)</source>
+        <translation type="unfinished">Hava debisi (m³/h)</translation>
     </message>
 </context>
 <context>
@@ -18286,6 +18382,26 @@ Yine de bu bağımlı kontağı bağlamak istiyor musunuz?</translation>
         <location filename="../sources/partsdb/partsdefaults.cpp" line="964"/>
         <source>End bracket for terminal blocks on a DIN rail</source>
         <translation type="unfinished">DIN rayındaki klemensler için son tutucu</translation>
+    </message>
+    <message>
+        <source>CPU</source>
+        <translation type="unfinished">CPU</translation>
+    </message>
+    <message>
+        <source>Digital inputs</source>
+        <translation type="unfinished">Dijital girişler</translation>
+    </message>
+    <message>
+        <source>Digital outputs</source>
+        <translation type="unfinished">Dijital çıkışlar</translation>
+    </message>
+    <message>
+        <source>Analog inputs</source>
+        <translation type="unfinished">Analog girişler</translation>
+    </message>
+    <message>
+        <source>Analog outputs</source>
+        <translation type="unfinished">Analog çıkışlar</translation>
     </message>
 </context>
 <context>
@@ -19168,6 +19284,58 @@ Dosyadaki parçayla değiştirilsin mi?</translation>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2027"/>
         <source>These files could not be copied: %1</source>
         <translation type="unfinished">Bu dosyalar kopyalanamadı: %1</translation>
+    </message>
+    <message>
+        <source>Fan: blows outside air in</source>
+        <translation type="unfinished">Fan: dış havayı içeri üfler</translation>
+    </message>
+    <message>
+        <source>Air outlet: lets the air out</source>
+        <translation type="unfinished">Hava çıkışı: havayı dışarı bırakır</translation>
+    </message>
+    <message>
+        <source>Cooling unit</source>
+        <translation type="unfinished">Soğutma ünitesi</translation>
+    </message>
+    <message>
+        <source>Cooling power (W)</source>
+        <translation type="unfinished">Soğutma gücü (W)</translation>
+    </message>
+    <message>
+        <source>Heat a cooling unit takes out of the cabinet.</source>
+        <translation type="unfinished">Bir soğutma ünitesinin panodan attığı ısı.</translation>
+    </message>
+    <message>
+        <source>Airflow (m³/h)</source>
+        <translation type="unfinished">Hava debisi (m³/h)</translation>
+    </message>
+    <message>
+        <source>Outside air a fan blows through the cabinet, with the filters and the outlet it has.</source>
+        <translation type="unfinished">Bir fanın filtreleri ve çıkışıyla panodan geçirdiği dış hava.</translation>
+    </message>
+    <message>
+        <source>The symbol cannot be kept.</source>
+        <translation type="unfinished">Sembol saklanamıyor.</translation>
+    </message>
+    <message>
+        <source>Add a cut-out drawing...</source>
+        <translation type="unfinished">Kesim çizimi ekle...</translation>
+    </message>
+    <message>
+        <source>A DXF of the cut-out the part needs in a mounting plate, for the cut-out sheets of the cabinet.</source>
+        <translation type="unfinished">Parçanın montaj plakasında ihtiyaç duyduğu kesimin DXF'i, panonun kesim sayfaları için.</translation>
+    </message>
+    <message>
+        <source>Cut-out (DXF)</source>
+        <translation type="unfinished">Kesim (DXF)</translation>
+    </message>
+    <message>
+        <source>Add a cut-out drawing</source>
+        <translation type="unfinished">Kesim çizimi ekle</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished">Tür</translation>
     </message>
 </context>
 <context>
@@ -25426,6 +25594,30 @@ Bundan bir betik yapmak için yapay zekâ asistanınıza sorun: aşağıdaki dü
         <source>Conductor format copied</source>
         <translation type="unfinished">İletken biçimi kopyalandı</translation>
     </message>
+    <message>
+        <source>Cut-out sheets of a cabinet sheet</source>
+        <translation type="unfinished">Bir pano sayfasının kesim sayfaları</translation>
+    </message>
+    <message>
+        <source>Adds after a cabinet sheet a sheet for each mounting plate with the cut-outs of its devices</source>
+        <translation type="unfinished">Bir pano sayfasından sonra her montaj plakası için cihazlarının kesimlerini içeren bir sayfa ekler</translation>
+    </message>
+    <message>
+        <source>Export the cut-out to DXF…</source>
+        <translation type="unfinished">Kesimi DXF olarak dışa aktar…</translation>
+    </message>
+    <message>
+        <source>Writes the plate of this cut-out sheet and its cut-outs to a DXF file at full size, in millimetres</source>
+        <translation type="unfinished">Bu kesim sayfasının plakasını ve kesimlerini gerçek boyutta, milimetre olarak bir DXF dosyasına yazar</translation>
+    </message>
+    <message>
+        <source>Symbol of the part</source>
+        <translation type="unfinished">Parçanın sembolü</translation>
+    </message>
+    <message>
+        <source>The symbol was saved in the collection, but not in the parts database: %1</source>
+        <translation type="unfinished">Sembol koleksiyona kaydedildi ancak parça veritabanına kaydedilmedi: %1</translation>
+    </message>
 </context>
 <context>
     <name>QETElementEditor</name>
@@ -26491,6 +26683,10 @@ the conditions are not valid</source>
         <source>Add a terminal on a circle</source>
         <translation type="unfinished">Bir daire üzerine terminal ekle</translation>
     </message>
+    <message>
+        <source>Add a connector pin</source>
+        <translation type="unfinished">Konnektör pini ekle</translation>
+    </message>
 </context>
 <context>
     <name>QETMainWindow</name>
@@ -26874,6 +27070,11 @@ Ne yapmak istersiniz?</translation>
         <source>Network summary</source>
         <comment>title of a new network summary folio</comment>
         <translation type="unfinished">Ağ özeti</translation>
+    </message>
+    <message>
+        <source>Cut-out</source>
+        <comment>title of a new cut-out sheet</comment>
+        <translation type="unfinished">Kesim</translation>
     </message>
 </context>
 <context>
@@ -30403,6 +30604,14 @@ Etkinleştirmek için: QElectroTech&apos;i yapılandır &gt; Genel &gt; Projeler
             <numerusform>%n sayfa yapıştır</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Device cross reference</source>
+        <translation type="unfinished">Cihaz çapraz referansı</translation>
+    </message>
+    <message>
+        <source>Simultaneity factor (%)</source>
+        <translation type="unfinished">Eşzamanlılık faktörü (%)</translation>
+    </message>
 </context>
 <context>
     <name>QTextOrientationWidget</name>
@@ -33001,6 +33210,14 @@ Diğer alanlar kullanılmaz.</translation>
         <location filename="../sources/partsdb/stepplatedialog.cpp" line="442"/>
         <source>Add a mounting plate first: the first plate is always the mounting plate</source>
         <translation type="unfinished">Önce bir montaj plakası ekleyin: ilk plaka her zaman montaj plakasıdır</translation>
+    </message>
+    <message>
+        <source>Offset (mm)</source>
+        <translation type="unfinished">Ofset (mm)</translation>
+    </message>
+    <message>
+        <source>Moves what is mounted on this plate along its face, mm: positive towards the devices, negative into the plate</source>
+        <translation type="unfinished">Bu plakaya monte edileni yüzeyi boyunca taşır, mm: pozitif cihazlara doğru, negatif plakanın içine doğru</translation>
     </message>
 </context>
 <context>
@@ -39501,6 +39718,49 @@ Aşağıdaki değişkenler kullanılabilir:
         <location filename="../sources/SearchAndReplace/ui/replaceadvanceddialog.ui" line="92"/>
         <source>What:</source>
         <translation>Ne ile:</translation>
+    </message>
+</context>
+<context>
+    <name>CabinetCutout</name>
+    <message>
+        <source>Cut-out sheets</source>
+        <translation type="unfinished">Kesim sayfaları</translation>
+    </message>
+    <message>
+        <source>Put a mounting plate on this cabinet sheet first: a cut-out sheet shows the cut-outs of a plate.</source>
+        <translation type="unfinished">Önce bu pano sayfasına bir montaj plakası koyun: kesim sayfası bir plakanın kesimlerini gösterir.</translation>
+    </message>
+    <message>
+        <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the parts manager.</source>
+        <translation type="unfinished">Bu pano sayfasının plakalarındaki hiçbir cihazın kesim çizimi yok: parça yöneticisinde parçasına bir tane ekleyin.</translation>
+    </message>
+    <message>
+        <source>Export the cut-out to DXF</source>
+        <translation type="unfinished">Kesimi DXF olarak dışa aktar</translation>
+    </message>
+    <message>
+        <source>The mounting plate of this cut-out sheet is no longer on its cabinet sheet.</source>
+        <translation type="unfinished">Bu kesim sayfasının montaj plakası artık pano sayfasında değil.</translation>
+    </message>
+    <message>
+        <source>cut-out</source>
+        <comment>file name of an exported cut-out</comment>
+        <translation type="unfinished">kesim</translation>
+    </message>
+    <message>
+        <source>The file could not be written.
+
+%1</source>
+        <translation type="unfinished">Dosya yazılamadı.
+
+%1</translation>
+    </message>
+</context>
+<context>
+    <name>CutoutBackdrop</name>
+    <message>
+        <source>The mounting plate of this cut-out sheet is no longer on its cabinet sheet.</source>
+        <translation type="unfinished">Bu kesim sayfasının montaj plakası artık pano sayfasında değil.</translation>
     </message>
 </context>
 </TS>

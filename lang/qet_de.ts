@@ -3616,6 +3616,18 @@ Bemerkung: diese Optionen verhindern NICHT das automatische Nummerieren.</transl
         <source>Plate %1: %2</source>
         <translation type="unfinished">Platte %1: %2</translation>
     </message>
+    <message>
+        <source>-%1 W</source>
+        <translation type="unfinished">-%1 W</translation>
+    </message>
+    <message>
+        <source>%1 m³/h</source>
+        <translation type="unfinished">%1 m³/h</translation>
+    </message>
+    <message>
+        <source>Air outlet</source>
+        <translation type="unfinished">Luftauslass</translation>
+    </message>
 </context>
 <context>
     <name>CabinetThermalDialog</name>
@@ -3747,6 +3759,38 @@ Bemerkung: diese Optionen verhindern NICHT das automatische Nummerieren.</transl
         <location filename="../sources/cabinet/cabinetthermal.cpp" line="497"/>
         <source>Mounting plate:</source>
         <translation type="unfinished">Montageplatte:</translation>
+    </message>
+    <message>
+        <source>The air by its height: cooler at the bottom, warmest at the top, where the hot air goes. The red around a device shows where the heat comes from, stronger the more it gives off: it is not a temperature of the scale. The blue is where a fan blows the outside air in.</source>
+        <translation type="unfinished">Die Luft nach ihrer Höhe: unten kühler, oben am wärmsten, wohin die warme Luft steigt. Das Rot um ein Gerät zeigt, woher die Wärme kommt, umso stärker, je mehr es abgibt: Es ist keine Temperatur der Skala. Das Blau ist, wo ein Lüfter die Außenluft hineinbläst.</translation>
+    </message>
+    <message>
+        <source>This calculation is an estimate. For a verified temperature rise, calculate it as IEC TR 60890:2022 says.</source>
+        <translation type="unfinished">Diese Berechnung ist eine Schätzung. Für eine nachgewiesene Erwärmung berechnen Sie sie nach IEC TR 60890:2022.</translation>
+    </message>
+    <message>
+        <source>Simultaneity</source>
+        <translation type="unfinished">Gleichzeitigkeit</translation>
+    </message>
+    <message>
+        <source>The share of the time the device works: its heat counts as its power loss × this. Kept in the device.</source>
+        <translation type="unfinished">Der Anteil der Zeit, in der das Gerät arbeitet: Seine Wärme zählt als seine Verlustleistung × diesen Wert. Im Gerät gespeichert.</translation>
+    </message>
+    <message>
+        <source>Placed in 3D only: no device to keep it in</source>
+        <translation type="unfinished">Nur in 3D platziert: kein Gerät, in dem es gespeichert werden kann</translation>
+    </message>
+    <message>
+        <source>Climate control counted: %1 W of cooling, %2 m³/h of outside air.</source>
+        <translation type="unfinished">Berücksichtigte Klimatisierung: %1 W Kühlleistung, %2 m³/h Außenluft.</translation>
+    </message>
+    <message>
+        <source>Too hot: %1 W more to take out, with filter fans of at least %2 m³/h more, or a cooling unit of at least %1 W more.</source>
+        <translation type="unfinished">Zu heiß: %1 W mehr abzuführen, mit Filterlüftern von mindestens %2 m³/h mehr oder einem Kühlgerät von mindestens %1 W mehr.</translation>
+    </message>
+    <message>
+        <source>Too hot: a cooling unit of at least %1 W more. A fan cannot help: the outside is not cooler than the highest temperature.</source>
+        <translation type="unfinished">Zu heiß: ein Kühlgerät von mindestens %1 W mehr. Ein Lüfter hilft nicht: Außen ist es nicht kühler als die Höchsttemperatur.</translation>
     </message>
 </context>
 <context>
@@ -17179,6 +17223,50 @@ Möchten Sie diesen Slave-Kontakt trotzdem verbinden?</translation>
         <source>Circuit breaker, 1 pole + N</source>
         <translation type="unfinished">Leitungsschutzschalter, 1-polig + N</translation>
     </message>
+    <message>
+        <source>Terminal block, 2.5 mm²</source>
+        <translation type="unfinished">Reihenklemme, 2,5 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 4 mm²</source>
+        <translation type="unfinished">Reihenklemme, 4 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 6 mm²</source>
+        <translation type="unfinished">Reihenklemme, 6 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 10 mm²</source>
+        <translation type="unfinished">Reihenklemme, 10 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 16 mm²</source>
+        <translation type="unfinished">Reihenklemme, 16 mm²</translation>
+    </message>
+    <message>
+        <source>PLC CPU</source>
+        <translation type="unfinished">SPS-CPU</translation>
+    </message>
+    <message>
+        <source>PLC digital inputs</source>
+        <translation type="unfinished">SPS-Digitaleingänge</translation>
+    </message>
+    <message>
+        <source>PLC digital outputs</source>
+        <translation type="unfinished">SPS-Digitalausgänge</translation>
+    </message>
+    <message>
+        <source>PLC analog inputs</source>
+        <translation type="unfinished">SPS-Analogeingänge</translation>
+    </message>
+    <message>
+        <source>PLC analog outputs</source>
+        <translation type="unfinished">SPS-Analogausgänge</translation>
+    </message>
+    <message>
+        <source>PLC, others</source>
+        <translation type="unfinished">SPS, Sonstiges</translation>
+    </message>
 </context>
 <context>
     <name>PartDynamicTextField</name>
@@ -17691,6 +17779,14 @@ Möchten Sie diesen Slave-Kontakt trotzdem verbinden?</translation>
         <source>%1, main part</source>
         <comment>the data a text of a symbol shows, of whichever part the element is made of first</comment>
         <translation type="unfinished">%1, Hauptartikel</translation>
+    </message>
+    <message>
+        <source>Cooling power (W)</source>
+        <translation type="unfinished">Kühlleistung (W)</translation>
+    </message>
+    <message>
+        <source>Airflow (m³/h)</source>
+        <translation type="unfinished">Luftvolumenstrom (m³/h)</translation>
     </message>
 </context>
 <context>
@@ -18420,6 +18516,26 @@ Möchten Sie diesen Slave-Kontakt trotzdem verbinden?</translation>
         <location filename="../sources/partsdb/partsdefaults.cpp" line="964"/>
         <source>End bracket for terminal blocks on a DIN rail</source>
         <translation type="unfinished">Endhalter für Reihenklemmen auf Hutschiene</translation>
+    </message>
+    <message>
+        <source>CPU</source>
+        <translation type="unfinished">CPU</translation>
+    </message>
+    <message>
+        <source>Digital inputs</source>
+        <translation type="unfinished">Digitaleingänge</translation>
+    </message>
+    <message>
+        <source>Digital outputs</source>
+        <translation type="unfinished">Digitalausgänge</translation>
+    </message>
+    <message>
+        <source>Analog inputs</source>
+        <translation type="unfinished">Analogeingänge</translation>
+    </message>
+    <message>
+        <source>Analog outputs</source>
+        <translation type="unfinished">Analogausgänge</translation>
     </message>
 </context>
 <context>
@@ -19307,6 +19423,54 @@ Durch den Artikel der Datei ersetzen?</translation>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2027"/>
         <source>These files could not be copied: %1</source>
         <translation type="unfinished">Diese Dateien konnten nicht kopiert werden: %1</translation>
+    </message>
+    <message>
+        <source>Fan: blows outside air in</source>
+        <translation type="unfinished">Lüfter: bläst Außenluft hinein</translation>
+    </message>
+    <message>
+        <source>Air outlet: lets the air out</source>
+        <translation type="unfinished">Luftauslass: lässt die Luft hinaus</translation>
+    </message>
+    <message>
+        <source>Cooling unit</source>
+        <translation type="unfinished">Kühlgerät</translation>
+    </message>
+    <message>
+        <source>Cooling power (W)</source>
+        <translation type="unfinished">Kühlleistung (W)</translation>
+    </message>
+    <message>
+        <source>Heat a cooling unit takes out of the cabinet.</source>
+        <translation type="unfinished">Wärme, die ein Kühlgerät aus dem Schrank abführt.</translation>
+    </message>
+    <message>
+        <source>Airflow (m³/h)</source>
+        <translation type="unfinished">Luftvolumenstrom (m³/h)</translation>
+    </message>
+    <message>
+        <source>Outside air a fan blows through the cabinet, with the filters and the outlet it has.</source>
+        <translation type="unfinished">Außenluft, die ein Lüfter mit seinen Filtern und seinem Auslass durch den Schrank bläst.</translation>
+    </message>
+    <message>
+        <source>The symbol cannot be kept.</source>
+        <translation type="unfinished">Das Symbol kann nicht gespeichert werden.</translation>
+    </message>
+    <message>
+        <source>Add a cut-out drawing...</source>
+        <translation type="unfinished">Ausschnittzeichnung hinzufügen...</translation>
+    </message>
+    <message>
+        <source>A DXF of the cut-out the part needs in a mounting plate, for the cut-out sheets of the cabinet.</source>
+        <translation type="unfinished">Eine DXF des Ausschnitts, den der Artikel in einer Montageplatte braucht, für die Ausschnittblätter des Schranks.</translation>
+    </message>
+    <message>
+        <source>Cut-out (DXF)</source>
+        <translation type="unfinished">Ausschnitt (DXF)</translation>
+    </message>
+    <message>
+        <source>Add a cut-out drawing</source>
+        <translation type="unfinished">Ausschnittzeichnung hinzufügen</translation>
     </message>
 </context>
 <context>
@@ -25603,6 +25767,30 @@ Um daraus ein Skript zu machen, bitten Sie Ihren KI-Assistenten: Die Schaltfläc
         <source>Conductor format copied</source>
         <translation type="unfinished">Leiterformat kopiert</translation>
     </message>
+    <message>
+        <source>Cut-out sheets of a cabinet sheet</source>
+        <translation type="unfinished">Ausschnittblätter eines Schrankblatts</translation>
+    </message>
+    <message>
+        <source>Adds after a cabinet sheet a sheet for each mounting plate with the cut-outs of its devices</source>
+        <translation type="unfinished">Fügt nach einem Schrankblatt für jede Montageplatte ein Blatt mit den Ausschnitten ihrer Geräte ein</translation>
+    </message>
+    <message>
+        <source>Export the cut-out to DXF…</source>
+        <translation type="unfinished">Ausschnitt als DXF exportieren…</translation>
+    </message>
+    <message>
+        <source>Writes the plate of this cut-out sheet and its cut-outs to a DXF file at full size, in millimetres</source>
+        <translation type="unfinished">Schreibt die Platte dieses Ausschnittblatts und ihre Ausschnitte in Originalgröße in Millimetern in eine DXF-Datei</translation>
+    </message>
+    <message>
+        <source>Symbol of the part</source>
+        <translation type="unfinished">Symbol des Artikels</translation>
+    </message>
+    <message>
+        <source>The symbol was saved in the collection, but not in the parts database: %1</source>
+        <translation type="unfinished">Das Symbol wurde in der Sammlung gespeichert, aber nicht in der Artikeldatenbank: %1</translation>
+    </message>
 </context>
 <context>
     <name>QETElementEditor</name>
@@ -26672,6 +26860,10 @@ Die erforderlichen Bedingungen wurden nicht erfüllt</translation>
         <source>Add a terminal on a circle</source>
         <translation type="unfinished">Anschluss auf einem Kreis einfügen</translation>
     </message>
+    <message>
+        <source>Add a connector pin</source>
+        <translation type="unfinished">Steckerpin hinzufügen</translation>
+    </message>
 </context>
 <context>
     <name>QETMainWindow</name>
@@ -27065,6 +27257,11 @@ Was möchten Sie tun?</translation>
         <source>Network summary</source>
         <comment>title of a new network summary folio</comment>
         <translation type="unfinished">Netzwerk-Übersicht</translation>
+    </message>
+    <message>
+        <source>Cut-out</source>
+        <comment>title of a new cut-out sheet</comment>
+        <translation type="unfinished">Ausschnitt</translation>
     </message>
 </context>
 <context>
@@ -30616,6 +30813,14 @@ So aktivieren Sie sie: QElectroTech konfigurieren &gt; Allgemein &gt; Projekte, 
             <numerusform>%n Seiten einfügen</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Device cross reference</source>
+        <translation type="unfinished">Gerätequerverweis</translation>
+    </message>
+    <message>
+        <source>Simultaneity factor (%)</source>
+        <translation type="unfinished">Gleichzeitigkeitsfaktor (%)</translation>
+    </message>
 </context>
 <context>
     <name>QTextOrientationWidget</name>
@@ -33218,6 +33423,14 @@ Andere Felder werden nicht verwendet.</translation>
         <location filename="../sources/partsdb/stepplatedialog.cpp" line="442"/>
         <source>Add a mounting plate first: the first plate is always the mounting plate</source>
         <translation type="unfinished">Zuerst eine Montageplatte hinzufügen: die erste Platte ist immer die Montageplatte</translation>
+    </message>
+    <message>
+        <source>Offset (mm)</source>
+        <translation type="unfinished">Versatz (mm)</translation>
+    </message>
+    <message>
+        <source>Moves what is mounted on this plate along its face, mm: positive towards the devices, negative into the plate</source>
+        <translation type="unfinished">Verschiebt, was auf dieser Platte montiert ist, entlang ihrer Fläche, in mm: positiv zu den Geräten hin, negativ in die Platte hinein</translation>
     </message>
 </context>
 <context>
@@ -39692,6 +39905,49 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
         <location filename="../sources/SearchAndReplace/ui/replaceadvanceddialog.ui" line="92"/>
         <source>What:</source>
         <translation>Was:</translation>
+    </message>
+</context>
+<context>
+    <name>CabinetCutout</name>
+    <message>
+        <source>Cut-out sheets</source>
+        <translation type="unfinished">Ausschnittblätter</translation>
+    </message>
+    <message>
+        <source>Put a mounting plate on this cabinet sheet first: a cut-out sheet shows the cut-outs of a plate.</source>
+        <translation type="unfinished">Setzen Sie zuerst eine Montageplatte auf dieses Schrankblatt: Ein Ausschnittblatt zeigt die Ausschnitte einer Platte.</translation>
+    </message>
+    <message>
+        <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the parts manager.</source>
+        <translation type="unfinished">Kein Gerät auf den Platten dieses Schrankblatts hat eine Ausschnittzeichnung: Fügen Sie sie seinem Artikel in der Artikelverwaltung hinzu.</translation>
+    </message>
+    <message>
+        <source>Export the cut-out to DXF</source>
+        <translation type="unfinished">Ausschnitt als DXF exportieren</translation>
+    </message>
+    <message>
+        <source>The mounting plate of this cut-out sheet is no longer on its cabinet sheet.</source>
+        <translation type="unfinished">Die Montageplatte dieses Ausschnittblatts ist nicht mehr auf ihrem Schrankblatt.</translation>
+    </message>
+    <message>
+        <source>cut-out</source>
+        <comment>file name of an exported cut-out</comment>
+        <translation type="unfinished">ausschnitt</translation>
+    </message>
+    <message>
+        <source>The file could not be written.
+
+%1</source>
+        <translation type="unfinished">Die Datei konnte nicht geschrieben werden.
+
+%1</translation>
+    </message>
+</context>
+<context>
+    <name>CutoutBackdrop</name>
+    <message>
+        <source>The mounting plate of this cut-out sheet is no longer on its cabinet sheet.</source>
+        <translation type="unfinished">Die Montageplatte dieses Ausschnittblatts ist nicht mehr auf ihrem Schrankblatt.</translation>
     </message>
 </context>
 </TS>

@@ -3649,6 +3649,18 @@ Poznámka: tyto volby automatické číslování ani NEPOVOLÍ ani nezakáží, 
         <source>Plate %1: %2</source>
         <translation type="unfinished">Deska %1: %2</translation>
     </message>
+    <message>
+        <source>-%1 W</source>
+        <translation type="unfinished">-%1 W</translation>
+    </message>
+    <message>
+        <source>%1 m³/h</source>
+        <translation type="unfinished">%1 m³/h</translation>
+    </message>
+    <message>
+        <source>Air outlet</source>
+        <translation type="unfinished">Výstup vzduchu</translation>
+    </message>
 </context>
 <context>
     <name>CabinetThermalDialog</name>
@@ -3782,6 +3794,38 @@ Poznámka: tyto volby automatické číslování ani NEPOVOLÍ ani nezakáží, 
         <location filename="../sources/cabinet/cabinetthermal.cpp" line="497"/>
         <source>Mounting plate:</source>
         <translation type="unfinished">Montážní deska:</translation>
+    </message>
+    <message>
+        <source>The air by its height: cooler at the bottom, warmest at the top, where the hot air goes. The red around a device shows where the heat comes from, stronger the more it gives off: it is not a temperature of the scale. The blue is where a fan blows the outside air in.</source>
+        <translation type="unfinished">Vzduch podle výšky: dole chladnější, nahoře, kam stoupá teplý vzduch, nejteplejší. Červená kolem zařízení ukazuje, odkud teplo přichází, tím silnější, čím víc ho vydává: není to teplota stupnice. Modrá je tam, kde ventilátor fouká dovnitř venkovní vzduch.</translation>
+    </message>
+    <message>
+        <source>This calculation is an estimate. For a verified temperature rise, calculate it as IEC TR 60890:2022 says.</source>
+        <translation type="unfinished">Tento výpočet je odhad. Pro ověřené oteplení jej vypočítejte podle IEC TR 60890:2022.</translation>
+    </message>
+    <message>
+        <source>Simultaneity</source>
+        <translation type="unfinished">Soudobost</translation>
+    </message>
+    <message>
+        <source>The share of the time the device works: its heat counts as its power loss × this. Kept in the device.</source>
+        <translation type="unfinished">Podíl času, kdy zařízení pracuje: jeho teplo se počítá jako ztrátový výkon × tato hodnota. Uloženo v zařízení.</translation>
+    </message>
+    <message>
+        <source>Placed in 3D only: no device to keep it in</source>
+        <translation type="unfinished">Umístěno jen ve 3D: žádné zařízení, kam to uložit</translation>
+    </message>
+    <message>
+        <source>Climate control counted: %1 W of cooling, %2 m³/h of outside air.</source>
+        <translation type="unfinished">Započtená klimatizace: %1 W chlazení, %2 m³/h venkovního vzduchu.</translation>
+    </message>
+    <message>
+        <source>Too hot: %1 W more to take out, with filter fans of at least %2 m³/h more, or a cooling unit of at least %1 W more.</source>
+        <translation type="unfinished">Příliš horko: je třeba odvést o %1 W víc, filtračními ventilátory alespoň o %2 m³/h víc, nebo chladicí jednotkou alespoň o %1 W víc.</translation>
+    </message>
+    <message>
+        <source>Too hot: a cooling unit of at least %1 W more. A fan cannot help: the outside is not cooler than the highest temperature.</source>
+        <translation type="unfinished">Příliš horko: chladicí jednotka alespoň o %1 W víc. Ventilátor nepomůže: venku není chladněji než nejvyšší teplota.</translation>
     </message>
 </context>
 <context>
@@ -17206,6 +17250,50 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
         <source>Circuit breaker, 1 pole + N</source>
         <translation type="unfinished">Jistič, 1 pól + N</translation>
     </message>
+    <message>
+        <source>Terminal block, 2.5 mm²</source>
+        <translation type="unfinished">Svorka, 2,5 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 4 mm²</source>
+        <translation type="unfinished">Svorka, 4 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 6 mm²</source>
+        <translation type="unfinished">Svorka, 6 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 10 mm²</source>
+        <translation type="unfinished">Svorka, 10 mm²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 16 mm²</source>
+        <translation type="unfinished">Svorka, 16 mm²</translation>
+    </message>
+    <message>
+        <source>PLC CPU</source>
+        <translation type="unfinished">CPU PLC</translation>
+    </message>
+    <message>
+        <source>PLC digital inputs</source>
+        <translation type="unfinished">Digitální vstupy PLC</translation>
+    </message>
+    <message>
+        <source>PLC digital outputs</source>
+        <translation type="unfinished">Digitální výstupy PLC</translation>
+    </message>
+    <message>
+        <source>PLC analog inputs</source>
+        <translation type="unfinished">Analogové vstupy PLC</translation>
+    </message>
+    <message>
+        <source>PLC analog outputs</source>
+        <translation type="unfinished">Analogové výstupy PLC</translation>
+    </message>
+    <message>
+        <source>PLC, others</source>
+        <translation type="unfinished">PLC, ostatní</translation>
+    </message>
 </context>
 <context>
     <name>PartDynamicTextField</name>
@@ -17719,6 +17807,14 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
         <source>%1, main part</source>
         <comment>the data a text of a symbol shows, of whichever part the element is made of first</comment>
         <translation type="unfinished">%1, hlavní díl</translation>
+    </message>
+    <message>
+        <source>Cooling power (W)</source>
+        <translation type="unfinished">Chladicí výkon (W)</translation>
+    </message>
+    <message>
+        <source>Airflow (m³/h)</source>
+        <translation type="unfinished">Průtok vzduchu (m³/h)</translation>
     </message>
 </context>
 <context>
@@ -18450,6 +18546,26 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
         <location filename="../sources/partsdb/partsdefaults.cpp" line="964"/>
         <source>End bracket for terminal blocks on a DIN rail</source>
         <translation type="unfinished">Koncový držák pro svorky na liště DIN</translation>
+    </message>
+    <message>
+        <source>CPU</source>
+        <translation type="unfinished">CPU</translation>
+    </message>
+    <message>
+        <source>Digital inputs</source>
+        <translation type="unfinished">Digitální vstupy</translation>
+    </message>
+    <message>
+        <source>Digital outputs</source>
+        <translation type="unfinished">Digitální výstupy</translation>
+    </message>
+    <message>
+        <source>Analog inputs</source>
+        <translation type="unfinished">Analogové vstupy</translation>
+    </message>
+    <message>
+        <source>Analog outputs</source>
+        <translation type="unfinished">Analogové výstupy</translation>
     </message>
 </context>
 <context>
@@ -19342,6 +19458,54 @@ Nahradit ho dílem ze souboru?</translation>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2027"/>
         <source>These files could not be copied: %1</source>
         <translation type="unfinished">Tyto soubory nelze zkopírovat: %1</translation>
+    </message>
+    <message>
+        <source>Fan: blows outside air in</source>
+        <translation type="unfinished">Ventilátor: fouká dovnitř venkovní vzduch</translation>
+    </message>
+    <message>
+        <source>Air outlet: lets the air out</source>
+        <translation type="unfinished">Výstup vzduchu: vypouští vzduch</translation>
+    </message>
+    <message>
+        <source>Cooling unit</source>
+        <translation type="unfinished">Chladicí jednotka</translation>
+    </message>
+    <message>
+        <source>Cooling power (W)</source>
+        <translation type="unfinished">Chladicí výkon (W)</translation>
+    </message>
+    <message>
+        <source>Heat a cooling unit takes out of the cabinet.</source>
+        <translation type="unfinished">Teplo, které chladicí jednotka odvádí z rozváděče.</translation>
+    </message>
+    <message>
+        <source>Airflow (m³/h)</source>
+        <translation type="unfinished">Průtok vzduchu (m³/h)</translation>
+    </message>
+    <message>
+        <source>Outside air a fan blows through the cabinet, with the filters and the outlet it has.</source>
+        <translation type="unfinished">Venkovní vzduch, který ventilátor se svými filtry a výstupem žene rozváděčem.</translation>
+    </message>
+    <message>
+        <source>The symbol cannot be kept.</source>
+        <translation type="unfinished">Symbol nelze uložit.</translation>
+    </message>
+    <message>
+        <source>Add a cut-out drawing...</source>
+        <translation type="unfinished">Přidat výkres výřezu...</translation>
+    </message>
+    <message>
+        <source>A DXF of the cut-out the part needs in a mounting plate, for the cut-out sheets of the cabinet.</source>
+        <translation type="unfinished">DXF výřezu, který díl potřebuje v montážní desce, pro listy výřezů rozváděče.</translation>
+    </message>
+    <message>
+        <source>Cut-out (DXF)</source>
+        <translation type="unfinished">Výřez (DXF)</translation>
+    </message>
+    <message>
+        <source>Add a cut-out drawing</source>
+        <translation type="unfinished">Přidat výkres výřezu</translation>
     </message>
 </context>
 <context>
@@ -25678,6 +25842,30 @@ Chcete-li z něj vytvořit skript, požádejte svého asistenta AI: tlačítko n
         <source>Conductor format copied</source>
         <translation type="unfinished">Formát vodiče zkopírován</translation>
     </message>
+    <message>
+        <source>Cut-out sheets of a cabinet sheet</source>
+        <translation type="unfinished">Listy výřezů listu rozváděče</translation>
+    </message>
+    <message>
+        <source>Adds after a cabinet sheet a sheet for each mounting plate with the cut-outs of its devices</source>
+        <translation type="unfinished">Přidá za list rozváděče list pro každou montážní desku s výřezy jejích zařízení</translation>
+    </message>
+    <message>
+        <source>Export the cut-out to DXF…</source>
+        <translation type="unfinished">Exportovat výřez do DXF…</translation>
+    </message>
+    <message>
+        <source>Writes the plate of this cut-out sheet and its cut-outs to a DXF file at full size, in millimetres</source>
+        <translation type="unfinished">Zapíše desku tohoto listu výřezů a její výřezy do souboru DXF ve skutečné velikosti, v milimetrech</translation>
+    </message>
+    <message>
+        <source>Symbol of the part</source>
+        <translation type="unfinished">Symbol dílu</translation>
+    </message>
+    <message>
+        <source>The symbol was saved in the collection, but not in the parts database: %1</source>
+        <translation type="unfinished">Symbol byl uložen do kolekce, ale ne do databáze dílů: %1</translation>
+    </message>
 </context>
 <context>
     <name>QETElementEditor</name>
@@ -26757,6 +26945,10 @@ podmínky nejsou platné</translation>
         <source>Add a terminal on a circle</source>
         <translation type="unfinished">Přidat svorku na kružnici</translation>
     </message>
+    <message>
+        <source>Add a connector pin</source>
+        <translation type="unfinished">Přidat kolík konektoru</translation>
+    </message>
 </context>
 <context>
     <name>QETMainWindow</name>
@@ -27136,6 +27328,11 @@ Co si přejete udělat?</translation>
         <source>Network summary</source>
         <comment>title of a new network summary folio</comment>
         <translation type="unfinished">Souhrn sítě</translation>
+    </message>
+    <message>
+        <source>Cut-out</source>
+        <comment>title of a new cut-out sheet</comment>
+        <translation type="unfinished">Výřez</translation>
     </message>
 </context>
 <context>
@@ -30716,6 +30913,14 @@ Pro její zapnutí: Konfigurovat QElectroTech &gt; Obecné &gt; Projekty, nebo n
             <numerusform>Vložit %n listů</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Device cross reference</source>
+        <translation type="unfinished">Křížový odkaz zařízení</translation>
+    </message>
+    <message>
+        <source>Simultaneity factor (%)</source>
+        <translation type="unfinished">Součinitel soudobosti (%)</translation>
+    </message>
 </context>
 <context>
     <name>QTextOrientationWidget</name>
@@ -33323,6 +33528,14 @@ Ostatní pole se nepoužívají.</translation>
         <location filename="../sources/partsdb/stepplatedialog.cpp" line="442"/>
         <source>Add a mounting plate first: the first plate is always the mounting plate</source>
         <translation type="unfinished">Nejprve přidejte montážní desku: první deska je vždy montážní deska</translation>
+    </message>
+    <message>
+        <source>Offset (mm)</source>
+        <translation type="unfinished">Posun (mm)</translation>
+    </message>
+    <message>
+        <source>Moves what is mounted on this plate along its face, mm: positive towards the devices, negative into the plate</source>
+        <translation type="unfinished">Posune to, co je namontováno na této desce, podél její plochy, v mm: kladně k zařízením, záporně do desky</translation>
     </message>
 </context>
 <context>
@@ -39810,6 +40023,49 @@ Přiřazení názvu &quot;volta&quot; a hodnoty &quot;1745&quot; v záhlaví vý
         <location filename="../sources/SearchAndReplace/ui/replaceadvanceddialog.ui" line="92"/>
         <source>What:</source>
         <translation>Co:</translation>
+    </message>
+</context>
+<context>
+    <name>CabinetCutout</name>
+    <message>
+        <source>Cut-out sheets</source>
+        <translation type="unfinished">Listy výřezů</translation>
+    </message>
+    <message>
+        <source>Put a mounting plate on this cabinet sheet first: a cut-out sheet shows the cut-outs of a plate.</source>
+        <translation type="unfinished">Nejprve umístěte na tento list rozváděče montážní desku: list výřezů ukazuje výřezy desky.</translation>
+    </message>
+    <message>
+        <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the parts manager.</source>
+        <translation type="unfinished">Žádné zařízení na deskách tohoto listu rozváděče nemá výkres výřezu: přidejte ho k jeho dílu ve správci dílů.</translation>
+    </message>
+    <message>
+        <source>Export the cut-out to DXF</source>
+        <translation type="unfinished">Exportovat výřez do DXF</translation>
+    </message>
+    <message>
+        <source>The mounting plate of this cut-out sheet is no longer on its cabinet sheet.</source>
+        <translation type="unfinished">Montážní deska tohoto listu výřezů už není na svém listu rozváděče.</translation>
+    </message>
+    <message>
+        <source>cut-out</source>
+        <comment>file name of an exported cut-out</comment>
+        <translation type="unfinished">vyrez</translation>
+    </message>
+    <message>
+        <source>The file could not be written.
+
+%1</source>
+        <translation type="unfinished">Soubor se nepodařilo zapsat.
+
+%1</translation>
+    </message>
+</context>
+<context>
+    <name>CutoutBackdrop</name>
+    <message>
+        <source>The mounting plate of this cut-out sheet is no longer on its cabinet sheet.</source>
+        <translation type="unfinished">Montážní deska tohoto listu výřezů už není na svém listu rozváděče.</translation>
     </message>
 </context>
 </TS>

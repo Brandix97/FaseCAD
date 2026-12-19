@@ -3649,6 +3649,18 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
         <source>Plate %1: %2</source>
         <translation type="unfinished">Панель %1: %2</translation>
     </message>
+    <message>
+        <source>-%1 W</source>
+        <translation type="unfinished">-%1 W</translation>
+    </message>
+    <message>
+        <source>%1 m³/h</source>
+        <translation type="unfinished">%1 m³/h</translation>
+    </message>
+    <message>
+        <source>Air outlet</source>
+        <translation type="unfinished">Вихід повітря</translation>
+    </message>
 </context>
 <context>
     <name>CabinetThermalDialog</name>
@@ -3782,6 +3794,38 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
         <location filename="../sources/cabinet/cabinetthermal.cpp" line="497"/>
         <source>Mounting plate:</source>
         <translation type="unfinished">Монтажна панель:</translation>
+    </message>
+    <message>
+        <source>The air by its height: cooler at the bottom, warmest at the top, where the hot air goes. The red around a device shows where the heat comes from, stronger the more it gives off: it is not a temperature of the scale. The blue is where a fan blows the outside air in.</source>
+        <translation type="unfinished">Повітря за висотою: унизу прохолодніше, угорі, куди йде тепле повітря, найтепліше. Червоний колір навколо пристрою показує, звідки йде тепло, тим яскравіше, чим більше він виділяє: це не температура шкали. Синій — там, де вентилятор вдуває зовнішнє повітря.</translation>
+    </message>
+    <message>
+        <source>This calculation is an estimate. For a verified temperature rise, calculate it as IEC TR 60890:2022 says.</source>
+        <translation type="unfinished">Цей розрахунок — оцінка. Для перевіреного перевищення температури розрахуйте його за IEC TR 60890:2022.</translation>
+    </message>
+    <message>
+        <source>Simultaneity</source>
+        <translation type="unfinished">Одночасність</translation>
+    </message>
+    <message>
+        <source>The share of the time the device works: its heat counts as its power loss × this. Kept in the device.</source>
+        <translation type="unfinished">Частка часу роботи пристрою: його тепло рахується як втрати потужності × це значення. Зберігається в пристрої.</translation>
+    </message>
+    <message>
+        <source>Placed in 3D only: no device to keep it in</source>
+        <translation type="unfinished">Розміщено лише в 3D: немає пристрою, де його зберігати</translation>
+    </message>
+    <message>
+        <source>Climate control counted: %1 W of cooling, %2 m³/h of outside air.</source>
+        <translation type="unfinished">Врахована кліматизація: %1 Вт охолодження, %2 м³/год зовнішнього повітря.</translation>
+    </message>
+    <message>
+        <source>Too hot: %1 W more to take out, with filter fans of at least %2 m³/h more, or a cooling unit of at least %1 W more.</source>
+        <translation type="unfinished">Занадто гаряче: треба відвести ще %1 Вт — фільтрувальними вентиляторами щонайменше на %2 м³/год більше або холодильним агрегатом щонайменше на %1 Вт більше.</translation>
+    </message>
+    <message>
+        <source>Too hot: a cooling unit of at least %1 W more. A fan cannot help: the outside is not cooler than the highest temperature.</source>
+        <translation type="unfinished">Занадто гаряче: потрібен холодильний агрегат щонайменше на %1 Вт більше. Вентилятор не допоможе: назовні не холодніше за максимальну температуру.</translation>
     </message>
 </context>
 <context>
@@ -17209,6 +17253,50 @@ Do you still want to link this slave contact?</source>
         <source>Circuit breaker, 1 pole + N</source>
         <translation type="unfinished">Автоматичний вимикач, 1 полюс + N</translation>
     </message>
+    <message>
+        <source>Terminal block, 2.5 mm²</source>
+        <translation type="unfinished">Клема, 2,5 мм²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 4 mm²</source>
+        <translation type="unfinished">Клема, 4 мм²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 6 mm²</source>
+        <translation type="unfinished">Клема, 6 мм²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 10 mm²</source>
+        <translation type="unfinished">Клема, 10 мм²</translation>
+    </message>
+    <message>
+        <source>Terminal block, 16 mm²</source>
+        <translation type="unfinished">Клема, 16 мм²</translation>
+    </message>
+    <message>
+        <source>PLC CPU</source>
+        <translation type="unfinished">ЦП ПЛК</translation>
+    </message>
+    <message>
+        <source>PLC digital inputs</source>
+        <translation type="unfinished">Дискретні входи ПЛК</translation>
+    </message>
+    <message>
+        <source>PLC digital outputs</source>
+        <translation type="unfinished">Дискретні виходи ПЛК</translation>
+    </message>
+    <message>
+        <source>PLC analog inputs</source>
+        <translation type="unfinished">Аналогові входи ПЛК</translation>
+    </message>
+    <message>
+        <source>PLC analog outputs</source>
+        <translation type="unfinished">Аналогові виходи ПЛК</translation>
+    </message>
+    <message>
+        <source>PLC, others</source>
+        <translation type="unfinished">ПЛК, інше</translation>
+    </message>
 </context>
 <context>
     <name>PartDynamicTextField</name>
@@ -17722,6 +17810,14 @@ Do you still want to link this slave contact?</source>
         <source>%1, main part</source>
         <comment>the data a text of a symbol shows, of whichever part the element is made of first</comment>
         <translation type="unfinished">%1, основна деталь</translation>
+    </message>
+    <message>
+        <source>Cooling power (W)</source>
+        <translation type="unfinished">Потужність охолодження (Вт)</translation>
+    </message>
+    <message>
+        <source>Airflow (m³/h)</source>
+        <translation type="unfinished">Витрата повітря (м³/год)</translation>
     </message>
 </context>
 <context>
@@ -18453,6 +18549,26 @@ Do you still want to link this slave contact?</source>
         <location filename="../sources/partsdb/partsdefaults.cpp" line="964"/>
         <source>End bracket for terminal blocks on a DIN rail</source>
         <translation type="unfinished">Кінцевий упор для клем на DIN-рейці</translation>
+    </message>
+    <message>
+        <source>CPU</source>
+        <translation type="unfinished">ЦП</translation>
+    </message>
+    <message>
+        <source>Digital inputs</source>
+        <translation type="unfinished">Дискретні входи</translation>
+    </message>
+    <message>
+        <source>Digital outputs</source>
+        <translation type="unfinished">Дискретні виходи</translation>
+    </message>
+    <message>
+        <source>Analog inputs</source>
+        <translation type="unfinished">Аналогові входи</translation>
+    </message>
+    <message>
+        <source>Analog outputs</source>
+        <translation type="unfinished">Аналогові виходи</translation>
     </message>
 </context>
 <context>
@@ -19345,6 +19461,54 @@ Replace it with the part of the file?</source>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2027"/>
         <source>These files could not be copied: %1</source>
         <translation type="unfinished">Не вдалося скопіювати ці файли: %1</translation>
+    </message>
+    <message>
+        <source>Fan: blows outside air in</source>
+        <translation type="unfinished">Вентилятор: вдуває зовнішнє повітря</translation>
+    </message>
+    <message>
+        <source>Air outlet: lets the air out</source>
+        <translation type="unfinished">Вихід повітря: випускає повітря</translation>
+    </message>
+    <message>
+        <source>Cooling unit</source>
+        <translation type="unfinished">Холодильний агрегат</translation>
+    </message>
+    <message>
+        <source>Cooling power (W)</source>
+        <translation type="unfinished">Потужність охолодження (Вт)</translation>
+    </message>
+    <message>
+        <source>Heat a cooling unit takes out of the cabinet.</source>
+        <translation type="unfinished">Тепло, яке холодильний агрегат відводить із шафи.</translation>
+    </message>
+    <message>
+        <source>Airflow (m³/h)</source>
+        <translation type="unfinished">Витрата повітря (м³/год)</translation>
+    </message>
+    <message>
+        <source>Outside air a fan blows through the cabinet, with the filters and the outlet it has.</source>
+        <translation type="unfinished">Зовнішнє повітря, яке вентилятор з його фільтрами й виходом проганяє через шафу.</translation>
+    </message>
+    <message>
+        <source>The symbol cannot be kept.</source>
+        <translation type="unfinished">Не вдається зберегти символ.</translation>
+    </message>
+    <message>
+        <source>Add a cut-out drawing...</source>
+        <translation type="unfinished">Додати креслення вирізу...</translation>
+    </message>
+    <message>
+        <source>A DXF of the cut-out the part needs in a mounting plate, for the cut-out sheets of the cabinet.</source>
+        <translation type="unfinished">DXF вирізу, який потрібен виробу в монтажній панелі, для аркушів вирізів шафи.</translation>
+    </message>
+    <message>
+        <source>Cut-out (DXF)</source>
+        <translation type="unfinished">Виріз (DXF)</translation>
+    </message>
+    <message>
+        <source>Add a cut-out drawing</source>
+        <translation type="unfinished">Додати креслення вирізу</translation>
     </message>
 </context>
 <context>
@@ -25748,6 +25912,30 @@ To make a script of it, ask your AI assistant: the button below copies the reque
         <source>Conductor format copied</source>
         <translation type="unfinished">Формат провідника скопійовано</translation>
     </message>
+    <message>
+        <source>Cut-out sheets of a cabinet sheet</source>
+        <translation type="unfinished">Аркуші вирізів аркуша шафи</translation>
+    </message>
+    <message>
+        <source>Adds after a cabinet sheet a sheet for each mounting plate with the cut-outs of its devices</source>
+        <translation type="unfinished">Додає після аркуша шафи по аркушу на кожну монтажну панель з вирізами її пристроїв</translation>
+    </message>
+    <message>
+        <source>Export the cut-out to DXF…</source>
+        <translation type="unfinished">Експорт вирізу в DXF…</translation>
+    </message>
+    <message>
+        <source>Writes the plate of this cut-out sheet and its cut-outs to a DXF file at full size, in millimetres</source>
+        <translation type="unfinished">Записує панель цього аркуша вирізів і її вирізи у файл DXF у натуральну величину, в міліметрах</translation>
+    </message>
+    <message>
+        <source>Symbol of the part</source>
+        <translation type="unfinished">Символ виробу</translation>
+    </message>
+    <message>
+        <source>The symbol was saved in the collection, but not in the parts database: %1</source>
+        <translation type="unfinished">Символ збережено в колекції, але не в базі виробів: %1</translation>
+    </message>
 </context>
 <context>
     <name>QETElementEditor</name>
@@ -26824,6 +27012,10 @@ please wait while importing...</source>
         <source>Add a terminal on a circle</source>
         <translation type="unfinished">Додати вивід на колі</translation>
     </message>
+    <message>
+        <source>Add a connector pin</source>
+        <translation type="unfinished">Додати контакт роз’єму</translation>
+    </message>
 </context>
 <context>
     <name>QETMainWindow</name>
@@ -27212,6 +27404,11 @@ What do you wish to do ?</source>
         <source>Network summary</source>
         <comment>title of a new network summary folio</comment>
         <translation type="unfinished">Зведення мережі</translation>
+    </message>
+    <message>
+        <source>Cut-out</source>
+        <comment>title of a new cut-out sheet</comment>
+        <translation type="unfinished">Виріз</translation>
     </message>
 </context>
 <context>
@@ -30796,6 +30993,14 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
             <numerusform>Вставити %n аркушів</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Device cross reference</source>
+        <translation type="unfinished">Перехресне посилання пристрою</translation>
+    </message>
+    <message>
+        <source>Simultaneity factor (%)</source>
+        <translation type="unfinished">Коефіцієнт одночасності (%)</translation>
+    </message>
 </context>
 <context>
     <name>QTextOrientationWidget</name>
@@ -33404,6 +33609,14 @@ The other fields are not used.</source>
         <location filename="../sources/partsdb/stepplatedialog.cpp" line="442"/>
         <source>Add a mounting plate first: the first plate is always the mounting plate</source>
         <translation type="unfinished">Спочатку додайте монтажну панель: перша панель завжди монтажна</translation>
+    </message>
+    <message>
+        <source>Offset (mm)</source>
+        <translation type="unfinished">Зміщення (мм)</translation>
+    </message>
+    <message>
+        <source>Moves what is mounted on this plate along its face, mm: positive towards the devices, negative into the plate</source>
+        <translation type="unfinished">Зсуває змонтоване на цій панелі вздовж її поверхні, мм: додатно — до пристроїв, від’ємно — у панель</translation>
     </message>
 </context>
 <context>
@@ -39933,6 +40146,49 @@ The following variables can be used:
         <location filename="../sources/SearchAndReplace/ui/replaceadvanceddialog.ui" line="92"/>
         <source>What:</source>
         <translation>Де: </translation>
+    </message>
+</context>
+<context>
+    <name>CabinetCutout</name>
+    <message>
+        <source>Cut-out sheets</source>
+        <translation type="unfinished">Аркуші вирізів</translation>
+    </message>
+    <message>
+        <source>Put a mounting plate on this cabinet sheet first: a cut-out sheet shows the cut-outs of a plate.</source>
+        <translation type="unfinished">Спочатку поставте монтажну панель на цей аркуш шафи: аркуш вирізів показує вирізи панелі.</translation>
+    </message>
+    <message>
+        <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the parts manager.</source>
+        <translation type="unfinished">Жоден пристрій на панелях цього аркуша шафи не має креслення вирізу: додайте його до виробу в менеджері виробів.</translation>
+    </message>
+    <message>
+        <source>Export the cut-out to DXF</source>
+        <translation type="unfinished">Експорт вирізу в DXF</translation>
+    </message>
+    <message>
+        <source>The mounting plate of this cut-out sheet is no longer on its cabinet sheet.</source>
+        <translation type="unfinished">Монтажної панелі цього аркуша вирізів більше немає на її аркуші шафи.</translation>
+    </message>
+    <message>
+        <source>cut-out</source>
+        <comment>file name of an exported cut-out</comment>
+        <translation type="unfinished">виріз</translation>
+    </message>
+    <message>
+        <source>The file could not be written.
+
+%1</source>
+        <translation type="unfinished">Не вдалося записати файл.
+
+%1</translation>
+    </message>
+</context>
+<context>
+    <name>CutoutBackdrop</name>
+    <message>
+        <source>The mounting plate of this cut-out sheet is no longer on its cabinet sheet.</source>
+        <translation type="unfinished">Монтажної панелі цього аркуша вирізів більше немає на її аркуші шафи.</translation>
     </message>
 </context>
 </TS>
