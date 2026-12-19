@@ -85,6 +85,16 @@ namespace
 		{"circuit_breaker_1pn", QT_TRANSLATE_NOOP("PartsDefaults", "1P + N")},
 	};
 
+		/// The subcategories of the PLC (Brandon, 2026-12-18)
+	const Default plc_kinds[] = {
+		{"plc_cpu", QT_TRANSLATE_NOOP("PartsDefaults", "CPU")},
+		{"plc_di", QT_TRANSLATE_NOOP("PartsDefaults", "Digital inputs")},
+		{"plc_dq", QT_TRANSLATE_NOOP("PartsDefaults", "Digital outputs")},
+		{"plc_ai", QT_TRANSLATE_NOOP("PartsDefaults", "Analog inputs")},
+		{"plc_aq", QT_TRANSLATE_NOOP("PartsDefaults", "Analog outputs")},
+		{"plc_other", QT_TRANSLATE_NOOP("PartsDefaults", "Others")},
+	};
+
 		/// The categories of the terminal blocks of several levels
 		/// (Brandon, 2026-12-14), each found by its icon
 	const Default terminal_levels[] = {
@@ -600,6 +610,7 @@ bool PartsDefaults::isBuiltinCategory(const PartsDatabase &database, const QStri
 	QStringList ids;
 	for (const Default &each : categories) ids << QLatin1String(each.icon);
 	for (const Default &each : breaker_poles) ids << QLatin1String(each.icon);
+	for (const Default &each : plc_kinds) ids << QLatin1String(each.icon);
 	for (const Default &each : terminal_levels) ids << QLatin1String(each.icon);
 	for (const TerminalSection &size : terminal_sections)
 		ids << QStringLiteral("terminal_block_s")
@@ -612,6 +623,7 @@ bool PartsDefaults::isBuiltinCategory(const PartsDatabase &database, const QStri
 namespace
 {
 	void putSectionIcons(PartsDatabase &database);
+
 }
 
 void PartsDefaults::atStart()
@@ -637,6 +649,11 @@ void PartsDefaults::atStart()
 	if (database.metaValue(QStringLiteral("default_subcategories")).isEmpty()) {
 		addSubcategories(database);
 		database.setMetaValue(QStringLiteral("default_subcategories"), QStringLiteral("1"));
+		changed = true;
+	}
+	if (database.metaValue(QStringLiteral("plc_subcategories")).isEmpty()) {
+		addPlcKinds(database);
+		database.setMetaValue(QStringLiteral("plc_subcategories"), QStringLiteral("1"));
 		changed = true;
 	}
 	if (database.metaValue(QStringLiteral("example_parts")).isEmpty()) {
@@ -712,6 +729,20 @@ void PartsDefaults::addSubcategories(PartsDatabase &database)
 	const QString parent = categoryWith(database, PartCategoryIcons::builtinData(QStringLiteral("circuit_breaker")));
 	if (parent.isEmpty()) return;
 	for (const Default &each : breaker_poles)
+	{
+		const QByteArray icon = PartCategoryIcons::builtinData(QLatin1String(each.icon));
+		if (icon.isEmpty() || !categoryWith(database, icon).isEmpty()) continue;
+		const QString name = PartCategoryPath::join({parent, tr(each.name)});
+		database.addCategory(name);
+		database.setCategoryIcon(name, icon);
+	}
+}
+
+void PartsDefaults::addPlcKinds(PartsDatabase &database)
+{
+	const QString parent = categoryWith(database, PartCategoryIcons::builtinData(QStringLiteral("plc")));
+	if (parent.isEmpty()) return;
+	for (const Default &each : plc_kinds)
 	{
 		const QByteArray icon = PartCategoryIcons::builtinData(QLatin1String(each.icon));
 		if (icon.isEmpty() || !categoryWith(database, icon).isEmpty()) continue;

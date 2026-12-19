@@ -62,6 +62,27 @@ class tst_partsdefaults : public QObject
 			QCOMPARE(database.categoryList().size(), 30);
 		}
 
+		void thePlcHasItsKinds()
+		{
+				//CPU, inputs, outputs and others under the PLC (2026-12-18)
+			PartsDatabase database;
+			QString error;
+			QVERIFY2(database.open(m_dir.filePath(QStringLiteral("plc.sqlite")), &error), qPrintable(error));
+			PartsDefaults::addCategories(database);
+			const int before = database.categoryList().size();
+			PartsDefaults::addPlcKinds(database);
+			PartsDefaults::addPlcKinds(database);
+			QCOMPARE(database.categoryList().size(), before + 6);
+			int under = 0;
+			for (const PartCategory &category : database.categoryList())
+				if (category.name.startsWith(QStringLiteral("PLC") + PartCategoryPath::separator())) {
+					QVERIFY(!category.icon.isEmpty());
+					QVERIFY(PartsDefaults::isBuiltinCategory(database, category.name));
+					++under;
+				}
+			QCOMPARE(under, 6);
+		}
+
 		void theCategoriesThatComeAreKept()
 		{
 				//Those of FaseCAD are not removed, the user's are (2026-12-18)

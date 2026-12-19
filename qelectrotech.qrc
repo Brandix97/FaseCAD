@@ -550,6 +550,12 @@
 	<file>ico/categories/other.svg</file>
 	<file>ico/categories/pilot_light.svg</file>
 	<file>ico/categories/plc.svg</file>
+	<file>ico/categories/plc_cpu.svg</file>
+	<file>ico/categories/plc_di.svg</file>
+	<file>ico/categories/plc_dq.svg</file>
+	<file>ico/categories/plc_ai.svg</file>
+	<file>ico/categories/plc_aq.svg</file>
+	<file>ico/categories/plc_other.svg</file>
 	<file>ico/categories/pneumatics.svg</file>
 	<file>ico/categories/power_supply.svg</file>
 	<file>ico/categories/push_button.svg</file>

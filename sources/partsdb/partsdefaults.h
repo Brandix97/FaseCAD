@@ -44,6 +44,8 @@ namespace PartsDefaults
 		/// The subcategories of the circuit breakers, by their poles,
 		/// under the category with the circuit breaker icon
 	void addSubcategories(PartsDatabase &database);
+		/// CPU, inputs, outputs and others under the PLC (2026-12-18)
+	void addPlcKinds(PartsDatabase &database);
 		/// The generic example parts (Brandon, 2026-12-12), those
 		/// @p database has not: one or two in each category
 	void addExampleParts(PartsDatabase &database);
