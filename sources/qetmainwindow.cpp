@@ -211,7 +211,7 @@ void QETMainWindow::initCommonMenus()
 	help_menu_ -> addAction(upgrade_);
 	help_menu_ -> addAction(upgrade_M);
 	help_menu_ -> addAction(donate_);
-	help_menu_ -> addAction(about_qt_);
+		//No "About Qt" in the Help menu (Brandon, 2026-12-18)
 	help_menu_ -> addAction(about_qet_);
 
 #ifdef Q_OS_WIN32
