@@ -27,6 +27,7 @@
 #include "symboltextplacement.h"
 #include "ui/textclearancedialog.h"
 #include "ui/dockautohide.h"
+#include "cabinet/cabinetcutout.h"
 #include "cabinet/cabinetrouting.h"
 #include "autoconnect.h"
 #ifdef QET_HAS_SCRIPTING
@@ -2393,6 +2394,26 @@ void QETDiagramEditor::setUpActions()
 			CabinetRouting::exportCsvWithDialog(this, dv->diagram());
 		}
 	});
+		//The cut-outs of the plates, for the workshop (Brandon, 2026-12-19)
+	m_cutout_sheets = new QAction(CabinetDialogs::dxfIcon(), tr("Cut-out sheets of a cabinet sheet"), this);
+	m_cutout_sheets->setStatusTip(tr("Adds after a cabinet sheet a sheet for each mounting plate with the cut-outs of its devices"));
+	ShortcutManager::instance().registerAction(m_cutout_sheets, "diagrameditor.cutout_sheets", tr("Diagram editors"), QKeySequence());
+	connect(m_cutout_sheets, &QAction::triggered, this, [this]() {
+		DiagramView *dv = currentDiagramView();
+		if (dv && dv->diagram() && dv->diagram()->isCabinetFolio()) {
+			const QList<Diagram *> sheets = CabinetCutout::addCutoutSheets(this, dv->diagram());
+			if (!sheets.isEmpty()) sheets.first()->showMe();
+		}
+	});
+	m_cutout_export = new QAction(CabinetDialogs::dxfIcon(), tr("Export the cut-out to DXF…"), this);
+	m_cutout_export->setStatusTip(tr("Writes the plate of this cut-out sheet and its cut-outs to a DXF file at full size, in millimetres"));
+	ShortcutManager::instance().registerAction(m_cutout_export, "diagrameditor.cutout_export", tr("Diagram editors"), QKeySequence());
+	connect(m_cutout_export, &QAction::triggered, this, [this]() {
+		DiagramView *dv = currentDiagramView();
+		if (dv && dv->diagram()) {
+			CabinetCutout::exportDxfWithDialog(this, dv->diagram());
+		}
+	});
 		//The cabinet of the folio in 3D, its devices from their STEP models
 	m_cabinet_3d = new QAction(Cabinet3dWindow::icon(Qt::black), tr("Cabinet in 3D…"), this);
 	m_cabinet_3d->setStatusTip(tr("Shows the cabinet of this sheet in 3D, the devices from the STEP models of their parts, and exports it as STEP"));
@@ -2441,6 +2462,9 @@ void QETDiagramEditor::setUpActions()
 		cabinet_menu->addAction(m_routing_sheet);
 		cabinet_menu->addAction(m_routing_calculate);
 		cabinet_menu->addAction(m_routing_export);
+		cabinet_menu->addSeparator();
+		cabinet_menu->addAction(m_cutout_sheets);
+		cabinet_menu->addAction(m_cutout_export);
 
 			//Drawn in black: the command tabs give it the colour of the
 			//text on a dark theme, as they do the symbols
@@ -4137,14 +4161,18 @@ void QETDiagramEditor::updateCabinetActions()
 	const bool routing = dv && dv->diagram() && dv->diagram()->isRoutingFolio()
 			&& pv && !pv->project()->isReadOnly();
 	m_cabinet_actions_group->setEnabled(cabinet);
-	m_cabinet_scale->setEnabled(cabinet || routing);
-	m_cabinet_menu_action->setEnabled(cabinet || routing);
+	const bool cutout = dv && dv->diagram() && dv->diagram()->isCutoutFolio()
+			&& pv && !pv->project()->isReadOnly();
+	m_cabinet_scale->setEnabled(cabinet || routing || cutout);
+	m_cabinet_menu_action->setEnabled(cabinet || routing || cutout);
+	m_cutout_sheets->setEnabled(cabinet);
+	m_cutout_export->setEnabled(cutout);
 	m_routing_sheet->setEnabled(cabinet);
 	m_routing_calculate->setEnabled(routing);
 	m_routing_export->setEnabled(routing);
 	m_cabinet_3d->setEnabled(cabinet);
 	m_cabinet_thermal->setEnabled(cabinet);
-	m_cabinet_scale->setText((cabinet || routing)
+	m_cabinet_scale->setText((cabinet || routing || cutout)
 			? tr("Scale of the cabinet (%1)…").arg(CabinetDialogs::scaleText(dv->diagram()->cabinetScale()))
 			: tr("Scale of the cabinet…"));
 		//The magnet of a cabinet folio catches the parts, not the grid
@@ -4275,7 +4303,8 @@ void QETDiagramEditor::changeCabinetScale()
 {
 	DiagramView *dv = currentDiagramView();
 	if (!dv || !dv->diagram()
-		|| !(dv->diagram()->isCabinetFolio() || dv->diagram()->isRoutingFolio())) return;
+		|| !(dv->diagram()->isCabinetFolio() || dv->diagram()->isRoutingFolio()
+				 || dv->diagram()->isCutoutFolio())) return;
 	Diagram *d = dv->diagram();
 	if (d->isReadOnly()) return;
 	qreal scale = d->cabinetScale();

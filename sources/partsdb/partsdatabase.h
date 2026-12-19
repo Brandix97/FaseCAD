@@ -255,7 +255,8 @@ enum class PartFileKind {
 	Image,
 	Dxf,
 	Step,	///< 3D model, for the cabinet in 3D
-	Symbol	///< a symbol (.elmt) of the part, kept in the database (PartsDbSymbols)
+	Symbol,	///< a symbol (.elmt) of the part, kept in the database (PartsDbSymbols)
+	Cutout	///< DXF of the cut-out the part needs in a plate (CabinetCutout)
 };
 
 /**

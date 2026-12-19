@@ -159,7 +159,7 @@ ProjectVersions::Snapshot ProjectVersions::snapshot(QETProject *project)
 	}
 	for (Diagram *folio : project->diagrams())
 	{
-		if (folio->isCabinetFolio() || folio->isRoutingFolio()) {
+		if (folio->isCabinetFolio() || folio->isRoutingFolio() || folio->isCutoutFolio()) {
 			continue;
 		}
 		folio->ensureLoaded();

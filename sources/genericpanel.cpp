@@ -406,6 +406,8 @@ QTreeWidgetItem *GenericPanel::updateDiagramItem(QTreeWidgetItem *diagram_qtwi,
 		diagram_qtwi -> setIcon(0, CabinetDialogs::folioIcon());
 	else if (diagram -> isRoutingFolio())
 		diagram_qtwi -> setIcon(0, CabinetDialogs::routingIcon());
+	else if (diagram -> isCutoutFolio())
+		diagram_qtwi -> setIcon(0, CabinetDialogs::dxfIcon());
 	return(updated);
 }
 

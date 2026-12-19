@@ -90,7 +90,7 @@ class Diagram : public QGraphicsScene
 		/// the construction of a cabinet, drawn to scale in millimetres,
 		/// or the routing of the wires on a mounting plate of a cabinet
 		/// (CabinetRouting)
-		enum class FolioKind { Schematic, Cabinet, Routing, PlcSummary, NetworkSummary };
+		enum class FolioKind { Schematic, Cabinet, Routing, PlcSummary, NetworkSummary, Cutout };
 		/// Pixels of a folio for one millimetre of paper (as the
 		/// dimensions measure it)
 		static constexpr qreal pixelsPerPaperMm = 2.0;
@@ -419,6 +419,7 @@ class Diagram : public QGraphicsScene
 		void setFolioKind(FolioKind kind);
 		bool isCabinetFolio() const {return m_folio_kind == FolioKind::Cabinet;}
 		bool isRoutingFolio() const {return m_folio_kind == FolioKind::Routing;}
+		bool isCutoutFolio() const {return m_folio_kind == FolioKind::Cutout;}
 			/// A summary folio (Brandon, 2026-11-28): the only one the
 			/// summary symbols of its kind go on
 		bool isPlcSummaryFolio() const {return m_folio_kind == FolioKind::PlcSummary;}

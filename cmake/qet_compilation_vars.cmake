@@ -869,6 +869,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/cabinet/cabinetrouter.cpp
   ${QET_DIR}/sources/cabinet/cabinetrouter.h
   ${QET_DIR}/sources/cabinet/cabinetrouting.cpp
+  ${QET_DIR}/sources/cabinet/cabinetcutout.cpp
+  ${QET_DIR}/sources/cabinet/cabinetcutout.h
   ${QET_DIR}/sources/wirenumbering.cpp
   ${QET_DIR}/sources/wirenumbering.h
   ${QET_DIR}/sources/ui/wirenumberingdialog.cpp

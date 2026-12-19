@@ -17,7 +17,9 @@
 */
 #include "autoNum/elementautonumschemecommand.h"
 #include "cabinet/cabinet3d.h"
+#include "cabinet/cabinetcutout.h"
 #include "cabinet/cabinetenclosure.h"
+#include "cabinet/dxfreader.h"
 #include "cabinet/cabinet3dview.h"
 #include "cabinet/cabinetitem.h"
 #include "cabinet/cabinetplates.h"
@@ -655,6 +657,54 @@ class tst_cabinetplates : public QObject
 			dialog.addPlate(m_plate);
 			enclosure.setPlateText(dialog.plate());
 			QVERIFY(!enclosure.others.first().front);
+		}
+
+			/// A cut-out sheet for each plate, its plate read from the
+			/// cabinet sheet, written to DXF at full size (Brandon,
+			/// 2026-12-19)
+		void theCutoutSheetsOfACabinet()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewCabinetDiagram();
+			CabinetItem *first = add(folio, CabinetItem::Kind::MountingPlate, 600, 800, {50, 50});
+			CabinetItem *second = add(folio, CabinetItem::Kind::MountingPlate, 300, 400, {1500, 50});
+				//No part has a cut-out here: make the sheets one by one
+			const int at = project.folioIndex(folio) + 1;
+			const QList<Diagram *> sheets {
+				project.addNewCutoutDiagram(at, folio, first->uuid()),
+				project.addNewCutoutDiagram(at + 1, folio, second->uuid())};
+			QVERIFY(sheets.at(0) && sheets.at(1));
+			QVERIFY(sheets.at(0)->isCutoutFolio());
+			QCOMPARE(project.folioIndex(sheets.at(0)), project.folioIndex(folio) + 1);
+			QCOMPARE(CabinetCutout::sourceOf(sheets.at(0)), folio);
+			QCOMPARE(CabinetCutout::plateOf(sheets.at(0)), first);
+			QCOMPARE(CabinetCutout::plateOf(sheets.at(1)), second);
+			QCOMPARE(sheets.at(1)->cabinetScale(), folio->cabinetScale());
+				//No part with a cut-out: the outline of the plate alone
+			const QRectF outline = CabinetCutout::drawingOf(sheets.at(1)).boundingRect();
+			QVERIFY2(qAbs(outline.width() - 300) < 0.01 && qAbs(outline.height() - 400) < 0.01,
+					 qPrintable(QStringLiteral("%1 x %2").arg(outline.width()).arg(outline.height())));
+			QCOMPARE(CabinetCutout::cutCount(sheets.at(1)), 0);
+				//Its kind saved
+			QCOMPARE(Diagram::folioKindFromString(Diagram::folioKindToString(Diagram::FolioKind::Cutout)),
+					 Diagram::FolioKind::Cutout);
+			QVERIFY(sheets.at(0)->toXml().documentElement().attribute(QStringLiteral("folioKind"))
+					== QLatin1String("cutout"));
+
+				//To DXF, in millimetres: read back the same size
+			QTemporaryDir dir;
+			QVERIFY(dir.isValid());
+			QPainterPath drawing;
+			drawing.addRect(QRectF(0, 0, 100, 50));
+			drawing.addEllipse(QPointF(30, 20), 11, 11);
+			const QString file = dir.filePath(QStringLiteral("cut.dxf"));
+			QString error;
+			QVERIFY2(CabinetCutout::writeDxf(file, drawing, &error), qPrintable(error));
+			const DxfReader::Result read = DxfReader::readFile(file);
+			QVERIFY2(read.ok, qPrintable(read.error));
+			const QRectF box = read.path.boundingRect();
+			QVERIFY2(qAbs(box.width() - 100) < 0.05 && qAbs(box.height() - 50) < 0.05,
+					 qPrintable(QStringLiteral("%1 x %2").arg(box.width()).arg(box.height())));
 		}
 };
 

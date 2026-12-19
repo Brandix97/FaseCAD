@@ -43,6 +43,8 @@ class CabinetParts
 		CabinetParts(Diagram *folio, const QSet<QUuid> &symbols = QSet<QUuid>());
 
 		bool isOpen() const {return bool(m_database);}
+			/// The parts database it reads, null when it is not open
+		PartsDatabase *database() const {return m_database.get();}
 			/// The parts of the device of symbol @p symbol, else of
 			/// label @p label
 		QList<PartsLinks::Link> linksOf(const QUuid &symbol, const QString &label) const;

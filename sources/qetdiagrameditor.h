@@ -457,6 +457,8 @@ class QETDiagramEditor : public QETMainWindow
 			///Routing of the wires on a mounting plate (CabinetRouting)
 		QAction *m_routing_sheet = nullptr;
 		QAction *m_routing_calculate = nullptr;
+		QAction *m_cutout_sheets = nullptr;
+		QAction *m_cutout_export = nullptr;
 		QAction *m_routing_export = nullptr;	///< Change the scale of the cabinet folio
 		QAction *m_cabinet_3d = nullptr;	///< The cabinet of the folio in 3D (Cabinet3dWindow)
 		QAction *m_cabinet_thermal = nullptr;	///< The heat of the cabinet (CabinetThermalDialog)

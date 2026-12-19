@@ -39,6 +39,7 @@
 #include "bridge/bridgemanager.h"
 #include "autoNum/elementautonumschemecommand.h"
 #include "diagram.h"
+#include "cabinet/cabinetcutout.h"
 #include "cabinet/cabinetrouting.h"
 #include "qetgraphicsitem/crossrefitem.h"
 #include "qetgraphicsitem/element.h"
@@ -4197,6 +4198,38 @@ Diagram *QETProject::addNewRoutingDiagram(int pos, Diagram *cabinet, const QUuid
 }
 
 /**
+	@brief QETProject::addNewCutoutDiagram
+	Add at @p pos a cut-out sheet for the mounting plate @p plate of the
+	cabinet sheet @p cabinet: the outline of the plate and the cut-outs of
+	its devices, at the scale of the cabinet sheet (CabinetCutout).
+	Undoable, as addNewDiagram() is.
+	@return the new sheet
+*/
+Diagram *QETProject::addNewCutoutDiagram(int pos, Diagram *cabinet, const QUuid &plate)
+{
+	if (isReadOnly() || !cabinet || plate.isNull()) {
+		return(nullptr);
+	}
+
+	Diagram *diagram = new Diagram(this);
+
+	diagram->border_and_titleblock.importBorder(defaultBorderProperties());
+	TitleBlockProperties titleblock = defaultTitleBlockProperties();
+	if (titleblock.title.isEmpty())
+		titleblock.title = tr("Cut-out", "title of a new cut-out sheet");
+	diagram->border_and_titleblock.importTitleBlock(titleblock);
+	diagram->defaultConductorProperties = defaultConductorProperties();
+	diagram->setFolioKind(Diagram::FolioKind::Cutout);
+	diagram->setCabinetScale(cabinet->cabinetScale());
+	diagram->setRouting(cabinet->uuid(), plate);
+	diagram->queueValuesStore();
+
+	m_undo_stack->push(new AddDiagramCommand(this, diagram, pos));
+	CabinetCutout::attach(diagram);
+	return(diagram);
+}
+
+/**
 	@brief QETProject::removeDiagram
 	Remove diagram from project immediately (not undoable). UI code should
 	generally go through ProjectView::removeDiagram() instead, which pushes
@@ -6385,7 +6418,7 @@ namespace
 	*/
 	QString scaleText(const Diagram *diagram)
 	{
-		if (!diagram || !(diagram->isCabinetFolio() || diagram->isRoutingFolio()))
+		if (!diagram || !(diagram->isCabinetFolio() || diagram->isRoutingFolio() || diagram->isCutoutFolio()))
 			return QETProject::tr("Not to scale");
 		return QStringLiteral("1:%1").arg(QLocale().toString(diagram->cabinetScale()));
 	}

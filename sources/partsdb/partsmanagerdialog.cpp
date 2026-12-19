@@ -1515,6 +1515,9 @@ QWidget *PartsManagerDialog::buildFilesTab()
 	auto *add_image_pb = new QPushButton(tr("Add an image..."), widget);
 	auto *add_dxf_pb = new QPushButton(tr("Add a DXF..."), widget);
 	auto *add_step_pb = new QPushButton(tr("Add a 3D model..."), widget);
+	auto *add_cutout_pb = new QPushButton(tr("Add a cut-out drawing..."), widget);
+	add_cutout_pb->setToolTip(tr("A DXF of the cut-out the part needs in a mounting plate,"
+								 " for the cut-out sheets of the cabinet."));
 	add_step_pb->setToolTip(tr("A STEP file (.stp, .step), for the cabinet"
 							   " in 3D."));
 	auto *link_pb = new QPushButton(tr("Link a file..."), widget);
@@ -1534,7 +1537,7 @@ QWidget *PartsManagerDialog::buildFilesTab()
 	connect(m_plate_pb, &QPushButton::clicked, this, &PartsManagerDialog::choosePlate);
 	m_save_file_pb = new QPushButton(tr("Save as..."), widget);
 	m_remove_file_pb = new QPushButton(tr("Remove"), widget);
-	for (QPushButton *button : {add_image_pb, add_dxf_pb, add_step_pb}) {
+	for (QPushButton *button : {add_image_pb, add_dxf_pb, add_step_pb, add_cutout_pb}) {
 		add_buttons->addWidget(button);
 	}
 	add_buttons->addStretch();
@@ -1542,13 +1545,15 @@ QWidget *PartsManagerDialog::buildFilesTab()
 		buttons->addWidget(button);
 	}
 	buttons->addStretch();
-	m_file_buttons = {add_image_pb, add_dxf_pb, add_step_pb, link_pb};
+	m_file_buttons = {add_image_pb, add_dxf_pb, add_step_pb, add_cutout_pb, link_pb};
 	connect(add_image_pb, &QPushButton::clicked,
 			this, [this]() {addFile(PartFileKind::Image);});
 	connect(add_dxf_pb, &QPushButton::clicked,
 			this, [this]() {addFile(PartFileKind::Dxf);});
 	connect(add_step_pb, &QPushButton::clicked,
 			this, [this]() {addFile(PartFileKind::Step);});
+	connect(add_cutout_pb, &QPushButton::clicked,
+			this, [this]() {addFile(PartFileKind::Cutout);});
 	connect(link_pb, &QPushButton::clicked,
 			this, &PartsManagerDialog::linkFile);
 	connect(m_save_file_pb, &QPushButton::clicked,
@@ -2754,6 +2759,8 @@ void PartsManagerDialog::reloadFiles()
 				kind = tr("3D model (STEP)");
 			} else if (file.kind == PartFileKind::Symbol) {
 				kind = tr("Symbol");
+			} else if (file.kind == PartFileKind::Cutout) {
+				kind = tr("Cut-out (DXF)");
 			}
 			const QString text = file.isLinked()
 					? tr("%1: %2 (linked: %3)")
@@ -2878,6 +2885,9 @@ void PartsManagerDialog::addFile(PartFileKind kind)
 	if (kind == PartFileKind::Dxf) {
 		filter = tr("DXF drawings (*.dxf)");
 		title = tr("Add a DXF");
+	} else if (kind == PartFileKind::Cutout) {
+		filter = tr("DXF drawings (*.dxf)");
+		title = tr("Add a cut-out drawing");
 	} else if (kind == PartFileKind::Step) {
 		filter = tr("STEP models (*.stp *.step)");
 		title = tr("Add a 3D model");

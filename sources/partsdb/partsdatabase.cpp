@@ -206,6 +206,7 @@ QString kindName(PartFileKind kind)
 		case PartFileKind::Dxf: return QStringLiteral("dxf");
 		case PartFileKind::Step: return QStringLiteral("step");
 		case PartFileKind::Symbol: return QStringLiteral("symbol");
+		case PartFileKind::Cutout: return QStringLiteral("cutout");
 		case PartFileKind::Image: break;
 	}
 	return QStringLiteral("image");
@@ -221,6 +222,9 @@ PartFileKind kindFromName(const QString &name)
 	}
 	if (name == QLatin1String("symbol")) {
 		return PartFileKind::Symbol;
+	}
+	if (name == QLatin1String("cutout")) {
+		return PartFileKind::Cutout;
 	}
 	return PartFileKind::Image;
 }

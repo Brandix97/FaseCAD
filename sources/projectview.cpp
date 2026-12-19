@@ -1174,6 +1174,7 @@ void ProjectView::loadDiagrams()
 		m_tab->insertTab(index, dv,
 						 diagram->isCabinetFolio() ? CabinetDialogs::folioIcon()
 						 : diagram->isRoutingFolio() ? CabinetDialogs::routingIcon()
+						 : diagram->isCutoutFolio() ? CabinetDialogs::dxfIcon()
 												   : QET::Icons::Diagram,
 						 dv->title());
 		m_diagram_view_list.insert(index, dv);
@@ -1234,6 +1235,7 @@ void ProjectView::diagramAdded(Diagram *diagram)
 	m_tab->insertTab(index, dv,
 					 diagram->isCabinetFolio() ? CabinetDialogs::folioIcon()
 					 : diagram->isRoutingFolio() ? CabinetDialogs::routingIcon()
+						 : diagram->isCutoutFolio() ? CabinetDialogs::dxfIcon()
 											   : QET::Icons::Diagram,
 					 dv->title());
 	dv->setFrameStyle(QFrame::Plain | QFrame::NoFrame);

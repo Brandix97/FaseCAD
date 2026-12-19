@@ -64,6 +64,7 @@
 #include "container/qetcontainer.h"
 #include "foliogrid.h"
 #include "partsdb/parttexts.h"
+#include "cabinet/cabinetcutout.h"
 #include "cabinet/cabinetrouting.h"
 #include <QGraphicsView>
 #include <QTextStream>
@@ -1789,7 +1790,7 @@ void Diagram::appendValuesXml(QDomDocument &document, QDomElement &dom_root) con
 		//The kind of folio and its scale: written for a cabinet or a
 		//routing sheet only, a schematic stays as every folio was written
 		//so far
-	if (isCabinetFolio() || isRoutingFolio()) {
+	if (isCabinetFolio() || isRoutingFolio() || isCutoutFolio()) {
 		dom_root.setAttribute(QStringLiteral("folioKind"),
 					  folioKindToString(m_folio_kind));
 		dom_root.setAttribute(QStringLiteral("cabinetScale"),
@@ -1800,7 +1801,9 @@ void Diagram::appendValuesXml(QDomDocument &document, QDomElement &dom_root) con
 		dom_root.setAttribute(QStringLiteral("folioKind"),
 					  folioKindToString(m_folio_kind));
 	}
-	if (isRoutingFolio()) {
+		//A cut-out sheet says its cabinet sheet and plate as a routing
+		//sheet does
+	if (isRoutingFolio() || isCutoutFolio()) {
 		dom_root.setAttribute(QStringLiteral("routingSheet"), m_routing_source.toString());
 		dom_root.setAttribute(QStringLiteral("routingPlate"), m_routing_plate.toString());
 	}
@@ -2913,6 +2916,9 @@ bool Diagram::fromXml(QDomElement &document,
 		CabinetRouting::fromXml(this, root);
 		CabinetRouting::attach(this);
 	}
+	if (consider_informations && isCutoutFolio()) {
+		CabinetCutout::attach(this);
+	}
 
 		//Filling of falculatory lists
 	if (content_ptr) {
@@ -3916,6 +3922,8 @@ void Diagram::setCabinetScale(qreal scale)
 	} else if (isRoutingFolio()) {
 			//Its ways are in millimetres: drawn again where they now stand
 		CabinetRouting::refresh(this);
+	} else if (isCutoutFolio()) {
+		CabinetCutout::refresh(this);
 	}
 	queueValuesStore();
 	emit cabinetScaleChanged();
@@ -3932,7 +3940,7 @@ void Diagram::setCabinetScale(qreal scale)
 */
 qreal Diagram::drawingScale() const
 {
-	return (isCabinetFolio() || isRoutingFolio()) ? m_cabinet_scale : 1.0;
+	return (isCabinetFolio() || isRoutingFolio() || isCutoutFolio()) ? m_cabinet_scale : 1.0;
 }
 
 /**
@@ -3977,6 +3985,7 @@ QString Diagram::folioKindToString(FolioKind kind)
 	switch (kind) {
 		case FolioKind::Cabinet: return QStringLiteral("cabinet");
 		case FolioKind::Routing: return QStringLiteral("routing");
+		case FolioKind::Cutout: return QStringLiteral("cutout");
 		case FolioKind::PlcSummary: return QStringLiteral("plc_summary");
 		case FolioKind::NetworkSummary: return QStringLiteral("network_summary");
 		case FolioKind::Schematic: break;
@@ -3988,6 +3997,7 @@ Diagram::FolioKind Diagram::folioKindFromString(const QString &text)
 {
 	if (text == QLatin1String("cabinet")) return FolioKind::Cabinet;
 	if (text == QLatin1String("routing")) return FolioKind::Routing;
+	if (text == QLatin1String("cutout")) return FolioKind::Cutout;
 	if (text == QLatin1String("plc_summary")) return FolioKind::PlcSummary;
 	if (text == QLatin1String("network_summary")) return FolioKind::NetworkSummary;
 	return FolioKind::Schematic;

@@ -460,6 +460,7 @@ class QETProject : public QObject
 		Diagram *addNewCabinetDiagram(int pos = -1);
 		Diagram *addNewSummaryDiagram(Diagram::FolioKind kind, int pos = -1);
 		Diagram *addNewRoutingDiagram(int pos, Diagram *cabinet, const QUuid &plate);
+		Diagram *addNewCutoutDiagram(int pos, Diagram *cabinet, const QUuid &plate);
 		void removeDiagram(Diagram *);
 		void diagramOrderChanged(int, int);
 		void setModified(bool);
