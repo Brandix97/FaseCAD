@@ -102,6 +102,9 @@ class PartDynamicTextField : public QGraphicsTextItem, public CustomElementPart
 		void setPartField(const QString &id);
 		QString partField() const {return m_part_field;}
 		QString partPlaceholder() const;
+		QString infoText() const;
+		QString infoPlaceholder() const;
+		bool showsInfoPlaceholder() const;
 		void setColor(const QColor& color);
 		QColor color() const;
 		void setFrame(bool frame);

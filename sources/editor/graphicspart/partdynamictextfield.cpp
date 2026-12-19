@@ -16,6 +16,8 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "partdynamictextfield.h"
+
+#include "../../qetinformation.h"
 #include "../../partsdb/parttexts.h"
 
 #include "../../QPropertyUndoCommand/qpropertyundocommand.h"
@@ -141,7 +143,8 @@ const QDomElement PartDynamicTextField::toXml(QDomDocument &dom_doc) const
 		//until it has a part: where that stands, its anchor kept. The
 		//editor shows the name of the data in its place.
 	QPointF saved = pos();
-	if (m_text_from == DynamicElementTextItem::PartInfo)
+	const bool info_placeholder = showsInfoPlaceholder();
+	if (m_text_from == DynamicElementTextItem::PartInfo || info_placeholder)
 		saved += PartTexts::emptiedShift(toPlainText(), font(), m_alignment, rotation());
 	qreal x   = (qRound(saved.x()  * 100.0) / 100.0);
 	qreal y   = (qRound(saved.y()  * 100.0) / 100.0);
@@ -184,7 +187,8 @@ const QDomElement PartDynamicTextField::toXml(QDomDocument &dom_doc) const
 
 	QDomElement dom_text = dom_doc.createElement("text");
 		//Nothing until the element is made of a part
-	dom_text.appendChild(dom_doc.createTextNode(part_info ? QString() : toPlainText()));
+	dom_text.appendChild(dom_doc.createTextNode(
+		part_info || info_placeholder ? QString() : toPlainText()));
 	root_element.appendChild(dom_text);
 
 	if (part_info && !m_part_field.isEmpty()) {
@@ -437,6 +441,41 @@ void PartDynamicTextField::setPartField(const QString &id)
 }
 
 /**
+	@brief PartDynamicTextField::infoText
+	The value of the element information this text shows, or its name
+	between brackets when the symbol has none
+*/
+QString PartDynamicTextField::infoText() const
+{
+	const QString value = elementScene()
+		? elementScene()->elementData().m_informations.value(m_info_name).toString()
+		: QString();
+	return value.isEmpty() ? infoPlaceholder() : value;
+}
+
+/**
+	@brief PartDynamicTextField::infoPlaceholder
+	What the editor shows for a text of an element information the symbol
+	has no value for: its name between brackets, as for the data of a part
+	(Brandon, 2026-12-18). It is saved as the empty text it is on a sheet.
+*/
+QString PartDynamicTextField::infoPlaceholder() const
+{
+	return QStringLiteral("[%1]").arg(m_info_name.isEmpty()
+		? tr("Element information") : QETInformation::translatedInfoKey(m_info_name));
+}
+
+/**
+	@brief PartDynamicTextField::showsInfoPlaceholder
+	@return true when the text shows infoPlaceholder() and not a value
+*/
+bool PartDynamicTextField::showsInfoPlaceholder() const
+{
+	return m_text_from == DynamicElementTextItem::ElementInfo
+		&& toPlainText() == infoPlaceholder();
+}
+
+/**
 	@brief PartDynamicTextField::partPlaceholder
 	What the editor shows for a text of the data of the main part
 */
@@ -449,7 +488,7 @@ QString PartDynamicTextField::partPlaceholder() const
 void PartDynamicTextField::setInfoName(const QString &info_name) {
 	m_info_name = info_name;
 	if(m_text_from == DynamicElementTextItem::ElementInfo && elementScene())
-		setPlainText(elementScene()->elementData().m_informations.value(m_info_name).toString());
+		setPlainText(infoText());
 	emit infoNameChanged(m_info_name);
 }
 
@@ -771,6 +810,9 @@ QVariant PartDynamicTextField::itemChange(QGraphicsItem::GraphicsItemChange chan
 				connect(elementScene(),	&ElementScene::elementInfoChanged,
 					this, &PartDynamicTextField::elementInfoChanged);
 				m_first_add = false;
+					//The value, or the name between brackets
+				if (m_text_from == DynamicElementTextItem::ElementInfo)
+					elementInfoChanged();
 		}
 	}
 	else if ((change == QGraphicsItem::ItemSelectedHasChanged) && (value.toBool() == true))
@@ -860,7 +902,7 @@ void PartDynamicTextField::elementInfoChanged()
 		return;
 
 	if(m_text_from == DynamicElementTextItem::ElementInfo)
-		setPlainText(elementScene()->elementData().m_informations.value(m_info_name).toString());
+		setPlainText(infoText());
 	else if (m_text_from == DynamicElementTextItem::CompositeText && elementScene())
 		setPlainText(autonum::AssignVariables::replaceVariable(
 			m_composite_text, elementScene()->elementData().m_informations));
