@@ -49,6 +49,45 @@ void ChangeCabinetItemCommand::redo()
 	m_item->setProperties(m_new);
 }
 
+TurnCabinetItemsCommand::TurnCabinetItemsCommand(
+		const QList<CabinetItem *> &items, QUndoCommand *parent) :
+	QUndoCommand(parent)
+{
+	for (CabinetItem *item : items) {
+		if (!item || item->kind() != CabinetItem::Kind::Drawing) continue;
+		m_turned << Turned{item, item->properties(),
+						   CabinetItem::turnedClockwise(item->properties()),
+						   item->pos(), turnedPos(item)};
+	}
+	setText(QObject::tr("Rotate %n part(s)", "undo caption", int(m_turned.size())));
+}
+
+QPointF TurnCabinetItemsCommand::turnedPos(const CabinetItem *item)
+{
+	const QRectF rect = item->rect();
+	return item->pos() + rect.center() - QPointF(rect.height() / 2, rect.width() / 2);
+}
+
+void TurnCabinetItemsCommand::undo()
+{
+	for (const Turned &each : std::as_const(m_turned)) {
+		if (!each.item) continue;
+		each.item->setProperties(each.old_properties);
+		each.item->setPos(each.old_pos);
+		each.item->setClearance(CabinetItem::turnedMargins(each.item->clearance(), 3));
+	}
+}
+
+void TurnCabinetItemsCommand::redo()
+{
+	for (const Turned &each : std::as_const(m_turned)) {
+		if (!each.item) continue;
+		each.item->setProperties(each.new_properties);
+		each.item->setPos(each.new_pos);
+		each.item->setClearance(CabinetItem::turnedMargins(each.item->clearance(), 1));
+	}
+}
+
 ChangeCabinetScaleCommand::ChangeCabinetScaleCommand(
 		Diagram *diagram, qreal scale, QUndoCommand *parent) :
 	QUndoCommand(parent),

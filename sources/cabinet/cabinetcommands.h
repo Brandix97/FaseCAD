@@ -50,6 +50,32 @@ class ChangeCabinetItemCommand : public QUndoCommand
 };
 
 /**
+	@brief The TurnCabinetItemsCommand class
+	Undo command turning the drawings of devices a quarter turn clockwise,
+	each around its middle (Brandon, 2026-12-19); their 3D models turn
+	with them.
+*/
+class TurnCabinetItemsCommand : public QUndoCommand
+{
+	public:
+		TurnCabinetItemsCommand(const QList<CabinetItem *> &items,
+								QUndoCommand *parent = nullptr);
+
+		void undo() override;
+		void redo() override;
+			/// Where @p item stands once turned: its middle kept
+		static QPointF turnedPos(const CabinetItem *item);
+
+	private:
+		struct Turned {
+			QPointer<CabinetItem> item;
+			CabinetItem::Properties old_properties, new_properties;
+			QPointF old_pos, new_pos;
+		};
+		QList<Turned> m_turned;
+};
+
+/**
 	@brief The ChangeCabinetScaleCommand class
 	Undo command changing the scale a cabinet folio is drawn at.
 */

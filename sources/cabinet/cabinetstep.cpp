@@ -746,8 +746,18 @@ QMatrix4x4 orientation(const QVector3D &size, const QVector3D &target)
 
 QMatrix4x4 placement(const Model &model, const Cabinet3d::Solid &solid)
 {
-	const QMatrix4x4 turn = solid.pose.set ? solid.pose.turn
-										   : orientation(model.max - model.min, solid.size());
+		//Turned on the folio: clockwise seen from the front, around Z
+		//out of the plate (Brandon, 2026-12-19); the model fits the
+		//drawing as it was before
+	QMatrix4x4 spin;
+	spin.rotate(-90.0f * float(solid.turn), 0, 0, 1);
+	for (int row = 0 ; row < 3 ; ++row)
+		for (int column = 0 ; column < 3 ; ++column)
+			spin(row, column) = float(qRound(spin(row, column)));
+	QVector3D target = solid.size();
+	if (solid.turn % 2) target = QVector3D(target.y(), target.x(), target.z());
+	const QMatrix4x4 turn = spin * (solid.pose.set ? solid.pose.turn
+												   : orientation(model.max - model.min, target));
 	QVector3D min, max;
 	turned(turn, model.min, model.max, min, max);
 		//In the middle of the drawing, its back on what it stands on
@@ -756,7 +766,7 @@ QMatrix4x4 placement(const Model &model, const Cabinet3d::Solid &solid)
 	move.translate(center.x() - (min.x() + max.x()) / 2,
 				   center.y() - (min.y() + max.y()) / 2,
 				   solid.min.z() - min.z());
-	if (solid.pose.set) move.translate(solid.pose.move);
+	if (solid.pose.set) move.translate(spin.mapVector(solid.pose.move));
 	return move * turn;
 }
 

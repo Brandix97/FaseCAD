@@ -4359,6 +4359,17 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
         }
 	else if (value == "rotate_selection")
 	{
+			//The drawings of devices on a cabinet folio, and their 3D
+			//models, a quarter turn clockwise (Brandon, 2026-12-19)
+		QList<CabinetItem *> drawings;
+		for (QGraphicsItem *item : diagram->selectedItems())
+			if (auto *part = qgraphicsitem_cast<CabinetItem *>(item))
+				if (part->kind() == CabinetItem::Kind::Drawing)
+					drawings << part;
+		if (!drawings.isEmpty()) {
+			diagram->undoStack().push(new TurnCabinetItemsCommand(drawings));
+			return;
+		}
 			//A selection that is exactly one whole group turns as one piece,
 			//as "Pivoter le groupe" does, rather than each member in place
 			//(discussion #1070). Wires follow their symbols either way.

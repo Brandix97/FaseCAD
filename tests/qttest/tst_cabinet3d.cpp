@@ -317,6 +317,58 @@ private slots:
 		QVERIFY(near(max, QVector3D(145, -100, 77.5f)));
 	}
 
+	void aDrawingTurnsWithItsModel()
+	{
+			//Space on the folio (Brandon, 2026-12-19): 90 wide, 45 high,
+			//a line on its right side
+		CabinetItem::Properties drawing;
+		drawing.kind = CabinetItem::Kind::Drawing;
+		drawing.length = 90;
+		drawing.width = 45;
+		QPainterPath lines;
+		lines.addRect(QRectF(0, 0, 90, 45));
+		lines.moveTo(90, 0);
+		lines.lineTo(90, 45);
+		drawing.drawing = lines;
+		const CabinetItem::Properties once = CabinetItem::turnedClockwise(drawing);
+		QCOMPARE(once.length, 45.0);
+		QCOMPARE(once.width, 90.0);
+		QCOMPARE(once.turn, 1);
+		QCOMPARE(once.drawing.boundingRect(), QRectF(0, 0, 45, 90));
+			//The right side goes to the bottom
+		const QPointF end = once.drawing.elementAt(once.drawing.elementCount() - 1);
+		QCOMPARE(qRound(end.y()), 90);
+		CabinetItem::Properties four = drawing;
+		for (int i = 0 ; i < 4 ; ++i) four = CabinetItem::turnedClockwise(four);
+		QCOMPARE(four.turn, 0);
+		QCOMPARE(four.drawing.boundingRect(), drawing.drawing.boundingRect());
+			//Kept with the project
+		CabinetItem item(once);
+		QDomDocument document;
+		CabinetItem read;
+		QVERIFY(read.fromXml(item.toXml(document)));
+		QCOMPARE(read.properties().turn, 1);
+			//Its clearance: left 1, top 2, right 3, bottom 4
+		QCOMPARE(CabinetItem::turnedMargins(QMarginsF(1, 2, 3, 4), 1), QMarginsF(4, 1, 2, 3));
+		QCOMPARE(CabinetItem::turnedMargins(QMarginsF(1, 2, 3, 4), 4), QMarginsF(1, 2, 3, 4));
+
+			//Its model turns the same way, seen from the front
+		CabinetStep::Model model;
+		model.ok = true;
+		model.max = QVector3D(90, 45, 70);
+		Solid device;
+		device.kind = Solid::Kind::Device;
+		device.max = QVector3D(45, 90, 70);
+		device.turn = 1;
+		const QMatrix4x4 place = CabinetStep::placement(model, device);
+		const QVector3D a = place.map(model.min), b = place.map(model.max);
+		QCOMPARE(qRound(qAbs(a.x() - b.x())), 45);
+		QCOMPARE(qRound(qAbs(a.y() - b.y())), 90);
+		const QVector3D right = place.map(QVector3D(90, 22.5f, 0));
+		QCOMPARE(qRound(right.y()), 0);
+		QCOMPARE(qRound(right.x()), 23);
+	}
+
 	void theCabinetIsWrittenAsStep()
 	{
 		if (!CabinetStep::available()) QSKIP("Built without OpenCASCADE");

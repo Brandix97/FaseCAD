@@ -27,6 +27,8 @@
 #include "cabinetsnap.h"
 #include "dxfreader.h"
 
+#include <QTransform>
+
 #include <QApplication>
 #include <QDomDocument>
 #include <QDomElement>
@@ -83,6 +85,7 @@ bool CabinetItem::Properties::operator==(const Properties &other) const
 			&& device_label == other.device_label
 			&& parts == other.parts
 			&& row == other.row
+			&& turn == other.turn
 			&& enclosure == other.enclosure
 			&& passages == other.passages
 			&& plate_label == other.plate_label
@@ -147,6 +150,29 @@ CabinetItem::~CabinetItem()
 	@brief CabinetItem::setProperties
 	Make this part what @p properties say. Its top left corner stays.
 */
+CabinetItem::Properties CabinetItem::turnedClockwise(const Properties &properties)
+{
+	Properties turned = properties;
+	if (properties.kind != Kind::Drawing) return turned;
+		//On the folio y goes down: (x, y) goes to (height - y, x)
+	QTransform quarter;
+	quarter.translate(properties.width, 0);
+	quarter.rotate(90);
+	turned.drawing = quarter.map(properties.drawing);
+	turned.length = properties.width;
+	turned.width = properties.length;
+	turned.turn = (properties.turn + 1) % 4;
+	return turned;
+}
+
+QMarginsF CabinetItem::turnedMargins(const QMarginsF &margins, int turn)
+{
+	QMarginsF turned = margins;
+	for (int i = 0 ; i < ((turn % 4) + 4) % 4 ; ++i)
+		turned = QMarginsF(turned.bottom(), turned.left(), turned.top(), turned.right());
+	return turned;
+}
+
 void CabinetItem::setProperties(const Properties &properties)
 {
 	if (m_properties == properties) return;
@@ -334,6 +360,8 @@ QDomElement CabinetItem::toXml(QDomDocument &document) const
 			xml.setAttribute(QStringLiteral("parts"), m_properties.parts);
 		if (!m_properties.row.isEmpty())
 			xml.setAttribute(QStringLiteral("row"), m_properties.row);
+		if (m_properties.turn)
+			xml.setAttribute(QStringLiteral("turn"), m_properties.turn);
 		QDomElement path = document.createElement(QStringLiteral("path"));
 		path.setAttribute(QStringLiteral("d"), DxfReader::pathToString(m_properties.drawing));
 		xml.appendChild(path);
@@ -391,6 +419,7 @@ bool CabinetItem::fromXml(const QDomElement &element)
 		properties.device_label = element.attribute(QStringLiteral("device_label"));
 		properties.parts = element.attribute(QStringLiteral("parts"));
 		properties.row = element.attribute(QStringLiteral("row"));
+		properties.turn = qBound(0, element.attribute(QStringLiteral("turn")).toInt(), 3);
 		properties.drawing = DxfReader::pathFromString(
 					element.firstChildElement(QStringLiteral("path"))
 					.attribute(QStringLiteral("d")), &path_read);

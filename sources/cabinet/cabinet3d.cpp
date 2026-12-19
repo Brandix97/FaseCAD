@@ -115,6 +115,14 @@ namespace
 					solid.clearance.right = float(part->clearance_right.value_or(0));
 					solid.clearance.front = float(part->clearance_front.value_or(0));
 					solid.clearance.rear = float(part->clearance_rear.value_or(0));
+						//Turned with the drawing
+					const QMarginsF around = CabinetItem::turnedMargins(
+						QMarginsF(solid.clearance.left, solid.clearance.top,
+								  solid.clearance.right, solid.clearance.bottom), solid.turn);
+					solid.clearance.left = float(around.left());
+					solid.clearance.top = float(around.top());
+					solid.clearance.right = float(around.right());
+					solid.clearance.bottom = float(around.bottom());
 					for (const PartFile &file : m_database->files(id))
 					{
 						if (file.kind != PartFileKind::Step) continue;
@@ -268,6 +276,7 @@ QList<Solid> solidsOf(Diagram *cabinet, bool with_parts)
 			//its part below, never by the file of its drawing
 		const bool own_part = properties.device.isNull() && !properties.parts.isEmpty();
 		if (solid.name.isEmpty() && !own_part) solid.name = QFileInfo(properties.source).completeBaseName();
+		solid.turn = properties.turn;
 		const QRectF rect = mm(item);
 			//On the rails under it
 		float base = 0;

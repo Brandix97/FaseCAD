@@ -42,7 +42,8 @@ namespace {
 									part->clearance_top.value_or(0),
 									part->clearance_right.value_or(0),
 									part->clearance_bottom.value_or(0));
-			if (!margins.isNull()) return margins;
+			if (!margins.isNull())
+				return CabinetItem::turnedMargins(margins, properties.turn);
 		}
 		return QMarginsF();
 	}

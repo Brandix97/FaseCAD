@@ -4312,6 +4312,10 @@ bool Diagram::canRotateSelection() const
 			qgi->type() == Element::Type ||
 			qgi->type() == DynamicElementTextItem::Type)
 			return true;
+			//The drawing of a device on a cabinet folio (2026-12-19)
+		if (auto *part = qgraphicsitem_cast<CabinetItem *>(qgi))
+			if (part->kind() == CabinetItem::Kind::Drawing)
+				return true;
 
 		if(qgi->type() == QGraphicsItemGroup::Type)
 			if(dynamic_cast<ElementTextItemGroup *>(qgi))

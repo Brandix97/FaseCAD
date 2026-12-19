@@ -105,6 +105,9 @@ namespace Cabinet3d
 		float pitch = 0;
 		float bar_width = 0;
 		bool vertical = false;
+			/// A device: the quarter turns clockwise its drawing has
+			/// on the folio (CabinetItem::Properties::turn)
+		int turn = 0;
 
 		QVector3D size() const {return max - min;}
 		QVector3D center() const {return (min + max) / 2;}

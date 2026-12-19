@@ -84,6 +84,10 @@ class CabinetItem : public QetGraphicsItem
 				/// A drawing of a row of terminal blocks: its strip
 				/// ("-X1"), written once in 3D for the whole row
 			QString row;
+				/// A drawing: the quarter turns it was given clockwise
+				/// on the folio, 0 to 3, which its 3D model takes too
+				/// (Brandon, 2026-12-19)
+			int turn = 0;
 				/// A mounting plate: the enclosure it stands in, in 3D,
 				/// and what is hidden there (CabinetEnclosure, as JSON)
 			QString enclosure;
@@ -114,6 +118,11 @@ class CabinetItem : public QetGraphicsItem
 			qreal width;
 			qreal depth;
 		};
+			/// @p properties of a drawing a quarter turn clockwise: its
+			/// lines turned, its width and height swapped
+		static Properties turnedClockwise(const Properties &properties);
+			/// The clearance @p margins of a part, turned like its drawing
+		static QMarginsF turnedMargins(const QMarginsF &margins, int turn);
 		static QList<RailProfile> railProfiles();
 		static RailProfile railProfile(const QString &name);
 		static QString defaultRailProfile();

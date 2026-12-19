@@ -292,6 +292,17 @@ void DiagramEventAddCabinetItem::keyPressEvent(QKeyEvent *event)
 		event->setAccepted(true);
 		return;
 	}
+		//Space: the drawing of a device a quarter turn clockwise, and the
+		//next ones placed (Brandon, 2026-12-19)
+	if (event->key() == Qt::Key_Space && m_item
+		&& m_properties.kind == CabinetItem::Kind::Drawing) {
+		m_properties = CabinetItem::turnedClockwise(m_properties);
+		m_item->setProperties(CabinetItem::turnedClockwise(m_item->properties()));
+		CabinetClearances::startPlacing(m_diagram, m_item);
+		track(m_last_pos);
+		event->setAccepted(true);
+		return;
+	}
 	if (event->key() == Qt::Key_Escape) {
 		if (isDrawn() && m_drawing) {
 			dropPreview();
