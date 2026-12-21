@@ -705,6 +705,21 @@ class tst_cabinetplates : public QObject
 			const QRectF box = read.path.boundingRect();
 			QVERIFY2(qAbs(box.width() - 100) < 0.05 && qAbs(box.height() - 50) < 0.05,
 					 qPrintable(QStringLiteral("%1 x %2").arg(box.width()).arg(box.height())));
+				//The hole is one CIRCLE, a half circle one ARC, not short
+				//lines (2026-12-21)
+			QPainterPath half;
+			half.moveTo(80, 20);
+			half.arcTo(QRectF(60, 10, 20, 20), 0, 180);
+			drawing.addPath(half);
+			QVERIFY2(CabinetCutout::writeDxf(file, drawing, &error), qPrintable(error));
+			QFile written(file);
+			QVERIFY(written.open(QIODevice::ReadOnly));
+			const QStringList lines = QString::fromLatin1(written.readAll()).remove(QLatin1Char('\r')).split(QLatin1Char('\n'));
+			QCOMPARE(lines.count(QStringLiteral("CIRCLE")), 1);
+			QCOMPARE(lines.count(QStringLiteral("ARC")), 1);
+			QCOMPARE(lines.count(QStringLiteral("LINE")), 4);
+			const int circle = int(lines.indexOf(QStringLiteral("CIRCLE")));
+			QCOMPARE(lines.at(circle + 10).toDouble(), 11.0);
 		}
 };
 

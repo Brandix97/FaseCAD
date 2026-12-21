@@ -17,6 +17,10 @@
 */
 #include "cabinetcutout.h"
 
+#include <QtMath>
+#include <cmath>
+#include <optional>
+
 #include "cabinetenclosure.h"
 #include "cabinetitem.h"
 #include "cabinetparts.h"
@@ -364,25 +368,128 @@ bool CabinetCutout::writeDxf(const QString &file_name, const QPainterPath &path,
 	pair(0, QStringLiteral("ENDSEC"));
 	pair(0, QStringLiteral("SECTION"));
 	pair(2, QStringLiteral("ENTITIES"));
-		//Cut fine: a hundredth of a millimetre at most off the curve
-	const QTransform fine = QTransform::fromScale(100, 100);
-	for (const QPolygonF &polygon : path.toSubpathPolygons(fine))
-	{
-		for (int i = 1 ; i < polygon.size() ; ++i)
-		{
-			const QPointF a = polygon.at(i - 1) / 100.0;
-			const QPointF b = polygon.at(i) / 100.0;
-			if (QLineF(a, b).length() < 1e-6) continue;
-			pair(0, QStringLiteral("LINE"));
+		//In DXF coordinates: y up
+	const auto dxf = [top](const QPointF &p) {return QPointF(p.x(), top - p.y());};
+	auto line = [&pair](const QPointF &a, const QPointF &b) {
+		if (QLineF(a, b).length() < 1e-6) return;
+		pair(0, QStringLiteral("LINE"));
+		pair(8, QStringLiteral("0"));
+		pair(10, number(a.x()));
+		pair(20, number(a.y()));
+		pair(30, number(0));
+		pair(11, number(b.x()));
+		pair(21, number(b.y()));
+		pair(31, number(0));
+	};
+		//Arcs and circles stay arcs and circles: a curve on a circle
+		//(Brandon, 2026-12-21: a hole came out as short lines). Next
+		//pieces of the same circle are one arc, a whole turn a CIRCLE
+	struct Arc {QPointF centre; qreal radius = 0; QPointF from, to; qreal sweep = 0;};
+	std::optional<Arc> arc;
+	const auto degrees = [](const QPointF &centre, const QPointF &p) {
+		return qRadiansToDegrees(std::atan2(p.y() - centre.y(), p.x() - centre.x()));
+	};
+	auto flush = [&] {
+		if (!arc) return;
+		if (std::abs(arc->sweep) > 359.9) {
+			pair(0, QStringLiteral("CIRCLE"));
 			pair(8, QStringLiteral("0"));
-			pair(10, number(a.x()));
-			pair(20, number(top - a.y()));
+			pair(10, number(arc->centre.x()));
+			pair(20, number(arc->centre.y()));
 			pair(30, number(0));
-			pair(11, number(b.x()));
-			pair(21, number(top - b.y()));
-			pair(31, number(0));
+			pair(40, number(arc->radius));
+		} else {
+				//Counterclockwise from the first angle to the second
+			const bool ccw = arc->sweep > 0;
+			pair(0, QStringLiteral("ARC"));
+			pair(8, QStringLiteral("0"));
+			pair(10, number(arc->centre.x()));
+			pair(20, number(arc->centre.y()));
+			pair(30, number(0));
+			pair(40, number(arc->radius));
+			pair(50, number(degrees(arc->centre, ccw ? arc->from : arc->to)));
+			pair(51, number(degrees(arc->centre, ccw ? arc->to : arc->from)));
 		}
+		arc.reset();
+	};
+		//The circle through a, b and c, if any
+	const auto circleThrough = [](const QPointF &a, const QPointF &b, const QPointF &c,
+								  QPointF *centre) {
+		const qreal d = 2 * (a.x() * (b.y() - c.y()) + b.x() * (c.y() - a.y()) + c.x() * (a.y() - b.y()));
+		if (std::abs(d) < 1e-9) return qreal(-1);
+		const qreal a2 = a.x() * a.x() + a.y() * a.y();
+		const qreal b2 = b.x() * b.x() + b.y() * b.y();
+		const qreal c2 = c.x() * c.x() + c.y() * c.y();
+		*centre = QPointF((a2 * (b.y() - c.y()) + b2 * (c.y() - a.y()) + c2 * (a.y() - b.y())) / d,
+						  (a2 * (c.x() - b.x()) + b2 * (a.x() - c.x()) + c2 * (b.x() - a.x())) / d);
+		return QLineF(*centre, a).length();
+	};
+	const auto bezier = [](const QPointF &p0, const QPointF &p1, const QPointF &p2,
+						   const QPointF &p3, qreal t) {
+		const qreal u = 1 - t;
+		return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+	};
+	QPointF at;
+	for (int i = 0 ; i < path.elementCount() ; ++i)
+	{
+		const QPainterPath::Element element = path.elementAt(i);
+		if (element.isMoveTo()) {
+			flush();
+			at = dxf(element);
+			continue;
+		}
+		if (element.isLineTo()) {
+			flush();
+			const QPointF to = dxf(element);
+			line(at, to);
+			at = to;
+			continue;
+		}
+		if (!element.isCurveTo() || i + 2 >= path.elementCount()) continue;
+		const QPointF c1 = dxf(path.elementAt(i));
+		const QPointF c2 = dxf(path.elementAt(i + 1));
+		const QPointF to = dxf(path.elementAt(i + 2));
+		i += 2;
+		QPointF centre;
+		const qreal radius = circleThrough(at, bezier(at, c1, c2, to, 0.5), to, &centre);
+		bool on_circle = radius > 0 && radius < 1e5;
+		for (qreal t : {0.25, 0.75}) {
+			if (!on_circle) break;
+			on_circle = std::abs(QLineF(centre, bezier(at, c1, c2, to, t)).length() - radius) < 0.005;
+		}
+		if (!on_circle) {
+				//Any other curve: short lines, a hundredth of a
+				//millimetre at most off it
+			flush();
+			QPainterPath curve(at);
+			curve.cubicTo(c1, c2, to);
+			const QTransform fine = QTransform::fromScale(100, 100);
+			for (const QPolygonF &polygon : curve.toSubpathPolygons(fine))
+				for (int j = 1 ; j < polygon.size() ; ++j)
+					line(polygon.at(j - 1) / 100.0, polygon.at(j) / 100.0);
+			at = to;
+			continue;
+		}
+			//Its sweep, counterclockwise positive, the way through its middle
+		const QPointF middle = bezier(at, c1, c2, to, 0.5);
+		const qreal cross = (middle.x() - at.x()) * (to.y() - middle.y())
+				- (middle.y() - at.y()) * (to.x() - middle.x());
+		qreal ccw_sweep = std::fmod(degrees(centre, to) - degrees(centre, at) + 720.0, 360.0);
+		if (ccw_sweep < 1e-9) ccw_sweep = 360.0;
+		const qreal sweep = cross > 0 ? ccw_sweep : ccw_sweep - 360.0;
+		if (arc && QLineF(arc->centre, centre).length() < 1e-3
+				&& std::abs(arc->radius - radius) < 1e-3
+				&& QLineF(arc->to, at).length() < 1e-3
+				&& (arc->sweep > 0) == (sweep > 0)) {
+			arc->sweep += sweep;
+			arc->to = to;
+		} else {
+			flush();
+			arc = Arc{centre, radius, at, to, sweep};
+		}
+		at = to;
 	}
+	flush();
 	pair(0, QStringLiteral("ENDSEC"));
 	pair(0, QStringLiteral("EOF"));
 	out.flush();
