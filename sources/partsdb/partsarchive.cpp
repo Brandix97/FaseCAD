@@ -334,6 +334,9 @@ qint64 PartsArchive::store(PartsDatabase &database, const Content &content,
 						   QString *error)
 {
 	Part part = content.part;
+		//Its category as this database calls it: one made in another
+		//language is the same one (Brandon, 2026-12-21)
+	part.category = database.categoryCalledHere(part.category.trimmed());
 	part.symbols.clear();
 	for (const SymbolFile &symbol : content.symbols) {
 		const QString location = writer ? writer(symbol, part) : QString();

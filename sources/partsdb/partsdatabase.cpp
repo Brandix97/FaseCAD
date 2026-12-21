@@ -792,6 +792,115 @@ void PartsDatabase::setUseServer(bool use)
 }
 
 /**
+	@brief PartsDatabase::categoryCalledHere
+	@return @p path as this database calls it: each level is the category
+	here whose name or one of whose texts, in any language, is the same
+	(any case); the levels it has not stay as they are
+*/
+QString PartsDatabase::categoryCalledHere(const QString &path) const
+{
+	if (path.isEmpty()) return path;
+	const QString sep = PartCategoryPath::separator();
+	const QList<PartCategory> here = categoryList();
+	QString result;
+	bool matching = true;
+	for (const QString &level : path.split(sep)) {
+		const QString wanted = level.trimmed().toLower();
+		QString found;
+		if (matching)
+			for (const PartCategory &mine : here) {
+				const QString parent = mine.name.contains(sep)
+						? mine.name.section(sep, 0, -2) : QString();
+				if (parent.compare(result, Qt::CaseInsensitive) != 0) continue;
+				QSet<QString> names {mine.name.section(sep, -1).trimmed().toLower()};
+				for (const QString &text : categoryTexts(mine.name))
+					names.insert(text.trimmed().toLower());
+				if (names.contains(wanted)) {
+					found = mine.name.section(sep, -1);
+					break;
+				}
+			}
+		if (found.isEmpty()) {
+			matching = false;
+			found = level.trimmed();
+		}
+		result = result.isEmpty() ? found : result + sep + found;
+	}
+	return result;
+}
+
+/**
+	@brief PartsDatabase::mapCategories
+	The categories of @p source as this database calls them, adding here
+	the ones it has not. One is the same as one here by its name (any
+	case), by its built-in icon, or by one of its texts in any language:
+	a database made in Spanish calls "PLC" "Autómatas y E/S".
+	@return source path -> path here, empty with @p error set on a failure
+*/
+QHash<QString, QString> PartsDatabase::mapCategories(const PartsDatabase &source,
+													 QString *error)
+{
+	QHash<QString, QString> mapped;
+	const QString sep = PartCategoryPath::separator();
+	const auto leafOf = [&sep](const QString &path) {
+		return path.section(sep, -1).trimmed().toLower();
+	};
+	const auto parentOf = [&sep](const QString &path) {
+		return path.contains(sep) ? path.section(sep, 0, -2) : QString();
+	};
+	QList<PartCategory> source_categories = source.categoryList();
+		//Parents first
+	std::stable_sort(source_categories.begin(), source_categories.end(),
+					 [&sep](const PartCategory &a, const PartCategory &b) {
+		return a.name.count(sep) < b.name.count(sep);
+	});
+	for (const PartCategory &category : std::as_const(source_categories)) {
+		const QString parent_here = parentOf(category.name).isEmpty()
+				? QString() : mapped.value(parentOf(category.name), parentOf(category.name));
+			//The names it goes by: its own and its texts
+		QSet<QString> names {leafOf(category.name)};
+		for (const QString &text : source.categoryTexts(category.name))
+			if (!text.trimmed().isEmpty()) names.insert(text.trimmed().toLower());
+		QString found;
+		const QList<PartCategory> here = categoryList();
+			//1. The same path, any case
+		for (const PartCategory &mine : here)
+			if (mine.name.compare(category.name, Qt::CaseInsensitive) == 0) found = mine.name;
+			//2. The same built-in icon, under the same parent
+		if (found.isEmpty() && !category.icon.isEmpty())
+			for (const PartCategory &mine : here)
+				if (mine.icon == category.icon && parentOf(mine.name) == parent_here) {
+					found = mine.name;
+					break;
+				}
+			//3. Under the same parent, a name or a text in common
+		if (found.isEmpty())
+			for (const PartCategory &mine : here) {
+				if (parentOf(mine.name) != parent_here) continue;
+				QSet<QString> mine_names {leafOf(mine.name)};
+				for (const QString &text : categoryTexts(mine.name))
+					if (!text.trimmed().isEmpty()) mine_names.insert(text.trimmed().toLower());
+				if (mine_names.intersects(names)) {
+					found = mine.name;
+					break;
+				}
+			}
+		if (found.isEmpty()) {
+				//A new one, under its parent as called here
+			found = parent_here.isEmpty()
+					? category.name
+					: parent_here + sep + category.name.section(sep, -1);
+			if (!addCategory(found, error)) return {};
+			if (!category.icon.isEmpty() && !setCategoryIcon(found, category.icon, error)) return {};
+			const QMap<QString, QString> texts = source.categoryTexts(category.name);
+			if (!texts.isEmpty()) setCategoryTexts(found, texts, nullptr);
+		}
+		mapped.insert(category.name, found);
+	}
+	return mapped;
+}
+
+/**
 	@brief PartsDatabase::copyFrom
 	Copy into this database every part of @p source with its files,
 	symbols, accessories and categories (Brandon, 2026-11-25: his parts to
@@ -807,17 +916,11 @@ int PartsDatabase::copyFrom(const PartsDatabase &source, QString *error,
 		report(error, tr("The parts database is not open."));
 		return -1;
 	}
-		//The categories it has not, the icons they bring
-	QStringList here;
-	for (const PartCategory &category : categoryList()) here << category.name.toLower();
-	for (const PartCategory &category : source.categoryList()) {
-		if (!here.contains(category.name.toLower())) {
-			if (!addCategory(category.name, error)) return -1;
-			here << category.name.toLower();
-		}
-		if (!category.icon.isEmpty() && !setCategoryIcon(category.name, category.icon, error))
-			return -1;
-	}
+		//Each category of the source as it is called here: the same one
+		//in another language (its icon, its texts) is not a new one
+		//(Brandon, 2026-12-21: "Autómatas y E/S" beside "PLC")
+	const QHash<QString, QString> mapped = mapCategories(source, error);
+	if (mapped.isEmpty() && error && !error->isEmpty()) return -1;
 	const QList<Part> listed = source.parts();
 	QHash<qint64, qint64> ids;
 	QList<qint64> added;
@@ -834,6 +937,7 @@ int PartsDatabase::copyFrom(const PartsDatabase &source, QString *error,
 			continue;
 		}
 		Part copy = *full;
+		copy.category = mapped.value(copy.category, copy.category);
 		copy.accessories.clear();
 		const qint64 id = addPart(copy, error);
 		if (id <= 0) return -1;

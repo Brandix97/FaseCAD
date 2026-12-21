@@ -443,6 +443,8 @@ class PartsDatabase
 		static QString cablesCategory();
 		static bool isDefaultCategory(const QString &name);
 		QList<PartCategory> categoryList() const;
+		QHash<QString, QString> mapCategories(const PartsDatabase &source, QString *error = nullptr);
+		QString categoryCalledHere(const QString &path) const;
 			/// The parts of category @p name, and of its subcategories
 			/// with @p with_subcategories
 		int partsInCategory(const QString &name, bool with_subcategories = false) const;

@@ -1205,6 +1205,57 @@ private slots:
 		}
 		QVERIFY(run(QStringLiteral("DROP DATABASE %1").arg(name)));
 	}
+		/// A category made in another language is the same one: copied
+		/// parts go to "PLC", not to a new "Autómatas y E/S" (2026-12-21)
+	void aCategoryInAnotherLanguageIsTheSameOne()
+	{
+		QString error;
+		PartsDatabase here;
+		QVERIFY2(here.open(newPath(QStringLiteral("cat-here.sqlite")), &error), qPrintable(error));
+		QVERIFY(here.addCategory(QStringLiteral("PLC"), &error));
+		QVERIFY(here.setCategoryIcon(QStringLiteral("PLC"), "plc", &error));
+		QVERIFY(here.setCategoryTexts(QStringLiteral("PLC"),
+			{{QStringLiteral("es"), QStringLiteral("Autómatas y E/S")}}, &error));
+		QVERIFY(here.addCategory(QStringLiteral("PLC › CPU"), &error));
+		QVERIFY(here.addCategory(QStringLiteral("Disconnectors"), &error));
+		QVERIFY(here.setCategoryTexts(QStringLiteral("Disconnectors"),
+			{{QStringLiteral("es"), QStringLiteral("Seccionador")}}, &error));
+
+			//A .faspart carries the text alone
+		QCOMPARE(here.categoryCalledHere(QStringLiteral("Seccionador")),
+				 QStringLiteral("Disconnectors"));
+		QCOMPARE(here.categoryCalledHere(QStringLiteral("autómatas y e/s › CPU")),
+				 QStringLiteral("PLC › CPU"));
+		QCOMPARE(here.categoryCalledHere(QStringLiteral("Autómatas y E/S › Nueva")),
+				 QStringLiteral("PLC › Nueva"));
+		QCOMPARE(here.categoryCalledHere(QStringLiteral("Otra › CPU")),
+				 QStringLiteral("Otra › CPU"));
+
+			//A database made in Spanish
+		PartsDatabase there;
+		QVERIFY2(there.open(newPath(QStringLiteral("cat-there.sqlite")), &error), qPrintable(error));
+		QVERIFY(there.addCategory(QStringLiteral("Autómatas y E/S"), &error));
+		QVERIFY(there.setCategoryIcon(QStringLiteral("Autómatas y E/S"), "plc", &error));
+		QVERIFY(there.addCategory(QStringLiteral("Autómatas y E/S › CPU"), &error));
+		QVERIFY(there.addCategory(QStringLiteral("Seccionador"), &error));
+		Part cpu = contactor();
+		cpu.order_number = QStringLiteral("CPU-1");
+		cpu.category = QStringLiteral("Autómatas y E/S › CPU");
+		QVERIFY(there.addPart(cpu, &error));
+		Part disconnector = contactor();
+		disconnector.order_number = QStringLiteral("SW-1");
+		disconnector.category = QStringLiteral("Seccionador");
+		QVERIFY(there.addPart(disconnector, &error));
+
+		QCOMPARE(here.copyFrom(there, &error), 2);
+		QCOMPARE(here.part(here.findPart(cpu.manufacturer, QStringLiteral("CPU-1")))->category,
+				 QStringLiteral("PLC › CPU"));
+		QCOMPARE(here.part(here.findPart(cpu.manufacturer, QStringLiteral("SW-1")))->category,
+				 QStringLiteral("Disconnectors"));
+		for (const PartCategory &category : here.categoryList())
+			QVERIFY2(!category.name.startsWith(QStringLiteral("Autómatas"))
+					 && category.name != QLatin1String("Seccionador"), qPrintable(category.name));
+	}
 };
 
 QTEST_GUILESS_MAIN(tst_partsdatabase)
