@@ -41,6 +41,9 @@
 #include "../dataBase/qetdbfile.h"
 
 #include <QCheckBox>
+#include <QDoubleSpinBox>
+#include <QHBoxLayout>
+#include "../QPropertyUndoCommand/qpropertyundocommand.h"
 #include <QDateTime>
 #include <QFileInfo>
 #include <QClipboard>
@@ -317,6 +320,28 @@ void ElementPropertiesWidget::buildGui()
 		}
 	});
 	QVBoxLayout *main_layout = new QVBoxLayout(this);
+
+		//X and Y of the element, always in view above the tabs; changed
+		//here in one undo step. Not a property of the element: Copy
+		//format never takes it (Brandon, 2026-12-20)
+	auto *coordinates = new QHBoxLayout;
+	for (QDoubleSpinBox **spin : {&m_x_sb, &m_y_sb}) {
+		*spin = new QDoubleSpinBox(this);
+		(*spin)->setRange(-1e6, 1e6);
+		(*spin)->setDecimals(1);
+		(*spin)->setKeyboardTracking(false);
+		(*spin)->setAccelerated(true);
+	}
+	coordinates->addWidget(new QLabel(tr("X:"), this));
+	coordinates->addWidget(m_x_sb, 1);
+	coordinates->addWidget(new QLabel(tr("Y:"), this));
+	coordinates->addWidget(m_y_sb, 1);
+	main_layout->addLayout(coordinates);
+	for (QDoubleSpinBox *spin : {m_x_sb, m_y_sb})
+		connect(spin, &QDoubleSpinBox::valueChanged, this, [this] {
+			moveTo(m_x_sb->value(), m_y_sb->value());
+		});
+
 	main_layout -> addWidget(m_tab);
 	setLayout(main_layout);
 }
@@ -467,7 +492,50 @@ void ElementPropertiesWidget::addGeneralWidget()
 	}
 	m_general_widget = generalWidget();
 	m_tab -> addTab(m_general_widget, tr("General"));
+	showCoordinates();
 	m_tab->setCurrentIndex(index);
+}
+
+/**
+	@brief ElementPropertiesWidget::showCoordinates
+	Show where the element is, and follow it while it moves
+*/
+void ElementPropertiesWidget::showCoordinates()
+{
+	disconnect(m_x_watch);
+	disconnect(m_y_watch);
+	if (!m_x_sb || !m_element) return;
+	const auto show = [this] {
+		if (!m_element) return;
+		const QPointF at = m_element->pos();
+		for (QDoubleSpinBox *spin : {m_x_sb, m_y_sb}) spin->blockSignals(true);
+		m_x_sb->setValue(at.x());
+		m_y_sb->setValue(at.y());
+		for (QDoubleSpinBox *spin : {m_x_sb, m_y_sb}) spin->blockSignals(false);
+			//A locked element is not moved from here either
+		const bool movable = m_element->isMovable()
+				&& !(m_diagram && m_diagram->isReadOnly());
+		m_x_sb->setEnabled(movable);
+		m_y_sb->setEnabled(movable);
+	};
+	show();
+	m_x_watch = connect(m_element.data(), &QGraphicsObject::xChanged, this, show);
+	m_y_watch = connect(m_element.data(), &QGraphicsObject::yChanged, this, show);
+}
+
+/**
+	@brief ElementPropertiesWidget::moveTo
+	Move the element to @p x, @p y in one undo step
+*/
+void ElementPropertiesWidget::moveTo(qreal x, qreal y)
+{
+	if (!m_element || !m_diagram || !m_element->isMovable()) return;
+	const QPointF from = m_element->pos();
+	const QPointF to(x, y);
+	if (from == to) return;
+	auto *undo = new QPropertyUndoCommand(m_element.data(), "pos", from, to);
+	undo->setText(tr("Move %1").arg(m_element->name()));
+	m_diagram->undoStack().push(undo);
 }
 
 /**

@@ -20,6 +20,8 @@
 
 #include "abstractelementpropertieseditorwidget.h"
 
+class QDoubleSpinBox;
+
 class Element;
 class Diagram;
 class QTabWidget;
@@ -53,6 +55,8 @@ class ElementPropertiesWidget : public AbstractElementPropertiesEditorWidget
 		void updateUi() override;
 		void addGeneralWidget();
 		QWidget *generalWidget();
+		void showCoordinates();
+		void moveTo(qreal x, qreal y);
 
 	signals:
 		void findEditClicked();
@@ -63,6 +67,11 @@ class ElementPropertiesWidget : public AbstractElementPropertiesEditorWidget
 		QList <AbstractElementPropertiesEditorWidget *> m_list_editor;
 		QWidget *m_general_widget;
 		bool m_text_tab_wanted = false;
+			/// X and Y of the element on the folio, above the tabs
+		QDoubleSpinBox *m_x_sb = nullptr;
+		QDoubleSpinBox *m_y_sb = nullptr;
+		QMetaObject::Connection m_x_watch;
+		QMetaObject::Connection m_y_watch;
 };
 
 #endif // ELEMENTPROPERTIESWIDGET_H
