@@ -36,9 +36,11 @@
 	@brief DiagramEventAddDimension::DiagramEventAddDimension
 	Constructor
 */
-DiagramEventAddDimension::DiagramEventAddDimension(Diagram *diagram, DimensionItem::DimensionMode mode) :
+DiagramEventAddDimension::DiagramEventAddDimension(Diagram *diagram, DimensionItem::DimensionMode mode,
+												   bool measure_only) :
 	DiagramEventInterface(diagram),
-	m_mode(mode),
+	m_mode(measure_only ? DimensionItem::Linear : mode),
+	m_measure_only(measure_only),
 	m_state(WaitingForP1),
 	m_dimension_item(nullptr)
 {
@@ -75,6 +77,10 @@ DiagramEventAddDimension::~DiagramEventAddDimension()
 void DiagramEventAddDimension::init()
 {
 	m_running = true;
+		//The ends, middles and circles of the drawings, once: on a
+		//cabinet or a cut-out folio (Brandon, 2026-12-21)
+	if (measuredInMm())
+		m_geometry = CabinetSnap::geometryOf(m_diagram);
 	if (m_diagram) {
 		for (auto *view : m_diagram->views()) {
 			view->viewport()->setCursor(dimensionCursor());
@@ -145,6 +151,13 @@ void DiagramEventAddDimension::mousePressEvent(QGraphicsSceneMouseEvent *event)
 		return;
 	}
 
+		//A diameter or a radius: one click on the circle
+	if (onCircle()) {
+		placeOnCircle(event->scenePos());
+		event->setAccepted(true);
+		return;
+	}
+
 	QPointF pos = snapped(event->scenePos());
 
 	switch (m_state) {
@@ -181,6 +194,25 @@ void DiagramEventAddDimension::mousePressEvent(QGraphicsSceneMouseEvent *event)
 				return;
 			}
 			m_dimension_item->setP2(m_p2);
+			if (m_measure_only) {
+					//Said, then gone: back to the first point
+				const QPointF delta = m_p2 - m_p1;
+				const qreal mm = m_dimension_item->dimensionValueMM()
+						/ qMax(std::hypot(delta.x(), delta.y()), 1e-9);
+				const QString text = tr("Measure: %1 mm   ΔX %2 mm   ΔY %3 mm")
+						.arg(QString::number(std::hypot(delta.x(), delta.y()) * mm, 'f', 2),
+							 QString::number(std::abs(delta.x()) * mm, 'f', 2),
+							 QString::number(std::abs(delta.y()) * mm, 'f', 2));
+				m_diagram->removeItem(m_dimension_item);
+				delete m_dimension_item;
+				m_dimension_item = nullptr;
+				m_state = WaitingForP1;
+				if (!m_diagram->views().isEmpty())
+					if (auto *editor = QETApp::diagramEditorAncestorOf(m_diagram->views().constFirst()))
+						editor->statusBar()->showMessage(text);
+				event->setAccepted(true);
+				break;
+			}
 			m_state = WaitingForOffset;
 			updateStatusHint();
 			event->setAccepted(true);
@@ -198,7 +230,7 @@ void DiagramEventAddDimension::mousePressEvent(QGraphicsSceneMouseEvent *event)
 
 			commitCurrentDimension();
 
-			if (m_mode == DimensionItem::Linear) {
+			if (m_mode != DimensionItem::Chain) {
 				m_state = WaitingForP1;
 				updateStatusHint();
 			} else {
@@ -250,8 +282,9 @@ void DiagramEventAddDimension::mousePressEvent(QGraphicsSceneMouseEvent *event)
 */
 QPointF DiagramEventAddDimension::snapped(const QPointF &scene_pos)
 {
-	if (m_diagram && m_diagram->isCabinetFolio()) {
-		const CabinetSnap::Snap snap = CabinetSnap::point(scene_pos, m_diagram);
+	if (measuredInMm()) {
+		const CabinetSnap::Snap snap = CabinetSnap::point(scene_pos, m_diagram, {},
+														  m_geometry.targets);
 		CabinetSnap::showMarker(m_diagram, snap);
 		return snap.value;
 	}
@@ -260,6 +293,20 @@ QPointF DiagramEventAddDimension::snapped(const QPointF &scene_pos)
 
 void DiagramEventAddDimension::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 {
+		//A diameter or a radius: the centre of the circle under the mouse
+	if (onCircle()) {
+		CabinetSnap::Snap snap;
+		const int found = CabinetSnap::nearestCircle(m_geometry.circles, event->scenePos(),
+													 CabinetSnap::tolerance(m_diagram));
+		if (found >= 0) {
+			snap.found = true;
+			snap.at = m_geometry.circles.at(found).centre;
+			snap.anchor = CabinetSnap::Anchor::Centre;
+		}
+		CabinetSnap::showMarker(m_diagram, snap);
+		event->setAccepted(true);
+		return;
+	}
 	QPointF pos = (m_state == WaitingForOffset) ? Diagram::snapToGrid(event->scenePos())
 												: snapped(event->scenePos());
 
@@ -288,6 +335,11 @@ void DiagramEventAddDimension::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 		case WaitingForOffset: {
 			if (m_dimension_item) {
 				QPointF diff = m_p2 - m_p1;
+					//Along the axis it measures
+				if (m_mode == DimensionItem::Horizontal)
+					diff = QPointF(diff.x() < 0 ? -1.0 : 1.0, 0.0);
+				else if (m_mode == DimensionItem::Vertical)
+					diff = QPointF(0.0, diff.y() < 0 ? -1.0 : 1.0);
 				qreal len = std::hypot(diff.x(), diff.y());
 				if (len > 1e-4) {
 					QPointF norm(-diff.y() / len, diff.x() / len);
@@ -335,6 +387,50 @@ void DiagramEventAddDimension::keyPressEvent(QKeyEvent *event)
 	}
 }
 
+/**
+	@brief DiagramEventAddDimension::measuredInMm
+	@return true on a folio drawn to scale in millimetres: a cabinet or a
+	cut-out folio, where the lines of the drawings catch
+*/
+bool DiagramEventAddDimension::measuredInMm() const
+{
+	return m_diagram && (m_diagram->isCabinetFolio() || m_diagram->isCutoutFolio());
+}
+
+/**
+	@brief DiagramEventAddDimension::onCircle
+	@return true for a diameter or a radius, placed by one click on a circle
+*/
+bool DiagramEventAddDimension::onCircle() const
+{
+	return m_mode == DimensionItem::Diameter || m_mode == DimensionItem::Radius;
+}
+
+/**
+	@brief DiagramEventAddDimension::placeOnCircle
+	Put a diameter or a radius on the circle of a drawing nearest
+	@p scene_pos, its line going through that point
+*/
+void DiagramEventAddDimension::placeOnCircle(const QPointF &scene_pos)
+{
+	const int found = CabinetSnap::nearestCircle(m_geometry.circles, scene_pos,
+												 CabinetSnap::tolerance(m_diagram));
+	if (found < 0) {
+		if (!m_diagram->views().isEmpty())
+			if (auto *editor = QETApp::diagramEditorAncestorOf(m_diagram->views().constFirst()))
+				editor->statusBar()->showMessage(tr("No circle or arc of a drawing here: click on its line"));
+		return;
+	}
+	const CabinetSnap::Circle circle = m_geometry.circles.at(found);
+	QPointF out = scene_pos - circle.centre;
+	const qreal length = std::hypot(out.x(), out.y());
+	out = length > 1e-9 ? out / length : QPointF(1, 0);
+	m_dimension_item = new DimensionItem(circle.centre, circle.centre + out * circle.radius, 0.0, m_mode);
+	m_diagram->addItem(m_dimension_item);
+	commitCurrentDimension();
+	updateStatusHint();
+}
+
 void DiagramEventAddDimension::commitCurrentDimension()
 {
 	if (!m_dimension_item) return;
@@ -379,9 +475,20 @@ void DiagramEventAddDimension::updateStatusHint()
 	QString msg;
 	switch (m_state) {
 		case WaitingForP1:
-			msg = (m_mode == DimensionItem::Linear)
-				? tr("Linear Dimension: Click to set the first reference point (P1)")
-				: tr("Chain Dimension: Click to set the start reference point (P1)");
+			if (m_measure_only)
+				msg = tr("Measure: Click the first point, then the second | Esc to exit");
+			else if (m_mode == DimensionItem::Diameter)
+				msg = tr("Diameter: Click on the line of a circle or an arc | Esc to exit");
+			else if (m_mode == DimensionItem::Radius)
+				msg = tr("Radius: Click on the line of a circle or an arc | Esc to exit");
+			else if (m_mode == DimensionItem::Horizontal)
+				msg = tr("Horizontal Dimension: Click to set the first reference point (P1)");
+			else if (m_mode == DimensionItem::Vertical)
+				msg = tr("Vertical Dimension: Click to set the first reference point (P1)");
+			else
+				msg = (m_mode == DimensionItem::Linear)
+					? tr("Linear Dimension: Click to set the first reference point (P1)")
+					: tr("Chain Dimension: Click to set the start reference point (P1)");
 			break;
 
 		case WaitingForP2: {

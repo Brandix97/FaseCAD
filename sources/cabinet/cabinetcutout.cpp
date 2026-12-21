@@ -344,6 +344,18 @@ QList<Diagram *> CabinetCutout::addCutoutSheets(QWidget *parent, Diagram *cabine
 }
 
 /**
+	@brief CabinetCutout::toScene
+	@return from the millimetres of drawingOf() to the sheet @p cutout
+*/
+QTransform CabinetCutout::toScene(const Diagram *cutout)
+{
+	if (!cutout) return QTransform();
+	const QPointF origin = originOf(cutout);
+	const qreal pixels = cutout->pixelsPerMm();
+	return QTransform(pixels, 0, 0, pixels, origin.x(), origin.y());
+}
+
+/**
 	@brief CabinetCutout::writeDxf
 	Write @p path, in millimetres with y down, as lines of a DXF file
 	(R12, millimetres) with y up, at full size: curves are cut in short

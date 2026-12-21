@@ -18,6 +18,7 @@
 #include "cabinetsnap.h"
 
 #include "../diagram.h"
+#include "cabinetcutout.h"
 #include "cabinetitem.h"
 
 #include <QApplication>
@@ -26,6 +27,7 @@
 #include <QHash>
 #include <QPainter>
 #include <QPointer>
+#include <QSet>
 
 #include <cmath>
 
@@ -67,6 +69,13 @@ class SnapMarker : public QGraphicsObject
 			painter->setBrush(Qt::NoBrush);
 			if (m_anchor == CabinetSnap::Anchor::Corner) {
 				painter->drawRect(QRectF(-5, -5, 10, 10));
+			} else if (m_anchor == CabinetSnap::Anchor::Centre) {
+				painter->drawEllipse(QPointF(0, 0), 6, 6);
+				painter->drawLine(QPointF(-8, 0), QPointF(8, 0));
+				painter->drawLine(QPointF(0, -8), QPointF(0, 8));
+			} else if (m_anchor == CabinetSnap::Anchor::End) {
+				painter->drawLine(QPointF(-5, -5), QPointF(5, 5));
+				painter->drawLine(QPointF(-5, 5), QPointF(5, -5));
 			} else {
 				painter->drawPolygon(QPolygonF({QPointF(0, -6), QPointF(5.5, 4),
 												QPointF(-5.5, 4)}));
@@ -160,6 +169,135 @@ QVector<CabinetSnap::Target> CabinetSnap::targetsOf(const Diagram *diagram,
 }
 
 /**
+	@brief CabinetSnap::addGeometry
+	Add to @p geometry the ends and the middles of the lines of @p path,
+	and its circles and arcs with their centres; @p to_scene takes the
+	path to the folio (a scale, a turn and a move)
+*/
+void CabinetSnap::addGeometry(Geometry &geometry, const QPainterPath &path,
+							  const QTransform &to_scene)
+{
+	const qreal scale = std::sqrt(std::abs(to_scene.determinant()));
+	const auto bezier = [](const QPointF &p0, const QPointF &p1, const QPointF &p2,
+						   const QPointF &p3, qreal t) {
+		const qreal u = 1 - t;
+		return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+	};
+		//The centre of the circle through a, b and c; a radius below 0 if none
+	const auto circleThrough = [](const QPointF &a, const QPointF &b, const QPointF &c,
+								  QPointF *centre) {
+		const qreal d = 2 * (a.x() * (b.y() - c.y()) + b.x() * (c.y() - a.y()) + c.x() * (a.y() - b.y()));
+		if (std::abs(d) < 1e-12) return qreal(-1);
+		const qreal a2 = a.x() * a.x() + a.y() * a.y();
+		const qreal b2 = b.x() * b.x() + b.y() * b.y();
+		const qreal c2 = c.x() * c.x() + c.y() * c.y();
+		*centre = QPointF((a2 * (b.y() - c.y()) + b2 * (c.y() - a.y()) + c2 * (a.y() - b.y())) / d,
+						  (a2 * (c.x() - b.x()) + b2 * (a.x() - c.x()) + c2 * (b.x() - a.x())) / d);
+		return std::hypot(a.x() - centre->x(), a.y() - centre->y());
+	};
+	QSet<QPair<qint64, qint64>> seen;
+	const auto add = [&](const QPointF &local, Anchor anchor) {
+		const QPointF at = to_scene.map(local);
+			//Once a point, whatever the drawing repeats
+		const QPair<qint64, qint64> key(qRound64(at.x() * 100), qRound64(at.y() * 100));
+		if (seen.contains(key)) return;
+		seen.insert(key);
+		geometry.targets << Target{at, anchor};
+	};
+	QPointF at;
+	for (int i = 0 ; i < path.elementCount() ; ++i) {
+		const QPainterPath::Element element = path.elementAt(i);
+		if (element.isMoveTo()) {
+			at = element;
+			add(at, Anchor::End);
+			continue;
+		}
+		if (element.isLineTo()) {
+			const QPointF to = element;
+			if (std::hypot(to.x() - at.x(), to.y() - at.y()) > 1e-6)
+				add((at + to) / 2, Anchor::Middle);
+			add(to, Anchor::End);
+			at = to;
+			continue;
+		}
+		if (!element.isCurveTo() || i + 2 >= path.elementCount()) continue;
+		const QPointF c1 = path.elementAt(i);
+		const QPointF c2 = path.elementAt(i + 1);
+		const QPointF to = path.elementAt(i + 2);
+		i += 2;
+		QPointF centre;
+		const qreal radius = circleThrough(at, bezier(at, c1, c2, to, 0.5), to, &centre);
+		bool on_circle = radius > 0 && radius < 1e5;
+		for (qreal t : {0.25, 0.75})
+			if (on_circle)
+				on_circle = std::abs(std::hypot(bezier(at, c1, c2, to, t).x() - centre.x(),
+												bezier(at, c1, c2, to, t).y() - centre.y()) - radius)
+						< qMax(radius * 1e-3, 1e-4);
+		if (on_circle) {
+			const QPointF scene_centre = to_scene.map(centre);
+			bool known = false;
+			for (const Circle &circle : std::as_const(geometry.circles))
+				if (std::hypot(circle.centre.x() - scene_centre.x(), circle.centre.y() - scene_centre.y()) < 1e-3
+						&& std::abs(circle.radius - radius * scale) < 1e-3) {
+					known = true;
+					break;
+				}
+			if (!known) {
+				geometry.circles << Circle{scene_centre, radius * scale};
+				add(centre, Anchor::Centre);
+			}
+		}
+		add(to, Anchor::End);
+		at = to;
+	}
+}
+
+/**
+	@brief CabinetSnap::geometryOf
+	@return what catches in the lines of the drawings of @p diagram: of
+	each device drawn from its DXF on a cabinet folio, of the plate and
+	its cut-outs on a cut-out folio
+*/
+CabinetSnap::Geometry CabinetSnap::geometryOf(const Diagram *diagram)
+{
+	Geometry geometry;
+	if (!diagram) return geometry;
+	if (diagram->isCutoutFolio()) {
+		addGeometry(geometry, CabinetCutout::drawingOf(diagram), CabinetCutout::toScene(diagram));
+		return geometry;
+	}
+	for (QGraphicsItem *item : diagram->items()) {
+		const auto *part = qgraphicsitem_cast<const CabinetItem *>(item);
+		if (!part || !part->isVisible() || part->kind() != CabinetItem::Kind::Drawing) continue;
+		const qreal pixels = part->pixelsPerMm();
+		addGeometry(geometry, part->properties().drawing,
+					QTransform::fromScale(pixels, pixels) * part->sceneTransform());
+	}
+	return geometry;
+}
+
+/**
+	@brief CabinetSnap::nearestCircle
+	@return the index of the circle of @p circles whose line passes
+	nearest @p point, within @p reach; -1 if none
+*/
+int CabinetSnap::nearestCircle(const QVector<Circle> &circles, const QPointF &point, qreal reach)
+{
+	int best = -1;
+	qreal best_distance = reach;
+	for (int i = 0 ; i < circles.size() ; ++i) {
+		const qreal distance = std::abs(std::hypot(point.x() - circles.at(i).centre.x(),
+												   point.y() - circles.at(i).centre.y())
+										- circles.at(i).radius);
+		if (distance <= best_distance) {
+			best_distance = distance;
+			best = i;
+		}
+	}
+	return best;
+}
+
+/**
 	@brief CabinetSnap::tolerance
 	@return how near a corner or a middle catches, in the pixels of the
 	folio: ten pixels of the screen, whatever the zoom
@@ -191,13 +329,15 @@ qreal CabinetSnap::roundMm(qreal value, const Diagram *diagram)
 	else on the millimetre
 */
 CabinetSnap::Snap CabinetSnap::point(const QPointF &point, const Diagram *diagram,
-									 const QSet<const QGraphicsItem *> &ignored)
+									 const QSet<const QGraphicsItem *> &ignored,
+									 const QVector<Target> &extra)
 {
 	Snap snap;
 	snap.value = point;
 	if (!active() || !diagram) return snap;
 
-	const QVector<Target> targets = targetsOf(diagram, ignored);
+	QVector<Target> targets = targetsOf(diagram, ignored);
+	targets << extra;
 	const qreal reach = tolerance(diagram);
 	qreal best = reach;
 	for (const Target &target : targets) {

@@ -20,6 +20,7 @@
 
 #include "../qetgraphicsitem/dimensionitem.h"
 #include "diagrameventinterface.h"
+#include "../cabinet/cabinetsnap.h"
 
 class QGraphicsLineItem;
 
@@ -39,7 +40,8 @@ public:
 		WaitingForChainPoint
 	};
 
-	DiagramEventAddDimension(Diagram *diagram, DimensionItem::DimensionMode mode = DimensionItem::Linear);
+	DiagramEventAddDimension(Diagram *diagram, DimensionItem::DimensionMode mode = DimensionItem::Linear,
+							 bool measure_only = false);
 	~DiagramEventAddDimension() override;
 
 	void init() override;
@@ -55,8 +57,15 @@ private:
 	void commitCurrentDimension();
 	void finishChain();
 	void abortTool();
+	bool onCircle() const;
+	bool measuredInMm() const;
+	void placeOnCircle(const QPointF &scene_pos);
 
 	DimensionItem::DimensionMode m_mode = DimensionItem::Linear;
+		/// Two points measured, shown in the status bar, nothing kept
+	bool m_measure_only = false;
+		/// What catches in the lines of the drawings of the folio
+	CabinetSnap::Geometry m_geometry;
 	ToolState m_state = WaitingForP1;
 	DimensionItem *m_dimension_item = nullptr;
 

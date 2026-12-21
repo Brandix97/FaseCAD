@@ -2262,6 +2262,27 @@ void QETDiagramEditor::setUpActions()
 	m_add_cable		   = m_add_item_actions_group.addAction(QET::Icons::Cable,      tr("Draw a cable"));
 	m_add_dimension_linear = m_add_item_actions_group.addAction(QET::Icons::DimensionLinear, tr("Add linear dimension"));
 	m_add_dimension_chain  = m_add_item_actions_group.addAction(QET::Icons::DimensionChain,  tr("Add chain dimension"));
+		//More ways to measure, for cabinet and cut-out sheets (Brandon,
+		//2026-12-21)
+	m_add_dimension_horizontal = m_add_item_actions_group.addAction(QET::Icons::DimensionLinear, tr("Add horizontal dimension"));
+	m_add_dimension_vertical   = m_add_item_actions_group.addAction(QET::Icons::DimensionLinear, tr("Add vertical dimension"));
+	m_add_dimension_diameter   = m_add_item_actions_group.addAction(QET::Icons::DimensionLinear, tr("Add diameter dimension"));
+	m_add_dimension_radius     = m_add_item_actions_group.addAction(QET::Icons::DimensionLinear, tr("Add radius dimension"));
+	m_add_dimension_measure    = m_add_item_actions_group.addAction(QET::Icons::DimensionLinear, tr("Measure"));
+	m_add_dimension_horizontal->setStatusTip(tr("Adds a dimension of the horizontal distance between two points"));
+	m_add_dimension_vertical  ->setStatusTip(tr("Adds a dimension of the vertical distance between two points"));
+	m_add_dimension_diameter  ->setStatusTip(tr("Adds the diameter of a circle or an arc of a drawing, by one click on it"));
+	m_add_dimension_radius    ->setStatusTip(tr("Adds the radius of a circle or an arc of a drawing, by one click on it"));
+	m_add_dimension_measure   ->setStatusTip(tr("Measures the distance between two points, shown in the status bar; nothing is added"));
+	m_add_dimension_horizontal->setData(QStringLiteral("dimension_horizontal"));
+	m_add_dimension_vertical  ->setData(QStringLiteral("dimension_vertical"));
+	m_add_dimension_diameter  ->setData(QStringLiteral("dimension_diameter"));
+	m_add_dimension_radius    ->setData(QStringLiteral("dimension_radius"));
+	m_add_dimension_measure   ->setData(QStringLiteral("dimension_measure"));
+	for (QAction *action : {m_add_dimension_horizontal, m_add_dimension_vertical,
+							m_add_dimension_diameter, m_add_dimension_radius,
+							m_add_dimension_measure})
+		action->setCheckable(true);
 		//The front view of a device, as its maker gives it: drawn to the
 		//scale of the folio, in real size on a cabinet folio
 	QAction *add_dxf = m_add_item_actions_group.addAction(CabinetDialogs::dxfIcon(), tr("Insert a DXF…"));
@@ -2819,6 +2840,12 @@ void QETDiagramEditor::setUpMenu()
 	QMenu *tape_menu = menu_edition -> addMenu(QET::Icons::DimensionLinear, tr("Tape measure"));
 	tape_menu -> addAction(m_add_dimension_linear);
 	tape_menu -> addAction(m_add_dimension_chain);
+	tape_menu -> addAction(m_add_dimension_horizontal);
+	tape_menu -> addAction(m_add_dimension_vertical);
+	tape_menu -> addAction(m_add_dimension_diameter);
+	tape_menu -> addAction(m_add_dimension_radius);
+	tape_menu -> addSeparator();
+	tape_menu -> addAction(m_add_dimension_measure);
 	menu_edition -> addAction(m_cabinet_menu_action);
 	menu_edition -> addSeparator();
 		//The menu had grown to over forty entries and no longer fitted on a
@@ -4056,6 +4083,16 @@ void QETDiagramEditor::addItemGroupTriggered(QAction *action)
 	{
 		diagram_event = new DiagramEventAddDimension (d, DimensionItem::Chain);
 	}
+	else if (value == "dimension_horizontal")
+		diagram_event = new DiagramEventAddDimension (d, DimensionItem::Horizontal);
+	else if (value == "dimension_vertical")
+		diagram_event = new DiagramEventAddDimension (d, DimensionItem::Vertical);
+	else if (value == "dimension_diameter")
+		diagram_event = new DiagramEventAddDimension (d, DimensionItem::Diameter);
+	else if (value == "dimension_radius")
+		diagram_event = new DiagramEventAddDimension (d, DimensionItem::Radius);
+	else if (value == "dimension_measure")
+		diagram_event = new DiagramEventAddDimension (d, DimensionItem::Linear, true);
 	else if (value == QLatin1String("cable"))
 	{
 			//No numbering rule to ask about: a cable takes -W and the

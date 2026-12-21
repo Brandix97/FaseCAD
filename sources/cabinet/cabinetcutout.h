@@ -21,6 +21,7 @@
 #include <QCoreApplication>
 #include <QList>
 #include <QPainterPath>
+#include <QTransform>
 #include <QString>
 
 class CabinetItem;
@@ -48,6 +49,8 @@ namespace CabinetCutout
 		/// The outline of the plate of @p cutout and its cut-outs, in
 		/// millimetres, the top left corner of the plate at 0, y down
 	QPainterPath drawingOf(const Diagram *cutout);
+		/// From the millimetres of drawingOf() to the sheet
+	QTransform toScene(const Diagram *cutout);
 		/// How many devices of the plate have a cut-out
 	int cutCount(const Diagram *cutout);
 

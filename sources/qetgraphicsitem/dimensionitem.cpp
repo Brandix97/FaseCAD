@@ -513,11 +513,42 @@ void DimensionItem::setProperties(const DimensionProperties &p)
 	update();
 }
 
+/**
+	@brief DimensionItem::modeName
+	@return how @p mode is written in a project
+*/
+QString DimensionItem::modeName(DimensionMode mode)
+{
+	switch (mode) {
+		case Chain:      return QStringLiteral("chain");
+		case Horizontal: return QStringLiteral("horizontal");
+		case Vertical:   return QStringLiteral("vertical");
+		case Diameter:   return QStringLiteral("diameter");
+		case Radius:     return QStringLiteral("radius");
+		case Linear:     break;
+	}
+	return QStringLiteral("linear");
+}
+
+/**
+	@brief DimensionItem::modeFromName
+	@return the mode written @p name, linear for any other
+*/
+DimensionItem::DimensionMode DimensionItem::modeFromName(const QString &name)
+{
+	for (DimensionMode mode : {Chain, Horizontal, Vertical, Diameter, Radius})
+		if (name == modeName(mode)) return mode;
+	return Linear;
+}
+
 qreal DimensionItem::dimensionValueMM() const
 {
 	qreal dx = m_p2.x() - m_p1.x();
 	qreal dy = m_p2.y() - m_p1.y();
 	qreal dist_px = std::hypot(dx, dy);
+	if (m_mode == Horizontal) dist_px = std::abs(dx);
+	else if (m_mode == Vertical) dist_px = std::abs(dy);
+	else if (m_mode == Diameter) dist_px *= 2.0;
 		//Strictly 2 px = 1.0 mm of the sheet. On a cabinet folio the
 		//sheet is drawn to scale: the dimension says the real measure.
 	const qreal scale = diagram() ? diagram()->drawingScale() : 1.0;
@@ -543,6 +574,9 @@ QString DimensionItem::displayText() const
 	}
 
 	QString result = m_prefix;
+		//The sign of what is measured on a circle
+	if (m_auto_value && m_mode == Diameter) result += QStringLiteral("Ø");
+	else if (m_auto_value && m_mode == Radius) result += QStringLiteral("R");
 	result += core;
 	if (m_show_unit && !m_unit.isEmpty()) {
 		result += QLatin1Char(' ') + m_unit;
@@ -703,10 +737,23 @@ void DimensionItem::calculateGeometry(QPointF &p1_dim, QPointF &p2_dim,
                                      QPointF &mid_dim, qreal &angle_deg,
                                      QPointF &unit_dir, QPointF &normal_dir) const
 {
-	QPointF diff = m_p2 - m_p1;
+		//What is measured: the run along one axis for a horizontal or
+		//vertical dimension, across the whole circle for a diameter
+	QPointF from = m_p1;
+	QPointF to = m_p2;
+	if (m_mode == Horizontal) to = QPointF(m_p2.x(), m_p1.y());
+	else if (m_mode == Vertical) to = QPointF(m_p1.x(), m_p2.y());
+	else if (m_mode == Diameter) from = 2.0 * m_p1 - m_p2;
+	QPointF diff = to - from;
 	qreal len = std::hypot(diff.x(), diff.y());
 
-	if (len < 1e-4) {
+	if (m_mode == Horizontal && len < 1e-4) {
+		unit_dir = QPointF(1.0, 0.0);
+		normal_dir = QPointF(0.0, 1.0);
+	} else if (m_mode == Vertical && len < 1e-4) {
+		unit_dir = QPointF(0.0, 1.0);
+		normal_dir = QPointF(-1.0, 0.0);
+	} else if (len < 1e-4) {
 		unit_dir = QPointF(1.0, 0.0);
 		normal_dir = QPointF(0.0, -1.0);
 	} else {
@@ -714,9 +761,11 @@ void DimensionItem::calculateGeometry(QPointF &p1_dim, QPointF &p2_dim,
 		normal_dir = QPointF(-unit_dir.y(), unit_dir.x());
 	}
 
-	QPointF offset_vec = normal_dir * m_offset;
-	p1_dim = m_p1 + offset_vec;
-	p2_dim = m_p2 + offset_vec;
+		//Across or along a circle: on the circle itself
+	const bool on_circle = m_mode == Diameter || m_mode == Radius;
+	QPointF offset_vec = on_circle ? QPointF() : normal_dir * m_offset;
+	p1_dim = from + offset_vec;
+	p2_dim = to + offset_vec;
 
 	qreal overshoot = (m_offset >= 0.0 ? m_extension_overshoot : -m_extension_overshoot);
 	p1_ext_end = p1_dim + normal_dir * overshoot;
@@ -814,10 +863,19 @@ void DimensionItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *opt
 	painter->setPen(m_pen);
 	painter->setBrush(m_pen.color());
 
+	const bool on_circle = m_mode == Diameter || m_mode == Radius;
 	// 1. Draw extension lines (Maßhilfslinien) with optional gap from measured points
 	QPointF gap_vec = normal_dir * (m_offset >= 0.0 ? m_extension_gap : -m_extension_gap);
-	painter->drawLine(m_p1 + gap_vec, p1_ext_end);
-	painter->drawLine(m_p2 + gap_vec, p2_ext_end);
+	if (!on_circle) {
+		painter->drawLine(m_p1 + gap_vec, p1_ext_end);
+		painter->drawLine(m_p2 + gap_vec, p2_ext_end);
+	}
+		//The length the arrows go in: the one shown, not the points'
+	diff_len = QLineF(p1_dim, p2_dim).length();
+	if (diff_len < 1e-4) {
+		painter->restore();
+		return;
+	}
 
 	// 2. Draw dimension line (Maßlinie)
 	painter->drawLine(p1_dim, p2_dim);
@@ -832,7 +890,8 @@ void DimensionItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *opt
 			QPointF base1 = p1_dim + unit_dir * arrow_len;
 			QPolygonF arrow1;
 			arrow1 << p1_dim << (base1 + normal_dir * arrow_half_w) << (base1 - normal_dir * arrow_half_w);
-			painter->drawPolygon(arrow1);
+				//A radius: one arrow, on the circle
+			if (m_mode != Radius) painter->drawPolygon(arrow1);
 
 			QPointF base2 = p2_dim - unit_dir * arrow_len;
 			QPolygonF arrow2;
@@ -843,7 +902,7 @@ void DimensionItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *opt
 			QPointF base1 = p1_dim - unit_dir * arrow_len;
 			QPolygonF arrow1;
 			arrow1 << p1_dim << (base1 + normal_dir * arrow_half_w) << (base1 - normal_dir * arrow_half_w);
-			painter->drawPolygon(arrow1);
+			if (m_mode != Radius) painter->drawPolygon(arrow1);
 
 			QPointF base2 = p2_dim + unit_dir * arrow_len;
 			QPolygonF arrow2;
@@ -1123,7 +1182,7 @@ QDomElement DimensionItem::toXml(QDomDocument &document) const
 	xml.setAttribute(QStringLiteral("arrow_size"), QString::number(m_arrow_size, 'f', 2));
 	xml.setAttribute(QStringLiteral("mask"), m_mask_background ? QStringLiteral("true") : QStringLiteral("false"));
 	xml.setAttribute(QStringLiteral("font_size"), QString::number(fontSize()));
-	xml.setAttribute(QStringLiteral("mode"), m_mode == Chain ? QStringLiteral("chain") : QStringLiteral("linear"));
+	xml.setAttribute(QStringLiteral("mode"), modeName(m_mode));
 	xml.setAttribute(QStringLiteral("style"), m_termination_style == Slashes ? QStringLiteral("slashes") : QStringLiteral("arrows"));
 	return xml;
 }
@@ -1173,7 +1232,7 @@ void DimensionItem::fromXml(const QDomElement &element)
 	m_font.setPointSize(fsize);
 
 	QString modeStr = element.attribute(QStringLiteral("mode"), QStringLiteral("linear"));
-	m_mode = (modeStr == QStringLiteral("chain")) ? Chain : Linear;
+	m_mode = modeFromName(modeStr);
 
 	QString styleStr = element.attribute(QStringLiteral("style"), QStringLiteral("arrows"));
 	m_termination_style = (styleStr == QStringLiteral("slashes")) ? Slashes : Arrows;

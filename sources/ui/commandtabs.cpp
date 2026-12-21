@@ -261,7 +261,12 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 				symbol(large(editor("cabinet_thermal"), tr("Thermal\nanalysis")))}},
 			{tr("Dimension"), {
 				large(editor("add_dimension_linear"), tr("Linear")),
-				small(editor("add_dimension_chain"), tr("Chain"))}}}},
+				small(editor("add_dimension_chain"), tr("Chain")),
+				small(editor("add_dimension_horizontal"), tr("Horizontal")),
+				small(editor("add_dimension_vertical"), tr("Vertical")),
+				small(editor("add_dimension_diameter"), tr("Diameter")),
+				small(editor("add_dimension_radius"), tr("Radius")),
+				large(editor("add_dimension_measure"), tr("Measure"))}}}},
 		{tr("Reports"), {
 			{tr("Reports"), {
 				small(editor("add_summary"), tr("Summary")),

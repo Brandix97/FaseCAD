@@ -18,7 +18,9 @@
 #ifndef CABINETSNAP_H
 #define CABINETSNAP_H
 
+#include <QPainterPath>
 #include <QPointF>
+#include <QTransform>
 #include <QRectF>
 #include <QSet>
 #include <QVector>
@@ -40,7 +42,9 @@ class QGraphicsItem;
 */
 namespace CabinetSnap
 {
-	enum class Anchor { Corner, Middle };
+		/// A corner or the middle of a side of a part; in the lines of a
+		/// drawing, the end of a line or the centre of a circle
+	enum class Anchor { Corner, Middle, End, Centre };
 
 	struct Target {
 		QPointF point;
@@ -61,6 +65,21 @@ namespace CabinetSnap
 		bool caught_y = false;
 	};
 
+		/// A circle or an arc of a drawing, on the folio
+	struct Circle {
+		QPointF centre;
+		qreal radius = 0;
+	};
+		/// What catches in the lines of the drawings of a folio: ends and
+		/// middles of lines, centres of circles (Brandon, 2026-12-21)
+	struct Geometry {
+		QVector<Target> targets;
+		QVector<Circle> circles;
+	};
+	Geometry geometryOf(const Diagram *diagram);
+	void addGeometry(Geometry &geometry, const QPainterPath &path, const QTransform &to_scene);
+	int nearestCircle(const QVector<Circle> &circles, const QPointF &point, qreal reach);
+
 	bool active();
 	QVector<Target> anchorsOf(const QRectF &rect);
 	QVector<Target> targetsOf(const Diagram *diagram,
@@ -69,7 +88,8 @@ namespace CabinetSnap
 	qreal roundMm(qreal value, const Diagram *diagram);
 
 	Snap point(const QPointF &point, const Diagram *diagram,
-			   const QSet<const QGraphicsItem *> &ignored = {});
+			   const QSet<const QGraphicsItem *> &ignored = {},
+			   const QVector<Target> &extra = {});
 	Snap topLeft(const QRectF &rect, const Diagram *diagram,
 				 const QSet<const QGraphicsItem *> &ignored = {});
 

@@ -21,6 +21,7 @@
 #include "diagramcommands.h"
 #include "qetgraphicsitem/conductordefinitionmark.h"
 #include "qetgraphicsitem/dimensionitem.h"
+#include "cabinet/cabinetsnap.h"
 #include "qetproject.h"
 #include "ui/dimensionpropertiesdialog.h"
 #include "editor/esevent/elementmeasureitem.h"
@@ -73,6 +74,8 @@ class tst_DimensionItem : public QObject
 	void testTypeIs1014AndUnique();
 	void testXmlBoundsClamping();
 	void testPasteOffsetAndUndo();
+	void testAxisAndCircleModes();
+	void testDrawingGeometryCatches();
 };
 
 void tst_DimensionItem::testDefaultValues()
@@ -1197,6 +1200,64 @@ void tst_DimensionItem::testPasteOffsetAndUndo()
 	// Redo paste -> dimension must be restored in scene
 	diag2->undoStack().redo();
 	QVERIFY(diag2->items().contains(pastedDim));
+}
+
+/**
+	Horizontal and vertical dimensions measure along one axis, a diameter
+	and a radius a circle; their mode is saved (Brandon, 2026-12-21)
+*/
+void tst_DimensionItem::testAxisAndCircleModes()
+{
+		//2 px = 1 mm on a folio of no scale
+	DimensionItem horizontal(QPointF(0, 0), QPointF(60, 80), 20.0, DimensionItem::Horizontal);
+	QCOMPARE(horizontal.dimensionValueMM(), 30.0);
+	DimensionItem vertical(QPointF(0, 0), QPointF(60, 80), 20.0, DimensionItem::Vertical);
+	QCOMPARE(vertical.dimensionValueMM(), 40.0);
+	DimensionItem diameter(QPointF(10, 10), QPointF(10, 30), 0.0, DimensionItem::Diameter);
+	QCOMPARE(diameter.dimensionValueMM(), 20.0);
+	QVERIFY(diameter.displayText().startsWith(QStringLiteral("Ø")));
+	DimensionItem radius(QPointF(10, 10), QPointF(10, 30), 0.0, DimensionItem::Radius);
+	QCOMPARE(radius.dimensionValueMM(), 10.0);
+	QVERIFY(radius.displayText().startsWith(QStringLiteral("R")));
+	QVERIFY(!horizontal.boundingRect().isEmpty());
+
+	for (DimensionItem::DimensionMode mode : {DimensionItem::Horizontal, DimensionItem::Vertical,
+											  DimensionItem::Diameter, DimensionItem::Radius}) {
+		DimensionItem item(QPointF(0, 0), QPointF(40, 20), 10.0, mode);
+		QDomDocument document;
+		const QDomElement xml = item.toXml(document);
+		DimensionItem read;
+		read.fromXml(xml);
+		QCOMPARE(read.mode(), mode);
+	}
+	QCOMPARE(DimensionItem::modeFromName(QStringLiteral("unknown")), DimensionItem::Linear);
+}
+
+/**
+	The lines of a drawing catch at their ends and middles, its circles at
+	their centres, and a circle is found by a click on its line
+*/
+void tst_DimensionItem::testDrawingGeometryCatches()
+{
+	QPainterPath drawing;
+	drawing.moveTo(0, 0);
+	drawing.lineTo(40, 0);
+	drawing.addEllipse(QPointF(20, 20), 5, 5);
+	CabinetSnap::Geometry geometry;
+		//Drawn at 2 px a millimetre, moved by (100, 50)
+	CabinetSnap::addGeometry(geometry, drawing, QTransform(2, 0, 0, 2, 100, 50));
+	QCOMPARE(geometry.circles.size(), 1);
+	QVERIFY(QLineF(geometry.circles.first().centre, QPointF(140, 90)).length() < 1e-6);
+	QVERIFY(qAbs(geometry.circles.first().radius - 10) < 1e-6);
+	bool centre = false, end = false, middle = false;
+	for (const CabinetSnap::Target &target : geometry.targets) {
+		if (target.anchor == CabinetSnap::Anchor::Centre && QLineF(target.point, QPointF(140, 90)).length() < 1e-6) centre = true;
+		if (target.anchor == CabinetSnap::Anchor::End && target.point == QPointF(180, 50)) end = true;
+		if (target.anchor == CabinetSnap::Anchor::Middle && target.point == QPointF(140, 50)) middle = true;
+	}
+	QVERIFY(centre && end && middle);
+	QCOMPARE(CabinetSnap::nearestCircle(geometry.circles, QPointF(151, 90), 3), 0);
+	QCOMPARE(CabinetSnap::nearestCircle(geometry.circles, QPointF(140, 90), 3), -1);
 }
 
 QTEST_MAIN(tst_DimensionItem)

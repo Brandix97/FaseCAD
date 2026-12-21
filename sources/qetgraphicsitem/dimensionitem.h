@@ -123,9 +123,17 @@ public:
 
 	enum DimensionMode {
 		Linear,
-		Chain
+		Chain,
+			/// Only the run along X, or along Y, between the two points
+		Horizontal,
+		Vertical,
+			/// p1 the centre of a circle, p2 a point on it
+		Diameter,
+		Radius
 	};
 	Q_ENUM(DimensionMode)
+	static QString modeName(DimensionMode mode);
+	static DimensionMode modeFromName(const QString &name);
 
 	enum TerminationStyle {
 		Arrows,
