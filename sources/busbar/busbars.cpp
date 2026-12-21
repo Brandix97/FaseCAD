@@ -259,7 +259,9 @@ bool Busbars::chooseTap(const Element *tap, Diagram *diagram, QWidget *parent,
 				base, QSet<QString>(busbars.begin(), busbars.end()));
 	const bool continued = busbars.contains(last_busbar);
 	QString busbar = continued ? last_busbar : new_busbar;
-	QString phase = continued && !last_phase.isEmpty() ? last_phase : phases().first();
+		//The phase stays the last one chosen, also on another busbar: a
+		//run of PE taps stays PE (Brandon, 2026-12-20)
+	QString phase = !last_phase.isEmpty() ? last_phase : phases().first();
 
 	if (ask_on_placement) {
 		QDialog dialog(parent);

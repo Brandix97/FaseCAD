@@ -28,8 +28,6 @@ License: see ELEMENTS.LICENSE (CC-BY 3.0).</informations>
             <text></text>
             <composite_text>%{label}:%{busbar_phase}</composite_text>
         </dynamic_text>
-        <terminal name="1" orientation="w" type="Generic" potential="1" uuid="{dad5a1db-497a-46c5-bdc1-4a4872e6f89c}" x="-10" y="0" show_name="false"/>
-        <terminal name="2" orientation="e" type="Generic" potential="1" uuid="{da8efb45-82d5-421f-9a48-8983b2491b7b}" x="10" y="0" show_name="false"/>
         <terminal name="3" orientation="s" type="Generic" potential="1" uuid="{5839f455-c674-4e64-9959-e87eb893ca26}" x="0" y="20" show_name="false"/>
     </description>
 </definition>

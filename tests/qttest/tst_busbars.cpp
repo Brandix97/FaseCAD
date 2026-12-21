@@ -121,17 +121,17 @@ class tst_busbars : public QObject
 			Busbars::setAskOnPlacement(false);
 		}
 
-		void theSymbolIsATapOfThreeJoinedTerminals()
+		void theSymbolIsATapOfOneTerminal()
 		{
 			QETProject project;
 			Diagram *diagram = project.addNewDiagram();
 			Element *element = tap(diagram, QStringLiteral("-XE1"), QStringLiteral("L1"));
 			QVERIFY(element);
 			QVERIFY(Busbars::isTap(element));
-			QCOMPARE(element->terminals().size(), 3);
+				//Only the one going down: no side terminals (2026-12-20)
+			QCOMPARE(element->terminals().size(), 1);
 			QVERIFY(down(element));
 			QCOMPARE(Busbars::key(element), QStringLiteral("-XE1:L1"));
-			QCOMPARE(relatedPotentialTerminal(down(element)).size(), 2);
 				//-XE1:L1 on the folio
 			QStringList texts;
 			for (DynamicElementTextItem *text : element->dynamicTextItems()) {
@@ -157,13 +157,13 @@ class tst_busbars : public QObject
 				}
 				dir += "/" + sub;
 			}
-				//The first symbol: its side terminals 20 from the middle
+				//An old symbol: with side terminals, 20 from the middle
 			QFile file(QStringLiteral(QET_ELEMENTS_DIR "/10_electric/05_iec_60617_cuadros/"
 									  "11_conexiones/derivacion_embarrado.elmt"));
 			QVERIFY(file.open(QIODevice::ReadOnly));
 			QString text = QString::fromUtf8(file.readAll());
-			text.replace(QStringLiteral("x=\"-10\" y=\"0\""), QStringLiteral("x=\"-20\" y=\"0\""));
-			text.replace(QStringLiteral("x=\"10\" y=\"0\""), QStringLiteral("x=\"20\" y=\"0\""));
+			text.replace(QStringLiteral("<terminal "),
+						 QStringLiteral("<terminal name=\"2\" orientation=\"e\" type=\"Generic\" x=\"20\" y=\"0\"/>\n<terminal "));
 			QDomDocument old;
 			QVERIFY(old.setContent(text));
 			QVERIFY(collection->addElementDefinition(dir, QStringLiteral("derivacion_embarrado"),
@@ -182,7 +182,7 @@ class tst_busbars : public QObject
 			};
 			QCOMPARE(side_x(), 20.0);
 			Busbars::refreshTapSymbol(&project);
-			QCOMPARE(side_x(), 10.0);
+			QCOMPARE(side_x(), 0.0);
 		}
 
 		void oneBusbarAndPhaseIsOnePotentialOnAnyFolio()
@@ -306,7 +306,8 @@ class tst_busbars : public QObject
 				}
 			}
 			QVERIFY(first);
-			QCOMPARE(relatedPotentialTerminal(down(first)).size(), 2 + 3);
+				//The one terminal of the other tap of -XE1:L1
+			QCOMPARE(relatedPotentialTerminal(down(first)).size(), 1);
 			QVERIFY(folios[1]->isLoaded());
 			QVERIFY(!folios[2]->isLoaded());
 			QVERIFY(!folios[3]->isLoaded());
