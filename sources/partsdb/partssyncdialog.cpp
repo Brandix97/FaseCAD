@@ -69,9 +69,10 @@ QList<PartsSync::Row> PartsSync::rows(QETProject *project, const PartsDatabase &
 		Row row;
 		row.manufacturer = copy.manufacturer;
 		row.order_number = copy.order_number;
-		if (const auto content = ProjectParts::contentOf(copy)) {
-			row.project_description = content->part.description;
-			row.project_files = fileNames(content->files);
+		const auto project_content = ProjectParts::contentOf(copy);
+		if (project_content) {
+			row.project_description = project_content->part.description;
+			row.project_files = fileNames(project_content->files);
 		}
 		const qint64 id = localPart(database, copy);
 		if (id <= 0) {
@@ -79,7 +80,13 @@ QList<PartsSync::Row> PartsSync::rows(QETProject *project, const PartsDatabase &
 			result << row;
 			continue;
 		}
-		const auto content = databaseContent(database, id);
+		auto content = databaseContent(database, id);
+			//A category is the same in another language: stored, the
+			//project's takes the database's name (Brandon, 2026-12-21)
+		if (content && project_content
+				&& content->part.category == database.categoryCalledHere(
+					project_content->part.category.trimmed()))
+			content->part.category = project_content->part.category;
 		if (!content || ProjectParts::fingerprintAgainst(copy, *content) == copy.fingerprint) continue;
 		row.state = State::Different;
 		row.database_description = content->part.description;

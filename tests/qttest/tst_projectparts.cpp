@@ -393,6 +393,42 @@ private slots:
 		QVERIFY(PartsSync::rows(&project, database).isEmpty());
 	}
 
+	void aCategoryInAnotherLanguageIsInSync()
+	{
+			//The project's copy says "Disconnectors"; the database calls
+			//it "Seccionadores" (Brandon, 2026-12-21)
+		const QString first = newPath(QStringLiteral("lang-first.sqlite"));
+		makeDatabase(first, QStringLiteral("Contactor 9 A"));
+		{
+			PartsDatabase source;
+			QVERIFY(source.open(first));
+			Part part = *source.part(source.findPart(QStringLiteral("ACME"),
+													 QStringLiteral("K-100")));
+			part.category = QStringLiteral("Disconnectors");
+			QVERIFY(source.updatePart(part));
+		}
+		useDatabase(first);
+		const QString path = newPath(QStringLiteral("lang.edrwz"));
+		QVERIFY(saveProject(path));
+
+		const QString mine = newPath(QStringLiteral("lang-mine.sqlite"));
+		useDatabase(mine);
+		QETProject project(path);
+		PartsDatabase database;
+		QString error;
+		QVERIFY(database.open(mine));
+		QVERIFY(database.addCategory(QStringLiteral("Seccionadores"), &error));
+		QVERIFY(database.setCategoryTexts(QStringLiteral("Seccionadores"),
+			{{QStringLiteral("en"), QStringLiteral("Disconnectors")}}, &error));
+		const QList<PartsSync::Row> rows = PartsSync::rows(&project, database);
+		QCOMPARE(rows.size(), 2);
+		QVERIFY(PartsSync::apply(&project, database, rows,
+								 PartsSync::allTo(rows, PartsSync::Direction::ToDatabase)));
+		const qint64 id = database.findPart(QStringLiteral("ACME"), QStringLiteral("K-100"));
+		QCOMPARE(database.part(id)->category, QStringLiteral("Seccionadores"));
+		QVERIFY(PartsSync::rows(&project, database).isEmpty());
+	}
+
 	void symbolsTravelWithTheCopies()
 	{
 			//A part with 3 symbols of the user's collection
