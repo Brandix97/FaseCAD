@@ -161,9 +161,15 @@ void ProjectLanguagesDialog::fillTable()
 
 void ProjectLanguagesDialog::addLanguage()
 {
+		//A list of the usual languages; another code can be typed
+		//(Brandon, 2026-12-21)
+	QStringList items;
+	for (const QString &language : PartTranslations::languages())
+		items << QStringLiteral("%1 - %2").arg(language, PartTranslations::languageName(language));
 	bool ok = false;
-	const QString code = QInputDialog::getText(this, tr("Add language"),
-			tr("Language code, such as de, fr or pt-BR:"), QLineEdit::Normal, QString(), &ok).trimmed();
+	const QString chosen = QInputDialog::getItem(this, tr("Add language"),
+			tr("Language, or another code such as pt-BR:"), items, 0, true, &ok).trimmed();
+	const QString code = chosen.section(QLatin1Char(' '), 0, 0).trimmed();
 	if (!ok || code.isEmpty()) return;
 	readTable();
 	if (!m_languages.addLanguage(code)) {

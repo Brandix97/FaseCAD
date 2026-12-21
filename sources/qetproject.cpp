@@ -5528,6 +5528,15 @@ QStringList QETProject::translatableTexts()
 			found.insert(text);
 		}
 	}
+		//A function text is a word even in capitals, "GENERAL" (Brandon,
+		//2026-12-21)
+	QSqlQuery functions = m_data_base.newQuery(QStringLiteral(
+			"SELECT text FROM independent_text WHERE function = 1"));
+	while (functions.next()) {
+		const QString text = functions.value(0).toString().trimmed();
+		if (text.contains(QRegularExpression(QStringLiteral("\\p{L}"))))
+			found.insert(text);
+	}
 	QStringList result(found.cbegin(), found.cend());
 	result.sort();
 	return result;

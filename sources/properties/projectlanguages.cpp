@@ -137,7 +137,9 @@ bool ProjectLanguages::isTranslatable(const QString &text)
 	if (s.isEmpty() || s.size() > 2000 || !s.contains(QRegularExpression(QStringLiteral("\\p{L}"))))
 		return false;
 	static const QRegularExpression identifier(QStringLiteral("^-?[A-Z0-9][A-Z0-9+./:_-]*$"));
-	if (identifier.match(s).hasMatch()) return false;
+		//A word in capitals, "GENERAL", is a word (Brandon, 2026-12-21)
+	static const QRegularExpression capitals(QStringLiteral("^\\p{Lu}{4,}( \\p{Lu}+)*$"));
+	if (identifier.match(s).hasMatch() && !capitals.match(s).hasMatch()) return false;
 	QString compact = s;
 	compact.remove(QRegularExpression(QStringLiteral("\\s+")));
 	if (compact.contains(QRegularExpression(QStringLiteral("[0-9+./:_-]"))) && identifier.match(compact).hasMatch())

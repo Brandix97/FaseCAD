@@ -46,6 +46,9 @@ private slots:
 		QTest::newRow("cross ref") << "/12.3" << false;
 		QTest::newRow("number") << "12.5" << false;
 		QTest::newRow("empty") << "" << false;
+		QTest::newRow("capitals") << "GENERAL" << true;
+		QTest::newRow("short capitals") << "PE" << false;
+		QTest::newRow("value in capitals") << "0VDC" << false;
 	}
 
 	void referencesAreNotTranslatable()
