@@ -230,6 +230,11 @@ int main(int argc, char **argv)
 	//HighDPI
 	qputenv("QT_ENABLE_HIGHDPI_SCALING", "1");
 	QGuiApplication::setHighDpiScaleFactorRoundingPolicy(QetSettings::hdpiScaleFactorRoundingPolicy());
+		//The interface size chosen in the settings, on top of the system
+		//scale; a QT_SCALE_FACTOR set by hand wins
+	if (const int percent = QetSettings::interfaceScale();
+			percent != 100 && qEnvironmentVariableIsEmpty("QT_SCALE_FACTOR"))
+		qputenv("QT_SCALE_FACTOR", QByteArray::number(percent / 100.0));
 
 
 	// Headless command-line export: render a project to PDF/PNG/SVG without

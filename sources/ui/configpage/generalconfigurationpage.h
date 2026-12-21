@@ -73,6 +73,8 @@ class GeneralConfigurationPage : public ConfigPage
 			/// The parts database on a server (Brandon, 2026-11-25): as
 			/// written in its window, saved with the page
 		QComboBox *m_parts_db_where_cb = nullptr;
+			/// The size of the whole interface (QetSettings::interfaceScale)
+		QComboBox *m_interface_scale_cb = nullptr;
 		PartsDatabase::Server m_parts_server;
 };
 

@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <algorithm>
 #include "qetsettings.h"
 #include <QSettings>
 #include <QVariant>
@@ -24,6 +25,25 @@
 namespace QetSettings
 {
 	/**
+	@brief interfaceScale
+	@return the size of the interface in percent, 50 to 200, 100 by default
+*/
+int interfaceScale()
+{
+	const int percent = QSettings().value(QStringLiteral("interface_scale"), 100).toInt();
+	return std::clamp(percent, 50, 200);
+}
+
+/**
+	@brief setInterfaceScale
+	Keep @p percent as the size of the interface, used at the next launch
+*/
+void setInterfaceScale(int percent)
+{
+	QSettings().setValue(QStringLiteral("interface_scale"), std::clamp(percent, 50, 200));
+}
+
+/**
 	* @brief setHdpiScaleFactorRoundingPolicy
 	* Write the value of HdpiScaleFactorRoundingPolicy in
 	* QElectroTech settings

@@ -56,6 +56,7 @@
 #include <QFontDialog>
 #include <QMessageBox>
 #include <QComboBox>
+#include <QBoxLayout>
 #include <QLabel>
 #include <QSettings>
 
@@ -132,6 +133,32 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 		default:
 			ui->m_hdpi_round_policy_cb->setCurrentIndex(4);
 			break;
+	}
+
+		//The size of the whole interface, for a screen whose system scale
+		//makes everything too big or too small (Brandon, 2026-12-21)
+	if (auto *box = qobject_cast<QBoxLayout *>(
+			ui->m_hdpi_round_policy_widget->parentWidget()->layout())) {
+		auto *row = new QHBoxLayout;
+		auto *label = new QLabel(tr("Interface size (applied to the next launch of FaseCAD):"), this);
+		m_interface_scale_cb = new QComboBox(this);
+		for (int percent : {50, 60, 70, 75, 80, 90, 100, 110, 125, 150})
+			m_interface_scale_cb->addItem(percent == 100
+				? tr("%1 % (as the system scale)").arg(percent)
+				: tr("%1 %").arg(percent), percent);
+		const int current = QetSettings::interfaceScale();
+		int at = m_interface_scale_cb->findData(current);
+		if (at < 0) {
+			m_interface_scale_cb->addItem(tr("%1 %").arg(current), current);
+			at = m_interface_scale_cb->count() - 1;
+		}
+		m_interface_scale_cb->setCurrentIndex(at);
+		m_interface_scale_cb->setToolTip(tr("Makes the whole window bigger or smaller than the scale "
+			"Windows gives the screen: below 100 % more of the drawing fits on a high resolution screen."));
+		row->addWidget(label);
+		row->addWidget(m_interface_scale_cb);
+		row->addStretch(1);
+		box->insertLayout(box->indexOf(ui->m_hdpi_round_policy_widget) + 1, row);
 	}
 
 	ui->grid_startup_cb->setChecked(settings.value("diagrameditor/grid_display_startup", true).toBool());
@@ -534,6 +561,8 @@ void GeneralConfigurationPage::applyConf()
 		//hdpi
 	QetSettings::setHdpiScaleFactorRoundingPolicy(ui->m_hdpi_round_policy_cb->currentData().toString());
 	QGuiApplication::setHighDpiScaleFactorRoundingPolicy(QetSettings::hdpiScaleFactorRoundingPolicy());
+	if (m_interface_scale_cb)
+		QetSettings::setInterfaceScale(m_interface_scale_cb->currentData().toInt());
 
 		//ELEMENT EDITOR
 	settings.setValue("elementeditor/default-informations", ui->m_default_elements_info->toPlainText());

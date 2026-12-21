@@ -35,6 +35,12 @@ namespace QetSettings
 	Qt::HighDpiScaleFactorRoundingPolicy hdpiScaleFactorRoundingPolicy(
 			Qt::HighDpiScaleFactorRoundingPolicy default_policy = Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
 
+		// Size of the whole interface, in percent of what the system
+		// scale gives (100 = as the system says), applied at the next
+		// launch (Brandon, 2026-12-21)
+	int interfaceScale();
+	void setInterfaceScale(int percent);
+
 	bool scriptingEnabled();
 	void setScriptingEnabled(bool enabled);
 	bool scriptingForcedByEnvironment();
