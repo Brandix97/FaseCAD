@@ -5993,10 +5993,10 @@ articoli</translation>
     </message>
     <message>
         <location filename="../sources/ui/commandtabs.cpp" line="286"/>
-        <source>Parts
+        <source>Device
 manager</source>
-        <translation type="unfinished">Gestione
-articoli</translation>
+        <translation type="unfinished">Gestore
+dispositivi</translation>
     </message>
     <message>
         <location filename="../sources/ui/commandtabs.cpp" line="287"/>
@@ -11760,8 +11760,8 @@ Importando questo file confermi che:
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="289"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Gestore articoli...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Gestore dispositivi...</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="580"/>
@@ -17405,8 +17405,8 @@ Vuoi comunque collegare questo contatto slave?</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="96"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Gestore articoli...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Gestore dispositivi...</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="97"/>
@@ -18494,8 +18494,8 @@ Vuoi comunque collegare questo contatto slave?</translation>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2515"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2896"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2912"/>
-        <source>Parts manager</source>
-        <translation type="unfinished">Gestore articoli</translation>
+        <source>Device manager</source>
+        <translation type="unfinished">Gestore dispositivi</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="235"/>
@@ -25258,8 +25258,8 @@ Tieni premuto Ctrl durante lo spostamento per posizionare liberamente.</translat
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1459"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Gestore articoli...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Gestore dispositivi...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1460"/>

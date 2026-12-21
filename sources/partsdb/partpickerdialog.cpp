@@ -93,7 +93,7 @@ PartPickerDialog::PartPickerDialog(PartsDatabase *database, QWidget *parent,
 	layout->addWidget(m_table, 1);
 
 	auto *bottom = new QHBoxLayout();
-	auto *manager = new QPushButton(tr("Parts manager..."), this);
+	auto *manager = new QPushButton(tr("Device manager..."), this);
 	manager->setToolTip(tr("Add or change parts; this window shows them when"
 						   " you come back to it."));
 	bottom->addWidget(manager);

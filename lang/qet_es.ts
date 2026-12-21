@@ -6053,10 +6053,10 @@ artículos</translation>
     </message>
     <message>
         <location filename="../sources/ui/commandtabs.cpp" line="286"/>
-        <source>Parts
+        <source>Device
 manager</source>
         <translation type="unfinished">Gestor de
-artículos</translation>
+dispositivos</translation>
     </message>
     <message>
         <location filename="../sources/ui/commandtabs.cpp" line="393"/>
@@ -11830,8 +11830,8 @@ Al importar este archivo, confirma que:
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="289"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Gestor de piezas...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Gestor de dispositivos...</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="285"/>
@@ -17498,8 +17498,8 @@ Do you still want to link this slave contact?</source>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="96"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Gestor de piezas...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Gestor de dispositivos...</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="97"/>
@@ -18630,8 +18630,8 @@ Do you still want to link this slave contact?</source>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2515"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2896"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2912"/>
-        <source>Parts manager</source>
-        <translation type="unfinished">Gestor de piezas</translation>
+        <source>Device manager</source>
+        <translation type="unfinished">Gestor de dispositivos</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="235"/>
@@ -25453,8 +25453,8 @@ Para convertirla en un script, pídaselo a su asistente de IA: el botón de abaj
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1459"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Gestor de piezas...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Gestor de dispositivos...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1460"/>

@@ -5940,9 +5940,9 @@ listesi</translation>
     </message>
     <message>
         <location filename="../sources/ui/commandtabs.cpp" line="286"/>
-        <source>Parts
+        <source>Device
 manager</source>
-        <translation type="unfinished">Parça
+        <translation type="unfinished">Cihaz
 yöneticisi</translation>
     </message>
     <message>
@@ -11700,8 +11700,8 @@ Bu dosyayı içe aktararak şunları onaylarsınız:
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="289"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Parça yöneticisi...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Cihaz yöneticisi...</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="580"/>
@@ -17339,8 +17339,8 @@ Yine de bu bağımlı kontağı bağlamak istiyor musunuz?</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="96"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Parça yöneticisi...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Cihaz yöneticisi...</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="97"/>
@@ -18426,8 +18426,8 @@ Yine de bu bağımlı kontağı bağlamak istiyor musunuz?</translation>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2515"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2896"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2912"/>
-        <source>Parts manager</source>
-        <translation type="unfinished">Parça yöneticisi</translation>
+        <source>Device manager</source>
+        <translation type="unfinished">Cihaz yöneticisi</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="235"/>
@@ -25092,8 +25092,8 @@ Bundan bir betik yapmak için yapay zekâ asistanınıza sorun: aşağıdaki dü
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1459"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Parça yöneticisi...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Cihaz yöneticisi...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1460"/>

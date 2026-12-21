@@ -5996,9 +5996,9 @@ liste</translation>
     </message>
     <message>
         <location filename="../sources/ui/commandtabs.cpp" line="286"/>
-        <source>Parts
+        <source>Device
 manager</source>
-        <translation type="unfinished">Artikel-
+        <translation type="unfinished">Geräte-
 verwaltung</translation>
     </message>
     <message>
@@ -11826,8 +11826,8 @@ Mit dem Import dieser Datei bestätigen Sie, dass:
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="289"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Artikelverwaltung...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Geräteverwaltung...</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="580"/>
@@ -17471,8 +17471,8 @@ Möchten Sie diesen Slave-Kontakt trotzdem verbinden?</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="96"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Artikelverwaltung...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Geräteverwaltung...</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="97"/>
@@ -18560,8 +18560,8 @@ Möchten Sie diesen Slave-Kontakt trotzdem verbinden?</translation>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2515"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2896"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2912"/>
-        <source>Parts manager</source>
-        <translation type="unfinished">Artikelverwaltung</translation>
+        <source>Device manager</source>
+        <translation type="unfinished">Geräteverwaltung</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="235"/>
@@ -25280,8 +25280,8 @@ Um daraus ein Skript zu machen, bitten Sie Ihren KI-Assistenten: Die Schaltfläc
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1459"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Artikelverwaltung...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Geräteverwaltung...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1460"/>

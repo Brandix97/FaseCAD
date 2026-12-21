@@ -5994,10 +5994,10 @@ d&apos;articles</translation>
     </message>
     <message>
         <location filename="../sources/ui/commandtabs.cpp" line="286"/>
-        <source>Parts
+        <source>Device
 manager</source>
-        <translation type="unfinished">Gestion
-d&apos;articles</translation>
+        <translation type="unfinished">Gestionnaire
+d&apos;appareils</translation>
     </message>
     <message>
         <location filename="../sources/ui/commandtabs.cpp" line="287"/>
@@ -11821,8 +11821,8 @@ En important ce fichier, vous confirmez que :
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="289"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Gestionnaire d&apos;articles...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Gestionnaire d&apos;appareils...</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="580"/>
@@ -17468,8 +17468,8 @@ Voulez-vous tout de même lier ce contact esclave ?</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="96"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Gestionnaire d&apos;articles...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Gestionnaire d&apos;appareils...</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="97"/>
@@ -18557,8 +18557,8 @@ Voulez-vous tout de même lier ce contact esclave ?</translation>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2515"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2896"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2912"/>
-        <source>Parts manager</source>
-        <translation type="unfinished">Gestionnaire d&apos;articles</translation>
+        <source>Device manager</source>
+        <translation type="unfinished">Gestionnaire d&apos;appareils</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="235"/>
@@ -25331,8 +25331,8 @@ Déponter et/ou supprimer les niveaux des bornes concerné afin de pouvoir les s
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1459"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Gestionnaire d&apos;articles...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Gestionnaire d&apos;appareils...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1460"/>

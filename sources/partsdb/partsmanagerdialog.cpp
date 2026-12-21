@@ -229,7 +229,7 @@ void PartsManagerDialog::goToPart(qint64 id)
 PartsManagerDialog::PartsManagerDialog(QWidget *parent) :
 	QDialog(parent)
 {
-	setWindowTitle(tr("Parts manager"));
+	setWindowTitle(tr("Device manager"));
 	buildUi();
 
 	QString error;
@@ -1878,7 +1878,7 @@ bool PartsManagerDialog::maySwitchPart()
 		return true;
 	}
 	const auto answer = QMessageBox::question(
-				this, tr("Parts manager"),
+				this, tr("Device manager"),
 				tr("The part has unsaved changes. Save them?"),
 				QMessageBox::Save | QMessageBox::Discard
 				| QMessageBox::Cancel, QMessageBox::Save);
@@ -2263,7 +2263,7 @@ void PartsManagerDialog::removePart()
 					  " using them keep their element informations.", "",
 					  int(ids.size()));
 	}
-	if (QMessageBox::question(this, tr("Parts manager"), question)
+	if (QMessageBox::question(this, tr("Device manager"), question)
 			!= QMessageBox::Yes) {
 		return;
 	}
@@ -2639,7 +2639,7 @@ void PartsManagerDialog::connectionsFromFunctions()
 		++added;
 	}
 	if (!added) {
-		QMessageBox::information(this, tr("Parts manager"),
+		QMessageBox::information(this, tr("Device manager"),
 								 tr("Every pin of the functions already has"
 									" its connection point."));
 		return;
@@ -3025,7 +3025,7 @@ void PartsManagerDialog::removeFile()
 	if (!item) {
 		return;
 	}
-	if (QMessageBox::question(this, tr("Parts manager"),
+	if (QMessageBox::question(this, tr("Device manager"),
 							  tr("Remove this file from the part?"))
 			!= QMessageBox::Yes) {
 		return;
@@ -3041,7 +3041,7 @@ void PartsManagerDialog::removeFile()
 
 void PartsManagerDialog::showError(const QString &error)
 {
-	QMessageBox::warning(this, tr("Parts manager"), error);
+	QMessageBox::warning(this, tr("Device manager"), error);
 }
 
 /**

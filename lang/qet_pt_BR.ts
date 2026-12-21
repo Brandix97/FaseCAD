@@ -6004,7 +6004,7 @@ versão</translation>
     </message>
     <message>
         <location filename="../sources/ui/commandtabs.cpp" line="286"/>
-        <source>Parts
+        <source>Device
 manager</source>
         <translation type="unfinished">Gestor de
 artigos</translation>
@@ -11778,7 +11778,7 @@ Ao importar este arquivo, você confirma que:
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="289"/>
-        <source>Parts manager...</source>
+        <source>Device manager...</source>
         <translation type="unfinished">Gestor de artigos...</translation>
     </message>
     <message>
@@ -17423,7 +17423,7 @@ Deseja vincular este contato escravo mesmo assim?</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="96"/>
-        <source>Parts manager...</source>
+        <source>Device manager...</source>
         <translation type="unfinished">Gestor de artigos...</translation>
     </message>
     <message>
@@ -18512,7 +18512,7 @@ Deseja vincular este contato escravo mesmo assim?</translation>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2515"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2896"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2912"/>
-        <source>Parts manager</source>
+        <source>Device manager</source>
         <translation type="unfinished">Gestor de artigos</translation>
     </message>
     <message>
@@ -25262,7 +25262,7 @@ Remova as pontes e/ou exclua os níveis dos terminais envolvidos para poder excl
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1459"/>
-        <source>Parts manager...</source>
+        <source>Device manager...</source>
         <translation type="unfinished">Gestor de artigos...</translation>
     </message>
     <message>

@@ -6058,10 +6058,10 @@ verzi</translation>
     </message>
     <message>
         <location filename="../sources/ui/commandtabs.cpp" line="286"/>
-        <source>Parts
+        <source>Device
 manager</source>
         <translation type="unfinished">Správce
-dílů</translation>
+zařízení</translation>
     </message>
     <message>
         <location filename="../sources/ui/commandtabs.cpp" line="287"/>
@@ -11843,8 +11843,8 @@ Importem tohoto souboru potvrzujete, že:
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="289"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Správce dílů...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Správce zařízení...</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="580"/>
@@ -17499,8 +17499,8 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="96"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Správce dílů...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Správce zařízení...</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="97"/>
@@ -18590,8 +18590,8 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2515"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2896"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2912"/>
-        <source>Parts manager</source>
-        <translation type="unfinished">Správce dílů</translation>
+        <source>Device manager</source>
+        <translation type="unfinished">Správce zařízení</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="235"/>
@@ -25363,8 +25363,8 @@ Chcete-li z něj vytvořit skript, požádejte svého asistenta AI: tlačítko n
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1459"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">Správce dílů...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">Správce zařízení...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1460"/>

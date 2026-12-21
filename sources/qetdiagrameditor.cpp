@@ -41,6 +41,7 @@
 #include "scripting/assistantinfo.h"
 #endif
 #include <QDomDocument>
+#include <QFile>
 #include <QTemporaryDir>
 #include <QCoreApplication>
 #include <QToolButton>
@@ -1243,7 +1244,8 @@ void QETDiagramEditor::setUpActions()
 		}
 	});
 		//The texts of the project in other languages
-	m_project_languages = new QAction(tr("Project languages..."), this);
+	m_project_languages = new QAction(QIcon(QStringLiteral(":/ico/translate.svg")),
+									  tr("Project languages..."), this);
 	m_project_languages->setStatusTip(tr("Show the texts of the project in another language"));
 	ShortcutManager::instance().registerAction(m_project_languages, "diagrameditor.project_languages", tr("Diagram editors"), QKeySequence());
 	connect(m_project_languages, &QAction::triggered, this, [this]() {
@@ -1483,7 +1485,7 @@ void QETDiagramEditor::setUpActions()
 		//The symbols of a .faspart, from and to the collection
 	PartsManagerDialog::setSymbolArchiver(&PartsSymbolFiles::read,
 										  &PartsSymbolFiles::write);
-	m_parts_manager = new QAction(QET::Icons::DocumentSpreadsheet, tr("Parts manager..."), this);
+	m_parts_manager = new QAction(QIcon(QStringLiteral(":/ico/parts_manager.svg")), tr("Device manager..."), this);
 	m_parts_manager->setStatusTip(tr("Manage the parts database: parts, technical data, accessories, images and DXF drawings"));
 	ShortcutManager::instance().registerAction(m_parts_manager, "diagrameditor.parts_manager", tr("Diagram editors"), QKeySequence());
 	connect(m_parts_manager, &QAction::triggered, this, [this]() {
@@ -2742,6 +2744,12 @@ void QETDiagramEditor::updateCommandTabs()
 	m_command_tabs_bar->setProperty("qet_fixed_toolbar", true);
 	m_command_tabs_bar->setFloatable(false);
 	m_command_tabs_bar->toggleViewAction()->setVisible(false);
+		//The icons drawn for the command tabs (Brandon, 2026-12-21)
+	for (const auto &info : ShortcutManager::instance().allShortcuts()) {
+		if (!info.action || !info.id.startsWith(QLatin1String("diagrameditor."))) continue;
+		const QString file = QStringLiteral(":/ico/ribbon/%1.svg").arg(info.id.mid(14));
+		if (QFile::exists(file)) info.action->setIcon(QIcon(file));
+	}
 	auto *tabs = new CommandTabs([this](const QString &id) {
 		return commandTabsAction(id);
 	}, m_command_tabs_bar);

@@ -286,7 +286,7 @@ void ElementsCollectionWidget::setUpAction()
 	connect(m_download_element, &QAction::triggered,
 			this, &ElementsCollectionWidget::downloadElement);
 	m_parts_manager = new QAction(QET::Icons::DocumentSpreadsheet,
-					  tr("Parts manager..."), this);
+					  tr("Device manager..."), this);
 	connect(m_parts_manager, &QAction::triggered, this, [this]() {
 			//Opened on the part right clicked
 		qint64 part = 0;

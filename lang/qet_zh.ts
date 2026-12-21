@@ -5937,9 +5937,9 @@ list</source>
     </message>
     <message>
         <location filename="../sources/ui/commandtabs.cpp" line="286"/>
-        <source>Parts
+        <source>Device
 manager</source>
-        <translation type="unfinished">零件
+        <translation type="unfinished">设备
 管理器</translation>
     </message>
     <message>
@@ -11695,8 +11695,8 @@ QElectroTech 无法自动判断您导入文件的来源，也无法判断适用�
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="289"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">零件管理器...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">设备管理器...</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="580"/>
@@ -17327,8 +17327,8 @@ Do you still want to link this slave contact?</source>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="96"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">零件管理器...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">设备管理器...</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="97"/>
@@ -18414,8 +18414,8 @@ Do you still want to link this slave contact?</source>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2515"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2896"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2912"/>
-        <source>Parts manager</source>
-        <translation type="unfinished">零件管理器</translation>
+        <source>Device manager</source>
+        <translation type="unfinished">设备管理器</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="235"/>
@@ -25109,8 +25109,8 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1459"/>
-        <source>Parts manager...</source>
-        <translation type="unfinished">零件管理器...</translation>
+        <source>Device manager...</source>
+        <translation type="unfinished">设备管理器...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1460"/>

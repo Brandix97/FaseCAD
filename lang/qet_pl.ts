@@ -6062,7 +6062,7 @@ wersję</translation>
     </message>
     <message>
         <location filename="../sources/ui/commandtabs.cpp" line="286"/>
-        <source>Parts
+        <source>Device
 manager</source>
         <translation type="unfinished">Menedżer
 części</translation>
@@ -11884,7 +11884,7 @@ Importując ten plik, potwierdzasz, że:
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="289"/>
-        <source>Parts manager...</source>
+        <source>Device manager...</source>
         <translation type="unfinished">Menedżer części...</translation>
     </message>
     <message>
@@ -17562,7 +17562,7 @@ Czy mimo to chcesz powiązać ten zestyk podrzędny?</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="96"/>
-        <source>Parts manager...</source>
+        <source>Device manager...</source>
         <translation type="unfinished">Menedżer części...</translation>
     </message>
     <message>
@@ -18653,7 +18653,7 @@ Czy mimo to chcesz powiązać ten zestyk podrzędny?</translation>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2515"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2896"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2912"/>
-        <source>Parts manager</source>
+        <source>Device manager</source>
         <translation type="unfinished">Menedżer części</translation>
     </message>
     <message>
@@ -25475,7 +25475,7 @@ Aby zrobić z niego skrypt, poproś swojego asystenta AI: poniższy przycisk kop
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1459"/>
-        <source>Parts manager...</source>
+        <source>Device manager...</source>
         <translation type="unfinished">Menedżer części...</translation>
     </message>
     <message>

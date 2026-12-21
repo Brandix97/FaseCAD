@@ -151,7 +151,7 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 				small(editor("project_edit_properties"), tr("Project")),
 				small(editor("titleblock_designer"), tr("Title block")),
 				small(editor("titleblock_data"), tr("Title block data")),
-				small(editor("project_languages"), tr("Languages")),
+				small(editor("project_languages"), tr("Translate")),
 				small(editor("project_history"), tr("History")),
 				small(editor("set_version"), tr("Set version"))}}}},
 		{tr("Home"), {
@@ -283,12 +283,10 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 				small(editor("export_cable_plan"), tr("Cable plan")),
 				small(editor("export_project_db"), tr("Database"))}},
 			{tr("Checks"), {
-				small(editor("check_potential_types"), tr("Potentials")),
-				small(editor("find_duplicate_labels"), tr("Duplicate labels")),
-				small(editor("clean_project"), tr("Clean project"))}}}},
+				small(editor("check_potential_types"), tr("Potentials"))}}}},
 		{tr("Master data"), {
 			{tr("Parts"), {
-				large(editor("parts_manager"), tr("Parts\nmanager")),
+				large(editor("parts_manager"), tr("Device\nmanager")),
 				large(editor("parts_catalog"), tr("Official\ncatalog")),
 				large(editor("parts_sync"), tr("Sync")),
 				large(editor("parts_database_settings"), tr("Settings"))}},

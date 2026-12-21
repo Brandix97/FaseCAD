@@ -5947,7 +5947,7 @@ version</source>
     </message>
     <message>
         <location filename="../sources/ui/commandtabs.cpp" line="286"/>
-        <source>Parts
+        <source>Device
 manager</source>
         <translation type="unfinished">零件
 管理器</translation>
@@ -11695,7 +11695,7 @@ QElectroTech 無法自動判斷您匯入檔案的來源，也無法判斷適用�
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="289"/>
-        <source>Parts manager...</source>
+        <source>Device manager...</source>
         <translation type="unfinished">零件管理器...</translation>
     </message>
     <message>
@@ -17327,7 +17327,7 @@ Do you still want to link this slave contact?</source>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="96"/>
-        <source>Parts manager...</source>
+        <source>Device manager...</source>
         <translation type="unfinished">零件管理器...</translation>
     </message>
     <message>
@@ -18414,7 +18414,7 @@ Do you still want to link this slave contact?</source>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2515"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2896"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2912"/>
-        <source>Parts manager</source>
+        <source>Device manager</source>
         <translation type="unfinished">零件管理器</translation>
     </message>
     <message>
@@ -25113,7 +25113,7 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1459"/>
-        <source>Parts manager...</source>
+        <source>Device manager...</source>
         <translation type="unfinished">零件管理器...</translation>
     </message>
     <message>

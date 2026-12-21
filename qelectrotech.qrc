@@ -584,6 +584,47 @@
 	<file>ico/busbar.svg</file>
 	<file>ico/busbar-navigator.svg</file>
 	<file>ico/translate.svg</file>
+	<file>ico/parts_manager.svg</file>
+	<file>ico/ribbon/add_cable_list.svg</file>
+	<file>ico/ribbon/cable_manager.svg</file>
+	<file>ico/ribbon/wiring_list_view.svg</file>
+	<file>ico/ribbon/wire_sections.svg</file>
+	<file>ico/ribbon/wire_numbering.svg</file>
+	<file>ico/ribbon/connect_aligned.svg</file>
+	<file>ico/ribbon/conductor_reset.svg</file>
+	<file>ico/ribbon/auto_break_conductor.svg</file>
+	<file>ico/ribbon/auto_conductor.svg</file>
+	<file>ico/ribbon/cable_numbering.svg</file>
+	<file>ico/ribbon/add_cable.svg</file>
+	<file>ico/ribbon/add_cable_plan.svg</file>
+	<file>ico/ribbon/add_nomenclature.svg</file>
+	<file>ico/ribbon/add_parts_bom.svg</file>
+	<file>ico/ribbon/add_summary.svg</file>
+	<file>ico/ribbon/cascade_windows.svg</file>
+	<file>ico/ribbon/cell_lines.svg</file>
+	<file>ico/ribbon/cell_rulers.svg</file>
+	<file>ico/ribbon/check_potential_types.svg</file>
+	<file>ico/ribbon/crosshair.svg</file>
+	<file>ico/ribbon/csv_export.svg</file>
+	<file>ico/ribbon/dark_mode.svg</file>
+	<file>ico/ribbon/export_cable_list.svg</file>
+	<file>ico/ribbon/export_cable_plan.svg</file>
+	<file>ico/ribbon/export_conductor_names.svg</file>
+	<file>ico/ribbon/export_delivery.svg</file>
+	<file>ico/ribbon/export_parts_bom.svg</file>
+	<file>ico/ribbon/export_project_db.svg</file>
+	<file>ico/ribbon/export_wiring_list.svg</file>
+	<file>ico/ribbon/find.svg</file>
+	<file>ico/ribbon/find_duplicate_labels.svg</file>
+	<file>ico/ribbon/group_selection.svg</file>
+	<file>ico/ribbon/jump_to_element.svg</file>
+	<file>ico/ribbon/manage_scripts.svg</file>
+	<file>ico/ribbon/project_history.svg</file>
+	<file>ico/ribbon/run_script.svg</file>
+	<file>ico/ribbon/tabbed_view_mode.svg</file>
+	<file>ico/ribbon/tile_windows.svg</file>
+	<file>ico/ribbon/ungroup_selection.svg</file>
+	<file>ico/ribbon/windowed_view_mode.svg</file>
 	<file>ico/format-apply.svg</file>
 	<file>ico/dimension-linear.svg</file>
 	<file>ico/dimension-chain.svg</file>
