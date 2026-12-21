@@ -257,6 +257,9 @@ class PartsManagerDialog : public QDialog
 		QWidget *buildBusbarTab();
 		QWidget *buildTranslationsTab();
 		void editTranslations(int column, const QString &label);
+		int translationRow(const QString &language) const;
+		QString shownTranslation(const Part &part, int column) const;
+		void showTranslatedTexts();
 		void showCableTab();
 		QTableWidget *m_functions_table = nullptr;
 		QTableWidget *m_connections_table = nullptr;

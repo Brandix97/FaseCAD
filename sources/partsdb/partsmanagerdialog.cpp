@@ -18,6 +18,8 @@
 #include "stepplatedialog.h"
 #include "partpreview.h"
 #include "partsmanagerdialog.h"
+
+#include "../qetapp.h"
 #include "edz/edzpackage.h"
 #include "edz/edzreviewdialog.h"
 #include "partcategories.h"
@@ -541,6 +543,14 @@ QWidget *PartsManagerDialog::buildGeneralTab()
 			translate->setToolTip(tr("%1 in other languages").arg(label));
 			connect(translate, &QAction::triggered, this,
 					[this, column, label]() {editTranslations(column, label);});
+				//Typed in the language of the interface: kept as its
+				//translation, the text itself is the English one
+				//(Brandon, 2026-12-21)
+			connect(edit, &QLineEdit::textEdited, this, [this, column](const QString &text) {
+				const int row = translationRow(QETApp::langFromSetting().section(QLatin1Char('_'), 0, 0));
+				if (row >= 0 && column > 0)
+					m_translations_table->item(row, column)->setText(text.trimmed());
+			});
 		}
 		connect(edit, &QLineEdit::textEdited,
 				this, [this]() {setModified(true);});
@@ -755,6 +765,50 @@ void PartsManagerDialog::editTranslations(int column, const QString &label)
 			m_translations_table->item(row, column)->setText(text);
 		}
 	}
+	showTranslatedTexts();
+}
+
+/**
+	The row of @p language in the table of translations, -1 if none
+*/
+int PartsManagerDialog::translationRow(const QString &language) const
+{
+	for (int row = 0; row < m_translations_table->rowCount(); ++row)
+		if (m_translations_table->item(row, 0)->data(Qt::UserRole).toString() == language)
+			return row;
+	return -1;
+}
+
+/**
+	The description and the model in the language of the interface, in
+	English where it has none, else the text of the part itself (Brandon, 2026-12-21)
+*/
+void PartsManagerDialog::showTranslatedTexts()
+{
+	const bool filling = m_filling;
+	m_filling = true;
+	for (const TextEdit &field : m_text_edits) {
+		const int column = field.member == &Part::description ? 1
+						 : field.member == &Part::model ? 2 : 0;
+		if (column) field.edit->setText(shownTranslation(m_current, column));
+	}
+	m_filling = filling;
+}
+
+QString PartsManagerDialog::shownTranslation(const Part &part, int column) const
+{
+	const QString base = column == 1 ? part.description : part.model;
+	const int row = translationRow(QETApp::langFromSetting().section(QLatin1Char('_'), 0, 0));
+	if (row >= 0) {
+		const QString text = m_translations_table->item(row, column)->text().trimmed();
+		if (!text.isEmpty()) return text;
+	}
+	const int english = translationRow(QStringLiteral("en"));
+	if (english >= 0) {
+		const QString text = m_translations_table->item(english, column)->text().trimmed();
+		if (!text.isEmpty()) return text;
+	}
+	return base;
 }
 
 /**
@@ -1872,6 +1926,7 @@ void PartsManagerDialog::showPart(const Part &part, bool is_new)
 			}
 		}
 	}
+	showTranslatedTexts();
 
 	m_technical_table->setRowCount(0);
 	for (const auto &data : part.technical_data) {
@@ -1930,8 +1985,15 @@ Part PartsManagerDialog::partFromForm() const
 {
 	Part part;
 	part.id = m_is_new ? 0 : m_current.id;
+	const bool translated = translationRow(
+				QETApp::langFromSetting().section(QLatin1Char('_'), 0, 0)) >= 0;
 	for (const TextEdit &field : m_text_edits) {
 		part.*field.member = field.edit->text().trimmed();
+			//Typed as a translation: the text of the part itself stays,
+			//unless there is none
+		if (translated && (field.member == &Part::description || field.member == &Part::model)
+				&& !(m_current.*field.member).trimmed().isEmpty())
+			part.*field.member = (m_current.*field.member).trimmed();
 	}
 	part.category = m_category_shown;
 	for (const NumberEdit &field : m_number_edits) {
