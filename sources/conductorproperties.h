@@ -140,6 +140,11 @@ class ConductorProperties
 			/// The text drawn twice, next to each end, near its
 			/// terminal (Brandon, 2026-12-06); off: as before
 		bool m_text_at_both_ends = false;
+			/// Set by hand: edited with "Apply properties to all
+			/// conductors of this potential" off, so an edit of another
+			/// conductor of the potential leaves it as it is (Brandon,
+			/// 2026-12-20); off: as before
+		bool m_manual = false;
 			/// Where the user moved the second text (the one at the
 			/// second end), in the conductor's coordinates; it belongs to
 			/// this wire only, like m_text_at_both_ends

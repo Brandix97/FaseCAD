@@ -350,6 +350,7 @@ QList<QPair<QString, QString>> ConductorProperties::attributes() const
 	add("onetextperfolio", QString::number(m_one_text_per_folio));
 		//Only written when on: a project which does not use it stays as it was
 	if (m_text_at_both_ends) add("text_at_both_ends", QStringLiteral("1"));
+	if (m_manual) add("manual", QStringLiteral("1"));
 		//Only written when the user moved the second text
 	if (m_end_text_moved) {
 		add("end_text_x", QString::number(m_end_text_pos.x()));
@@ -437,6 +438,7 @@ void ConductorProperties::fromXml(QDomElement &e)
 	m_show_text          = e.attribute("displaytext", QString::number(1)).toInt();
 	m_one_text_per_folio = e.attribute("onetextperfolio", QString::number(0)).toInt();
 	m_text_at_both_ends  = e.attribute("text_at_both_ends").toInt();
+	m_manual             = e.attribute("manual").toInt();
 	{
 		const qreal x = e.attribute("end_text_x").toDouble();
 		const qreal y = e.attribute("end_text_y").toDouble();
@@ -1109,6 +1111,7 @@ bool ConductorProperties::operator==(const ConductorProperties &other) const
 		other.singleLineProperties == singleLineProperties &&\
 		other.m_one_text_per_folio == m_one_text_per_folio &&\
 		other.m_text_at_both_ends == m_text_at_both_ends &&\
+		other.m_manual == m_manual &&\
 		other.m_end_text_moved == m_end_text_moved &&\
 		other.m_end_text_pos == m_end_text_pos &&\
 		other.m_end_text_at == m_end_text_at &&\
@@ -1269,6 +1272,7 @@ ConductorProperties ConductorProperties::withFormat(const ConductorProperties &f
 	p.m_cable_slot       = m_cable_slot;
 	p.m_bus              = m_bus;
 	p.m_end_text_moved   = m_end_text_moved;
+	p.m_manual           = m_manual;
 	p.m_end_text_pos     = m_end_text_pos;
 	p.m_end_text_at      = m_end_text_at;
 	p.m_definition_mark_at = m_definition_mark_at;

@@ -74,9 +74,13 @@ void ConductorPropertiesDialog::PropertiesDialog(Conductor *conductor,
 	if (cpd.exec() == QDialog::Rejected
 			|| cpd.properties() == conductor->properties()) return;
 
+		//Edited for itself alone: set by hand, an edit of another wire of
+		//the potential leaves it as it is (Brandon, 2026-12-20)
+	ConductorProperties edited = cpd.properties();
+	edited.m_manual = !cpd.applyAll();
 	QVariant old_value, new_value;
 	old_value.setValue(conductor->properties());
-	new_value.setValue(cpd.properties());
+	new_value.setValue(edited);
 
 	QPropertyUndoCommand *undo = new QPropertyUndoCommand(conductor, "properties", old_value, new_value);
 	undo->setText(tr("Edit conductor properties", "undo caption"));
@@ -90,12 +94,14 @@ void ConductorPropertiesDialog::PropertiesDialog(Conductor *conductor,
 				//A core of a cable keeps its own properties: what the
 				//cable says about it is not overwritten by an edit made
 				//on the other side of a terminal
-			if (!potential_conductor->properties().m_cable_uuid.isNull()) {
+			if (!potential_conductor->properties().m_cable_uuid.isNull()
+					|| potential_conductor->properties().m_manual) {
 				continue;
 			}
 			old_value.setValue(potential_conductor->properties());
 				//The second text stays on the wire it was set on
 			ConductorProperties potential_properties = cpd.properties();
+			potential_properties.m_manual = false;
 			potential_properties.keepOwnTexts(potential_conductor->properties());
 			QVariant potential_value;
 			potential_value.setValue(potential_properties);

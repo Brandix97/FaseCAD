@@ -150,6 +150,11 @@ namespace ConductorMultiEdit
 		(@see ConductorProperties::applyTensionProtocolChange)
 		@param chosen : the conductors the user picked; when given, the
 		others keep their own second text (ConductorProperties::keepOwnTexts)
+		and a conductor set by hand (ConductorProperties::m_manual) among
+		them is left as it is
+		@param apply_all : the edit goes to the whole potential; when not,
+		the picked conductors are marked as set by hand, and when it does,
+		they are no longer
 		@return one undo step giving each target the fields that differ
 		between shown and edited, or nullptr if no conductor changes
 	*/
@@ -158,7 +163,8 @@ namespace ConductorMultiEdit
 			   const ConductorProperties &shown,
 			   const ConductorProperties &edited,
 			   const QSet<T *> &function_separated = QSet<T *>(),
-			   const QSet<T *> &chosen = QSet<T *>())
+			   const QSet<T *> &chosen = QSet<T *>(),
+			   bool apply_all = true)
 	{
 		if (edited == shown)
 			return nullptr;
@@ -168,14 +174,20 @@ namespace ConductorMultiEdit
 		for (T *conductor : targets)
 		{
 			const ConductorProperties old_properties = conductor->properties();
+			const bool picked = chosen.isEmpty() || chosen.contains(conductor);
+				//Set by hand: an edit of another wire does not reach it
+			if (!picked && old_properties.m_manual)
+				continue;
 			ConductorProperties properties = old_properties;
 			if (function_separated.contains(conductor))
 				properties.applyTensionProtocolChange(shown, edited);
 			else
 				properties.applyChanges(shown, edited);
 				//The second text stays on the wires the user picked
-			if (!chosen.isEmpty() && !chosen.contains(conductor))
+			if (!picked)
 				properties.keepOwnTexts(old_properties);
+			else if (!chosen.isEmpty())
+				properties.m_manual = !apply_all;
 			if (properties == old_properties)
 				continue;
 

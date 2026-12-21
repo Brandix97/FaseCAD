@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+#include <QDomDocument>
 #include <QtTest>
 
 #include <QUndoStack>
@@ -337,6 +338,57 @@ class tst_conductormultiedit : public QObject
 		{
 			FakeWire a("1", "fn", "", {});
 			QVERIFY(ConductorMultiEdit::mixedTextFields({a.properties()}).isEmpty());
+		}
+
+			// A wire edited with "apply to all" off is set by hand: an
+			// edit of another wire of its potential leaves it as it is,
+			// until it is edited itself with "apply to all" on
+		void aWireSetByHandIsLeftAlone()
+		{
+			FakeWire a("1", "fn", "", {});
+			FakeWire b("2", "fn", "", {});
+			FakeWire c("3", "fn", "", {});
+			FakeWire::join({&a, &b, &c});
+			QUndoStack stack;
+
+				//b alone, apply to all off: b is set by hand
+			ConductorProperties shown = b.properties();
+			stack.push(ConductorMultiEdit::undo(
+				ConductorMultiEdit::targets(Wires {&b}, false), shown,
+				edited(shown, &ConductorProperties::m_wire_color, "BU"),
+				{}, {&b}, false));
+			QVERIFY(b.m_properties.m_manual);
+			QCOMPARE(b.m_properties.m_wire_color, QStringLiteral("BU"));
+
+				//a, apply to all on: c follows, b keeps its own
+			shown = a.properties();
+			stack.push(ConductorMultiEdit::undo(
+				ConductorMultiEdit::targets(Wires {&a}, true), shown,
+				edited(shown, &ConductorProperties::m_wire_color, "BK"),
+				{}, {&a}, true));
+			QCOMPARE(a.m_properties.m_wire_color, QStringLiteral("BK"));
+			QCOMPARE(c.m_properties.m_wire_color, QStringLiteral("BK"));
+			QCOMPARE(b.m_properties.m_wire_color, QStringLiteral("BU"));
+			QVERIFY(!a.m_properties.m_manual);
+
+				//b itself, apply to all on: back with its potential
+			shown = b.properties();
+			stack.push(ConductorMultiEdit::undo(
+				ConductorMultiEdit::targets(Wires {&b}, true), shown,
+				edited(shown, &ConductorProperties::m_wire_color, "RD"),
+				{}, {&b}, true));
+			QVERIFY(!b.m_properties.m_manual);
+			for (FakeWire *w : {&a, &b, &c})
+				QCOMPARE(w->m_properties.m_wire_color, QStringLiteral("RD"));
+
+				//Saved and read back
+			b.m_properties.m_manual = true;
+			QDomDocument document;
+			QDomElement element = document.createElement(QStringLiteral("conductor"));
+			b.m_properties.toXml(element);
+			ConductorProperties read;
+			read.fromXml(element);
+			QVERIFY(read.m_manual);
 		}
 };
 
