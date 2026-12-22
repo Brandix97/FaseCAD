@@ -24,6 +24,7 @@
 #include "../utils/qetutils.h"
 #include "UndoCommand/addterminalstripcommand.h"
 #include "UndoCommand/addterminaltostripcommand.h"
+#include "UndoCommand/groupterminalscommand.h"
 #include "UndoCommand/sortterminalstripcommand.h"
 #include "physicalterminal.h"
 #include "realterminal.h"
@@ -142,7 +143,11 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		//Group every real terminal of the project, the free ones and
 		//the ones already in a strip alike
 	QMap<QString, StripGroup> groups_;
-	const auto collect_ = [&groups_](const QSharedPointer<RealTerminal> &real_,
+		//The symbols grouped by hand in one multi-level terminal, whatever
+		//their names, have the same block key: they go to the group of
+		//the first one met (2026-12-22)
+	QHash<QString, QString> block_groups_;
+	const auto collect_ = [&groups_, &block_groups_](const QSharedPointer<RealTerminal> &real_,
 									 TerminalStrip *current_)
 	{
 		if (!real_ || !real_->element()) {
@@ -157,7 +162,24 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		const auto location_ = normalizedLocation(
 			elementInfo(real_, QETInformation::ELMT_LOCATION));
 
-		auto &group_ = groups_[groupKey(name_, plant_, location_)];
+		QString key_ = groupKey(name_, plant_, location_);
+		const auto block_ = elementInfo(real_, RealTerminal::blockInfoKey());
+		if (!block_.isEmpty()) {
+			if (block_groups_.contains(block_)) {
+				key_ = block_groups_.value(block_);
+			} else {
+				block_groups_.insert(block_, key_);
+			}
+		}
+		auto &group_ = groups_[key_];
+		if (!group_.name.isEmpty()) {
+			if (current_) {
+				group_.placed_terminals.append({real_, current_});
+			} else {
+				group_.free_terminals.append(real_);
+			}
+			return;
+		}
 		group_.name = name_;
 		group_.plant = plant_;
 		group_.location = location_;
@@ -269,6 +291,33 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		if (!group_.free_terminals.isEmpty()) {
 			undo_->push(new AddTerminalToStripCommand(group_.free_terminals, strip_));
 			added_ += group_.free_terminals.size();
+				//The free ones of a block join their block: the first one
+				//placed in this strip, else the first one free
+			QMap<QString, QVector<QSharedPointer<RealTerminal>>> blocks_;
+			for (const auto &real_ : group_.free_terminals) {
+				const auto block_ = elementInfo(real_, RealTerminal::blockInfoKey());
+				if (!block_.isEmpty()) {
+					blocks_[block_].append(real_);
+				}
+			}
+			for (auto it_ = blocks_.cbegin(); it_ != blocks_.cend(); ++it_)
+			{
+				QSharedPointer<PhysicalTerminal> receiver_;
+				for (const auto &entry_ : std::as_const(group_.placed_terminals)) {
+					if (entry_.second == strip_
+						&& elementInfo(entry_.first, RealTerminal::blockInfoKey()) == it_.key()) {
+						receiver_ = entry_.first->physicalTerminal();
+						break;
+					}
+				}
+				auto to_group_ = it_.value();
+				if (!receiver_) {
+					receiver_ = to_group_.takeFirst()->physicalTerminal();
+				}
+				if (receiver_ && !to_group_.isEmpty()) {
+					undo_->push(new GroupTerminalsCommand(strip_, receiver_, to_group_));
+				}
+			}
 		}
 			//A terminal whose label prefix or plant and location no
 			//longer match its strip moves to the right one, but only

@@ -35,6 +35,7 @@
 #include "../terminalcatalog.h"
 #include "../realterminal.h"
 #include "../../qetinformation.h"
+#include "../../undocommand/changeelementinformationcommand.h"
 #include "../../cable/cable.h"
 #include "../../partsdb/terminalparts.h"
 #include "../../qetgraphicsitem/element.h"
@@ -47,7 +48,9 @@
 #include <QFormLayout>
 #include <QKeyEvent>
 #include <QLineEdit>
+#include <QPushButton>
 #include <QRegularExpression>
+#include <QSignalBlocker>
 #include <QSpinBox>
 
 #include <algorithm>
@@ -90,6 +93,28 @@ TerminalStripEditor::TerminalStripEditor(QETProject *project, QWidget *parent) :
 		"Sort the terminals the way the drawing is laid out, and bring "
 		"the bridges drawn there in with them. What the drawing brought "
 		"is read-only here: it is changed in the drawing or not at all."));
+
+		//Move a level of a multi-level terminal, or give all the levels
+		//of the strip the order of the plan (Brandon, 2026-12-22): under
+		//the other buttons, the spacer stays last
+	if (auto *spacer = ui->gridLayout_2->itemAtPosition(17, 0)) {
+		ui->gridLayout_2->removeItem(spacer);
+		ui->gridLayout_2->addItem(spacer, 20, 0);
+	}
+	m_level_up_pb = new QPushButton(tr("Level up"), this);
+	m_level_up_pb->setToolTip(tr("Move the selected level one level up, away from the mounting plate"));
+	m_level_down_pb = new QPushButton(tr("Level down"), this);
+	m_level_down_pb->setToolTip(tr("Move the selected level one level down, towards the mounting plate"));
+	m_reorder_levels_pb = new QPushButton(tr("Reorder levels by position"), this);
+	m_reorder_levels_pb->setToolTip(tr(
+		"Give the levels of each terminal the order of the schematic: the "
+		"first drawn is level 0. Terminals with a bridged level keep theirs."));
+	ui->gridLayout_2->addWidget(m_level_up_pb, 17, 1);
+	ui->gridLayout_2->addWidget(m_level_down_pb, 17, 2);
+	ui->gridLayout_2->addWidget(m_reorder_levels_pb, 18, 1, 1, 2);
+	connect(m_level_up_pb, &QPushButton::clicked, this, [this]() { moveLevels(1); });
+	connect(m_level_down_pb, &QPushButton::clicked, this, [this]() { moveLevels(-1); });
+	connect(m_reorder_levels_pb, &QPushButton::clicked, this, &TerminalStripEditor::reorderLevels);
 
 		//Call for update the state of child widgets
 	selectionChanged();
@@ -473,7 +498,20 @@ void TerminalStripEditor::selectionChanged()
 		ui->m_unbridge_terminals_pb->setDisabled(true);
 		ui->m_bridge_color_cb      ->setDisabled(true);
 		ui->m_add_spare_pb         ->setDisabled(true);
+		m_level_up_pb      ->setDisabled(true);
+		m_level_down_pb    ->setDisabled(true);
+		m_reorder_levels_pb->setDisabled(true);
 		return;
+	}
+	m_reorder_levels_pb->setEnabled(true);
+	{
+		bool up_ = false, down_ = false;
+		for (const auto &real_t : levelsToMove()) {
+			up_ = up_ || real_t->level() < real_t->physicalTerminal()->levelCount() - 1;
+			down_ = down_ || real_t->level() > 0;
+		}
+		m_level_up_pb->setEnabled(up_);
+		m_level_down_pb->setEnabled(down_);
 	}
 
 	ui->m_auto_ordering_pb->setEnabled(true);
@@ -514,14 +552,20 @@ void TerminalStripEditor::selectionChanged()
 
 		//Enable/disable level spinbox
 	bool enable_ = false;
+	int max_level_ = 0;
 	for (const auto &physical : model_physical_terminal_vector)
 	{
 		if (physical.real_data.size() > 1) {
 			enable_ = true;
-			break;
+			max_level_ = qMax(max_level_, int(physical.real_data.size()) - 1);
 		}
 	}
 	ui->m_level_sb->setEnabled(enable_);
+		//Only the levels the selected terminals have
+	if (enable_) {
+		const QSignalBlocker blocker_(ui->m_level_sb);
+		ui->m_level_sb->setMaximum(max_level_);
+	}
 
 		//Enable/disable bridge and unbridge
 	bool enable_bridge = false;
@@ -695,8 +739,101 @@ void TerminalStripEditor::on_m_group_terminals_pb_clicked()
 			for (const auto &real_t : std::as_const(vector_))
 				elements << real_t->element();
 			TerminalParts::applyDefaults(elements, undo, int(elements.size()));
+				//Kept grouped whatever their names: the same block key on
+				//each, which the auto import groups by (2026-12-22)
+			QString key_;
+			for (Element *element : std::as_const(elements)) {
+				if (element && key_.isEmpty())
+					key_ = element->elementInformations()
+						   .value(RealTerminal::blockInfoKey()).toString();
+			}
+			if (key_.isEmpty() && !elements.isEmpty() && elements.first())
+				key_ = elements.first()->uuid().toString(QUuid::WithoutBraces);
+			for (Element *element : std::as_const(elements)) {
+				if (!element) continue;
+				const DiagramContext old_ = element->elementInformations();
+				DiagramContext new_ = old_;
+				new_.addValue(RealTerminal::blockInfoKey(), key_);
+				if (new_ != old_)
+					new ChangeElementInformationCommand(element, old_, new_, undo);
+			}
 			m_project->undoStack()->push(undo);
 		}
+	}
+}
+
+/**
+ * @brief TerminalStripEditor::levelsToMove
+ * @return the selected levels which may move: one for each multi-level
+ * terminal, none of whose levels is in a bridge (the bridge would join
+ * two levels)
+ */
+QVector<QSharedPointer<RealTerminal>> TerminalStripEditor::levelsToMove() const
+{
+	QVector<QSharedPointer<RealTerminal>> levels_;
+	if (!m_model || !m_current_strip) {
+		return levels_;
+	}
+	QVector<QSharedPointer<PhysicalTerminal>> seen_;
+	const auto mrtd_vector = m_model->modelRealTerminalDataForIndex(
+				ui->m_table_widget->selectionModel()->selectedIndexes());
+	for (const auto &mrtd : mrtd_vector)
+	{
+		const auto real_t = mrtd.real_terminal.toStrongRef();
+		const auto physical_ = real_t ? real_t->physicalTerminal() : nullptr;
+		if (!physical_ || physical_->realTerminalCount() < 2
+			|| seen_.contains(physical_)) {
+			continue;
+		}
+		seen_ << physical_;
+		if (!m_current_strip->hasBridgedLevel(physical_)) {
+			levels_ << real_t;
+		}
+	}
+	return levels_;
+}
+
+/**
+ * @brief TerminalStripEditor::moveLevels
+ * Move each selected level @p step levels up (away from the plate) or
+ * down; it changes place with the level there. One step of undo.
+ */
+void TerminalStripEditor::moveLevels(int step)
+{
+	if (!m_project || !m_current_strip) {
+		return;
+	}
+	auto *undo = new QUndoCommand(step > 0 ? tr("Move a level up")
+										   : tr("Move a level down"));
+	for (const auto &real_t : levelsToMove())
+	{
+		const int level_ = real_t->level() + step;
+		if (level_ >= 0 && level_ < real_t->physicalTerminal()->levelCount()) {
+			new ChangeTerminalLevel(m_current_strip, real_t, level_, undo);
+		}
+	}
+	if (undo->childCount()) {
+		m_project->undoStack()->push(undo);
+	} else {
+		delete undo;
+	}
+}
+
+/**
+ * @brief TerminalStripEditor::reorderLevels
+ * The levels of every terminal of the strip by their place on the plan
+ */
+void TerminalStripEditor::reorderLevels()
+{
+	if (!m_project || !m_current_strip) {
+		return;
+	}
+	auto *undo = new ReorderLevelsCommand(m_current_strip,
+										  m_current_strip->physicalTerminal());
+	if (undo->count()) {
+		m_project->undoStack()->push(undo);
+	} else {
+		delete undo;
 	}
 }
 
@@ -720,6 +857,15 @@ void TerminalStripEditor::on_m_ungroup_pb_clicked()
 		for (const auto &real_t : std::as_const(vector_))
 			if (real_t) elements << real_t->element();
 		TerminalParts::applyDefaults(elements, undo, 1);
+			//No longer kept grouped
+		for (Element *element : std::as_const(elements)) {
+			if (!element) continue;
+			const DiagramContext old_ = element->elementInformations();
+			DiagramContext new_ = old_;
+			new_.remove(RealTerminal::blockInfoKey());
+			if (new_ != old_)
+				new ChangeElementInformationCommand(element, old_, new_, undo);
+		}
 		m_project->undoStack()->push(undo);
 	}
 }

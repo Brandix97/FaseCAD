@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "changeterminallevel.h"
+#include "../physicalterminal.h"
 #include "../realterminal.h"
 
 ChangeTerminalLevel::ChangeTerminalLevel(TerminalStrip *strip,
@@ -40,5 +41,48 @@ void ChangeTerminalLevel::redo()
 {
 	if (m_strip) {
 		m_strip->setLevel(m_real_terminal, m_new_level);
+	}
+}
+
+ReorderLevelsCommand::ReorderLevelsCommand(TerminalStrip *strip,
+										   const QVector<QSharedPointer<PhysicalTerminal>> &terminals,
+										   QUndoCommand *parent) :
+	QUndoCommand(parent),
+	m_strip(strip)
+{
+	setText(QObject::tr("Reorder levels by position"));
+	if (!strip) {
+		return;
+	}
+	for (const auto &physical : terminals) {
+		if (!physical || physical->realTerminalCount() < 2
+			|| strip->hasBridgedLevel(physical)) {
+			continue;
+		}
+		const auto before = physical->realTerminals();
+		const auto after = TerminalStrip::levelsByPosition(before);
+		if (after != before) {
+			m_terminals << physical;
+			m_before << before;
+			m_after << after;
+		}
+	}
+}
+
+void ReorderLevelsCommand::undo()
+{
+	if (m_strip) {
+		for (int i = 0 ; i < m_terminals.size() ; ++i) {
+			m_strip->setLevelOrder(m_terminals.at(i), m_before.at(i));
+		}
+	}
+}
+
+void ReorderLevelsCommand::redo()
+{
+	if (m_strip) {
+		for (int i = 0 ; i < m_terminals.size() ; ++i) {
+			m_strip->setLevelOrder(m_terminals.at(i), m_after.at(i));
+		}
 	}
 }

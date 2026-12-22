@@ -29,6 +29,8 @@ namespace Ui {
 class QETProject;
 class Cable;
 class TerminalStrip;
+class RealTerminal;
+class QPushButton;
 
 /**
  * @brief The TerminalStripEditor class
@@ -64,6 +66,9 @@ class TerminalStripEditor : public QWidget
 		void reloadOnCableChange();
 		TerminalStripModel::Column isSingleColumnSelected() const;
 		QPair<TerminalStripModel::Column, QVector<modelRealTerminalData>> singleColumnData() const;
+		QVector<QSharedPointer<RealTerminal>> levelsToMove() const;
+		void moveLevels(int step);
+		void reorderLevels();
 
 	private slots:
 		void on_m_auto_ordering_pb_clicked();
@@ -88,6 +93,9 @@ class TerminalStripEditor : public QWidget
 		QPointer<QETProject> m_watched_project;
         QPointer<TerminalStrip> m_current_strip;
         TerminalStripModel *m_model {nullptr};
+		QPushButton *m_level_up_pb {nullptr};
+		QPushButton *m_level_down_pb {nullptr};
+		QPushButton *m_reorder_levels_pb {nullptr};
 };
 
 #endif // TERMINALSTRIPEDITOR_H

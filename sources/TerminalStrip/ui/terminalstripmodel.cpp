@@ -204,6 +204,20 @@ QVariant TerminalStripModel::data(const QModelIndex &index, int role) const
 
 	const auto mrtd = dataAtRow(index.row());
 
+		//The level is typed in the cell: a terminal of one level has none
+		//to choose, it says how to get some (2026-12-22)
+	if (role == Qt::ToolTipRole && index.column() == LEVEL_CELL)
+	{
+		const auto count_ = physicalDataAtIndex(index.row()).real_data.size();
+		if (count_ < 2) {
+			return tr("A terminal of one level: group it with other terminals "
+					  "(Group terminals) to make a multi-level terminal, then "
+					  "choose its level here.");
+		}
+		return tr("Level of this terminal, from 0 (at the mounting plate) to %1. "
+				  "It changes place with the terminal at that level when applied.")
+				.arg(count_ - 1);
+	}
 
 	if (role == Qt::DisplayRole)
 	{
@@ -324,9 +338,18 @@ bool TerminalStripModel::setData(const QModelIndex &index, const QVariant &value
 	if (column_ == LEVEL_CELL &&
 		role == Qt::EditRole)
 	{
-		mrtd.level_ = value.toInt();
-		modified_ = true;
-		modified_cell = LEVEL_CELL;
+			//Only a level the terminal has (TerminalStrip::setLevel()
+			//refuses the others when applied)
+		const int level_ = value.toInt();
+		const auto count_ = physicalDataAtIndex(index.row()).real_data.size();
+		if (level_ < 0 || level_ >= count_) {
+			return false;
+		}
+		if (level_ != mrtd.level_) {
+			mrtd.level_ = level_;
+			modified_ = true;
+			modified_cell = LEVEL_CELL;
+		}
 	}
 	else if (column_ == LED_CELL)
 	{
@@ -543,6 +566,10 @@ Qt::ItemFlags TerminalStripModel::flags(const QModelIndex &index) const
 		//written -- the same rule as the cable cells.
 	if (c == CABLE_TARGET_CELL
 		&& !dataAtRow(index.row()).cable_target_auto_)
+		flags = flags | Qt::ItemIsEditable;
+		//The level of a multi-level terminal is typed in its cell
+	if (c == LEVEL_CELL
+		&& physicalDataAtIndex(index.row()).real_data.size() > 1)
 		flags = flags | Qt::ItemIsEditable;
 	if (c == LABEL_CELL || c == TYPE_CELL || c == FUNCTION_CELL
 		|| c == COLOR_CELL || c == SECTION_CELL || c == WIDTH_CELL)
@@ -1083,6 +1110,18 @@ QWidget *TerminalStripModelDelegate::createEditor(QWidget *parent, const QStyleO
 		te->installEventFilter(const_cast<TerminalStripModelDelegate *>(this));
 
 		return te;
+	}
+	if (index.column() == LEVEL_CELL) {
+			//The levels the terminal has; the default editor commits
+			//when the focus leaves it
+		auto sb = new QSpinBox(parent);
+		sb->setObjectName(QStringLiteral("terminal_level"));
+		int count_ = 1;
+		if (auto model_ = qobject_cast<const TerminalStripModel *>(index.model())) {
+			count_ = model_->levelCountAtRow(index.row());
+		}
+		sb->setRange(0, qMax(0, count_ - 1));
+		return sb;
 	}
 
 	return QStyledItemDelegate::createEditor(parent, option, index);

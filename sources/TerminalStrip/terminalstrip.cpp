@@ -25,6 +25,7 @@
 #include "physicalterminal.h"
 #include "realterminal.h"
 #include "terminalstripbridge.h"
+#include "UndoCommand/sortterminalstripcommand.h"
 
 using shared_real_terminal     = QSharedPointer<RealTerminal>;
 using shared_physical_terminal = QSharedPointer<PhysicalTerminal>;
@@ -801,6 +802,79 @@ bool TerminalStrip::setLevel(const QSharedPointer<RealTerminal> &real_terminal, 
 	}
 
 	return false;
+}
+
+/**
+ * @brief TerminalStrip::setLevelOrder
+ * Give the levels of @p physical_terminal the order of @p levels, which
+ * holds the same real terminals (index 0 = level 0, at the plate).
+ * Emit orderChanged()
+ * @return true if the order was given
+ */
+bool TerminalStrip::setLevelOrder(const QSharedPointer<PhysicalTerminal> &physical_terminal,
+								  const QVector<QSharedPointer<RealTerminal>> &levels)
+{
+	if (!physical_terminal || !m_physical_terminals.contains(physical_terminal)) {
+		return false;
+	}
+	const auto current = physical_terminal->realTerminals();
+	if (current.size() != levels.size()) {
+		return false;
+	}
+	for (const auto &real_t : levels) {
+		if (!current.contains(real_t)) {
+			return false;
+		}
+	}
+	if (current == levels) {
+		return true;
+	}
+	physical_terminal->setTerminals(levels);
+	emit orderChanged();
+	return true;
+}
+
+/**
+ * @brief TerminalStrip::hasBridgedLevel
+ * @return true if a level of @p physical_terminal is in a bridge: its
+ * levels cannot change order, the bridge would join two levels
+ */
+bool TerminalStrip::hasBridgedLevel(const QSharedPointer<PhysicalTerminal> &physical_terminal) const
+{
+	if (!physical_terminal) {
+		return false;
+	}
+	for (const auto &real_t : physical_terminal->realTerminals()) {
+		if (real_t && isBridged(real_t)) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * @brief TerminalStrip::levelsByPosition
+ * The levels of a terminal by their place on the plan (Brandon,
+ * 2026-12-22): the first on the schematic -- folio order, then the
+ * reading order on the folio (SortTerminalStripCommand::planOrderLessThan)
+ * -- is level 0. Spare terminals (on no folio) go last, in their order.
+ */
+QVector<QSharedPointer<RealTerminal>> TerminalStrip::levelsByPosition(
+		const QVector<QSharedPointer<RealTerminal>> &levels)
+{
+	auto placed = [](const QSharedPointer<RealTerminal> &real_t) {
+		return real_t && real_t->element() && real_t->element()->diagram();
+	};
+	auto sorted = levels;
+	std::stable_sort(sorted.begin(), sorted.end(),
+		[&placed](const QSharedPointer<RealTerminal> &a,
+				  const QSharedPointer<RealTerminal> &b) {
+		if (!placed(a) || !placed(b)) {
+			return placed(a) && !placed(b);
+		}
+		return SortTerminalStripCommand::planOrderLessThan(a, b);
+	});
+	return sorted;
 }
 
 /**

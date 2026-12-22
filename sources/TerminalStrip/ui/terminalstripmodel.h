@@ -97,6 +97,9 @@ class TerminalStripModel : public QAbstractTableModel
 		void buildBridgePixmap(const QSize &pixmap_size);
 
 		void reload();
+			/// How many levels the terminal of row @p row has
+		int levelCountAtRow(int row) const
+		{ return int(physicalDataAtIndex(row).real_data.size()); }
 
 	private:
 		void fillPhysicalTerminalData();

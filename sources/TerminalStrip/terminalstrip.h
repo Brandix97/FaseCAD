@@ -138,6 +138,11 @@ class TerminalStrip : public QObject
 		bool groupTerminals(const QSharedPointer<PhysicalTerminal> &receiver_terminal, const QVector<QSharedPointer<RealTerminal>> &added_terminals);
 		void unGroupTerminals(const QVector<QSharedPointer<RealTerminal>> &terminals_to_ungroup);
 		bool setLevel(const QSharedPointer<RealTerminal> &real_terminal, int level);
+		bool setLevelOrder(const QSharedPointer<PhysicalTerminal> &physical_terminal,
+						   const QVector<QSharedPointer<RealTerminal>> &levels);
+		bool hasBridgedLevel(const QSharedPointer<PhysicalTerminal> &physical_terminal) const;
+		static QVector<QSharedPointer<RealTerminal>> levelsByPosition(
+				const QVector<QSharedPointer<RealTerminal>> &levels);
 
 		bool isBridgeable(const QVector<QSharedPointer<RealTerminal>> &real_terminals) const;
 		bool isBridgeable(QSharedPointer<TerminalStripBridge> bridge, const QVector<QSharedPointer<RealTerminal>> &real_terminals) const;

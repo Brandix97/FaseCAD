@@ -42,6 +42,10 @@ class GroupTerminalsCommand : public QUndoCommand
 		QPointer<TerminalStrip> m_terminal_strip;
 		QSharedPointer<PhysicalTerminal> m_receiver;
 		QVector<QSharedPointer<RealTerminal>> m_to_group;
+			//The levels of the receiver before and after: by position
+			//(TerminalStrip::levelsByPosition())
+		QVector<QSharedPointer<RealTerminal>> m_levels_before, m_levels_after;
+		bool m_first_redo = true;
 };
 
 /**

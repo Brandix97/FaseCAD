@@ -40,13 +40,31 @@ GroupTerminalsCommand::GroupTerminalsCommand(TerminalStrip *strip,
 void GroupTerminalsCommand::undo() {
 	if (m_terminal_strip) {
 		m_terminal_strip->unGroupTerminals(m_to_group);
+		m_terminal_strip->setLevelOrder(m_receiver, m_levels_before);
 	}
 }
 
+/**
+ * @brief GroupTerminalsCommand::redo
+ * The terminals grouped take their level by their place on the plan
+ * (Brandon, 2026-12-22): the first on the schematic is level 0. Not when
+ * a level is in a bridge, the bridge would join two levels.
+ */
 void GroupTerminalsCommand::redo() {
-	if (m_terminal_strip) {
-		m_terminal_strip->groupTerminals(m_receiver,m_to_group);
+	if (!m_terminal_strip) {
+		return;
 	}
+	if (m_first_redo && m_receiver) {
+		m_levels_before = m_receiver->realTerminals();
+	}
+	m_terminal_strip->groupTerminals(m_receiver,m_to_group);
+	if (m_first_redo && m_receiver) {
+		m_first_redo = false;
+		m_levels_after = m_terminal_strip->hasBridgedLevel(m_receiver)
+				? m_receiver->realTerminals()
+				: TerminalStrip::levelsByPosition(m_receiver->realTerminals());
+	}
+	m_terminal_strip->setLevelOrder(m_receiver, m_levels_after);
 }
 
 UnGroupTerminalsCommand::UnGroupTerminalsCommand(TerminalStrip *strip,

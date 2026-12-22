@@ -100,6 +100,9 @@ class RealTerminal
 		//Keys used to store the color and the section (mm2) of the terminal
 		static QString colorInfoKey()     { return QStringLiteral("terminal_color"); }
 		static QString sectionInfoKey()   { return QStringLiteral("terminal_section"); }
+		//Key used to keep symbols of different names grouped in one
+		//multi-level terminal: the same value on each (2026-12-22)
+		static QString blockInfoKey()     { return QStringLiteral("terminal_block"); }
 		//Key used to store the width (mm) of the terminal, drawn in the terminal strip
 		static QString widthInfoKey()     { return QStringLiteral("terminal_width"); }
 		//Key used to store the terminal chosen in the catalog (TerminalCatalog::WidthEntry::label)
