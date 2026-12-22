@@ -4082,6 +4082,10 @@ Wenn Sie bestätigen, gehen diese Adern im anderen Kabel verloren. Möchten Sie 
         <source>This cable type comes from the parts database: change it in the parts manager.</source>
         <translation type="unfinished">Dieser Kabeltyp kommt aus der Artikeldatenbank: ändern Sie ihn in der Artikelverwaltung.</translation>
     </message>
+    <message>
+        <source>This cable type comes from the parts database: change it in the device manager.</source>
+        <translation type="unfinished">Dieser Kabeltyp kommt aus der Artikeldatenbank: ändern Sie ihn in der Geräteverwaltung.</translation>
+    </message>
 </context>
 <context>
     <name>CableExportDialog</name>
@@ -6082,6 +6086,22 @@ kasten</translation>
         <source>Settings</source>
         <translation type="unfinished">Einstellungen</translation>
     </message>
+    <message>
+        <source>Translate</source>
+        <translation type="unfinished">Translate</translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished">Durchmesser</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation type="unfinished">Radius</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation type="unfinished">Messen</translation>
+    </message>
 </context>
 <context>
     <name>CompositeTextEditDialog</name>
@@ -7697,6 +7717,34 @@ Fortfahren?</translation>
         <location filename="../sources/diagramevent/diagrameventadddimension.cpp" line="403"/>
         <source>Chain Dimension: Click to place next segment (%1 mm) | Press Enter to finish, Esc to exit</source>
         <translation>Kettenbemaßung: Nächstes Segment anklicken (%1 mm) | Enter zum Beenden, Esc zum Abbrechen</translation>
+    </message>
+    <message>
+        <source>Measure: %1 mm   ΔX %2 mm   ΔY %3 mm</source>
+        <translation type="unfinished">Messung: %1 mm   ΔX %2 mm   ΔY %3 mm</translation>
+    </message>
+    <message>
+        <source>No circle or arc of a drawing here: click on its line</source>
+        <translation type="unfinished">Hier ist kein Kreis oder Bogen einer Zeichnung: Klicken Sie auf seine Linie</translation>
+    </message>
+    <message>
+        <source>Measure: Click the first point, then the second | Esc to exit</source>
+        <translation type="unfinished">Messen: Klicken Sie auf den ersten Punkt, dann auf den zweiten | Esc zum Beenden</translation>
+    </message>
+    <message>
+        <source>Diameter: Click on the line of a circle or an arc | Esc to exit</source>
+        <translation type="unfinished">Durchmesser: Klicken Sie auf die Linie eines Kreises oder Bogens | Esc zum Beenden</translation>
+    </message>
+    <message>
+        <source>Radius: Click on the line of a circle or an arc | Esc to exit</source>
+        <translation type="unfinished">Radius: Klicken Sie auf die Linie eines Kreises oder Bogens | Esc zum Beenden</translation>
+    </message>
+    <message>
+        <source>Horizontal Dimension: Click to set the first reference point (P1)</source>
+        <translation type="unfinished">Horizontale Bemaßung: Klicken Sie, um den ersten Bezugspunkt (P1) zu setzen</translation>
+    </message>
+    <message>
+        <source>Vertical Dimension: Click to set the first reference point (P1)</source>
+        <translation type="unfinished">Vertikale Bemaßung: Klicken Sie, um den ersten Bezugspunkt (P1) zu setzen</translation>
     </message>
 </context>
 <context>
@@ -11099,6 +11147,14 @@ Fortfahren?</translation>
         <source>Element properties</source>
         <translation type="unfinished">Elementeigenschaften</translation>
     </message>
+    <message>
+        <source>X:</source>
+        <translation type="unfinished">X:</translation>
+    </message>
+    <message>
+        <source>Y:</source>
+        <translation type="unfinished">Y:</translation>
+    </message>
 </context>
 <context>
     <name>ElementQueryWidget</name>
@@ -14227,6 +14283,18 @@ Alle Einstellungen außer „Keine Rundung“ können je nach folgenden Faktoren
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="314"/>
         <source>The copy is the project as it was when opened, in its folder, named after it: project_backup.qet. Each opening writes over the copy before.</source>
         <translation type="unfinished">Die Kopie ist das Projekt, wie es beim Öffnen war, in seinem Ordner, nach ihm benannt: projekt_backup.qet. Jedes Öffnen überschreibt die vorige Kopie.</translation>
+    </message>
+    <message>
+        <source>Interface size (applied to the next launch of FaseCAD):</source>
+        <translation type="unfinished">Größe der Oberfläche (gilt ab dem nächsten Start von FaseCAD):</translation>
+    </message>
+    <message>
+        <source>%1 % (as the system scale)</source>
+        <translation type="unfinished">%1 % (wie die Systemskalierung)</translation>
+    </message>
+    <message>
+        <source>Makes the whole window bigger or smaller than the scale Windows gives the screen: below 100 % more of the drawing fits on a high resolution screen.</source>
+        <translation type="unfinished">Macht das ganze Fenster größer oder kleiner als die Skalierung, die Windows dem Bildschirm gibt: Unter 100 % passt auf einem hochauflösenden Bildschirm mehr von der Zeichnung.</translation>
     </message>
 </context>
 <context>
@@ -21125,6 +21193,10 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
             <numerusform>%n Übersetzungen der Versionsänderungen hinzugefügt.</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Language, or another code such as pt-BR:</source>
+        <translation type="unfinished">Sprache oder ein anderer Code wie pt-BR:</translation>
+    </message>
 </context>
 <context>
     <name>ProjectMainConfigPage</name>
@@ -25790,6 +25862,46 @@ Um daraus ein Skript zu machen, bitten Sie Ihren KI-Assistenten: Die Schaltfläc
     <message>
         <source>The symbol was saved in the collection, but not in the parts database: %1</source>
         <translation type="unfinished">Das Symbol wurde in der Sammlung gespeichert, aber nicht in der Artikeldatenbank: %1</translation>
+    </message>
+    <message>
+        <source>Add horizontal dimension</source>
+        <translation type="unfinished">Horizontale Bemaßung hinzufügen</translation>
+    </message>
+    <message>
+        <source>Add vertical dimension</source>
+        <translation type="unfinished">Vertikale Bemaßung hinzufügen</translation>
+    </message>
+    <message>
+        <source>Add diameter dimension</source>
+        <translation type="unfinished">Durchmesserbemaßung hinzufügen</translation>
+    </message>
+    <message>
+        <source>Add radius dimension</source>
+        <translation type="unfinished">Radiusbemaßung hinzufügen</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation type="unfinished">Messen</translation>
+    </message>
+    <message>
+        <source>Adds a dimension of the horizontal distance between two points</source>
+        <translation type="unfinished">Fügt eine Bemaßung des horizontalen Abstands zwischen zwei Punkten hinzu</translation>
+    </message>
+    <message>
+        <source>Adds a dimension of the vertical distance between two points</source>
+        <translation type="unfinished">Fügt eine Bemaßung des vertikalen Abstands zwischen zwei Punkten hinzu</translation>
+    </message>
+    <message>
+        <source>Adds the diameter of a circle or an arc of a drawing, by one click on it</source>
+        <translation type="unfinished">Fügt den Durchmesser eines Kreises oder Bogens einer Zeichnung mit einem Klick darauf hinzu</translation>
+    </message>
+    <message>
+        <source>Adds the radius of a circle or an arc of a drawing, by one click on it</source>
+        <translation type="unfinished">Fügt den Radius eines Kreises oder Bogens einer Zeichnung mit einem Klick darauf hinzu</translation>
+    </message>
+    <message>
+        <source>Measures the distance between two points, shown in the status bar; nothing is added</source>
+        <translation type="unfinished">Misst den Abstand zwischen zwei Punkten und zeigt ihn in der Statusleiste an; nichts wird hinzugefügt</translation>
     </message>
 </context>
 <context>
@@ -39941,6 +40053,10 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
         <translation type="unfinished">Die Datei konnte nicht geschrieben werden.
 
 %1</translation>
+    </message>
+    <message>
+        <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the device manager.</source>
+        <translation type="unfinished">Kein Gerät auf den Platten dieses Schrankblatts hat eine Ausschnittzeichnung: Fügen Sie sie seinem Artikel in der Geräteverwaltung hinzu.</translation>
     </message>
 </context>
 <context>

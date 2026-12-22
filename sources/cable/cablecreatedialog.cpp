@@ -1113,7 +1113,7 @@ void CableCreateDialog::editTypeRecord()
 	if (PartsCableTypes::isFromPartsDatabase(before)) {
 		QMessageBox::information(this, tr("Parts database"),
 					 tr("This cable type comes from the parts database: "
-					    "change it in the parts manager."));
+					    "change it in the device manager."));
 		return;
 	}
 

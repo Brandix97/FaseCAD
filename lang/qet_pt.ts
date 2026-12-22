@@ -4085,6 +4085,10 @@ Se confirmar, o outro cabo perderá estes fios. Deseja continuar?</numerusform>
         <source>This cable type comes from the parts database: change it in the parts manager.</source>
         <translation type="unfinished">Este tipo de cabo vem da base de artigos: altere-o no gestor de artigos.</translation>
     </message>
+    <message>
+        <source>This cable type comes from the parts database: change it in the device manager.</source>
+        <translation type="unfinished">Este tipo de cabo vem da base de artigos: altere-o no gestor de dispositivos.</translation>
+    </message>
 </context>
 <context>
     <name>CableExportDialog</name>
@@ -6085,6 +6089,22 @@ estrutura</translation>
         <source>Settings</source>
         <translation type="unfinished">Definições</translation>
     </message>
+    <message>
+        <source>Translate</source>
+        <translation type="unfinished">Translate</translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished">Diâmetro</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation type="unfinished">Raio</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation type="unfinished">Medir</translation>
+    </message>
 </context>
 <context>
     <name>CompositeTextEditDialog</name>
@@ -7696,6 +7716,34 @@ Continuar?</translation>
         <location filename="../sources/diagramevent/diagrameventadddimension.cpp" line="403"/>
         <source>Chain Dimension: Click to place next segment (%1 mm) | Press Enter to finish, Esc to exit</source>
         <translation>Cota em cadeia: clique para colocar o segmento seguinte (%1 mm) | Prima Enter para terminar, Esc para sair</translation>
+    </message>
+    <message>
+        <source>Measure: %1 mm   ΔX %2 mm   ΔY %3 mm</source>
+        <translation type="unfinished">Medida: %1 mm   ΔX %2 mm   ΔY %3 mm</translation>
+    </message>
+    <message>
+        <source>No circle or arc of a drawing here: click on its line</source>
+        <translation type="unfinished">Não há aqui nenhum círculo nem arco de um desenho: clique na sua linha</translation>
+    </message>
+    <message>
+        <source>Measure: Click the first point, then the second | Esc to exit</source>
+        <translation type="unfinished">Medir: Clique no primeiro ponto e depois no segundo | Esc para sair</translation>
+    </message>
+    <message>
+        <source>Diameter: Click on the line of a circle or an arc | Esc to exit</source>
+        <translation type="unfinished">Diâmetro: Clique na linha de um círculo ou de um arco | Esc para sair</translation>
+    </message>
+    <message>
+        <source>Radius: Click on the line of a circle or an arc | Esc to exit</source>
+        <translation type="unfinished">Raio: Clique na linha de um círculo ou de um arco | Esc para sair</translation>
+    </message>
+    <message>
+        <source>Horizontal Dimension: Click to set the first reference point (P1)</source>
+        <translation type="unfinished">Cota horizontal: Clique para definir o primeiro ponto de referência (P1)</translation>
+    </message>
+    <message>
+        <source>Vertical Dimension: Click to set the first reference point (P1)</source>
+        <translation type="unfinished">Cota vertical: Clique para definir o primeiro ponto de referência (P1)</translation>
     </message>
 </context>
 <context>
@@ -11048,6 +11096,14 @@ Continuar?</translation>
         <source>Element properties</source>
         <translation type="unfinished">Propriedades do elemento</translation>
     </message>
+    <message>
+        <source>X:</source>
+        <translation type="unfinished">X:</translation>
+    </message>
+    <message>
+        <source>Y:</source>
+        <translation type="unfinished">Y:</translation>
+    </message>
 </context>
 <context>
     <name>ElementQueryWidget</name>
@@ -14171,6 +14227,18 @@ Qualquer definição diferente de «Sem arredondamento» pode provocar erros de 
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="314"/>
         <source>The copy is the project as it was when opened, in its folder, named after it: project_backup.qet. Each opening writes over the copy before.</source>
         <translation type="unfinished">A cópia é o projeto como estava ao abrir, na sua pasta, com o seu nome: projeto_backup.qet. Cada abertura escreve por cima da cópia anterior.</translation>
+    </message>
+    <message>
+        <source>Interface size (applied to the next launch of FaseCAD):</source>
+        <translation type="unfinished">Tamanho da interface (aplicado no próximo arranque do FaseCAD):</translation>
+    </message>
+    <message>
+        <source>%1 % (as the system scale)</source>
+        <translation type="unfinished">%1 % (como a escala do sistema)</translation>
+    </message>
+    <message>
+        <source>Makes the whole window bigger or smaller than the scale Windows gives the screen: below 100 % more of the drawing fits on a high resolution screen.</source>
+        <translation type="unfinished">Torna toda a janela maior ou menor do que a escala que o Windows dá ao ecrã: abaixo de 100 % cabe mais desenho num ecrã de alta resolução.</translation>
     </message>
 </context>
 <context>
@@ -21066,6 +21134,10 @@ Dê-lhes primeiro outra numeração.</numerusform>
             <numerusform>%n traduções das alterações de versão adicionadas.</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Language, or another code such as pt-BR:</source>
+        <translation type="unfinished">Idioma, ou outro código como pt-BR:</translation>
+    </message>
 </context>
 <context>
     <name>ProjectMainConfigPage</name>
@@ -25760,6 +25832,46 @@ Remova as pontes e/ou os níveis dos terminais em causa para que possam ser elim
     <message>
         <source>The symbol was saved in the collection, but not in the parts database: %1</source>
         <translation type="unfinished">O símbolo foi guardado na coleção, mas não na base de dados de artigos: %1</translation>
+    </message>
+    <message>
+        <source>Add horizontal dimension</source>
+        <translation type="unfinished">Adicionar cota horizontal</translation>
+    </message>
+    <message>
+        <source>Add vertical dimension</source>
+        <translation type="unfinished">Adicionar cota vertical</translation>
+    </message>
+    <message>
+        <source>Add diameter dimension</source>
+        <translation type="unfinished">Adicionar cota de diâmetro</translation>
+    </message>
+    <message>
+        <source>Add radius dimension</source>
+        <translation type="unfinished">Adicionar cota de raio</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation type="unfinished">Medir</translation>
+    </message>
+    <message>
+        <source>Adds a dimension of the horizontal distance between two points</source>
+        <translation type="unfinished">Adiciona uma cota da distância horizontal entre dois pontos</translation>
+    </message>
+    <message>
+        <source>Adds a dimension of the vertical distance between two points</source>
+        <translation type="unfinished">Adiciona uma cota da distância vertical entre dois pontos</translation>
+    </message>
+    <message>
+        <source>Adds the diameter of a circle or an arc of a drawing, by one click on it</source>
+        <translation type="unfinished">Adiciona o diâmetro de um círculo ou arco de um desenho, com um clique sobre ele</translation>
+    </message>
+    <message>
+        <source>Adds the radius of a circle or an arc of a drawing, by one click on it</source>
+        <translation type="unfinished">Adiciona o raio de um círculo ou arco de um desenho, com um clique sobre ele</translation>
+    </message>
+    <message>
+        <source>Measures the distance between two points, shown in the status bar; nothing is added</source>
+        <translation type="unfinished">Mede a distância entre dois pontos, mostrada na barra de estado; nada é adicionado</translation>
     </message>
 </context>
 <context>
@@ -39945,6 +40057,10 @@ Podem ser usadas as seguintes variáveis:
         <translation type="unfinished">Não foi possível escrever o ficheiro.
 
 %1</translation>
+    </message>
+    <message>
+        <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the device manager.</source>
+        <translation type="unfinished">Nenhum aparelho das placas desta folha de armário tem um desenho de recorte: adicione um ao seu artigo no gestor de dispositivos.</translation>
     </message>
 </context>
 <context>

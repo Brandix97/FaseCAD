@@ -4037,6 +4037,10 @@ Onaylarsanız diğer kablo bu damarları kaybedecek. Devam etmek istiyor musunuz
         <source>This cable type comes from the parts database: change it in the parts manager.</source>
         <translation type="unfinished">Bu kablo tipi parça veritabanından geliyor: parça yöneticisinde değiştirin.</translation>
     </message>
+    <message>
+        <source>This cable type comes from the parts database: change it in the device manager.</source>
+        <translation type="unfinished">Bu kablo tipi parça veritabanından geliyor: cihaz yöneticisinde değiştirin.</translation>
+    </message>
 </context>
 <context>
     <name>CableExportDialog</name>
@@ -6026,6 +6030,22 @@ kutusu</translation>
         <source>Settings</source>
         <translation type="unfinished">Ayarlar</translation>
     </message>
+    <message>
+        <source>Translate</source>
+        <translation type="unfinished">Translate</translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished">Çap</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation type="unfinished">Yarıçap</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation type="unfinished">Ölç</translation>
+    </message>
 </context>
 <context>
     <name>CompositeTextEditDialog</name>
@@ -7622,6 +7642,34 @@ Devam edilsin mi?</translation>
         <location filename="../sources/diagramevent/diagrameventadddimension.cpp" line="403"/>
         <source>Chain Dimension: Click to place next segment (%1 mm) | Press Enter to finish, Esc to exit</source>
         <translation type="unfinished">Zincirleme ölçülendirme: Sonraki bölümü (%1 mm) yerleştirmek için tıklayın | Tamamlamak için Enter, çıkmak için Esc tuşuna basın</translation>
+    </message>
+    <message>
+        <source>Measure: %1 mm   ΔX %2 mm   ΔY %3 mm</source>
+        <translation type="unfinished">Ölçü: %1 mm   ΔX %2 mm   ΔY %3 mm</translation>
+    </message>
+    <message>
+        <source>No circle or arc of a drawing here: click on its line</source>
+        <translation type="unfinished">Burada bir çizime ait daire veya yay yok: çizgisine tıklayın</translation>
+    </message>
+    <message>
+        <source>Measure: Click the first point, then the second | Esc to exit</source>
+        <translation type="unfinished">Ölç: Önce birinci noktaya, sonra ikinciye tıklayın | Çıkmak için Esc</translation>
+    </message>
+    <message>
+        <source>Diameter: Click on the line of a circle or an arc | Esc to exit</source>
+        <translation type="unfinished">Çap: Bir dairenin veya yayın çizgisine tıklayın | Çıkmak için Esc</translation>
+    </message>
+    <message>
+        <source>Radius: Click on the line of a circle or an arc | Esc to exit</source>
+        <translation type="unfinished">Yarıçap: Bir dairenin veya yayın çizgisine tıklayın | Çıkmak için Esc</translation>
+    </message>
+    <message>
+        <source>Horizontal Dimension: Click to set the first reference point (P1)</source>
+        <translation type="unfinished">Yatay ölçü: İlk referans noktasını (P1) belirlemek için tıklayın</translation>
+    </message>
+    <message>
+        <source>Vertical Dimension: Click to set the first reference point (P1)</source>
+        <translation type="unfinished">Dikey ölçü: İlk referans noktasını (P1) belirlemek için tıklayın</translation>
     </message>
 </context>
 <context>
@@ -10978,6 +11026,14 @@ Devam edilsin mi?</translation>
         <source>Element properties</source>
         <translation type="unfinished">Öğe özellikleri</translation>
     </message>
+    <message>
+        <source>X:</source>
+        <translation type="unfinished">X:</translation>
+    </message>
+    <message>
+        <source>Y:</source>
+        <translation type="unfinished">Y:</translation>
+    </message>
 </context>
 <context>
     <name>ElementQueryWidget</name>
@@ -14100,6 +14156,18 @@ Any setting other than “No rounding” may cause rendering errors in the proje
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="314"/>
         <source>The copy is the project as it was when opened, in its folder, named after it: project_backup.qet. Each opening writes over the copy before.</source>
         <translation type="unfinished">Kopya, projenin açıldığı andaki hâlidir; kendi klasöründe, kendi adıyla: proje_backup.qet. Her açılış önceki kopyanın üzerine yazar.</translation>
+    </message>
+    <message>
+        <source>Interface size (applied to the next launch of FaseCAD):</source>
+        <translation type="unfinished">Arayüz boyutu (FaseCAD'in bir sonraki açılışında uygulanır):</translation>
+    </message>
+    <message>
+        <source>%1 % (as the system scale)</source>
+        <translation type="unfinished">%%1 (sistem ölçeği gibi)</translation>
+    </message>
+    <message>
+        <source>Makes the whole window bigger or smaller than the scale Windows gives the screen: below 100 % more of the drawing fits on a high resolution screen.</source>
+        <translation type="unfinished">Tüm pencereyi Windows'un ekrana verdiği ölçekten daha büyük veya küçük yapar: %100'ün altında yüksek çözünürlüklü bir ekrana çizimin daha fazlası sığar.</translation>
     </message>
 </context>
 <context>
@@ -20972,6 +21040,10 @@ Give them another numbering first.</source>
             <numerusform>Sürüm değişikliklerinin %n çevirisi eklendi.</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Language, or another code such as pt-BR:</source>
+        <translation type="unfinished">Dil veya pt-BR gibi başka bir kod:</translation>
+    </message>
 </context>
 <context>
     <name>ProjectMainConfigPage</name>
@@ -25617,6 +25689,46 @@ Bundan bir betik yapmak için yapay zekâ asistanınıza sorun: aşağıdaki dü
     <message>
         <source>The symbol was saved in the collection, but not in the parts database: %1</source>
         <translation type="unfinished">Sembol koleksiyona kaydedildi ancak parça veritabanına kaydedilmedi: %1</translation>
+    </message>
+    <message>
+        <source>Add horizontal dimension</source>
+        <translation type="unfinished">Yatay ölçü ekle</translation>
+    </message>
+    <message>
+        <source>Add vertical dimension</source>
+        <translation type="unfinished">Dikey ölçü ekle</translation>
+    </message>
+    <message>
+        <source>Add diameter dimension</source>
+        <translation type="unfinished">Çap ölçüsü ekle</translation>
+    </message>
+    <message>
+        <source>Add radius dimension</source>
+        <translation type="unfinished">Yarıçap ölçüsü ekle</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation type="unfinished">Ölç</translation>
+    </message>
+    <message>
+        <source>Adds a dimension of the horizontal distance between two points</source>
+        <translation type="unfinished">İki nokta arasındaki yatay mesafenin ölçüsünü ekler</translation>
+    </message>
+    <message>
+        <source>Adds a dimension of the vertical distance between two points</source>
+        <translation type="unfinished">İki nokta arasındaki dikey mesafenin ölçüsünü ekler</translation>
+    </message>
+    <message>
+        <source>Adds the diameter of a circle or an arc of a drawing, by one click on it</source>
+        <translation type="unfinished">Bir çizimdeki daire veya yayın çapını, üzerine bir tıklamayla ekler</translation>
+    </message>
+    <message>
+        <source>Adds the radius of a circle or an arc of a drawing, by one click on it</source>
+        <translation type="unfinished">Bir çizimdeki daire veya yayın yarıçapını, üzerine bir tıklamayla ekler</translation>
+    </message>
+    <message>
+        <source>Measures the distance between two points, shown in the status bar; nothing is added</source>
+        <translation type="unfinished">İki nokta arasındaki mesafeyi ölçer ve durum çubuğunda gösterir; hiçbir şey eklenmez</translation>
     </message>
 </context>
 <context>
@@ -39754,6 +39866,10 @@ Aşağıdaki değişkenler kullanılabilir:
         <translation type="unfinished">Dosya yazılamadı.
 
 %1</translation>
+    </message>
+    <message>
+        <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the device manager.</source>
+        <translation type="unfinished">Bu pano sayfasının plakalarındaki hiçbir cihazın kesim çizimi yok: cihaz yöneticisinde parçasına bir tane ekleyin.</translation>
     </message>
 </context>
 <context>

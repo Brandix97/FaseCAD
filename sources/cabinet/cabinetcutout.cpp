@@ -330,7 +330,7 @@ QList<Diagram *> CabinetCutout::addCutoutSheets(QWidget *parent, Diagram *cabine
 		if (!cutsOn(cabinet, plate).isEmpty()) cut_plates << plate;
 	if (cut_plates.isEmpty()) {
 		QMessageBox::information(parent, tr("Cut-out sheets"),
-								 tr("No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the parts manager."));
+								 tr("No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the device manager."));
 		return added;
 	}
 	QETProject *project = cabinet->project();

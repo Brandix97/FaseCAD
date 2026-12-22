@@ -4128,6 +4128,10 @@ Si confirma, el otro cable perderá estos hilos. ¿Desea continuar?</numerusform
         <source>This cable type comes from the parts database: change it in the parts manager.</source>
         <translation type="unfinished">Este tipo de cable viene de la base de artículos: cámbialo en el gestor de artículos.</translation>
     </message>
+    <message>
+        <source>This cable type comes from the parts database: change it in the device manager.</source>
+        <translation type="unfinished">Este tipo de cable viene de la base de artículos: cámbialo en el gestor de dispositivos.</translation>
+    </message>
 </context>
 <context>
     <name>CableExportDialog</name>
@@ -6132,6 +6136,22 @@ estructura</translation>
         <source>Settings</source>
         <translation type="unfinished">Ajustes</translation>
     </message>
+    <message>
+        <source>Translate</source>
+        <translation type="unfinished">Translate</translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished">Diámetro</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation type="unfinished">Radio</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation type="unfinished">Medir</translation>
+    </message>
 </context>
 <context>
     <name>CompositeTextEditDialog</name>
@@ -7737,6 +7757,34 @@ Los elementos nuevos saltarán los números ya ocupados: no recibirán necesaria
         <location filename="../sources/diagramevent/diagrameventadddimension.cpp" line="403"/>
         <source>Chain Dimension: Click to place next segment (%1 mm) | Press Enter to finish, Esc to exit</source>
         <translation type="unfinished">Cota en cadena: clic para poner el siguiente tramo (%1 mm) | Intro para terminar, Esc para salir</translation>
+    </message>
+    <message>
+        <source>Measure: %1 mm   ΔX %2 mm   ΔY %3 mm</source>
+        <translation type="unfinished">Medida: %1 mm   ΔX %2 mm   ΔY %3 mm</translation>
+    </message>
+    <message>
+        <source>No circle or arc of a drawing here: click on its line</source>
+        <translation type="unfinished">Aquí no hay ningún círculo ni arco de un dibujo: haga clic en su línea</translation>
+    </message>
+    <message>
+        <source>Measure: Click the first point, then the second | Esc to exit</source>
+        <translation type="unfinished">Medir: Haga clic en el primer punto y luego en el segundo | Esc para salir</translation>
+    </message>
+    <message>
+        <source>Diameter: Click on the line of a circle or an arc | Esc to exit</source>
+        <translation type="unfinished">Diámetro: Haga clic en la línea de un círculo o un arco | Esc para salir</translation>
+    </message>
+    <message>
+        <source>Radius: Click on the line of a circle or an arc | Esc to exit</source>
+        <translation type="unfinished">Radio: Haga clic en la línea de un círculo o un arco | Esc para salir</translation>
+    </message>
+    <message>
+        <source>Horizontal Dimension: Click to set the first reference point (P1)</source>
+        <translation type="unfinished">Cota horizontal: Haga clic para fijar el primer punto de referencia (P1)</translation>
+    </message>
+    <message>
+        <source>Vertical Dimension: Click to set the first reference point (P1)</source>
+        <translation type="unfinished">Cota vertical: Haga clic para fijar el primer punto de referencia (P1)</translation>
     </message>
 </context>
 <context>
@@ -11107,6 +11155,14 @@ Si cambia su numeración, se sustituirá o se borrará.
         <source>Element properties</source>
         <translation type="unfinished">Propiedades del elemento</translation>
     </message>
+    <message>
+        <source>X:</source>
+        <translation type="unfinished">X:</translation>
+    </message>
+    <message>
+        <source>Y:</source>
+        <translation type="unfinished">Y:</translation>
+    </message>
 </context>
 <context>
     <name>ElementQueryWidget</name>
@@ -14251,6 +14307,18 @@ Cualquier valor distinto de «Sin redondeo» puede causar errores de representac
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="212"/>
         <source>Parts databases (*.sqlite *.db)</source>
         <translation type="unfinished">Bases de artículos (*.sqlite *.db)</translation>
+    </message>
+    <message>
+        <source>Interface size (applied to the next launch of FaseCAD):</source>
+        <translation type="unfinished">Tamaño de la interfaz (se aplica la próxima vez que se abra FaseCAD):</translation>
+    </message>
+    <message>
+        <source>%1 % (as the system scale)</source>
+        <translation type="unfinished">%1 % (como la escala del sistema)</translation>
+    </message>
+    <message>
+        <source>Makes the whole window bigger or smaller than the scale Windows gives the screen: below 100 % more of the drawing fits on a high resolution screen.</source>
+        <translation type="unfinished">Hace toda la ventana más grande o más pequeña que la escala que Windows da a la pantalla: por debajo del 100 % cabe más dibujo en una pantalla de alta resolución.</translation>
     </message>
 </context>
 <context>
@@ -21222,6 +21290,10 @@ Deles primero otra numeración.</numerusform>
             <numerusform>%n traducciones de los cambios de versión añadidas.</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Language, or another code such as pt-BR:</source>
+        <translation type="unfinished">Idioma, u otro código como pt-BR:</translation>
+    </message>
 </context>
 <context>
     <name>ProjectMainConfigPage</name>
@@ -25938,6 +26010,46 @@ Para convertirla en un script, pídaselo a su asistente de IA: el botón de abaj
     <message>
         <source>The symbol was saved in the collection, but not in the parts database: %1</source>
         <translation type="unfinished">El símbolo se guardó en la colección, pero no en la base de datos de artículos: %1</translation>
+    </message>
+    <message>
+        <source>Add horizontal dimension</source>
+        <translation type="unfinished">Añadir cota horizontal</translation>
+    </message>
+    <message>
+        <source>Add vertical dimension</source>
+        <translation type="unfinished">Añadir cota vertical</translation>
+    </message>
+    <message>
+        <source>Add diameter dimension</source>
+        <translation type="unfinished">Añadir cota de diámetro</translation>
+    </message>
+    <message>
+        <source>Add radius dimension</source>
+        <translation type="unfinished">Añadir cota de radio</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation type="unfinished">Medir</translation>
+    </message>
+    <message>
+        <source>Adds a dimension of the horizontal distance between two points</source>
+        <translation type="unfinished">Añade una cota de la distancia horizontal entre dos puntos</translation>
+    </message>
+    <message>
+        <source>Adds a dimension of the vertical distance between two points</source>
+        <translation type="unfinished">Añade una cota de la distancia vertical entre dos puntos</translation>
+    </message>
+    <message>
+        <source>Adds the diameter of a circle or an arc of a drawing, by one click on it</source>
+        <translation type="unfinished">Añade el diámetro de un círculo o un arco de un dibujo con un clic sobre él</translation>
+    </message>
+    <message>
+        <source>Adds the radius of a circle or an arc of a drawing, by one click on it</source>
+        <translation type="unfinished">Añade el radio de un círculo o un arco de un dibujo con un clic sobre él</translation>
+    </message>
+    <message>
+        <source>Measures the distance between two points, shown in the status bar; nothing is added</source>
+        <translation type="unfinished">Mide la distancia entre dos puntos y la muestra en la barra de estado; no se añade nada</translation>
     </message>
 </context>
 <context>
@@ -40107,6 +40219,10 @@ asociar el nombre de &quot;volta&quot; y el valor &quot;1745&quot; reemplazara %
         <translation type="unfinished">No se pudo escribir el archivo.
 
 %1</translation>
+    </message>
+    <message>
+        <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the device manager.</source>
+        <translation type="unfinished">Ningún aparato de las placas de este folio de armario tiene un plano de mecanizado: añádalo a su artículo en el gestor de dispositivos.</translation>
     </message>
 </context>
 <context>

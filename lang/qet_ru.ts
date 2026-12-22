@@ -4128,6 +4128,10 @@ If you confirm, the other cable will lose these cores. Do you want to continue?<
         <source>This cable type comes from the parts database: change it in the parts manager.</source>
         <translation type="unfinished">Этот тип кабеля взят из базы деталей: измените его в менеджере деталей.</translation>
     </message>
+    <message>
+        <source>This cable type comes from the parts database: change it in the device manager.</source>
+        <translation type="unfinished">Этот тип кабеля взят из базы деталей: измените его в менеджере устройств.</translation>
+    </message>
 </context>
 <context>
     <name>CableExportDialog</name>
@@ -6139,6 +6143,30 @@ box</source>
         <source>Settings</source>
         <translation type="unfinished">Настройки</translation>
     </message>
+    <message>
+        <source>Translate</source>
+        <translation type="unfinished">Translate</translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished">Диаметр</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation type="unfinished">Радиус</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation type="unfinished">Измерить</translation>
+    </message>
+    <message>
+        <source>Horizontal</source>
+        <translation type="unfinished">Горизонтально</translation>
+    </message>
+    <message>
+        <source>Vertical</source>
+        <translation type="unfinished">Вертикально</translation>
+    </message>
 </context>
 <context>
     <name>CompositeTextEditDialog</name>
@@ -7772,6 +7800,34 @@ Continue?</source>
         <location filename="../sources/diagramevent/diagrameventadddimension.cpp" line="403"/>
         <source>Chain Dimension: Click to place next segment (%1 mm) | Press Enter to finish, Esc to exit</source>
         <translation>Цепной размер: щёлкните, чтобы разместить следующий сегмент (%1 мм) | Enter — завершить, Esc — выйти</translation>
+    </message>
+    <message>
+        <source>Measure: %1 mm   ΔX %2 mm   ΔY %3 mm</source>
+        <translation type="unfinished">Измерение: %1 мм   ΔX %2 мм   ΔY %3 мм</translation>
+    </message>
+    <message>
+        <source>No circle or arc of a drawing here: click on its line</source>
+        <translation type="unfinished">Здесь нет окружности или дуги чертежа: щёлкните по её линии</translation>
+    </message>
+    <message>
+        <source>Measure: Click the first point, then the second | Esc to exit</source>
+        <translation type="unfinished">Измерение: Щёлкните первую точку, затем вторую | Esc — выход</translation>
+    </message>
+    <message>
+        <source>Diameter: Click on the line of a circle or an arc | Esc to exit</source>
+        <translation type="unfinished">Диаметр: Щёлкните по линии окружности или дуги | Esc — выход</translation>
+    </message>
+    <message>
+        <source>Radius: Click on the line of a circle or an arc | Esc to exit</source>
+        <translation type="unfinished">Радиус: Щёлкните по линии окружности или дуги | Esc — выход</translation>
+    </message>
+    <message>
+        <source>Horizontal Dimension: Click to set the first reference point (P1)</source>
+        <translation type="unfinished">Горизонтальный размер: Щёлкните, чтобы задать первую опорную точку (P1)</translation>
+    </message>
+    <message>
+        <source>Vertical Dimension: Click to set the first reference point (P1)</source>
+        <translation type="unfinished">Вертикальный размер: Щёлкните, чтобы задать первую опорную точку (P1)</translation>
     </message>
 </context>
 <context>
@@ -11141,6 +11197,14 @@ Continue?</source>
         <source>Element properties</source>
         <translation type="unfinished">Свойства элемента</translation>
     </message>
+    <message>
+        <source>X:</source>
+        <translation type="unfinished">X:</translation>
+    </message>
+    <message>
+        <source>Y:</source>
+        <translation type="unfinished">Y:</translation>
+    </message>
 </context>
 <context>
     <name>ElementQueryWidget</name>
@@ -11871,7 +11935,7 @@ QElectroTech не может автоматически определить п�
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="289"/>
         <source>Device manager...</source>
-        <translation type="unfinished">Менеджер деталей...</translation>
+        <translation type="unfinished">Менеджер устройств...</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="580"/>
@@ -14278,6 +14342,18 @@ Any setting other than “No rounding” may cause rendering errors in the proje
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="314"/>
         <source>The copy is the project as it was when opened, in its folder, named after it: project_backup.qet. Each opening writes over the copy before.</source>
         <translation type="unfinished">Копия — это проект в том виде, в каком он был открыт, в его папке, с его именем: project_backup.qet. Каждое открытие перезаписывает предыдущую копию.</translation>
+    </message>
+    <message>
+        <source>Interface size (applied to the next launch of FaseCAD):</source>
+        <translation type="unfinished">Размер интерфейса (применяется при следующем запуске FaseCAD):</translation>
+    </message>
+    <message>
+        <source>%1 % (as the system scale)</source>
+        <translation type="unfinished">%1 % (как масштаб системы)</translation>
+    </message>
+    <message>
+        <source>Makes the whole window bigger or smaller than the scale Windows gives the screen: below 100 % more of the drawing fits on a high resolution screen.</source>
+        <translation type="unfinished">Делает всё окно больше или меньше масштаба, который Windows задаёт экрану: ниже 100 % на экране высокого разрешения помещается больше чертежа.</translation>
     </message>
 </context>
 <context>
@@ -17538,7 +17614,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="96"/>
         <source>Device manager...</source>
-        <translation type="unfinished">Менеджер деталей...</translation>
+        <translation type="unfinished">Менеджер устройств...</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="97"/>
@@ -18629,7 +18705,7 @@ Do you still want to link this slave contact?</source>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2896"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2912"/>
         <source>Device manager</source>
-        <translation type="unfinished">Менеджер деталей</translation>
+        <translation type="unfinished">Менеджер устройств</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="235"/>
@@ -21232,6 +21308,10 @@ Give them another numbering first.</source>
             <numerusform>Добавлено %n перевода изменений версии.</numerusform>
             <numerusform>Добавлено %n переводов изменений версии.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Language, or another code such as pt-BR:</source>
+        <translation type="unfinished">Язык или другой код, например pt-BR:</translation>
     </message>
 </context>
 <context>
@@ -25468,7 +25548,7 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1459"/>
         <source>Device manager...</source>
-        <translation type="unfinished">Менеджер деталей...</translation>
+        <translation type="unfinished">Менеджер устройств...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1460"/>
@@ -25979,6 +26059,46 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <source>The symbol was saved in the collection, but not in the parts database: %1</source>
         <translation type="unfinished">Символ сохранён в коллекции, но не в базе изделий: %1</translation>
+    </message>
+    <message>
+        <source>Add horizontal dimension</source>
+        <translation type="unfinished">Добавить горизонтальный размер</translation>
+    </message>
+    <message>
+        <source>Add vertical dimension</source>
+        <translation type="unfinished">Добавить вертикальный размер</translation>
+    </message>
+    <message>
+        <source>Add diameter dimension</source>
+        <translation type="unfinished">Добавить размер диаметра</translation>
+    </message>
+    <message>
+        <source>Add radius dimension</source>
+        <translation type="unfinished">Добавить размер радиуса</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation type="unfinished">Измерить</translation>
+    </message>
+    <message>
+        <source>Adds a dimension of the horizontal distance between two points</source>
+        <translation type="unfinished">Добавляет размер горизонтального расстояния между двумя точками</translation>
+    </message>
+    <message>
+        <source>Adds a dimension of the vertical distance between two points</source>
+        <translation type="unfinished">Добавляет размер вертикального расстояния между двумя точками</translation>
+    </message>
+    <message>
+        <source>Adds the diameter of a circle or an arc of a drawing, by one click on it</source>
+        <translation type="unfinished">Добавляет диаметр окружности или дуги чертежа одним щелчком по ней</translation>
+    </message>
+    <message>
+        <source>Adds the radius of a circle or an arc of a drawing, by one click on it</source>
+        <translation type="unfinished">Добавляет радиус окружности или дуги чертежа одним щелчком по ней</translation>
+    </message>
+    <message>
+        <source>Measures the distance between two points, shown in the status bar; nothing is added</source>
+        <translation type="unfinished">Измеряет расстояние между двумя точками и показывает его в строке состояния; ничего не добавляется</translation>
     </message>
 </context>
 <context>
@@ -40235,6 +40355,10 @@ The following variables can be used:
         <translation type="unfinished">Не удалось записать файл.
 
 %1</translation>
+    </message>
+    <message>
+        <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the device manager.</source>
+        <translation type="unfinished">Ни у одного устройства на панелях этого листа шкафа нет чертежа выреза: добавьте его к изделию в менеджере устройств.</translation>
     </message>
 </context>
 <context>

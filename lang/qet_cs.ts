@@ -4124,6 +4124,10 @@ Pokud potvrdíte, druhý kabel tyto žíly ztratí. Chcete pokračovat?</numerus
         <source>This cable type comes from the parts database: change it in the parts manager.</source>
         <translation type="unfinished">Tento typ kabelu pochází z databáze dílů: změňte ho ve správci dílů.</translation>
     </message>
+    <message>
+        <source>This cable type comes from the parts database: change it in the device manager.</source>
+        <translation type="unfinished">Tento typ kabelu pochází z databáze dílů: změňte ho ve správci zařízení.</translation>
+    </message>
 </context>
 <context>
     <name>CableExportDialog</name>
@@ -6134,6 +6138,22 @@ struktury</translation>
         <source>Settings</source>
         <translation type="unfinished">Nastavení</translation>
     </message>
+    <message>
+        <source>Translate</source>
+        <translation type="unfinished">Translate</translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished">Průměr</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation type="unfinished">Poloměr</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation type="unfinished">Měřit</translation>
+    </message>
 </context>
 <context>
     <name>CompositeTextEditDialog</name>
@@ -7762,6 +7782,34 @@ Pokračovat?</translation>
         <location filename="../sources/diagramevent/diagrameventadddimension.cpp" line="403"/>
         <source>Chain Dimension: Click to place next segment (%1 mm) | Press Enter to finish, Esc to exit</source>
         <translation type="unfinished">Řetězová kóta: klepnutím umístíte další úsek (%1 mm) | Enter dokončí, Esc ukončí</translation>
+    </message>
+    <message>
+        <source>Measure: %1 mm   ΔX %2 mm   ΔY %3 mm</source>
+        <translation type="unfinished">Měření: %1 mm   ΔX %2 mm   ΔY %3 mm</translation>
+    </message>
+    <message>
+        <source>No circle or arc of a drawing here: click on its line</source>
+        <translation type="unfinished">Zde není žádná kružnice ani oblouk výkresu: klikněte na jeho čáru</translation>
+    </message>
+    <message>
+        <source>Measure: Click the first point, then the second | Esc to exit</source>
+        <translation type="unfinished">Měření: Klikněte na první bod, pak na druhý | Esc pro ukončení</translation>
+    </message>
+    <message>
+        <source>Diameter: Click on the line of a circle or an arc | Esc to exit</source>
+        <translation type="unfinished">Průměr: Klikněte na čáru kružnice nebo oblouku | Esc pro ukončení</translation>
+    </message>
+    <message>
+        <source>Radius: Click on the line of a circle or an arc | Esc to exit</source>
+        <translation type="unfinished">Poloměr: Klikněte na čáru kružnice nebo oblouku | Esc pro ukončení</translation>
+    </message>
+    <message>
+        <source>Horizontal Dimension: Click to set the first reference point (P1)</source>
+        <translation type="unfinished">Vodorovná kóta: Klikněte pro nastavení prvního referenčního bodu (P1)</translation>
+    </message>
+    <message>
+        <source>Vertical Dimension: Click to set the first reference point (P1)</source>
+        <translation type="unfinished">Svislá kóta: Klikněte pro nastavení prvního referenčního bodu (P1)</translation>
     </message>
 </context>
 <context>
@@ -11119,6 +11167,14 @@ Pokračovat?</translation>
         <source>Element properties</source>
         <translation type="unfinished">Vlastnosti prvku</translation>
     </message>
+    <message>
+        <source>X:</source>
+        <translation type="unfinished">X:</translation>
+    </message>
+    <message>
+        <source>Y:</source>
+        <translation type="unfinished">Y:</translation>
+    </message>
 </context>
 <context>
     <name>ElementQueryWidget</name>
@@ -14243,6 +14299,18 @@ Jakékoli jiné nastavení než „Bez zaokrouhlení“ může způsobit chyby v
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="314"/>
         <source>The copy is the project as it was when opened, in its folder, named after it: project_backup.qet. Each opening writes over the copy before.</source>
         <translation type="unfinished">Kopie je projekt ve stavu při otevření, v jeho složce, pojmenovaná podle něj: project_backup.qet. Každé otevření přepíše předchozí kopii.</translation>
+    </message>
+    <message>
+        <source>Interface size (applied to the next launch of FaseCAD):</source>
+        <translation type="unfinished">Velikost rozhraní (použije se při příštím spuštění FaseCAD):</translation>
+    </message>
+    <message>
+        <source>%1 % (as the system scale)</source>
+        <translation type="unfinished">%1 % (jako měřítko systému)</translation>
+    </message>
+    <message>
+        <source>Makes the whole window bigger or smaller than the scale Windows gives the screen: below 100 % more of the drawing fits on a high resolution screen.</source>
+        <translation type="unfinished">Zvětší nebo zmenší celé okno oproti měřítku, které Windows dává obrazovce: pod 100 % se na obrazovku s vysokým rozlišením vejde víc výkresu.</translation>
     </message>
 </context>
 <context>
@@ -21191,6 +21259,10 @@ Nejprve jim dejte jiné číslování.</numerusform>
             <numerusform>Přidáno %n překladů změn verze.</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Language, or another code such as pt-BR:</source>
+        <translation type="unfinished">Jazyk nebo jiný kód, např. pt-BR:</translation>
+    </message>
 </context>
 <context>
     <name>ProjectMainConfigPage</name>
@@ -25865,6 +25937,46 @@ Chcete-li z něj vytvořit skript, požádejte svého asistenta AI: tlačítko n
     <message>
         <source>The symbol was saved in the collection, but not in the parts database: %1</source>
         <translation type="unfinished">Symbol byl uložen do kolekce, ale ne do databáze dílů: %1</translation>
+    </message>
+    <message>
+        <source>Add horizontal dimension</source>
+        <translation type="unfinished">Přidat vodorovnou kótu</translation>
+    </message>
+    <message>
+        <source>Add vertical dimension</source>
+        <translation type="unfinished">Přidat svislou kótu</translation>
+    </message>
+    <message>
+        <source>Add diameter dimension</source>
+        <translation type="unfinished">Přidat kótu průměru</translation>
+    </message>
+    <message>
+        <source>Add radius dimension</source>
+        <translation type="unfinished">Přidat kótu poloměru</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation type="unfinished">Měřit</translation>
+    </message>
+    <message>
+        <source>Adds a dimension of the horizontal distance between two points</source>
+        <translation type="unfinished">Přidá kótu vodorovné vzdálenosti mezi dvěma body</translation>
+    </message>
+    <message>
+        <source>Adds a dimension of the vertical distance between two points</source>
+        <translation type="unfinished">Přidá kótu svislé vzdálenosti mezi dvěma body</translation>
+    </message>
+    <message>
+        <source>Adds the diameter of a circle or an arc of a drawing, by one click on it</source>
+        <translation type="unfinished">Přidá průměr kružnice nebo oblouku výkresu jedním kliknutím na něj</translation>
+    </message>
+    <message>
+        <source>Adds the radius of a circle or an arc of a drawing, by one click on it</source>
+        <translation type="unfinished">Přidá poloměr kružnice nebo oblouku výkresu jedním kliknutím na něj</translation>
+    </message>
+    <message>
+        <source>Measures the distance between two points, shown in the status bar; nothing is added</source>
+        <translation type="unfinished">Změří vzdálenost mezi dvěma body a zobrazí ji ve stavovém řádku; nic se nepřidá</translation>
     </message>
 </context>
 <context>
@@ -40059,6 +40171,10 @@ Přiřazení názvu &quot;volta&quot; a hodnoty &quot;1745&quot; v záhlaví vý
         <translation type="unfinished">Soubor se nepodařilo zapsat.
 
 %1</translation>
+    </message>
+    <message>
+        <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the device manager.</source>
+        <translation type="unfinished">Žádné zařízení na deskách tohoto listu rozváděče nemá výkres výřezu: přidejte ho k jeho dílu ve správci zařízení.</translation>
     </message>
 </context>
 <context>

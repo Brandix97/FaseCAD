@@ -4127,6 +4127,10 @@ Jeśli potwierdzisz, tamten kabel utraci te żyły. Czy chcesz kontynuować?</nu
         <source>This cable type comes from the parts database: change it in the parts manager.</source>
         <translation type="unfinished">Ten typ kabla pochodzi z bazy części: zmień go w menedżerze części.</translation>
     </message>
+    <message>
+        <source>This cable type comes from the parts database: change it in the device manager.</source>
+        <translation type="unfinished">Ten typ kabla pochodzi z bazy części: zmień go w menedżerze urządzeń.</translation>
+    </message>
 </context>
 <context>
     <name>CableExportDialog</name>
@@ -6138,6 +6142,30 @@ struktury</translation>
         <source>Settings</source>
         <translation type="unfinished">Ustawienia</translation>
     </message>
+    <message>
+        <source>Translate</source>
+        <translation type="unfinished">Translate</translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished">Średnica</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation type="unfinished">Promień</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation type="unfinished">Zmierz</translation>
+    </message>
+    <message>
+        <source>Horizontal</source>
+        <translation type="unfinished">Poziomo</translation>
+    </message>
+    <message>
+        <source>Vertical</source>
+        <translation type="unfinished">Pionowo</translation>
+    </message>
 </context>
 <context>
     <name>CompositeTextEditDialog</name>
@@ -7768,6 +7796,34 @@ Kontynuować?</translation>
         <location filename="../sources/diagramevent/diagrameventadddimension.cpp" line="403"/>
         <source>Chain Dimension: Click to place next segment (%1 mm) | Press Enter to finish, Esc to exit</source>
         <translation>Wymiar łańcuchowy: kliknij, aby umieścić następny segment (%1 mm) | Enter kończy, Esc wychodzi</translation>
+    </message>
+    <message>
+        <source>Measure: %1 mm   ΔX %2 mm   ΔY %3 mm</source>
+        <translation type="unfinished">Pomiar: %1 mm   ΔX %2 mm   ΔY %3 mm</translation>
+    </message>
+    <message>
+        <source>No circle or arc of a drawing here: click on its line</source>
+        <translation type="unfinished">Tu nie ma okręgu ani łuku rysunku: kliknij jego linię</translation>
+    </message>
+    <message>
+        <source>Measure: Click the first point, then the second | Esc to exit</source>
+        <translation type="unfinished">Pomiar: Kliknij pierwszy punkt, potem drugi | Esc, aby wyjść</translation>
+    </message>
+    <message>
+        <source>Diameter: Click on the line of a circle or an arc | Esc to exit</source>
+        <translation type="unfinished">Średnica: Kliknij linię okręgu lub łuku | Esc, aby wyjść</translation>
+    </message>
+    <message>
+        <source>Radius: Click on the line of a circle or an arc | Esc to exit</source>
+        <translation type="unfinished">Promień: Kliknij linię okręgu lub łuku | Esc, aby wyjść</translation>
+    </message>
+    <message>
+        <source>Horizontal Dimension: Click to set the first reference point (P1)</source>
+        <translation type="unfinished">Wymiar poziomy: Kliknij, aby ustawić pierwszy punkt odniesienia (P1)</translation>
+    </message>
+    <message>
+        <source>Vertical Dimension: Click to set the first reference point (P1)</source>
+        <translation type="unfinished">Wymiar pionowy: Kliknij, aby ustawić pierwszy punkt odniesienia (P1)</translation>
     </message>
 </context>
 <context>
@@ -11154,6 +11210,18 @@ Kontynuować?</translation>
         <source>Element properties</source>
         <translation type="unfinished">Właściwości elementu</translation>
     </message>
+    <message>
+        <source>X:</source>
+        <translation type="unfinished">X:</translation>
+    </message>
+    <message>
+        <source>Y:</source>
+        <translation type="unfinished">Y:</translation>
+    </message>
+    <message>
+        <source>Move %1</source>
+        <translation type="unfinished">Przesuń %1</translation>
+    </message>
 </context>
 <context>
     <name>ElementQueryWidget</name>
@@ -11885,7 +11953,7 @@ Importując ten plik, potwierdzasz, że:
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="289"/>
         <source>Device manager...</source>
-        <translation type="unfinished">Menedżer części...</translation>
+        <translation type="unfinished">Menedżer urządzeń...</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="580"/>
@@ -14297,6 +14365,18 @@ Wszelkie wartości inne niż „Brak zaokrąglenia” mogą powodować błędy r
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="314"/>
         <source>The copy is the project as it was when opened, in its folder, named after it: project_backup.qet. Each opening writes over the copy before.</source>
         <translation type="unfinished">Kopia to projekt w stanie z chwili otwarcia, w jego folderze, nazwany od niego: project_backup.qet. Każde otwarcie nadpisuje poprzednią kopię.</translation>
+    </message>
+    <message>
+        <source>Interface size (applied to the next launch of FaseCAD):</source>
+        <translation type="unfinished">Rozmiar interfejsu (stosowany przy następnym uruchomieniu FaseCAD):</translation>
+    </message>
+    <message>
+        <source>%1 % (as the system scale)</source>
+        <translation type="unfinished">%1 % (jak skala systemu)</translation>
+    </message>
+    <message>
+        <source>Makes the whole window bigger or smaller than the scale Windows gives the screen: below 100 % more of the drawing fits on a high resolution screen.</source>
+        <translation type="unfinished">Powiększa lub zmniejsza całe okno względem skali, jaką Windows nadaje ekranowi: poniżej 100 % na ekranie o wysokiej rozdzielczości mieści się więcej rysunku.</translation>
     </message>
 </context>
 <context>
@@ -17563,7 +17643,7 @@ Czy mimo to chcesz powiązać ten zestyk podrzędny?</translation>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="96"/>
         <source>Device manager...</source>
-        <translation type="unfinished">Menedżer części...</translation>
+        <translation type="unfinished">Menedżer urządzeń...</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="97"/>
@@ -18654,7 +18734,7 @@ Czy mimo to chcesz powiązać ten zestyk podrzędny?</translation>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2896"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2912"/>
         <source>Device manager</source>
-        <translation type="unfinished">Menedżer części</translation>
+        <translation type="unfinished">Menedżer urządzeń</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="235"/>
@@ -21252,6 +21332,10 @@ Najpierw nadaj im inną numerację.</numerusform>
             <numerusform>Dodano %n tłumaczenia zmian wersji.</numerusform>
             <numerusform>Dodano %n tłumaczeń zmian wersji.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Language, or another code such as pt-BR:</source>
+        <translation type="unfinished">Język lub inny kod, np. pt-BR:</translation>
     </message>
 </context>
 <context>
@@ -25476,7 +25560,7 @@ Aby zrobić z niego skrypt, poproś swojego asystenta AI: poniższy przycisk kop
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1459"/>
         <source>Device manager...</source>
-        <translation type="unfinished">Menedżer części...</translation>
+        <translation type="unfinished">Menedżer urządzeń...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1460"/>
@@ -25977,6 +26061,46 @@ Aby zrobić z niego skrypt, poproś swojego asystenta AI: poniższy przycisk kop
     <message>
         <source>The symbol was saved in the collection, but not in the parts database: %1</source>
         <translation type="unfinished">Symbol zapisano w kolekcji, ale nie w bazie artykułów: %1</translation>
+    </message>
+    <message>
+        <source>Add horizontal dimension</source>
+        <translation type="unfinished">Dodaj wymiar poziomy</translation>
+    </message>
+    <message>
+        <source>Add vertical dimension</source>
+        <translation type="unfinished">Dodaj wymiar pionowy</translation>
+    </message>
+    <message>
+        <source>Add diameter dimension</source>
+        <translation type="unfinished">Dodaj wymiar średnicy</translation>
+    </message>
+    <message>
+        <source>Add radius dimension</source>
+        <translation type="unfinished">Dodaj wymiar promienia</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation type="unfinished">Zmierz</translation>
+    </message>
+    <message>
+        <source>Adds a dimension of the horizontal distance between two points</source>
+        <translation type="unfinished">Dodaje wymiar odległości poziomej między dwoma punktami</translation>
+    </message>
+    <message>
+        <source>Adds a dimension of the vertical distance between two points</source>
+        <translation type="unfinished">Dodaje wymiar odległości pionowej między dwoma punktami</translation>
+    </message>
+    <message>
+        <source>Adds the diameter of a circle or an arc of a drawing, by one click on it</source>
+        <translation type="unfinished">Dodaje średnicę okręgu lub łuku rysunku jednym kliknięciem</translation>
+    </message>
+    <message>
+        <source>Adds the radius of a circle or an arc of a drawing, by one click on it</source>
+        <translation type="unfinished">Dodaje promień okręgu lub łuku rysunku jednym kliknięciem</translation>
+    </message>
+    <message>
+        <source>Measures the distance between two points, shown in the status bar; nothing is added</source>
+        <translation type="unfinished">Mierzy odległość między dwoma punktami i pokazuje ją na pasku stanu; nic nie jest dodawane</translation>
     </message>
 </context>
 <context>
@@ -40272,6 +40396,10 @@ skojarzenie nazwy &quot;volta&quot; i wartości &quot;1745&quot; spowoduje zast�
         <translation type="unfinished">Nie udało się zapisać pliku.
 
 %1</translation>
+    </message>
+    <message>
+        <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the device manager.</source>
+        <translation type="unfinished">Żadne urządzenie na płytach tego arkusza szafy nie ma rysunku wycięcia: dodaj go do jego artykułu w menedżerze urządzeń.</translation>
     </message>
 </context>
 <context>

@@ -4034,6 +4034,10 @@ If you confirm, the other cable will lose these cores. Do you want to continue?<
         <source>This cable type comes from the parts database: change it in the parts manager.</source>
         <translation type="unfinished">此电缆类型来自零件数据库：请在零件管理器中更改。</translation>
     </message>
+    <message>
+        <source>This cable type comes from the parts database: change it in the device manager.</source>
+        <translation type="unfinished">此电缆类型来自零件数据库：请在设备管理器中更改。</translation>
+    </message>
 </context>
 <context>
     <name>CableExportDialog</name>
@@ -6023,6 +6027,30 @@ box</source>
         <source>Settings</source>
         <translation type="unfinished">设置</translation>
     </message>
+    <message>
+        <source>Translate</source>
+        <translation type="unfinished">Translate</translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation type="unfinished">直径</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation type="unfinished">半径</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation type="unfinished">测量</translation>
+    </message>
+    <message>
+        <source>Horizontal</source>
+        <translation type="unfinished">水平</translation>
+    </message>
+    <message>
+        <source>Vertical</source>
+        <translation type="unfinished">垂直</translation>
+    </message>
 </context>
 <context>
     <name>CompositeTextEditDialog</name>
@@ -7617,6 +7645,34 @@ Continue?</source>
         <location filename="../sources/diagramevent/diagrameventadddimension.cpp" line="403"/>
         <source>Chain Dimension: Click to place next segment (%1 mm) | Press Enter to finish, Esc to exit</source>
         <translation>连续标注：单击放置下一段（%1 mm）| 按 Enter 完成，Esc 退出</translation>
+    </message>
+    <message>
+        <source>Measure: %1 mm   ΔX %2 mm   ΔY %3 mm</source>
+        <translation type="unfinished">测量: %1 mm   ΔX %2 mm   ΔY %3 mm</translation>
+    </message>
+    <message>
+        <source>No circle or arc of a drawing here: click on its line</source>
+        <translation type="unfinished">此处没有图形的圆或圆弧：请单击其线条</translation>
+    </message>
+    <message>
+        <source>Measure: Click the first point, then the second | Esc to exit</source>
+        <translation type="unfinished">测量: 单击第一个点，然后单击第二个点 | 按 Esc 退出</translation>
+    </message>
+    <message>
+        <source>Diameter: Click on the line of a circle or an arc | Esc to exit</source>
+        <translation type="unfinished">直径: 单击圆或圆弧的线 | 按 Esc 退出</translation>
+    </message>
+    <message>
+        <source>Radius: Click on the line of a circle or an arc | Esc to exit</source>
+        <translation type="unfinished">半径: 单击圆或圆弧的线 | 按 Esc 退出</translation>
+    </message>
+    <message>
+        <source>Horizontal Dimension: Click to set the first reference point (P1)</source>
+        <translation type="unfinished">水平标注: 单击设置第一个参考点 (P1)</translation>
+    </message>
+    <message>
+        <source>Vertical Dimension: Click to set the first reference point (P1)</source>
+        <translation type="unfinished">垂直标注: 单击设置第一个参考点 (P1)</translation>
     </message>
 </context>
 <context>
@@ -10970,6 +11026,14 @@ Continue?</source>
         <source>Element properties</source>
         <translation type="unfinished">元件属性</translation>
     </message>
+    <message>
+        <source>X:</source>
+        <translation type="unfinished">X:</translation>
+    </message>
+    <message>
+        <source>Y:</source>
+        <translation type="unfinished">Y:</translation>
+    </message>
 </context>
 <context>
     <name>ElementQueryWidget</name>
@@ -14094,6 +14158,18 @@ Any setting other than “No rounding” may cause rendering errors in the proje
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="314"/>
         <source>The copy is the project as it was when opened, in its folder, named after it: project_backup.qet. Each opening writes over the copy before.</source>
         <translation type="unfinished">副本是打开时的项目，位于其文件夹中，以其命名：project_backup.qet。每次打开都会覆盖之前的副本。</translation>
+    </message>
+    <message>
+        <source>Interface size (applied to the next launch of FaseCAD):</source>
+        <translation type="unfinished">界面大小（下次启动 FaseCAD 时生效）：</translation>
+    </message>
+    <message>
+        <source>%1 % (as the system scale)</source>
+        <translation type="unfinished">%1 %（与系统缩放相同）</translation>
+    </message>
+    <message>
+        <source>Makes the whole window bigger or smaller than the scale Windows gives the screen: below 100 % more of the drawing fits on a high resolution screen.</source>
+        <translation type="unfinished">使整个窗口比 Windows 为屏幕设置的缩放更大或更小：低于 100 % 时，高分辨率屏幕上可显示更多图纸内容。</translation>
     </message>
 </context>
 <context>
@@ -20946,6 +21022,10 @@ Give them another numbering first.</source>
             <numerusform>已添加 %n 个版本更改的翻译。</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Language, or another code such as pt-BR:</source>
+        <translation type="unfinished">语言，或其他代码，例如 pt-BR：</translation>
+    </message>
 </context>
 <context>
     <name>ProjectMainConfigPage</name>
@@ -25607,6 +25687,46 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <source>The symbol was saved in the collection, but not in the parts database: %1</source>
         <translation type="unfinished">符号已保存到集合中，但未保存到零件数据库：%1</translation>
+    </message>
+    <message>
+        <source>Add horizontal dimension</source>
+        <translation type="unfinished">添加水平标注</translation>
+    </message>
+    <message>
+        <source>Add vertical dimension</source>
+        <translation type="unfinished">添加垂直标注</translation>
+    </message>
+    <message>
+        <source>Add diameter dimension</source>
+        <translation type="unfinished">添加直径标注</translation>
+    </message>
+    <message>
+        <source>Add radius dimension</source>
+        <translation type="unfinished">添加半径标注</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation type="unfinished">测量</translation>
+    </message>
+    <message>
+        <source>Adds a dimension of the horizontal distance between two points</source>
+        <translation type="unfinished">添加两点间水平距离的标注</translation>
+    </message>
+    <message>
+        <source>Adds a dimension of the vertical distance between two points</source>
+        <translation type="unfinished">添加两点间垂直距离的标注</translation>
+    </message>
+    <message>
+        <source>Adds the diameter of a circle or an arc of a drawing, by one click on it</source>
+        <translation type="unfinished">单击图形中的圆或圆弧，添加其直径</translation>
+    </message>
+    <message>
+        <source>Adds the radius of a circle or an arc of a drawing, by one click on it</source>
+        <translation type="unfinished">单击图形中的圆或圆弧，添加其半径</translation>
+    </message>
+    <message>
+        <source>Measures the distance between two points, shown in the status bar; nothing is added</source>
+        <translation type="unfinished">测量两点间的距离并显示在状态栏中；不添加任何内容</translation>
     </message>
 </context>
 <context>
@@ -39735,6 +39855,10 @@ The following variables can be used:
         <translation type="unfinished">无法写入文件。
 
 %1</translation>
+    </message>
+    <message>
+        <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the device manager.</source>
+        <translation type="unfinished">此机柜图页的安装板上没有任何设备带开孔图：请在设备管理器中为其零件添加。</translation>
     </message>
 </context>
 <context>
