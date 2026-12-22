@@ -6163,6 +6163,46 @@ box</source>
         <source>Vertical</source>
         <translation type="unfinished">Вертикально</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="213"/>
+        <source>Align</source>
+        <translation type="unfinished">Вирівняти</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="214"/>
+        <source>Left</source>
+        <translation type="unfinished">Ліворуч</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="215"/>
+        <source>Center</source>
+        <translation type="unfinished">По центру</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="216"/>
+        <source>Right</source>
+        <translation type="unfinished">Праворуч</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="217"/>
+        <source>Top</source>
+        <translation type="unfinished">Вгору</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="218"/>
+        <source>Middle</source>
+        <translation type="unfinished">По середині</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="219"/>
+        <source>Bottom</source>
+        <translation type="unfinished">Вниз</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="334"/>
+        <source>Split view</source>
+        <translation type="unfinished">Розділений вигляд</translation>
+    </message>
 </context>
 <context>
     <name>CompositeTextEditDialog</name>
@@ -22185,6 +22225,16 @@ Saving over it would lose their changes.</source>
         <source>Open every sheet</source>
         <translation type="unfinished">Відкрити всі аркуші</translation>
     </message>
+    <message>
+        <location filename="../sources/projectview.cpp" line="1113"/>
+        <source>Show in other pane</source>
+        <translation type="unfinished">Показати в іншій панелі</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectview.cpp" line="1147"/>
+        <source>Sheet shown in this pane</source>
+        <translation type="unfinished">Аркуш, показаний у цій панелі</translation>
+    </message>
 </context>
 <context>
     <name>PropertiesEditorDockWidget</name>
@@ -26139,6 +26189,31 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <source>Measures the distance between two points, shown in the status bar; nothing is added</source>
         <translation type="unfinished">Вимірює відстань між двома точками й показує її в рядку стану; нічого не додається</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1850"/>
+        <source>Split view</source>
+        <translation type="unfinished">Розділений вигляд</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1854"/>
+        <source>Shows a second sheet of the project beside the tabs</source>
+        <comment>status bar tip</comment>
+        <translation type="unfinished">Показує другий аркуш проєкту поруч із вкладками</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3811"/>
+        <source>Cross references</source>
+        <translation type="unfinished">Перехресні посилання</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/qetdiagrameditor.cpp" line="3812"/>
+        <source>%n cross reference(s) between different structure boxes were removed. Save the project to keep it so.</source>
+        <translation type="unfinished">
+            <numerusform>Видалено %n перехресне посилання між різними структурними рамками. Збережіть проєкт, щоб так і залишилося.</numerusform>
+            <numerusform>Видалено %n перехресні посилання між різними структурними рамками. Збережіть проєкт, щоб так і залишилося.</numerusform>
+            <numerusform>Видалено %n перехресних посилань між різними структурними рамками. Збережіть проєкт, щоб так і залишилося.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -31204,6 +31279,11 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
     <message>
         <source>Simultaneity factor (%)</source>
         <translation type="unfinished">Коефіцієнт одночасності (%)</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/UndoCommand/changeterminallevel.cpp" line="53"/>
+        <source>Reorder levels by position</source>
+        <translation type="unfinished">Упорядкувати рівні за положенням</translation>
     </message>
 </context>
 <context>
@@ -36849,6 +36929,46 @@ Set it here anyway?</source>
         <source>the selected terminal</source>
         <translation>вибрана клема</translation>
     </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="104"/>
+        <source>Level up</source>
+        <translation type="unfinished">Рівень вище</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="105"/>
+        <source>Move the selected level one level up, away from the mounting plate</source>
+        <translation type="unfinished">Перемістити вибраний рівень на один рівень вгору, далі від монтажної панелі</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="106"/>
+        <source>Level down</source>
+        <translation type="unfinished">Рівень нижче</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="107"/>
+        <source>Move the selected level one level down, towards the mounting plate</source>
+        <translation type="unfinished">Перемістити вибраний рівень на один рівень вниз, ближче до монтажної панелі</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="108"/>
+        <source>Reorder levels by position</source>
+        <translation type="unfinished">Упорядкувати рівні за положенням</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="109"/>
+        <source>Give the levels of each terminal the order of the schematic: the first drawn is level 0. Terminals with a bridged level keep theirs.</source>
+        <translation type="unfinished">Надає рівням кожної клеми порядок схеми: перший намальований — рівень 0. Клеми з перемкненим рівнем зберігають свій.</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="806"/>
+        <source>Move a level up</source>
+        <translation type="unfinished">Перемістити рівень вгору</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="807"/>
+        <source>Move a level down</source>
+        <translation type="unfinished">Перемістити рівень вниз</translation>
+    </message>
 </context>
 <context>
     <name>TerminalStripEditorWindow</name>
@@ -37333,6 +37453,16 @@ Double-click to go to the element</source>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="525"/>
         <source>Installation, Location and Label (BMK) of the piece the cable lands on, past this strip, one line per field</source>
         <translation>Установка, розташування й позначення (BMK) пристрою, до якого підходить кабель за цією колодкою, по одному полю в рядку</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="213"/>
+        <source>A terminal of one level: group it with other terminals (Group terminals) to make a multi-level terminal, then choose its level here.</source>
+        <translation type="unfinished">Однорівнева клема: згрупуйте її з іншими клемами (Групувати виводи), щоб утворити багаторівневу клему, потім виберіть тут її рівень.</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="217"/>
+        <source>Level of this terminal, from 0 (at the mounting plate) to %1. It changes place with the terminal at that level when applied.</source>
+        <translation type="unfinished">Рівень цієї клеми, від 0 (біля монтажної панелі) до %1. Під час застосування вона міняється місцями з клемою цього рівня.</translation>
     </message>
 </context>
 <context>

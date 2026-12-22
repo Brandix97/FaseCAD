@@ -6051,6 +6051,46 @@ box</source>
         <source>Vertical</source>
         <translation type="unfinished">垂直</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="213"/>
+        <source>Align</source>
+        <translation type="unfinished">对齐</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="214"/>
+        <source>Left</source>
+        <translation type="unfinished">左对齐</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="215"/>
+        <source>Center</source>
+        <translation type="unfinished">水平居中</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="216"/>
+        <source>Right</source>
+        <translation type="unfinished">右对齐</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="217"/>
+        <source>Top</source>
+        <translation type="unfinished">顶端对齐</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="218"/>
+        <source>Middle</source>
+        <translation type="unfinished">垂直居中</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="219"/>
+        <source>Bottom</source>
+        <translation type="unfinished">底端对齐</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="334"/>
+        <source>Split view</source>
+        <translation type="unfinished">分屏视图</translation>
+    </message>
 </context>
 <context>
     <name>CompositeTextEditDialog</name>
@@ -21929,6 +21969,16 @@ Saving over it would lose their changes.</source>
         <source>Open every sheet</source>
         <translation type="unfinished">打开所有页</translation>
     </message>
+    <message>
+        <location filename="../sources/projectview.cpp" line="1113"/>
+        <source>Show in other pane</source>
+        <translation type="unfinished">在另一窗格中显示</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectview.cpp" line="1147"/>
+        <source>Sheet shown in this pane</source>
+        <translation type="unfinished">此窗格中显示的图页</translation>
+    </message>
 </context>
 <context>
     <name>PropertiesEditorDockWidget</name>
@@ -25811,6 +25861,29 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <source>Measures the distance between two points, shown in the status bar; nothing is added</source>
         <translation type="unfinished">测量两点间的距离并显示在状态栏中；不添加任何内容</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1850"/>
+        <source>Split view</source>
+        <translation type="unfinished">分屏视图</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1854"/>
+        <source>Shows a second sheet of the project beside the tabs</source>
+        <comment>status bar tip</comment>
+        <translation type="unfinished">在标签页旁边显示项目的第二个图页</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3811"/>
+        <source>Cross references</source>
+        <translation type="unfinished">交叉引用</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/qetdiagrameditor.cpp" line="3812"/>
+        <source>%n cross reference(s) between different structure boxes were removed. Save the project to keep it so.</source>
+        <translation type="unfinished">
+            <numerusform>已删除 %n 个位于不同结构框之间的交叉引用。保存项目以保留此更改。</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -30795,6 +30868,11 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
     <message>
         <source>Simultaneity factor (%)</source>
         <translation type="unfinished">同时系数 (%)</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/UndoCommand/changeterminallevel.cpp" line="53"/>
+        <source>Reorder levels by position</source>
+        <translation type="unfinished">按位置重新排列层</translation>
     </message>
 </context>
 <context>
@@ -36420,6 +36498,46 @@ Set it here anyway?</source>
         <source>the selected terminal</source>
         <translation>所选端子</translation>
     </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="104"/>
+        <source>Level up</source>
+        <translation type="unfinished">上移一层</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="105"/>
+        <source>Move the selected level one level up, away from the mounting plate</source>
+        <translation type="unfinished">将所选层上移一层，远离安装板</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="106"/>
+        <source>Level down</source>
+        <translation type="unfinished">下移一层</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="107"/>
+        <source>Move the selected level one level down, towards the mounting plate</source>
+        <translation type="unfinished">将所选层下移一层，靠近安装板</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="108"/>
+        <source>Reorder levels by position</source>
+        <translation type="unfinished">按位置重新排列层</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="109"/>
+        <source>Give the levels of each terminal the order of the schematic: the first drawn is level 0. Terminals with a bridged level keep theirs.</source>
+        <translation type="unfinished">按原理图中的顺序排列每个端子的层：最先绘制的为第 0 层。带有桥接层的端子保持原层。</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="806"/>
+        <source>Move a level up</source>
+        <translation type="unfinished">上移层</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="807"/>
+        <source>Move a level down</source>
+        <translation type="unfinished">下移层</translation>
+    </message>
 </context>
 <context>
     <name>TerminalStripEditorWindow</name>
@@ -36900,6 +37018,16 @@ Double-click to go to the element</source>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="502"/>
         <source>Number wire</source>
         <translation>导线编号</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="213"/>
+        <source>A terminal of one level: group it with other terminals (Group terminals) to make a multi-level terminal, then choose its level here.</source>
+        <translation type="unfinished">单层端子：将其与其他端子组合（端子分组）以构成多层端子，然后在此选择其层。</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="217"/>
+        <source>Level of this terminal, from 0 (at the mounting plate) to %1. It changes place with the terminal at that level when applied.</source>
+        <translation type="unfinished">此端子的层，从 0（靠近安装板）到 %1。应用时，它会与该层的端子交换位置。</translation>
     </message>
 </context>
 <context>

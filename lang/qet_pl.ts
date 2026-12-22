@@ -6166,6 +6166,46 @@ struktury</translation>
         <source>Vertical</source>
         <translation type="unfinished">Pionowo</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="213"/>
+        <source>Align</source>
+        <translation type="unfinished">Wyrównaj</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="214"/>
+        <source>Left</source>
+        <translation type="unfinished">Do lewej</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="215"/>
+        <source>Center</source>
+        <translation type="unfinished">Do środka</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="216"/>
+        <source>Right</source>
+        <translation type="unfinished">Do prawej</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="217"/>
+        <source>Top</source>
+        <translation type="unfinished">Do góry</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="218"/>
+        <source>Middle</source>
+        <translation type="unfinished">Środek</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="219"/>
+        <source>Bottom</source>
+        <translation type="unfinished">Do dołu</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="334"/>
+        <source>Split view</source>
+        <translation type="unfinished">Widok podzielony</translation>
+    </message>
 </context>
 <context>
     <name>CompositeTextEditDialog</name>
@@ -22233,6 +22273,16 @@ Zapisanie go spowodowałoby utratę jego zmian.</translation>
         <source>Open every sheet</source>
         <translation type="unfinished">Otwórz wszystkie arkusze</translation>
     </message>
+    <message>
+        <location filename="../sources/projectview.cpp" line="1113"/>
+        <source>Show in other pane</source>
+        <translation type="unfinished">Pokaż w drugim panelu</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectview.cpp" line="1147"/>
+        <source>Sheet shown in this pane</source>
+        <translation type="unfinished">Arkusz pokazany w tym panelu</translation>
+    </message>
 </context>
 <context>
     <name>PropertiesEditorDockWidget</name>
@@ -26185,6 +26235,31 @@ Aby zrobić z niego skrypt, poproś swojego asystenta AI: poniższy przycisk kop
     <message>
         <source>Measures the distance between two points, shown in the status bar; nothing is added</source>
         <translation type="unfinished">Mierzy odległość między dwoma punktami i pokazuje ją na pasku stanu; nic nie jest dodawane</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1850"/>
+        <source>Split view</source>
+        <translation type="unfinished">Widok podzielony</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1854"/>
+        <source>Shows a second sheet of the project beside the tabs</source>
+        <comment>status bar tip</comment>
+        <translation type="unfinished">Pokazuje drugi arkusz projektu obok kart</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3811"/>
+        <source>Cross references</source>
+        <translation type="unfinished">Odsyłacze</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/qetdiagrameditor.cpp" line="3812"/>
+        <source>%n cross reference(s) between different structure boxes were removed. Save the project to keep it so.</source>
+        <translation type="unfinished">
+            <numerusform>Usunięto %n odsyłacz między różnymi ramkami struktury. Zapisz projekt, aby to zachować.</numerusform>
+            <numerusform>Usunięto %n odsyłacze między różnymi ramkami struktury. Zapisz projekt, aby to zachować.</numerusform>
+            <numerusform>Usunięto %n odsyłaczy między różnymi ramkami struktury. Zapisz projekt, aby to zachować.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -31283,6 +31358,11 @@ Aby ją włączyć: Konfiguracja QElectroTech &gt; Ogólne &gt; Projekty, lub zd
     <message>
         <source>Simultaneity factor (%)</source>
         <translation type="unfinished">Współczynnik jednoczesności (%)</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/UndoCommand/changeterminallevel.cpp" line="53"/>
+        <source>Reorder levels by position</source>
+        <translation type="unfinished">Uporządkuj poziomy według położenia</translation>
     </message>
 </context>
 <context>
@@ -36935,6 +37015,46 @@ Ustawić go tutaj mimo to?</translation>
         <source>the selected terminal</source>
         <translation>zaznaczony zacisk</translation>
     </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="104"/>
+        <source>Level up</source>
+        <translation type="unfinished">Poziom w górę</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="105"/>
+        <source>Move the selected level one level up, away from the mounting plate</source>
+        <translation type="unfinished">Przesuwa wybrany poziom o jeden poziom w górę, dalej od płyty montażowej</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="106"/>
+        <source>Level down</source>
+        <translation type="unfinished">Poziom w dół</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="107"/>
+        <source>Move the selected level one level down, towards the mounting plate</source>
+        <translation type="unfinished">Przesuwa wybrany poziom o jeden poziom w dół, w stronę płyty montażowej</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="108"/>
+        <source>Reorder levels by position</source>
+        <translation type="unfinished">Uporządkuj poziomy według położenia</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="109"/>
+        <source>Give the levels of each terminal the order of the schematic: the first drawn is level 0. Terminals with a bridged level keep theirs.</source>
+        <translation type="unfinished">Nadaje poziomom każdego zacisku kolejność ze schematu: pierwszy narysowany to poziom 0. Zaciski z mostkowanym poziomem zachowują swój.</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="806"/>
+        <source>Move a level up</source>
+        <translation type="unfinished">Przesuń poziom w górę</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="807"/>
+        <source>Move a level down</source>
+        <translation type="unfinished">Przesuń poziom w dół</translation>
+    </message>
 </context>
 <context>
     <name>TerminalStripEditorWindow</name>
@@ -37423,6 +37543,16 @@ Kliknij dwukrotnie, aby przejść do elementu</translation>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="502"/>
         <source>Number wire</source>
         <translation>Numer przewodu</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="213"/>
+        <source>A terminal of one level: group it with other terminals (Group terminals) to make a multi-level terminal, then choose its level here.</source>
+        <translation type="unfinished">Zacisk jednopoziomowy: zgrupuj go z innymi zaciskami (Grupuj zaciski), aby utworzyć zacisk wielopoziomowy, a następnie wybierz tutaj jego poziom.</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="217"/>
+        <source>Level of this terminal, from 0 (at the mounting plate) to %1. It changes place with the terminal at that level when applied.</source>
+        <translation type="unfinished">Poziom tego zacisku, od 0 (przy płycie montażowej) do %1. Po zastosowaniu zamienia się miejscem z zaciskiem na tym poziomie.</translation>
     </message>
 </context>
 <context>

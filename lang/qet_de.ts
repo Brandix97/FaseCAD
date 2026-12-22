@@ -6102,6 +6102,56 @@ kasten</translation>
         <source>Measure</source>
         <translation type="unfinished">Messen</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="213"/>
+        <source>Align</source>
+        <translation type="unfinished">Ausrichten</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="214"/>
+        <source>Left</source>
+        <translation type="unfinished">Links</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="215"/>
+        <source>Center</source>
+        <translation type="unfinished">Zentriert</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="216"/>
+        <source>Right</source>
+        <translation type="unfinished">Rechts</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="217"/>
+        <source>Top</source>
+        <translation type="unfinished">Oben</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="218"/>
+        <source>Middle</source>
+        <translation type="unfinished">Mitte</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="219"/>
+        <source>Bottom</source>
+        <translation type="unfinished">Unten</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="273"/>
+        <source>Horizontal</source>
+        <translation type="unfinished">Horizontal</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="274"/>
+        <source>Vertical</source>
+        <translation type="unfinished">Vertikal</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="334"/>
+        <source>Split view</source>
+        <translation type="unfinished">Geteilte Ansicht</translation>
+    </message>
 </context>
 <context>
     <name>CompositeTextEditDialog</name>
@@ -22072,6 +22122,16 @@ Wenn Sie darüber speichern, gehen seine Änderungen verloren.</translation>
         <source>Open every sheet</source>
         <translation type="unfinished">Alle Blätter öffnen</translation>
     </message>
+    <message>
+        <location filename="../sources/projectview.cpp" line="1113"/>
+        <source>Show in other pane</source>
+        <translation type="unfinished">Im anderen Bereich anzeigen</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectview.cpp" line="1147"/>
+        <source>Sheet shown in this pane</source>
+        <translation type="unfinished">In diesem Bereich angezeigtes Blatt</translation>
+    </message>
 </context>
 <context>
     <name>PropertiesEditorDockWidget</name>
@@ -25986,6 +26046,30 @@ Um daraus ein Skript zu machen, bitten Sie Ihren KI-Assistenten: Die Schaltfläc
     <message>
         <source>Measures the distance between two points, shown in the status bar; nothing is added</source>
         <translation type="unfinished">Misst den Abstand zwischen zwei Punkten und zeigt ihn in der Statusleiste an; nichts wird hinzugefügt</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1850"/>
+        <source>Split view</source>
+        <translation type="unfinished">Geteilte Ansicht</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1854"/>
+        <source>Shows a second sheet of the project beside the tabs</source>
+        <comment>status bar tip</comment>
+        <translation type="unfinished">Zeigt ein zweites Blatt des Projekts neben den Registerkarten</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3811"/>
+        <source>Cross references</source>
+        <translation type="unfinished">Querverweise</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/qetdiagrameditor.cpp" line="3812"/>
+        <source>%n cross reference(s) between different structure boxes were removed. Save the project to keep it so.</source>
+        <translation type="unfinished">
+            <numerusform>%n Querverweis zwischen verschiedenen Strukturkästen wurde entfernt. Speichern Sie das Projekt, um dies beizubehalten.</numerusform>
+            <numerusform>%n Querverweise zwischen verschiedenen Strukturkästen wurden entfernt. Speichern Sie das Projekt, um dies beizubehalten.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -31016,6 +31100,11 @@ So aktivieren Sie sie: QElectroTech konfigurieren &gt; Allgemein &gt; Projekte, 
     <message>
         <source>Simultaneity factor (%)</source>
         <translation type="unfinished">Gleichzeitigkeitsfaktor (%)</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/UndoCommand/changeterminallevel.cpp" line="53"/>
+        <source>Reorder levels by position</source>
+        <translation type="unfinished">Ebenen nach Position neu ordnen</translation>
     </message>
 </context>
 <context>
@@ -36652,6 +36741,46 @@ Trotzdem hier setzen?</translation>
         <source>the selected terminal</source>
         <translation>die ausgewählte Klemme</translation>
     </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="104"/>
+        <source>Level up</source>
+        <translation type="unfinished">Ebene hoch</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="105"/>
+        <source>Move the selected level one level up, away from the mounting plate</source>
+        <translation type="unfinished">Die ausgewählte Ebene eine Ebene nach oben verschieben, weg von der Montageplatte</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="106"/>
+        <source>Level down</source>
+        <translation type="unfinished">Ebene runter</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="107"/>
+        <source>Move the selected level one level down, towards the mounting plate</source>
+        <translation type="unfinished">Die ausgewählte Ebene eine Ebene nach unten verschieben, zur Montageplatte hin</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="108"/>
+        <source>Reorder levels by position</source>
+        <translation type="unfinished">Ebenen nach Position neu ordnen</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="109"/>
+        <source>Give the levels of each terminal the order of the schematic: the first drawn is level 0. Terminals with a bridged level keep theirs.</source>
+        <translation type="unfinished">Gibt den Ebenen jeder Klemme die Reihenfolge des Schaltplans: die zuerst gezeichnete ist Ebene 0. Klemmen mit einer gebrückten Ebene behalten ihre.</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="806"/>
+        <source>Move a level up</source>
+        <translation type="unfinished">Eine Ebene nach oben</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="807"/>
+        <source>Move a level down</source>
+        <translation type="unfinished">Eine Ebene nach unten</translation>
+    </message>
 </context>
 <context>
     <name>TerminalStripEditorWindow</name>
@@ -37134,6 +37263,16 @@ Doppelklick, um zum Bauteil zu gehen</translation>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="502"/>
         <source>Number wire</source>
         <translation>Adernummer</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="213"/>
+        <source>A terminal of one level: group it with other terminals (Group terminals) to make a multi-level terminal, then choose its level here.</source>
+        <translation type="unfinished">Klemme mit einer Ebene: gruppieren Sie sie mit anderen Klemmen (Gruppenanschlüsse), um eine Mehrstockklemme zu bilden, und wählen Sie dann hier ihre Ebene.</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="217"/>
+        <source>Level of this terminal, from 0 (at the mounting plate) to %1. It changes place with the terminal at that level when applied.</source>
+        <translation type="unfinished">Ebene dieser Klemme, von 0 (an der Montageplatte) bis %1. Beim Anwenden tauscht sie den Platz mit der Klemme auf dieser Ebene.</translation>
     </message>
 </context>
 <context>

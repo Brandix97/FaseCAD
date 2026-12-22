@@ -6099,6 +6099,56 @@ struttura</translation>
         <source>Measure</source>
         <translation type="unfinished">Misura</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="213"/>
+        <source>Align</source>
+        <translation type="unfinished">Allinea</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="214"/>
+        <source>Left</source>
+        <translation type="unfinished">Sinistra</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="215"/>
+        <source>Center</source>
+        <translation type="unfinished">Centro</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="216"/>
+        <source>Right</source>
+        <translation type="unfinished">Destra</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="217"/>
+        <source>Top</source>
+        <translation type="unfinished">Alto</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="218"/>
+        <source>Middle</source>
+        <translation type="unfinished">Medio</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="219"/>
+        <source>Bottom</source>
+        <translation type="unfinished">Basso</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="273"/>
+        <source>Horizontal</source>
+        <translation type="unfinished">Orizzontale</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="274"/>
+        <source>Vertical</source>
+        <translation type="unfinished">Verticale</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/commandtabs.cpp" line="334"/>
+        <source>Split view</source>
+        <translation type="unfinished">Vista divisa</translation>
+    </message>
 </context>
 <context>
     <name>CompositeTextEditDialog</name>
@@ -22039,6 +22089,16 @@ Per scrivere un file per una versione di QElectroTech che non può aprire %2, us
         <source>Open every sheet</source>
         <translation type="unfinished">Apri tutti i fogli</translation>
     </message>
+    <message>
+        <location filename="../sources/projectview.cpp" line="1113"/>
+        <source>Show in other pane</source>
+        <translation type="unfinished">Mostra nell'altro riquadro</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectview.cpp" line="1147"/>
+        <source>Sheet shown in this pane</source>
+        <translation type="unfinished">Pagina mostrata in questo riquadro</translation>
+    </message>
 </context>
 <context>
     <name>PropertiesEditorDockWidget</name>
@@ -25954,6 +26014,30 @@ Tieni premuto Ctrl durante lo spostamento per posizionare liberamente.</translat
     <message>
         <source>Measures the distance between two points, shown in the status bar; nothing is added</source>
         <translation type="unfinished">Misura la distanza tra due punti, mostrata nella barra di stato; non si aggiunge nulla</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1850"/>
+        <source>Split view</source>
+        <translation type="unfinished">Vista divisa</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1854"/>
+        <source>Shows a second sheet of the project beside the tabs</source>
+        <comment>status bar tip</comment>
+        <translation type="unfinished">Mostra una seconda pagina del progetto accanto alle schede</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3811"/>
+        <source>Cross references</source>
+        <translation type="unfinished">Riferimenti incrociati</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/qetdiagrameditor.cpp" line="3812"/>
+        <source>%n cross reference(s) between different structure boxes were removed. Save the project to keep it so.</source>
+        <translation type="unfinished">
+            <numerusform>%n riferimento incrociato tra riquadri di struttura diversi è stato rimosso. Salva il progetto per mantenerlo così.</numerusform>
+            <numerusform>%n riferimenti incrociati tra riquadri di struttura diversi sono stati rimossi. Salva il progetto per mantenerlo così.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -30975,6 +31059,11 @@ Per attivarla: Configura QElectroTech &gt; Generale &gt; Progetti, oppure impost
     <message>
         <source>Simultaneity factor (%)</source>
         <translation type="unfinished">Fattore di contemporaneità (%)</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/UndoCommand/changeterminallevel.cpp" line="53"/>
+        <source>Reorder levels by position</source>
+        <translation type="unfinished">Riordina i livelli per posizione</translation>
     </message>
 </context>
 <context>
@@ -36609,6 +36698,46 @@ Definirlo qui comunque?</translation>
         <source>the selected terminal</source>
         <translation>il morsetto selezionato</translation>
     </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="104"/>
+        <source>Level up</source>
+        <translation type="unfinished">Livello su</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="105"/>
+        <source>Move the selected level one level up, away from the mounting plate</source>
+        <translation type="unfinished">Sposta il livello selezionato di un livello in su, lontano dalla piastra di montaggio</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="106"/>
+        <source>Level down</source>
+        <translation type="unfinished">Livello giù</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="107"/>
+        <source>Move the selected level one level down, towards the mounting plate</source>
+        <translation type="unfinished">Sposta il livello selezionato di un livello in giù, verso la piastra di montaggio</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="108"/>
+        <source>Reorder levels by position</source>
+        <translation type="unfinished">Riordina i livelli per posizione</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="109"/>
+        <source>Give the levels of each terminal the order of the schematic: the first drawn is level 0. Terminals with a bridged level keep theirs.</source>
+        <translation type="unfinished">Dà ai livelli di ogni morsetto l'ordine dello schema: il primo disegnato è il livello 0. I morsetti con un livello ponticellato mantengono il proprio.</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="806"/>
+        <source>Move a level up</source>
+        <translation type="unfinished">Sposta un livello su</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="807"/>
+        <source>Move a level down</source>
+        <translation type="unfinished">Sposta un livello giù</translation>
+    </message>
 </context>
 <context>
     <name>TerminalStripEditorWindow</name>
@@ -37091,6 +37220,16 @@ Doppio clic per andare all&apos;elemento</translation>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="525"/>
         <source>Installation, Location and Label (BMK) of the piece the cable lands on, past this strip, one line per field</source>
         <translation>Funzione, posizione ed etichetta (BMK) dell&apos;apparecchio su cui arriva il cavo, oltre questa morsettiera, una riga per campo</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="213"/>
+        <source>A terminal of one level: group it with other terminals (Group terminals) to make a multi-level terminal, then choose its level here.</source>
+        <translation type="unfinished">Morsetto a un livello: raggruppalo con altri morsetti (Raggruppa i terminali) per formare un morsetto multilivello, poi scegli qui il suo livello.</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="217"/>
+        <source>Level of this terminal, from 0 (at the mounting plate) to %1. It changes place with the terminal at that level when applied.</source>
+        <translation type="unfinished">Livello di questo morsetto, da 0 (sulla piastra di montaggio) a %1. Quando applicato, scambia il posto con il morsetto di quel livello.</translation>
     </message>
 </context>
 <context>
