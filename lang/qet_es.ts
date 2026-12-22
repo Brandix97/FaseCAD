@@ -577,7 +577,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="37"/>
         <source>How the terminals are drawn. The realistic styles draw the strip at scale, seen from above, with the real width of each terminal.</source>
-        <translation>Cómo se dibujan los bornes. Los estilos realistas dibujan el bornero a escala, visto desde arriba, con el ancho real de cada borne.</translation>
+        <translation>Cómo se dibujan las bornas. Los estilos realistas dibujan el bornero a escala, visto desde arriba, con el ancho real de cada borna.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="41"/>
@@ -597,7 +597,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="56"/>
         <source>Terminal diagram</source>
-        <translation type="unfinished">Esquema de bornes</translation>
+        <translation type="unfinished">Esquema de bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="58"/>
@@ -1391,7 +1391,7 @@ Nota: Estas opciones NO permiten o bloquean las Numeraciones automáticas, solo 
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="59"/>
         <source>Terminals with no label, designation, manufacturer or manufacturer reference</source>
-        <translation>Bornes sin etiqueta, designación, fabricante ni referencia del fabricante</translation>
+        <translation>Bornas sin etiqueta, designación, fabricante ni referencia del fabricante</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="62"/>
@@ -2025,7 +2025,7 @@ Nota: Estas opciones NO permiten o bloquean las Numeraciones automáticas, solo 
     <message>
         <location filename="../sources/busbar/busbarnavigator.cpp" line="148"/>
         <source>Terminal</source>
-        <translation type="unfinished">Borne</translation>
+        <translation type="unfinished">Borna</translation>
     </message>
     <message>
         <location filename="../sources/busbar/busbarnavigator.cpp" line="148"/>
@@ -3178,7 +3178,7 @@ Nota: Estas opciones NO permiten o bloquean las Numeraciones automáticas, solo 
         <location filename="../sources/cabinet/cabinetrouting.cpp" line="1050"/>
         <source>Terminal</source>
         <comment>routing CSV header</comment>
-        <translation type="unfinished">Borne</translation>
+        <translation type="unfinished">Borna</translation>
     </message>
     <message>
         <location filename="../sources/cabinet/cabinetrouting.cpp" line="1049"/>
@@ -5206,7 +5206,7 @@ Do you want to renumber them too?</source>
     <message>
         <location filename="../sources/undocommand/changeterminaltextscommand.cpp" line="40"/>
         <source>Change the texts of the terminals</source>
-        <translation type="unfinished">Cambiar los textos de los bornes</translation>
+        <translation type="unfinished">Cambiar los textos de las bornas</translation>
     </message>
 </context>
 <context>
@@ -6900,7 +6900,7 @@ Bloqueado por la opción «Mostrar un texto de potencial por folio» de este fol
     <message>
         <location filename="../sources/ui/contactgroupselectiondialog.cpp" line="59"/>
         <source>Terminals</source>
-        <translation>Bornes</translation>
+        <translation>Bornas</translation>
     </message>
     <message>
         <location filename="../sources/ui/contactgroupselectiondialog.cpp" line="61"/>
@@ -10306,7 +10306,7 @@ Create it?</source>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1034"/>
         <source>Untick to not draw the name of this element on the sheet: its data is kept, and a terminal keeps its number.</source>
-        <translation>Desmarque para no dibujar el nombre de este elemento en el folio: sus datos se conservan y un borne mantiene su número.</translation>
+        <translation>Desmarque para no dibujar el nombre de este elemento en el folio: sus datos se conservan y una borna mantiene su número.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1125"/>
@@ -10638,7 +10638,7 @@ Si cambia su numeración, se sustituirá o se borrará.
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="208"/>
         <source>No. of terminals</source>
-        <translation>N.º de bornes</translation>
+        <translation>N.º de bornas</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="219"/>
@@ -10853,7 +10853,7 @@ Si cambia su numeración, se sustituirá o se borrará.
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="382"/>
         <source>Test socket</source>
-        <translation>Borne de prueba</translation>
+        <translation>Borna de prueba</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="383"/>
@@ -11133,7 +11133,7 @@ Si cambia su numeración, se sustituirá o se borrará.
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="492"/>
         <source>Terminals : %1
 </source>
-        <translation>Bornes : %1
+        <translation>Bornas : %1
 </translation>
     </message>
     <message>
@@ -11550,12 +11550,12 @@ Si cambia su numeración, se sustituirá o se borrará.
     <message>
         <location filename="../sources/ui/elementterminaltextswidget.cpp" line="43"/>
         <source>The text of a terminal replaces its name on the folio, in the terminal strip plans and in the lists, and the number the symbol draws beside the terminal changes with it. Leave the name of the symbol, or nothing, to keep that name.</source>
-        <translation type="unfinished">El texto de un borne sustituye a su nombre en el folio, en los planos de bornero y en las listas, y el número que el símbolo dibuja junto al borne cambia con él. Deje el nombre del símbolo, o nada, para conservar ese nombre.</translation>
+        <translation type="unfinished">El texto de una borna sustituye a su nombre en el folio, en los planos de bornero y en las listas, y el número que el símbolo dibuja junto a la borna cambia con él. Deje el nombre del símbolo, o nada, para conservar ese nombre.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminaltextswidget.cpp" line="55"/>
         <source>Terminal of the symbol</source>
-        <translation type="unfinished">Borne del símbolo</translation>
+        <translation type="unfinished">Borna del símbolo</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminaltextswidget.cpp" line="56"/>
@@ -11570,7 +11570,7 @@ Si cambia su numeración, se sustituirá o se borrará.
     <message>
         <location filename="../sources/ui/elementterminaltextswidget.cpp" line="101"/>
         <source>Terminal texts</source>
-        <translation type="unfinished">Textos de bornes</translation>
+        <translation type="unfinished">Textos de bornas</translation>
     </message>
 </context>
 <context>
@@ -12426,7 +12426,7 @@ Al importar este archivo, confirma que:
     </message>
     <message>
         <source>Draw the names of the terminals</source>
-        <translation type="vanished">Mostrar los nombres de los bornes</translation>
+        <translation type="vanished">Mostrar los nombres de las bornas</translation>
     </message>
     <message>
         <location filename="../sources/exportpropertieswidget.cpp" line="218"/>
@@ -12906,7 +12906,7 @@ Las entradas de texto y números
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="152"/>
         <source>Test socket</source>
-        <translation>Borne de prueba</translation>
+        <translation>Borna de prueba</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="157"/>
@@ -12951,12 +12951,12 @@ Las entradas de texto y números
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.cpp" line="332"/>
         <source>Select the terminals to move in the table</source>
-        <translation>Seleccione en la tabla los bornes que desea mover</translation>
+        <translation>Seleccione en la tabla las bornas que desea mover</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.cpp" line="334"/>
         <source>Move the selected terminals to the chosen terminal block</source>
-        <translation>Mover los bornes seleccionados al bornero elegido</translation>
+        <translation>Mover las bornas seleccionadas al bornero elegido</translation>
     </message>
 </context>
 <context>
@@ -13231,32 +13231,32 @@ Aquí puede especificar el valor predeterminado de este campo para los elementos
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="217"/>
         <source>Draw a connected terminal in the color of its conductor</source>
-        <translation type="unfinished">Dibujar un borne conectado del color de su conductor</translation>
+        <translation type="unfinished">Dibujar una borna conectada del color de su conductor</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="220"/>
         <source>Unchecked, every terminal is drawn in red. Terminals are never printed or exported.</source>
-        <translation type="unfinished">Sin marcar, todos los bornes se dibujan en rojo. Los bornes nunca se imprimen ni se exportan.</translation>
+        <translation type="unfinished">Sin marcar, todas las bornas se dibujan en rojo. Las bornas nunca se imprimen ni se exportan.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="227"/>
         <source>When unticked, no conductors-per-terminal rule applies, whatever the projects&apos; settings.</source>
-        <translation>Si no está marcado, no se aplica ninguna regla de conductores por borne, sean cuales sean los ajustes de los proyectos.</translation>
+        <translation>Si no está marcado, no se aplica ninguna regla de conductores por borna, sean cuales sean los ajustes de los proyectos.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="230"/>
         <source>Apply the projects&apos; conductors-per-terminal rules</source>
-        <translation>Aplicar las reglas de conductores por borne de los proyectos</translation>
+        <translation>Aplicar las reglas de conductores por borna de los proyectos</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="245"/>
         <source>Maximum conductors per terminal:</source>
-        <translation>Máximo de conductores por borne:</translation>
+        <translation>Máximo de conductores por borna:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="258"/>
         <source>For every project except those with their own settings. A new conductor that would take a terminal past this number is refused; conductors already drawn are not changed. 4 means two twin ferrules, one on each side of the screw.</source>
-        <translation>Para todos los proyectos excepto los que tienen ajustes propios. Se rechaza un conductor nuevo que haría que un borne superara este número; los conductores ya dibujados no se modifican. 4 significa dos punteras dobles, una a cada lado del tornillo.</translation>
+        <translation>Para todos los proyectos excepto los que tienen ajustes propios. Se rechaza un conductor nuevo que haría que una borna superara este número; los conductores ya dibujados no se modifican. 4 significa dos punteras dobles, una a cada lado del tornillo.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="261"/>
@@ -13356,12 +13356,12 @@ Aquí puede especificar el valor predeterminado de este campo para los elementos
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="433"/>
         <source>While a symbol is placed or dragged, a shaded line runs from each of its terminals to the terminal in line with it. Ticked by default.</source>
-        <translation type="unfinished">Mientras se coloca o se arrastra un símbolo, una línea sombreada va de cada uno de sus bornes al borne alineado con él. Marcado por defecto.</translation>
+        <translation type="unfinished">Mientras se coloca o se arrastra un símbolo, una línea sombreada va de cada una de sus bornas a la borna alineada con él. Marcado por defecto.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="436"/>
         <source>Help lines from the terminals of a dragged symbol</source>
-        <translation type="unfinished">Líneas de ayuda desde los bornes de un símbolo arrastrado</translation>
+        <translation type="unfinished">Líneas de ayuda desde las bornas de un símbolo arrastrado</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="443"/>
@@ -13760,12 +13760,12 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1891"/>
         <source>When saving a symbol: refuse two terminals with the same name, and report terminals without a name (IEC 61666).</source>
-        <translation>Al guardar un símbolo: rechazar dos bornes con el mismo nombre e informar de los bornes sin nombre (IEC 61666).</translation>
+        <translation>Al guardar un símbolo: rechazar dos bornas con el mismo nombre e informar de las bornas sin nombre (IEC 61666).</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1894"/>
         <source>Check terminal names when saving</source>
-        <translation>Comprobar los nombres de los bornes al guardar</translation>
+        <translation>Comprobar los nombres de las bornas al guardar</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1764"/>
@@ -14406,29 +14406,29 @@ Cualquier valor distinto de «Sin redondeo» puede causar errores de representac
     <message>
         <location filename="../sources/genericdevice/genericdevice.cpp" line="176"/>
         <source>&quot;%1&quot; gives no terminal.</source>
-        <translation>&quot;%1&quot; no da ningún borne.</translation>
+        <translation>&quot;%1&quot; no da ninguna borna.</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevice.cpp" line="181"/>
         <source>&quot;%1&quot; gives %2 terminals; at most %3 at once.</source>
-        <translation>&quot;%1&quot; da %2 bornes; como máximo %3 a la vez.</translation>
+        <translation>&quot;%1&quot; da %2 bornas; como máximo %3 a la vez.</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevice.cpp" line="600"/>
         <source>At a pitch of 1 grid square the names of neighbouring terminals overlap.</source>
-        <translation>Con un paso de 1 cuadro de cuadrícula, los nombres de los bornes vecinos se solapan.</translation>
+        <translation>Con un paso de 1 cuadro de cuadrícula, los nombres de las bornas vecinas se solapan.</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevice.cpp" line="605"/>
         <source>Repeated terminal names: %1. Fine if the device really repeats them, as N or PE often are.</source>
-        <translation>Nombres de bornes repetidos: %1. Es correcto si el aparato los repite realmente, como suele ocurrir con N o PE.</translation>
+        <translation>Nombres de bornas repetidos: %1. Es correcto si el aparato los repite realmente, como suele ocurrir con N o PE.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/genericdevice/genericdevice.cpp" line="608"/>
         <source>%n terminal(s) without a name.</source>
         <translation>
-            <numerusform>%n borne sin nombre.</numerusform>
-            <numerusform>%n bornes sin nombre.</numerusform>
+            <numerusform>%n borna sin nombre.</numerusform>
+            <numerusform>%n bornas sin nombre.</numerusform>
         </translation>
     </message>
 </context>
@@ -14495,12 +14495,12 @@ Cualquier valor distinto de «Sin redondeo» puede causar errores de representac
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="171"/>
         <source>How many terminals on each side, 0 for none. They are numbered 1…n; name them on the next page.</source>
-        <translation>Cuántos bornes en cada lado, 0 para ninguno. Se numeran de 1 a n; póngales nombre en la página siguiente.</translation>
+        <translation>Cuántas bornas en cada lado, 0 para ninguna. Se numeran de 1 a n; póngales nombre en la página siguiente.</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="175"/>
         <source>Terminals</source>
-        <translation>Bornes</translation>
+        <translation>Bornas</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="176"/>
@@ -14515,7 +14515,7 @@ Cualquier valor distinto de «Sin redondeo» puede causar errores de representac
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="185"/>
         <source>Leave a gap after every this many terminals</source>
-        <translation>Dejar un hueco después de cada este número de bornes</translation>
+        <translation>Dejar un hueco después de cada este número de bornas</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="194"/>
@@ -14542,7 +14542,7 @@ Cualquier valor distinto de «Sin redondeo» puede causar errores de representac
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="210"/>
         <source>Space between terminals:</source>
-        <translation>Espacio entre bornes:</translation>
+        <translation>Espacio entre bornas:</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="211"/>
@@ -14557,7 +14557,7 @@ Cualquier valor distinto de «Sin redondeo» puede causar errores de representac
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="283"/>
         <source>Group terminals</source>
-        <translation>Agrupar los bornes</translation>
+        <translation>Agrupar las bornas</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="284"/>
@@ -14570,12 +14570,12 @@ Cualquier valor distinto de «Sin redondeo» puede causar errores de representac
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="327"/>
         <source>Terminals</source>
-        <translation>Bornes</translation>
+        <translation>Bornas</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="330"/>
         <source>Name the terminals. A side can be typed as one line: In{4} gives In1 to In4, Q{z4} Q0 to Q3, X{3-6} X3 to X6, and an empty entry is a gap.</source>
-        <translation>Ponga nombre a los bornes. Un lado se puede escribir en una sola línea: In{4} da In1 a In4, Q{z4} Q0 a Q3, X{3-6} X3 a X6, y una entrada vacía es un hueco.</translation>
+        <translation>Ponga nombre a las bornas. Un lado se puede escribir en una sola línea: In{4} da In1 a In4, Q{z4} Q0 a Q3, X{3-6} X3 a X6, y una entrada vacía es un hueco.</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="340"/>
@@ -14605,7 +14605,7 @@ Cualquier valor distinto de «Sin redondeo» puede causar errores de representac
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="364"/>
         <source>Add terminal</source>
-        <translation>Añadir un borne</translation>
+        <translation>Añadir una borna</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="365"/>
@@ -14635,7 +14635,7 @@ Cualquier valor distinto de «Sin redondeo» puede causar errores de representac
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="375"/>
         <source>Rename every terminal by its pin number, counter-clockwise from the top of the left side</source>
-        <translation>Cambiar el nombre de cada borne por su número de pin, en sentido antihorario desde la parte superior del lado izquierdo</translation>
+        <translation>Cambiar el nombre de cada borna por su número de pin, en sentido antihorario desde la parte superior del lado izquierdo</translation>
     </message>
     <message>
         <location filename="../sources/genericdevice/genericdevicewizard.cpp" line="377"/>
@@ -15577,7 +15577,7 @@ Por favor use el editor avanzado para esto.</translation>
     <message>
         <location filename="../sources/itemdescription.cpp" line="50"/>
         <source>Terminal</source>
-        <translation type="unfinished">Borne</translation>
+        <translation type="unfinished">Borna</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="51"/>
@@ -16274,7 +16274,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/ui/masterpropertieswidget.cpp" line="541"/>
         <source>Terminals</source>
-        <translation>Bornes</translation>
+        <translation>Bornas</translation>
     </message>
     <message>
         <location filename="../sources/ui/masterpropertieswidget.cpp" line="1078"/>
@@ -16622,31 +16622,31 @@ Do you still want to link this slave contact?</source>
         <location filename="../sources/ui/configpage/configpages.cpp" line="147"/>
         <source>Display of the terminal labelling</source>
         <comment>group box title</comment>
-        <translation>Visualización del marcado de bornes</translation>
+        <translation>Visualización del marcado de bornas</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/configpages.cpp" line="149"/>
         <source>Show the label and the terminal number in one field</source>
         <comment>radio button label</comment>
-        <translation>Mostrar la etiqueta y el número de borne en un solo campo</translation>
+        <translation>Mostrar la etiqueta y el número de borna en un solo campo</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/configpages.cpp" line="150"/>
         <source>A terminal&apos;s label (X1:1) is drawn as a whole, the way it has always been.</source>
         <comment>tooltip</comment>
-        <translation>La etiqueta de un borne (X1:1) se dibuja entera, como se ha hecho siempre.</translation>
+        <translation>La etiqueta de una borna (X1:1) se dibuja entera, como se ha hecho siempre.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/configpages.cpp" line="153"/>
         <source>Split the label and the terminal number</source>
         <comment>radio button label</comment>
-        <translation>Separar la etiqueta y el número de borne</translation>
+        <translation>Separar la etiqueta y el número de borna</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/configpages.cpp" line="155"/>
         <source>The label (X1) is drawn in one field and the terminal number (1) in another, which a terminal symbol may place where it wants -- and hide when it must. A symbol without such a field shows the two, one under the other.</source>
         <comment>tooltip</comment>
-        <translation>La etiqueta (X1) se dibuja en un campo y el número de borne (1) en otro, que un símbolo de borne puede colocar donde quiera -- y ocultar cuando sea necesario. Un símbolo sin ese campo muestra los dos, uno debajo del otro.</translation>
+        <translation>La etiqueta (X1) se dibuja en un campo y el número de borna (1) en otro, que un símbolo de borna puede colocar donde quiera -- y ocultar cuando sea necesario. Un símbolo sin ese campo muestra los dos, uno debajo del otro.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/configpages.cpp" line="160"/>
@@ -17630,7 +17630,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/partsdb/partsdatabase.cpp" line="152"/>
         <source>Terminal</source>
-        <translation type="unfinished">Borne</translation>
+        <translation type="unfinished">Borna</translation>
     </message>
 </context>
 <context>
@@ -17801,7 +17801,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/editor/graphicspart/partterminal.cpp" line="597"/>
         <source>Move the label to a terminal</source>
-        <translation>Mover la etiqueta de un borne</translation>
+        <translation>Mover la etiqueta de una borna</translation>
     </message>
 </context>
 <context>
@@ -19036,7 +19036,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="799"/>
         <source>What each pin of the device does, in the order of the manufacturer. Add copies the selected row with the next pin and number.</source>
-        <translation type="unfinished">Qué hace cada borne del equipo, en el orden del fabricante. Añadir copia la fila seleccionada con el borne y el número siguientes.</translation>
+        <translation type="unfinished">Qué hace cada borna del equipo, en el orden del fabricante. Añadir copia la fila seleccionada con la borna y el número siguientes.</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="808"/>
@@ -19053,7 +19053,7 @@ Do you still want to link this slave contact?</source>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="808"/>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="862"/>
         <source>Pin</source>
-        <translation type="unfinished">Borne</translation>
+        <translation type="unfinished">Borna</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="808"/>
@@ -19157,7 +19157,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="886"/>
         <source>Add a connection point for every pin of the Functions tab that has none yet.</source>
-        <translation type="unfinished">Añade un punto de conexión por cada borne de la pestaña Funciones que aún no lo tenga.</translation>
+        <translation type="unfinished">Añade un punto de conexión por cada borna de la pestaña Funciones que aún no lo tenga.</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="912"/>
@@ -19297,7 +19297,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2516"/>
         <source>Every pin of the functions already has its connection point.</source>
-        <translation type="unfinished">Todos los bornes de las funciones ya tienen su punto de conexión.</translation>
+        <translation type="unfinished">Todas las bornas de las funciones ya tienen su punto de conexión.</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="2632"/>
@@ -19636,7 +19636,7 @@ Replace it with the part of the file?</source>
     <message>
         <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="564"/>
         <source>&lt;p&gt;Downstream of this device, the cross-section of the wires depends on what is connected to it: the wires it feeds (its outgoing terminals and every wire joined to them) are made for this current.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Calculate sections&lt;/b&gt; (Connections tab) gives every wire of the project the cross-section of the device that feeds it.&lt;/p&gt;</source>
-        <translation type="unfinished">&lt;p&gt;Aguas abajo de este aparato, la sección de los conductores depende de lo que esté conectado a él: los conductores que alimenta (sus bornes de salida y todos los conductores unidos a ellos) se dimensionan para esta corriente.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Calcular secciones&lt;/b&gt; (pestaña Conexiones) da a cada conductor del proyecto la sección del aparato que lo alimenta.&lt;/p&gt;</translation>
+        <translation type="unfinished">&lt;p&gt;Aguas abajo de este aparato, la sección de los conductores depende de lo que esté conectado a él: los conductores que alimenta (sus bornas de salida y todos los conductores unidos a ellos) se dimensionan para esta corriente.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Calcular secciones&lt;/b&gt; (pestaña Conexiones) da a cada conductor del proyecto la sección del aparato que lo alimenta.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Translations</source>
@@ -20115,7 +20115,7 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/plclinkwidget.cpp" line="74"/>
         <source>Terminals</source>
-        <translation>Bornes</translation>
+        <translation>Bornas</translation>
     </message>
     <message>
         <location filename="../sources/ui/plclinkwidget.cpp" line="91"/>
@@ -21215,7 +21215,7 @@ Deles primero otra numeración.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="425"/>
         <source>Terminal</source>
-        <translation type="unfinished">Borne</translation>
+        <translation type="unfinished">Borna</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="427"/>
@@ -21513,7 +21513,7 @@ Deles primero otra numeración.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="315"/>
         <source>Texts drawn in an element and the names of its terminals stay readable when the element is rotated: their frame turns with the element, not the text. Uncheck to make them turn with the element, as before.</source>
         <comment>tooltip</comment>
-        <translation>Los textos dibujados en un elemento y los nombres de sus bornes siguen siendo legibles cuando se gira el elemento: su marco gira con el elemento, no el texto. Desmarque para que giren con el elemento, como antes.</translation>
+        <translation>Los textos dibujados en un elemento y los nombres de sus bornas siguen siendo legibles cuando se gira el elemento: su marco gira con el elemento, no el texto. Desmarque para que giren con el elemento, como antes.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="341"/>
@@ -21531,31 +21531,31 @@ Deles primero otra numeración.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="347"/>
         <source>Display of the terminal labelling</source>
         <comment>group box title</comment>
-        <translation>Visualización del marcado de bornes</translation>
+        <translation>Visualización del marcado de bornas</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="349"/>
         <source>Show the label and the terminal number in one field</source>
         <comment>radio button label</comment>
-        <translation>Mostrar la etiqueta y el número de borne en un solo campo</translation>
+        <translation>Mostrar la etiqueta y el número de borna en un solo campo</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="350"/>
         <source>A terminal&apos;s label (X1:1) is drawn as a whole, the way it has always been.</source>
         <comment>tooltip</comment>
-        <translation>La etiqueta de un borne (X1:1) se dibuja entera, como se ha hecho siempre.</translation>
+        <translation>La etiqueta de una borna (X1:1) se dibuja entera, como se ha hecho siempre.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="353"/>
         <source>Split the label and the terminal number</source>
         <comment>radio button label</comment>
-        <translation>Separar la etiqueta y el número de borne</translation>
+        <translation>Separar la etiqueta y el número de borna</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="355"/>
         <source>The label (X1) is drawn in one field and the terminal number (1) in another, which a terminal symbol may place where it wants -- and hide when it must. A symbol without such a field shows the two, one under the other.</source>
         <comment>tooltip</comment>
-        <translation>La etiqueta (X1) se dibuja en un campo y el número de borne (1) en otro, que un símbolo de borne puede colocar donde quiera -- y ocultar cuando sea necesario. Un símbolo sin ese campo muestra los dos, uno debajo del otro.</translation>
+        <translation>La etiqueta (X1) se dibuja en un campo y el número de borna (1) en otro, que un símbolo de borna puede colocar donde quiera -- y ocultar cuando sea necesario. Un símbolo sin ese campo muestra los dos, uno debajo del otro.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="360"/>
@@ -21567,7 +21567,7 @@ Deles primero otra numeración.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="366"/>
         <source>Conductors per terminal</source>
         <comment>group box title</comment>
-        <translation>Conductores por borne</translation>
+        <translation>Conductores por borna</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="367"/>
@@ -21585,7 +21585,7 @@ Deles primero otra numeración.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="381"/>
         <source>Maximum conductors per terminal:</source>
         <comment>label when configuring</comment>
-        <translation>Máximo de conductores por borne:</translation>
+        <translation>Máximo de conductores por borna:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="384"/>
@@ -21597,7 +21597,7 @@ Deles primero otra numeración.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="385"/>
         <source>A new conductor that would take a terminal past this number is refused. Conductors already drawn are not changed. 4 means two twin ferrules, one on each side of the screw.</source>
         <comment>tooltip</comment>
-        <translation>Se rechaza un conductor nuevo que haría que un borne superara este número. Los conductores ya dibujados no se modifican. 4 significa dos punteras dobles, una a cada lado del tornillo.</translation>
+        <translation>Se rechaza un conductor nuevo que haría que una borna superara este número. Los conductores ya dibujados no se modifican. 4 significa dos punteras dobles, una a cada lado del tornillo.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="389"/>
@@ -21799,7 +21799,7 @@ Deles primero otra numeración.</numerusform>
     </message>
     <message>
         <source>Draw the names of the terminals</source>
-        <translation type="vanished">Mostrar los nombres de los bornes</translation>
+        <translation type="vanished">Mostrar los nombres de las bornas</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.ui" line="188"/>
@@ -23042,42 +23042,42 @@ Opciones disponibles:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="917"/>
         <source>Terminals in line connect to the next free terminal they face, and are disconnected again when moved out of line</source>
-        <translation type="unfinished">Los bornes alineados se conectan al siguiente borne libre que tienen enfrente, y se desconectan al sacarlos de la línea</translation>
+        <translation type="unfinished">Las bornas alineadas se conectan a la siguiente borna libre que tienen enfrente, y se desconectan al sacarlas de la línea</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="921"/>
         <source>Connect aligned terminals on this folio</source>
-        <translation type="unfinished">Conectar los bornes alineados de este folio</translation>
+        <translation type="unfinished">Conectar las bornas alineadas de este folio</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="922"/>
         <source>Connect every free terminal of the folio to the next free terminal it faces</source>
-        <translation type="unfinished">Conecta cada borne libre del folio con el siguiente borne libre que tiene enfrente</translation>
+        <translation type="unfinished">Conecta cada borna libre del folio con la siguiente borna libre que tiene enfrente</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="929"/>
         <source>Connect aligned terminals</source>
-        <translation type="unfinished">Conectar bornes alineados</translation>
+        <translation type="unfinished">Conectar bornas alineadas</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="937"/>
         <source>Show terminal strip labels at their first terminal</source>
-        <translation>Mostrar la etiqueta de las regletas en su primer borne</translation>
+        <translation>Mostrar la etiqueta de las regletas en su primera borna</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="938"/>
         <source>The label of each terminal strip stands at its first terminal on every folio and moves with it</source>
-        <translation>La etiqueta de cada regleta aparece en su primer borne en cada folio y se mueve con él</translation>
+        <translation>La etiqueta de cada regleta aparece en su primera borna en cada folio y se mueve con ella</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="947"/>
         <source>Show terminal strip bridges between their terminals</source>
-        <translation>Mostrar los puentes de las regletas entre sus bornes</translation>
+        <translation>Mostrar los puentes de las regletas entre sus bornas</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="948"/>
         <source>Two bridged terminals side by side in a row are joined by a line on every folio</source>
-        <translation>Dos bornes contiguos de una fila unidos por un puente se unen con una línea en cada folio</translation>
+        <translation>Dos bornas contiguas de una fila unidas por un puente se unen con una línea en cada folio</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="962"/>
@@ -23294,7 +23294,7 @@ Mantenga pulsada la tecla Ctrl durante el desplazamiento para colocar libremente
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1660"/>
         <source>Automatic numbering of terminals</source>
-        <translation>Numeración automática de bornes</translation>
+        <translation>Numeración automática de bornas</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1666"/>
@@ -23392,7 +23392,7 @@ Mantenga pulsada la tecla Ctrl durante el desplazamiento para colocar libremente
         <location filename="../sources/qetdiagrameditor.cpp" line="1880"/>
         <source>Creates a new project in which terminals in line connect by themselves; a project is of one kind or the other for good</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished">Crea un proyecto nuevo en el que los bornes alineados se conectan solos; un proyecto es de un tipo o del otro para siempre</translation>
+        <translation type="unfinished">Crea un proyecto nuevo en el que las bornas alineadas se conectan solas; un proyecto es de un tipo o del otro para siempre</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1882"/>
@@ -23752,7 +23752,7 @@ Mantenga pulsada la tecla Ctrl durante el desplazamiento para colocar libremente
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2228"/>
         <source>Add a terminal plan</source>
-        <translation>Añadir un plano de bornes</translation>
+        <translation>Añadir un plano de bornas</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2229"/>
@@ -23832,7 +23832,7 @@ Mantenga pulsada la tecla Ctrl durante el desplazamiento para colocar libremente
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2257"/>
         <source>Makes a box symbol with terminals on any side and places it on the current sheet</source>
-        <translation>Crea un símbolo de recuadro con bornes en cualquier lado y lo coloca en el folio actual</translation>
+        <translation>Crea un símbolo de recuadro con bornas en cualquier lado y lo coloca en el folio actual</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2258"/>
@@ -24114,12 +24114,12 @@ No se muestran, pero se conservan tal cual en el archivo, con sus conductores, y
 They are not shown, but they are kept in the file as they are, and join their terminals again once the definition has them where they were.</source>
         <comment>message box content</comment>
         <translation>
-            <numerusform>No se pudo unir %n conductor a sus bornes y no se cargó. La definición del elemento falta, o fue sustituida por otra con bornes diferentes.
+            <numerusform>No se pudo unir %n conductor a sus bornas y no se cargó. La definición del elemento falta, o fue sustituida por otra con bornas diferentes.
 
-No se muestra, pero se conserva tal cual en el archivo, y se vuelve a unir a sus bornes en cuanto la definición los tenga de nuevo donde estaban.</numerusform>
-            <numerusform>No se pudieron unir %n conductores a sus bornes y no se cargaron. La definición del elemento falta, o fue sustituida por otra con bornes diferentes.
+No se muestra, pero se conserva tal cual en el archivo, y se vuelve a unir a sus bornas en cuanto la definición los tenga de nuevo donde estaban.</numerusform>
+            <numerusform>No se pudieron unir %n conductores a sus bornas y no se cargaron. La definición del elemento falta, o fue sustituida por otra con bornas diferentes.
 
-No se muestran, pero se conservan tal cual en el archivo, y se vuelven a unir a sus bornes en cuanto la definición los tenga de nuevo donde estaban.</numerusform>
+No se muestran, pero se conservan tal cual en el archivo, y se vuelven a unir a sus bornas en cuanto la definición los tenga de nuevo donde estaban.</numerusform>
         </translation>
     </message>
     <message>
@@ -24204,7 +24204,7 @@ También puede numerar los cables automáticamente más tarde: la regla se defin
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6402"/>
         <source>Placed elements are redrawn and keep their conductors, as long as their terminals have not moved. This action cannot be undone.</source>
-        <translation type="unfinished">Los elementos colocados se redibujan y conservan sus conductores, siempre que sus bornes no se hayan movido. Esta acción no se puede deshacer.</translation>
+        <translation type="unfinished">Los elementos colocados se redibujan y conservan sus conductores, siempre que sus bornas no se hayan movido. Esta acción no se puede deshacer.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="6435"/>
@@ -24218,8 +24218,8 @@ También puede numerar los cables automáticamente más tarde: la regla se defin
         <location filename="../sources/qetdiagrameditor.cpp" line="6516"/>
         <source>%n elements not redrawn: their terminals have changed (a terminal was added, removed or moved).</source>
         <translation type="unfinished">
-            <numerusform>%n elemento no redibujado: sus bornes han cambiado (se añadió, quitó o movió un borne).</numerusform>
-            <numerusform>%n elementos no redibujados: sus bornes han cambiado (se añadió, quitó o movió un borne).</numerusform>
+            <numerusform>%n elemento no redibujado: sus bornas han cambiado (se añadió, quitó o movió una borna).</numerusform>
+            <numerusform>%n elementos no redibujados: sus bornas han cambiado (se añadió, quitó o movió una borna).</numerusform>
         </translation>
     </message>
     <message>
@@ -24602,23 +24602,23 @@ Go on anyway?</source>
 If you save the project, these conductors will disappear from the file. Close it without saving to keep the file as it is.</source>
         <comment>message box content</comment>
         <translation type="vanished">
-            <numerusform>%n conductor no se ha podido unir a sus bornes y no se ha cargado. Probablemente la definición del elemento en el proyecto se ha sustituido por otra con bornes diferentes.
+            <numerusform>%n conductor no se ha podido unir a sus bornas y no se ha cargado. Probablemente la definición del elemento en el proyecto se ha sustituido por otra con bornas diferentes.
 
 Si guarda el proyecto, este conductor desaparecerá del archivo. Ciérrelo sin guardar para conservar el archivo tal cual.</numerusform>
-            <numerusform>%n conductores no se han podido unir a sus bornes y no se han cargado. Probablemente la definición del elemento en el proyecto se ha sustituido por otra con bornes diferentes.
+            <numerusform>%n conductores no se han podido unir a sus bornas y no se han cargado. Probablemente la definición del elemento en el proyecto se ha sustituido por otra con bornas diferentes.
 
 Si guarda el proyecto, estos conductores desaparecerán del archivo. Ciérrelo sin guardar para conservar el archivo tal cual.</numerusform>
         </translation>
     </message>
     <message>
         <source>Unable to delete the terminal</source>
-        <translation type="vanished">No se puede eliminar el borne</translation>
+        <translation type="vanished">No se puede eliminar la borna</translation>
     </message>
     <message>
         <source>The deletion cannot be performed because the selection contains one or more terminals that are bridged and/or belong to a multi-level terminal.
 Unbridge and/or remove the levels from the affected terminals so that they can be deleted</source>
-        <translation type="vanished">No se puede eliminar la selección porque contiene uno o varios bornes puenteados o pertenecientes a un borne de varios niveles.
-Retire los puentes o elimine los niveles de los bornes afectados para poder eliminarlos.</translation>
+        <translation type="vanished">No se puede eliminar la selección porque contiene una o varias bornas puenteadas o pertenecientes a una borna de varios niveles.
+Retire los puentes o elimine los niveles de las bornas afectadas para poder eliminarlas.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4432"/>
@@ -24706,8 +24706,8 @@ Retire los puentes o elimine los niveles de los bornes afectados para poder elim
         <location filename="../sources/qetdiagrameditor.cpp" line="6519"/>
         <source>%n elements not redrawn: their size, grip point or terminals have changed (a terminal was added, removed or moved).</source>
         <translation>
-            <numerusform>%n elemento no redibujado: ha cambiado su tamaño, su punto de inserción o sus bornes (se ha añadido, eliminado o desplazado un borne).</numerusform>
-            <numerusform>%n elementos no redibujados: han cambiado su tamaño, su punto de inserción o sus bornes (se ha añadido, eliminado o desplazado un borne).</numerusform>
+            <numerusform>%n elemento no redibujado: ha cambiado su tamaño, su punto de inserción o sus bornas (se ha añadido, eliminado o desplazado una borna).</numerusform>
+            <numerusform>%n elementos no redibujados: han cambiado su tamaño, su punto de inserción o sus bornas (se ha añadido, eliminado o desplazado una borna).</numerusform>
         </translation>
     </message>
     <message>
@@ -26696,32 +26696,32 @@ Para convertirla en un script, pídaselo a su asistente de IA: el botón de abaj
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="879"/>
         <source>Incorrect number of terminals</source>
-        <translation>Número de bornes incorrecto</translation>
+        <translation>Número de bornas incorrecto</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="880"/>
         <source>&lt;br&gt;&lt;b&gt;Error&lt;/b&gt;:&lt;br&gt;Conductor definitions can only have one terminal.&lt;br&gt;&lt;b&gt;Solution&lt;/b&gt;:&lt;br&gt;Verify that the element has only one terminal</source>
-        <translation>&lt;br&gt;&lt;b&gt;Error&lt;/b&gt;:&lt;br&gt;Las definiciones de conductor solo pueden tener un borne.&lt;br&gt;&lt;b&gt;Solución&lt;/b&gt;:&lt;br&gt;Compruebe que el elemento solo tiene un borne</translation>
+        <translation>&lt;br&gt;&lt;b&gt;Error&lt;/b&gt;:&lt;br&gt;Las definiciones de conductor solo pueden tener una borna.&lt;br&gt;&lt;b&gt;Solución&lt;/b&gt;:&lt;br&gt;Compruebe que el elemento solo tiene una borna</translation>
     </message>
     <message>
         <source>Duplicate terminal names</source>
-        <translation type="vanished">Nombres de bornes duplicados</translation>
+        <translation type="vanished">Nombres de bornas duplicados</translation>
     </message>
     <message>
         <source>&lt;br&gt;&lt;b&gt;Error&lt;/b&gt;:&lt;br&gt;Several terminals have the same name: %1.&lt;br&gt;&lt;b&gt;Solution&lt;/b&gt;:&lt;br&gt;Give each terminal a unique name, for example N.1 and N.2. The terminals concerned are selected.</source>
-        <translation type="vanished">&lt;br&gt;&lt;b&gt;Error&lt;/b&gt;:&lt;br&gt;Varios bornes tienen el mismo nombre: %1.&lt;br&gt;&lt;b&gt;Solución&lt;/b&gt;:&lt;br&gt;Dé a cada borne un nombre único, por ejemplo N.1 y N.2. Los bornes afectados están seleccionados.</translation>
+        <translation type="vanished">&lt;br&gt;&lt;b&gt;Error&lt;/b&gt;:&lt;br&gt;Varias bornas tienen el mismo nombre: %1.&lt;br&gt;&lt;b&gt;Solución&lt;/b&gt;:&lt;br&gt;Dé a cada borna un nombre único, por ejemplo N.1 y N.2. Las bornas afectadas están seleccionadas.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="917"/>
         <source>Terminals without a name</source>
-        <translation>Bornes sin nombre</translation>
+        <translation>Bornas sin nombre</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="918"/>
         <source>&lt;br&gt;%n terminals without a name. Without unique terminal names, the wiring list (what connects to what) cannot name each terminal, so it cannot be used to wire the cabinet in the workshop.</source>
         <translation>
-            <numerusform>&lt;br&gt;%n borne sin nombre. Sin nombres de borne únicos, la lista de cableado (qué se conecta con qué) no puede nombrar cada borne, por lo que no se puede usar para cablear el armario en el taller.</numerusform>
-            <numerusform>&lt;br&gt;%n bornes sin nombre. Sin nombres de borne únicos, la lista de cableado (qué se conecta con qué) no puede nombrar cada borne, por lo que no se puede usar para cablear el armario en el taller.</numerusform>
+            <numerusform>&lt;br&gt;%n borna sin nombre. Sin nombres de borna únicos, la lista de cableado (qué se conecta con qué) no puede nombrar cada borna, por lo que no se puede usar para cablear el armario en el taller.</numerusform>
+            <numerusform>&lt;br&gt;%n bornas sin nombre. Sin nombres de borna únicos, la lista de cableado (qué se conecta con qué) no puede nombrar cada borna, por lo que no se puede usar para cablear el armario en el taller.</numerusform>
         </translation>
     </message>
     <message>
@@ -26929,7 +26929,7 @@ Espere mientras se importa...</translation>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="860"/>
         <source>&lt;br&gt;&lt;b&gt;Error&lt;/b&gt;:&lt;br&gt;Sheet references must have a single terminal.&lt;br&gt;&lt;b&gt;Solution&lt;/b&gt;:&lt;br&gt;Check that the element has only one terminal</source>
-        <translation>&lt;br&gt;&lt;b&gt;Error&lt;/b&gt; :&lt;br&gt;Las conexiones de folio deben tener un solo borne.&lt;br&gt;&lt;b&gt;Solución&lt;/b&gt; :&lt;br&gt;Verifique que el elemento tiene un solo borne</translation>
+        <translation>&lt;br&gt;&lt;b&gt;Error&lt;/b&gt; :&lt;br&gt;Las conexiones de folio deben tener una sola borna.&lt;br&gt;&lt;b&gt;Solución&lt;/b&gt; :&lt;br&gt;Verifique que el elemento tiene una sola borna</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="930"/>
@@ -28338,8 +28338,8 @@ What do you wish to do ?</source>
         <source>%n layouts of terminal blocks</source>
         <comment>Sentence fragment used in an automatically generated list of different objects, e.g. objects moved at the same time, which will be combined into a sentence.</comment>
         <translation>
-            <numerusform>%n plano de bornes</numerusform>
-            <numerusform>%n planos de bornes</numerusform>
+            <numerusform>%n plano de bornas</numerusform>
+            <numerusform>%n planos de bornas</numerusform>
         </translation>
     </message>
     <message>
@@ -28408,7 +28408,7 @@ What do you wish to do ?</source>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="113"/>
         <source>Terminal</source>
         <comment>tooltip</comment>
-        <translation>Borne</translation>
+        <translation>Borna</translation>
     </message>
     <message>
         <location filename="../sources/editor/editorcommands.cpp" line="109"/>
@@ -28704,7 +28704,7 @@ What do you wish to do ?</source>
         <location filename="../sources/editor/graphicspart/partterminal.h" line="115"/>
         <location filename="../sources/qetinformation.cpp" line="430"/>
         <source>Terminal</source>
-        <translation>Borne</translation>
+        <translation>Borna</translation>
     </message>
     <message>
         <location filename="../sources/editor/esevent/eseventaddtext.cpp" line="65"/>
@@ -29160,7 +29160,7 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/qetinformation.cpp" line="453"/>
         <source>Terminal number</source>
-        <translation>Número de borne</translation>
+        <translation>Número de borna</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="464"/>
@@ -29664,7 +29664,7 @@ Do you want to replace it ?</source>
         <location filename="../sources/properties/elementdata.cpp" line="999"/>
         <source>Test socket</source>
         <comment>test socket terminal element type</comment>
-        <translation>Borne de prueba</translation>
+        <translation>Borna de prueba</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1001"/>
@@ -29758,34 +29758,34 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/addterminalstripcommand.cpp" line="38"/>
         <source>Add a group of terminals</source>
-        <translation>Añadir un grupo de bornes</translation>
+        <translation>Añadir un grupo de bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/addterminalstripcommand.cpp" line="68"/>
         <source>Delete a group of terminals</source>
-        <translation>Eliminar un grupo de bornes</translation>
+        <translation>Eliminar un grupo de bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/bridgeterminalscommand.cpp" line="28"/>
         <location filename="../sources/TerminalStrip/wirebridges.cpp" line="94"/>
         <source>Bridging terminals together</source>
-        <translation>Puentear bornes entre sí</translation>
+        <translation>Puentear bornas entre sí</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/bridgeterminalscommand.cpp" line="57"/>
         <location filename="../sources/TerminalStrip/wirebridges.cpp" line="134"/>
         <source>Delete terminal bridges</source>
-        <translation>Eliminar puentes de bornes</translation>
+        <translation>Eliminar puentes de bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/changeterminalstripcolor.cpp" line="37"/>
         <source>Change the color of a terminal bridge</source>
-        <translation>Modificar el color de un puente de bornes</translation>
+        <translation>Modificar el color de un puente de bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/changeterminalstripdata.cpp" line="27"/>
         <source>Modify the properties of a terminal group</source>
-        <translation>Modificar las propiedades de un grupo de bornes</translation>
+        <translation>Modificar las propiedades de un grupo de bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/sortterminalstripcommand.cpp" line="34"/>
@@ -29880,7 +29880,7 @@ Descárguelo mediante el siguiente enlace y descomprímalo en la carpeta de inst
     <message>
         <location filename="../sources/ui/terminalnumberingdialog.cpp" line="233"/>
         <source>Automatic terminal numbering</source>
-        <translation>Numeración automática de bornes</translation>
+        <translation>Numeración automática de bornas</translation>
     </message>
     <message>
         <location filename="../sources/editor/graphicspart/partplctable.h" line="46"/>
@@ -29983,147 +29983,147 @@ Descárguelo mediante el siguiente enlace y descomprímalo en la carpeta de inst
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="42"/>
         <source>Add a terminal to a group of terminals</source>
-        <translation>Añadir un borne a un grupo de bornes</translation>
+        <translation>Añadir una borna a un grupo de bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="43"/>
         <source>Add terminal %1 to a group of terminals</source>
-        <translation>Añadir el borne %1 a un grupo de bornes</translation>
+        <translation>Añadir la borna %1 a un grupo de bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="46"/>
         <source>Add a terminal to terminal group %1</source>
-        <translation>Añadir un borne al grupo de bornes %1</translation>
+        <translation>Añadir una borna al grupo de bornas %1</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="47"/>
         <source>Add terminal %1 to terminal group %2</source>
-        <translation>Añadir el borne %1 al grupo de bornes %2</translation>
+        <translation>Añadir la borna %1 al grupo de bornas %2</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="61"/>
         <source>Add %n terminals to a group of terminals</source>
         <translation>
-            <numerusform>Añadir %n borne a un grupo de bornes</numerusform>
-            <numerusform>Añadir %n bornes a un grupo de bornes</numerusform>
+            <numerusform>Añadir %n borna a un grupo de bornas</numerusform>
+            <numerusform>Añadir %n bornas a un grupo de bornas</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="62"/>
         <source>Add %n terminals to terminal group %1</source>
         <translation>
-            <numerusform>Añadir %n borne al grupo de bornes %1</numerusform>
-            <numerusform>Añadir %n bornes al grupo de bornes %1</numerusform>
+            <numerusform>Añadir %n borna al grupo de bornas %1</numerusform>
+            <numerusform>Añadir %n bornas al grupo de bornas %1</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="145"/>
         <source>Remove %n terminals from a group of terminals</source>
         <translation>
-            <numerusform>Quitar %n borne de un grupo de bornes</numerusform>
-            <numerusform>Quitar %n bornes de un grupo de bornes</numerusform>
+            <numerusform>Quitar %n borna de un grupo de bornas</numerusform>
+            <numerusform>Quitar %n bornas de un grupo de bornas</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="146"/>
         <source>Remove %n terminals from terminal group %1</source>
         <translation>
-            <numerusform>Quitar %n borne del grupo de bornes %1</numerusform>
-            <numerusform>Quitar %n bornes del grupo de bornes %1</numerusform>
+            <numerusform>Quitar %n borna del grupo de bornas %1</numerusform>
+            <numerusform>Quitar %n bornas del grupo de bornas %1</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="175"/>
         <source>Move a terminal from a group of terminals to another group of terminals</source>
-        <translation>Mover un borne de un grupo de bornes a otro</translation>
+        <translation>Mover una borna de un grupo de bornas a otro</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="177"/>
         <source>Move a terminal from a group of terminals to terminal group %1</source>
-        <translation>Mover un borne de un grupo de bornes al grupo de bornes %1</translation>
+        <translation>Mover una borna de un grupo de bornas al grupo de bornas %1</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="179"/>
         <source>Move a terminal from terminal group %1 to another group of terminals</source>
-        <translation>Mover un borne del grupo de bornes %1 a otro grupo de bornes</translation>
+        <translation>Mover una borna del grupo de bornas %1 a otro grupo de bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="181"/>
         <source>Move a terminal from terminal group %1 to terminal group %2</source>
-        <translation>Mover un borne del grupo de bornes %1 al grupo de bornes %2</translation>
+        <translation>Mover una borna del grupo de bornas %1 al grupo de bornas %2</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="184"/>
         <source>Move terminal %1 from a group of terminals to another group of terminals</source>
-        <translation>Mover el borne %1 de un grupo de bornes a otro</translation>
+        <translation>Mover la borna %1 de un grupo de bornas a otro</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="186"/>
         <source>Move terminal %1 from a group of terminals to terminal group %2</source>
-        <translation>Mover el borne %1 de un grupo de bornes al grupo de bornes %2</translation>
+        <translation>Mover la borna %1 de un grupo de bornas al grupo de bornas %2</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="188"/>
         <source>Move terminal %1 from terminal group %2 to another group of terminals</source>
-        <translation>Mover el borne %1 del grupo de bornes %2 a otro grupo de bornes</translation>
+        <translation>Mover la borna %1 del grupo de bornas %2 a otro grupo de bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="190"/>
         <source>Move terminal %1 from terminal group %2 to terminal group %3</source>
-        <translation>Mover el borne %1 del grupo de bornes %2 al grupo de bornes %3</translation>
+        <translation>Mover la borna %1 del grupo de bornas %2 al grupo de bornas %3</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="209"/>
         <source>Move %n terminals from one group of terminals to another group of terminals</source>
         <translation>
-            <numerusform>Mover %n borne de un grupo de bornes a otro</numerusform>
-            <numerusform>Mover %n bornes de un grupo de bornes a otro</numerusform>
+            <numerusform>Mover %n borna de un grupo de bornas a otro</numerusform>
+            <numerusform>Mover %n bornas de un grupo de bornas a otro</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="211"/>
         <source>Move %n terminals from a group of terminals to the %1 group of terminals</source>
         <translation>
-            <numerusform>Mover %n borne de un grupo de bornes al grupo de bornes %1</numerusform>
-            <numerusform>Mover %n bornes de un grupo de bornes al grupo de bornes %1</numerusform>
+            <numerusform>Mover %n borna de un grupo de bornas al grupo de bornas %1</numerusform>
+            <numerusform>Mover %n bornas de un grupo de bornas al grupo de bornas %1</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="213"/>
         <source>Move %n terminals from terminal group %1 to another terminal group</source>
         <translation>
-            <numerusform>Mover %n borne del grupo de bornes %1 a otro grupo de bornes</numerusform>
-            <numerusform>Mover %n bornes del grupo de bornes %1 a otro grupo de bornes</numerusform>
+            <numerusform>Mover %n borna del grupo de bornas %1 a otro grupo de bornas</numerusform>
+            <numerusform>Mover %n bornas del grupo de bornas %1 a otro grupo de bornas</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="215"/>
         <source>Move %n terminals from terminal group %1 to terminal group %2</source>
         <translation>
-            <numerusform>Mover %n borne del grupo de bornes %1 al grupo de bornes %2</numerusform>
-            <numerusform>Mover %n bornes del grupo de bornes %1 al grupo de bornes %2</numerusform>
+            <numerusform>Mover %n borna del grupo de bornas %1 al grupo de bornas %2</numerusform>
+            <numerusform>Mover %n bornas del grupo de bornas %1 al grupo de bornas %2</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="258"/>
         <source>Add %n spare terminals</source>
         <translation>
-            <numerusform>Añadir %n borne de reserva</numerusform>
-            <numerusform>Añadir %n bornes de reserva</numerusform>
+            <numerusform>Añadir %n borna de reserva</numerusform>
+            <numerusform>Añadir %n bornas de reserva</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="259"/>
         <source>Add %n spare terminals to terminal group %1</source>
         <translation>
-            <numerusform>Añadir %n borne de reserva al grupo de bornes %1</numerusform>
-            <numerusform>Añadir %n bornes de reserva al grupo de bornes %1</numerusform>
+            <numerusform>Añadir %n borna de reserva al grupo de bornas %1</numerusform>
+            <numerusform>Añadir %n bornas de reserva al grupo de bornas %1</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/addterminaltostripcommand.cpp" line="297"/>
         <source>Modify the spare terminal %1</source>
-        <translation>Modificar el borne de reserva %1</translation>
+        <translation>Modificar la borna de reserva %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/undocommand/alignselectioncommand.cpp" line="144"/>
@@ -30287,12 +30287,12 @@ Para activarla: Configurar QElectroTech &gt; General &gt; Proyectos, o defina la
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/groupterminalscommand.cpp" line="37"/>
         <source>Group a set of terminals</source>
-        <translation>Agrupar un conjunto de bornes</translation>
+        <translation>Agrupar un conjunto de bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/groupterminalscommand.cpp" line="59"/>
         <source>Ungroup a set of terminals</source>
-        <translation>Desagrupar un conjunto de bornes</translation>
+        <translation>Desagrupar un conjunto de bornas</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/mirrorselectioncommand.cpp" line="58"/>
@@ -31180,18 +31180,18 @@ Para activarla: Configurar QElectroTech &gt; General &gt; Proyectos, o defina la
     <message>
         <location filename="../sources/qetinformation.cpp" line="431"/>
         <source>Function text of the terminal</source>
-        <translation type="unfinished">Texto de función del borne</translation>
+        <translation type="unfinished">Texto de función de la borna</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="432"/>
         <source>Place of the terminal</source>
-        <translation type="unfinished">Lugar del borne</translation>
+        <translation type="unfinished">Lugar de la borna</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="439"/>
         <location filename="../sources/qetinformation.cpp" line="449"/>
         <source>Terminal %1</source>
-        <translation type="unfinished">Borne %1</translation>
+        <translation type="unfinished">Borna %1</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="440"/>
@@ -31206,12 +31206,12 @@ Para activarla: Configurar QElectroTech &gt; General &gt; Proyectos, o defina la
     <message>
         <location filename="../sources/qetinformation.cpp" line="450"/>
         <source>Function text of the terminal %1</source>
-        <translation type="unfinished">Texto de función del borne %1</translation>
+        <translation type="unfinished">Texto de función de la borna %1</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="451"/>
         <source>Place of the terminal %1</source>
-        <translation type="unfinished">Lugar del borne %1</translation>
+        <translation type="unfinished">Lugar de la borna %1</translation>
     </message>
     <message>
         <location filename="../sources/scripting/qetscripting.cpp" line="227"/>
@@ -32366,22 +32366,22 @@ Crea tu propio texto usando las siguientes variables:
         <location filename="../sources/editor/ui/scaleelementdialog.cpp" line="64"/>
         <source>%n terminals of this element are not on the grid, and no factor brings them there.</source>
         <translation>
-            <numerusform>%n borne de este elemento no está en la cuadrícula, y ningún factor lo lleva a ella.</numerusform>
-            <numerusform>%n bornes de este elemento no están en la cuadrícula, y ningún factor los lleva a ella.</numerusform>
+            <numerusform>%n borna de este elemento no está en la cuadrícula, y ningún factor la lleva a ella.</numerusform>
+            <numerusform>%n bornas de este elemento no están en la cuadrícula, y ningún factor las lleva a ella.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/editor/ui/scaleelementdialog.cpp" line="67"/>
         <source>%n terminals of this element are not on the grid. Only the factors that bring them there are offered.</source>
         <translation>
-            <numerusform>%n borne de este elemento no está en la cuadrícula. Solo se ofrecen los factores que lo llevan a ella.</numerusform>
-            <numerusform>%n bornes de este elemento no están en la cuadrícula. Solo se ofrecen los factores que los llevan a ella.</numerusform>
+            <numerusform>%n borna de este elemento no está en la cuadrícula. Solo se ofrecen los factores que la llevan a ella.</numerusform>
+            <numerusform>%n bornas de este elemento no están en la cuadrícula. Solo se ofrecen los factores que las llevan a ella.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/scaleelementdialog.cpp" line="70"/>
         <source>Only the factors that keep the terminals on the grid are offered. The element is scaled around its grab point.</source>
-        <translation>Solo se ofrecen los factores que mantienen los bornes en la cuadrícula. El elemento se escala alrededor de su punto de anclaje.</translation>
+        <translation>Solo se ofrecen los factores que mantienen las bornas en la cuadrícula. El elemento se escala alrededor de su punto de anclaje.</translation>
     </message>
 </context>
 <context>
@@ -35891,30 +35891,30 @@ Los demás campos no se utilizan.</translation>
     <message>
         <location filename="../sources/summarygeneratordialog.cpp" line="38"/>
         <source>A terminal is drawn for each terminal of the card, with its function text and place beside it. Each terminal shows the terminal of the same name of the device of its label.</source>
-        <translation type="unfinished">Se dibuja un borne por cada borne de la tarjeta, con su texto de función y su lugar al lado. Cada borne muestra el borne del mismo nombre del aparato de su etiqueta.</translation>
+        <translation type="unfinished">Se dibuja una borna por cada borna de la tarjeta, con su texto de función y su lugar al lado. Cada borna muestra la borna del mismo nombre del aparato de su etiqueta.</translation>
     </message>
     <message>
         <location filename="../sources/summarygeneratordialog.cpp" line="43"/>
         <source>The terminals of a device of an open project:</source>
-        <translation type="unfinished">Los bornes de un aparato de un proyecto abierto:</translation>
+        <translation type="unfinished">Las bornas de un aparato de un proyecto abierto:</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/summarygeneratordialog.cpp" line="52"/>
         <source>%1 (%n terminal(s)) - %2</source>
         <translation type="unfinished">
-            <numerusform>%1 (%n borne) - %2</numerusform>
-            <numerusform>%1 (%n bornes) - %2</numerusform>
+            <numerusform>%1 (%n borna) - %2</numerusform>
+            <numerusform>%1 (%n bornas) - %2</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/summarygeneratordialog.cpp" line="56"/>
         <source>Terminals named after a pattern:</source>
-        <translation type="unfinished">Bornes nombrados según un patrón:</translation>
+        <translation type="unfinished">Bornas nombradas según un patrón:</translation>
     </message>
     <message>
         <location filename="../sources/summarygeneratordialog.cpp" line="61"/>
         <source>The example: four terminals, X1:1 to X1:4</source>
-        <translation type="unfinished">El ejemplo: cuatro bornes, X1:1 a X1:4</translation>
+        <translation type="unfinished">El ejemplo: cuatro bornas, X1:1 a X1:4</translation>
     </message>
     <message>
         <location filename="../sources/summarygeneratordialog.cpp" line="71"/>
@@ -35935,8 +35935,8 @@ Los demás campos no se utilizan.</translation>
         <location filename="../sources/summarygeneratordialog.cpp" line="135"/>
         <source>%n terminal(s): %1</source>
         <translation type="unfinished">
-            <numerusform>%n borne: %1</numerusform>
-            <numerusform>%n bornes: %1</numerusform>
+            <numerusform>%n borna: %1</numerusform>
+            <numerusform>%n bornas: %1</numerusform>
         </translation>
     </message>
 </context>
@@ -36031,8 +36031,8 @@ Los demás campos no se utilizan.</translation>
         <source>This terminal already has %n conductors, the project&apos;s limit. Add a terminal to connect one more conductor.</source>
         <comment>wire refused by the wires-per-terminal limit</comment>
         <translation>
-            <numerusform>Este borne ya tiene %n conductor, el límite del proyecto. Añada un borne para conectar un conductor más.</numerusform>
-            <numerusform>Este borne ya tiene %n conductores, el límite del proyecto. Añada un borne para conectar un conductor más.</numerusform>
+            <numerusform>Esta borna ya tiene %n conductor, el límite del proyecto. Añada una borna para conectar un conductor más.</numerusform>
+            <numerusform>Esta borna ya tiene %n conductores, el límite del proyecto. Añada una borna para conectar un conductor más.</numerusform>
         </translation>
     </message>
 </context>
@@ -36109,12 +36109,12 @@ Los demás campos no se utilizan.</translation>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="305"/>
         <source>Change the potential of a terminal</source>
-        <translation>Cambiar el potencial de un borne</translation>
+        <translation>Cambiar el potencial de una borna</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="324"/>
         <source>Change the type of a terminal</source>
-        <translation>Modificar el tipo de un borne</translation>
+        <translation>Modificar el tipo de una borna</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="345"/>
@@ -36168,7 +36168,7 @@ Los demás campos no se utilizan.</translation>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="585"/>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="614"/>
         <source>Change the name of the terminal</source>
-        <translation>Modificar el nombre del borne</translation>
+        <translation>Modificar el nombre de la borna</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="604"/>
@@ -36179,7 +36179,7 @@ Los demás campos no se utilizan.</translation>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="226"/>
         <source>Move a terminal</source>
         <translatorcomment>Mover un borne</translatorcomment>
-        <translation>Mover un borne</translation>
+        <translation>Mover una borna</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.ui" line="14"/>
@@ -36218,16 +36218,16 @@ Los demás campos no se utilizan.</translation>
     </message>
     <message>
         <source>No effect unless &quot;Potential isolation&quot; is checked (all terminals of the block then stay connected). When it is checked, terminals sharing the same value stay connected to each other and the others are isolated.</source>
-        <translation type="vanished">No tiene efecto a menos que &quot;Aislamiento de potenciales&quot; esté marcado (todos los bornes del bloque quedan entonces conectados). Cuando está marcado, los bornes que comparten el mismo valor quedan conectados entre sí y los demás se aíslan.</translation>
+        <translation type="vanished">No tiene efecto a menos que &quot;Aislamiento de potenciales&quot; esté marcado (todas las bornas del bloque quedan entonces conectadas). Cuando está marcado, las bornas que comparten el mismo valor quedan conectadas entre sí y las demás se aíslan.</translation>
     </message>
     <message>
         <source>No effect unless &quot;Function separation&quot; is checked (all terminals of the block then stay connected). When it is checked, terminals sharing the same value stay connected to each other and the others are isolated.</source>
-        <translation type="vanished">Sin efecto si «Separación de funciones» no está marcada (entonces todos los bornes del bloque permanecen conectados). Si está marcada, los bornes con el mismo valor permanecen conectados entre sí y los demás quedan aislados.</translation>
+        <translation type="vanished">Sin efecto si «Separación de funciones» no está marcada (entonces todas las bornas del bloque permanecen conectadas). Si está marcada, las bornas con el mismo valor permanecen conectadas entre sí y las demás quedan aisladas.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.ui" line="112"/>
         <source>Terminal name</source>
-        <translation>Nombre del borne</translation>
+        <translation>Nombre de la borna</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.ui" line="118"/>
@@ -36344,12 +36344,12 @@ Los demás campos no se utilizan.</translation>
     <message>
         <location filename="../sources/ui/terminalnumberingdialog.ui" line="14"/>
         <source>Automatic numbering of terminals</source>
-        <translation>Numeración automática de bornes</translation>
+        <translation>Numeración automática de bornas</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalnumberingdialog.ui" line="20"/>
         <source>This function numbers the terminals in the project according to their position. Empty or locked terminals are ignored. Terminal labelling must be configured in advance as follows : &apos;-X:AB&apos;. The part before the colon (the terminal block) can be named as desired. &apos;AB&apos; can consist of numbers or letters.&quot;</source>
-        <translation>Esta función numera los bornes del proyecto según su posición. Se omiten los bornes vacíos o bloqueados. El marcado de los bornes debe configurarse previamente de la siguiente manera: «-X:AB». La parte anterior a los dos puntos (el bornero) puede tener cualquier nombre. «AB» puede contener cifras o letras.</translation>
+        <translation>Esta función numera las bornas del proyecto según su posición. Se omiten las bornas vacías o bloqueadas. El marcado de las bornas debe configurarse previamente de la siguiente manera: «-X:AB». La parte anterior a los dos puntos (el bornero) puede tener cualquier nombre. «AB» puede contener cifras o letras.</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalnumberingdialog.ui" line="34"/>
@@ -36548,12 +36548,12 @@ Los demás campos no se utilizan.</translation>
     <message>
         <location filename="../sources/TerminalStrip/terminalstripautoimport.cpp" line="250"/>
         <source>Re-group all terminals</source>
-        <translation>Reagrupar todos los bornes</translation>
+        <translation>Reagrupar todas las bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/terminalstripautoimport.cpp" line="252"/>
         <source>Assign free terminals</source>
-        <translation>Asignar los bornes libres</translation>
+        <translation>Asignar las bornas libres</translation>
     </message>
 </context>
 <context>
@@ -36561,7 +36561,7 @@ Los demás campos no se utilizan.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripcreatordialog.ui" line="14"/>
         <source>Creation of terminal group</source>
-        <translation>Crear un grupo de bornes</translation>
+        <translation>Crear un grupo de bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripcreatordialog.ui" line="20"/>
@@ -36695,7 +36695,7 @@ Los demás campos no se utilizan.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="147"/>
         <source>Test socket</source>
-        <translation>Borne de prueba</translation>
+        <translation>Borna de prueba</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="152"/>
@@ -36715,12 +36715,12 @@ Los demás campos no se utilizan.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="180"/>
         <source>Name of the cable of the selected terminals</source>
-        <translation>Nombre del cable de los bornes seleccionados</translation>
+        <translation>Nombre del cable de las bornas seleccionadas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="187"/>
         <source>Set the cable name to all the selected terminals</source>
-        <translation>Asignar el nombre del cable a todos los bornes seleccionados</translation>
+        <translation>Asignar el nombre del cable a todas las bornas seleccionadas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="190"/>
@@ -36735,17 +36735,17 @@ Los demás campos no se utilizan.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="211"/>
         <source>Manufacturer of the terminals proposed in the Width column</source>
-        <translation>Fabricante de los bornes propuestos en la columna Ancho</translation>
+        <translation>Fabricante de las bornas propuestas en la columna Ancho</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="218"/>
         <source>Add spare terminals, on no folio, after the selected terminal</source>
-        <translation>Añadir bornes de reserva, en ningún folio, después del borne seleccionado</translation>
+        <translation>Añadir bornas de reserva, en ningún folio, después de la borna seleccionada</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="221"/>
         <source>Add spare terminals...</source>
-        <translation>Añadir bornes de reserva...</translation>
+        <translation>Añadir bornas de reserva...</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="251"/>
@@ -36770,22 +36770,22 @@ Los demás campos no se utilizan.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="301"/>
         <source>Group the terminals</source>
-        <translation>Agrupar los bornes</translation>
+        <translation>Agrupar las bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="308"/>
         <source>Ungroup the terminals</source>
-        <translation>Desagrupar los bornes</translation>
+        <translation>Desagrupar las bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="315"/>
         <source>Bridging the terminals</source>
-        <translation>Puentear los bornes</translation>
+        <translation>Puentear las bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="322"/>
         <source>Unbridge the terminals</source>
-        <translation>Retirar los puentes de los bornes</translation>
+        <translation>Retirar los puentes de las bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="369"/>
@@ -36815,7 +36815,7 @@ Los demás campos no se utilizan.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="235"/>
         <source>Independent terminals</source>
-        <translation>Bornes independientes</translation>
+        <translation>Bornas independientes</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="317"/>
@@ -36825,12 +36825,12 @@ Los demás campos no se utilizan.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="690"/>
         <source>Group a set of terminals</source>
-        <translation type="unfinished">Agrupar un conjunto de bornes</translation>
+        <translation type="unfinished">Agrupar un conjunto de bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="716"/>
         <source>Ungroup a set of terminals</source>
-        <translation type="unfinished">Desagrupar un conjunto de bornes</translation>
+        <translation type="unfinished">Desagrupar un conjunto de bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1099"/>
@@ -36849,17 +36849,17 @@ Set it here anyway?</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1311"/>
         <source>Add spare terminals</source>
-        <translation>Añadir bornes de reserva</translation>
+        <translation>Añadir bornas de reserva</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1317"/>
         <source>Number of terminals :</source>
-        <translation>Número de bornes:</translation>
+        <translation>Número de bornas:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1319"/>
         <source>Number the terminals</source>
-        <translation>Numerar los bornes</translation>
+        <translation>Numerar las bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1324"/>
@@ -36874,12 +36874,12 @@ Set it here anyway?</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1334"/>
         <source>Same terminal as %1 (type, section, width, color, manufacturer...)</source>
-        <translation>Mismo borne que %1 (tipo, sección, ancho, color, fabricante...)</translation>
+        <translation>Misma borna que %1 (tipo, sección, ancho, color, fabricante...)</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1336"/>
         <source>the selected terminal</source>
-        <translation>el borne seleccionado</translation>
+        <translation>la borna seleccionada</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="104"/>
@@ -36909,7 +36909,7 @@ Set it here anyway?</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="109"/>
         <source>Give the levels of each terminal the order of the schematic: the first drawn is level 0. Terminals with a bridged level keep theirs.</source>
-        <translation type="unfinished">Da a los pisos de cada borne el orden del esquema: el primero dibujado es el piso 0. Los bornes con un piso puenteado conservan el suyo.</translation>
+        <translation type="unfinished">Da a los pisos de cada borna el orden del esquema: el primero dibujado es el piso 0. Las bornas con un piso puenteado conservan el suyo.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="806"/>
@@ -36968,23 +36968,23 @@ Set it here anyway?</source>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.ui" line="95"/>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.cpp" line="209"/>
         <source>Assign free terminals</source>
-        <translation>Asignar los bornes libres</translation>
+        <translation>Asignar las bornas libres</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.ui" line="98"/>
         <source>Add the free terminals to the terminal strips named after their labels (&quot;X1:2&quot; goes to the strip &quot;X1&quot;), creating the strips when needed. Terminals already assigned to a strip are never touched. Asks for confirmation.</source>
-        <translation>Añade los bornes libres a los borneros que llevan el nombre de su etiqueta («X1:2» va al bornero «X1»), creando los borneros si es necesario. Los bornes ya asignados a un bornero nunca se modifican. Pide confirmación.</translation>
+        <translation>Añade las bornas libres a los borneros que llevan el nombre de su etiqueta («X1:2» va al bornero «X1»), creando los borneros si es necesario. Las bornas ya asignadas a un bornero nunca se modifican. Pide confirmación.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.ui" line="106"/>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.cpp" line="208"/>
         <source>Re-group all terminals</source>
-        <translation>Reagrupar todos los bornes</translation>
+        <translation>Reagrupar todas las bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.ui" line="109"/>
         <source>Assign the free terminals and also move every terminal whose label prefix or plant and location no longer match its strip. Existing strips are never re-sorted. Asks for confirmation.</source>
-        <translation>Asigna los bornes libres y además mueve todo borne cuyo prefijo de etiqueta, o instalación y localización, ya no coincida con su bornero. Los borneros existentes nunca se reordenan. Pide confirmación.</translation>
+        <translation>Asigna las bornas libres y además mueve toda borna cuyo prefijo de etiqueta, o instalación y localización, ya no coincida con su bornero. Los borneros existentes nunca se reordenan. Pide confirmación.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.cpp" line="55"/>
@@ -37009,7 +37009,7 @@ Set it here anyway?</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.cpp" line="203"/>
         <source>Apply or discard the pending edits of the free terminals table first.</source>
-        <translation>Aplique o descarte primero los cambios pendientes de la tabla de bornes libres.</translation>
+        <translation>Aplique o descarte primero los cambios pendientes de la tabla de bornas libres.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.cpp" line="211"/>
@@ -37018,9 +37018,9 @@ Set it here anyway?</source>
 Terminals you placed by hand in a strip whose name does not match their label will be moved too. Existing strips are never re-sorted.
 
 This action can be undone with a single Undo.</source>
-        <translation>Los bornes libres se añadirán a los borneros que llevan el nombre de su etiqueta, y todo borne cuyo prefijo de etiqueta, o instalación y localización, ya no coincida con su bornero se moverá al bornero correcto.
+        <translation>Las bornas libres se añadirán a los borneros que llevan el nombre de su etiqueta, y toda borna cuyo prefijo de etiqueta, o instalación y localización, ya no coincida con su bornero se moverá al bornero correcto.
 
-También se moverán los bornes que haya colocado a mano en un bornero cuyo nombre no coincide con su etiqueta. Los borneros existentes nunca se reordenan.
+También se moverán las bornas que haya colocado a mano en un bornero cuyo nombre no coincide con su etiqueta. Los borneros existentes nunca se reordenan.
 
 Esta acción se puede deshacer con un solo Deshacer.</translation>
     </message>
@@ -37031,9 +37031,9 @@ Esta acción se puede deshacer con un solo Deshacer.</translation>
 Terminals that already belong to a strip are not touched and no strip is re-sorted.
 
 This action can be undone with a single Undo.</source>
-        <translation>Cada borne libre se añadirá al bornero que lleva el nombre de su etiqueta («X1:2» va al bornero «X1»), creando los borneros si es necesario.
+        <translation>Cada borna libre se añadirá al bornero que lleva el nombre de su etiqueta («X1:2» va al bornero «X1»), creando los borneros si es necesario.
 
-Los bornes que ya pertenecen a un bornero no se modifican y ningún bornero se reordena.
+Las bornas que ya pertenecen a un bornero no se modifican y ningún bornero se reordena.
 
 Esta acción se puede deshacer con un solo Deshacer.</translation>
     </message>
@@ -37041,16 +37041,16 @@ Esta acción se puede deshacer con un solo Deshacer.</translation>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.cpp" line="242"/>
         <source>%1 terminal(s) assigned or moved to a terminal strip.</source>
         <translation>
-            <numerusform>%1 borne asignado o movido a un bornero.</numerusform>
-            <numerusform>%1 bornes asignados o movidos a borneros.</numerusform>
+            <numerusform>%1 borna asignada o movida a un bornero.</numerusform>
+            <numerusform>%1 bornas asignadas o movidas a borneros.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/TerminalStrip/ui/terminalstripeditorwindow.cpp" line="247"/>
         <source>%1 free terminal(s) added to the terminal strips.</source>
         <translation>
-            <numerusform>%1 borne libre añadido a los borneros.</numerusform>
-            <numerusform>%1 bornes libres añadidos a los borneros.</numerusform>
+            <numerusform>%1 borna libre añadida a los borneros.</numerusform>
+            <numerusform>%1 bornas libres añadidas a los borneros.</numerusform>
         </translation>
     </message>
 </context>
@@ -37059,7 +37059,7 @@ Esta acción se puede deshacer con un solo Deshacer.</translation>
     <message>
         <location filename="../sources/TerminalStrip/GraphicsItem/terminalstripitem.cpp" line="132"/>
         <source>plan of terminals</source>
-        <translation>plano de bornes</translation>
+        <translation>plano de bornas</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/GraphicsItem/terminalstripitem.cpp" line="216"/>
@@ -37079,7 +37079,7 @@ Doble clic para ir al elemento</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="65"/>
         <source>Level 0 terminal:</source>
-        <translation>Borne de nivel 0:</translation>
+        <translation>Borna de nivel 0:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="650"/>
@@ -37144,7 +37144,7 @@ Doble clic para ir al elemento</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="395"/>
         <source>Text terminal</source>
-        <translation>Texto del borne</translation>
+        <translation>Texto de la borna</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="405"/>
@@ -37159,7 +37159,7 @@ Doble clic para ir al elemento</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="482"/>
         <source>Height of the terminal type symbol (fuse, ground, led...). 0 disable the symbol.</source>
-        <translation>Altura del símbolo del tipo de borne (fusible, tierra, LED...). 0 desactiva el símbolo.</translation>
+        <translation>Altura del símbolo del tipo de borna (fusible, tierra, LED...). 0 desactiva el símbolo.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="492"/>
@@ -37169,7 +37169,7 @@ Doble clic para ir al elemento</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="499"/>
         <source>Length of the connections drawn above and under each terminal. 0 disable the connections.</source>
-        <translation>Longitud de las conexiones dibujadas por encima y por debajo de cada borne. 0 desactiva las conexiones.</translation>
+        <translation>Longitud de las conexiones dibujadas por encima y por debajo de cada borna. 0 desactiva las conexiones.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="509"/>
@@ -37179,7 +37179,7 @@ Doble clic para ir al elemento</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="516"/>
         <source>Length of the wires between the terminals and the cable. 0 disable the drawing of the cables.</source>
-        <translation type="unfinished">Longitud de los conductores entre los bornes y el cable. 0 desactiva el dibujo de los cables.</translation>
+        <translation type="unfinished">Longitud de los conductores entre las bornas y el cable. 0 desactiva el dibujo de los cables.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="526"/>
@@ -37224,12 +37224,12 @@ Doble clic para ir al elemento</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="587"/>
         <source>Number of pixels for one millimeter of terminal.</source>
-        <translation>Número de píxeles por milímetro de borne.</translation>
+        <translation>Número de píxeles por milímetro de borna.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="606"/>
         <source>Length of a terminal along the wires, in millimeter.</source>
-        <translation type="unfinished">Longitud de un borne a lo largo de los conductores, en milímetros.</translation>
+        <translation type="unfinished">Longitud de una borna a lo largo de los conductores, en milímetros.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="619"/>
@@ -37289,7 +37289,7 @@ Doble clic para ir al elemento</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="117"/>
         <source>Level 2 terminal:</source>
-        <translation>Borne de nivel 2:</translation>
+        <translation>Borna de nivel 2:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="169"/>
@@ -37299,17 +37299,17 @@ Doble clic para ir al elemento</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="110"/>
         <source>Level 3 terminal:</source>
-        <translation>Borne de nivel 3:</translation>
+        <translation>Borna de nivel 3:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="197"/>
         <source>Level 1 terminal:</source>
-        <translation>Borne de nivel 1:</translation>
+        <translation>Borna de nivel 1:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriplayouteditor.ui" line="572"/>
         <source>Terminal diagram</source>
-        <translation type="unfinished">Esquema de bornes</translation>
+        <translation type="unfinished">Esquema de bornas</translation>
     </message>
 </context>
 <context>
@@ -37407,12 +37407,12 @@ Doble clic para ir al elemento</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="213"/>
         <source>A terminal of one level: group it with other terminals (Group terminals) to make a multi-level terminal, then choose its level here.</source>
-        <translation type="unfinished">Borne de un solo piso: agrúpelo con otros bornes (Agrupar los bornes) para formar un borne de varios pisos y luego elija aquí su piso.</translation>
+        <translation type="unfinished">Borna de un solo piso: agrúpela con otras bornas (Agrupar las bornas) para formar una borna de varios pisos y luego elija aquí su piso.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="217"/>
         <source>Level of this terminal, from 0 (at the mounting plate) to %1. It changes place with the terminal at that level when applied.</source>
-        <translation type="unfinished">Piso de este borne, de 0 (junto a la placa de montaje) a %1. Al aplicar, intercambia su lugar con el borne de ese piso.</translation>
+        <translation type="unfinished">Piso de esta borna, de 0 (junto a la placa de montaje) a %1. Al aplicar, intercambia su lugar con la borna de ese piso.</translation>
     </message>
 </context>
 <context>
@@ -37448,7 +37448,7 @@ Ctrl+Intro confirma la celda, Escape descarta el texto.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="33"/>
         <source>Terminal plan</source>
-        <translation>Plano de bornes</translation>
+        <translation>Plano de bornas</translation>
     </message>
 </context>
 <context>
@@ -37466,7 +37466,7 @@ Ctrl+Intro confirma la celda, Escape descarta el texto.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="256"/>
         <source>Independent terminals</source>
-        <translation>Bornes independientes</translation>
+        <translation>Bornas independientes</translation>
     </message>
 </context>
 <context>
@@ -39381,7 +39381,7 @@ asociar el nombre de &quot;volta&quot; y el valor &quot;1745&quot; reemplazara %
     <message>
         <location filename="../sources/ui/wirenumberingdialog.cpp" line="73"/>
         <source>%N number in the project · %n number on the sheet · %F sheet · %C column · %R row · %P potential type (L1, N, PE, P1, M1) · %S device and %T terminal it starts from · %D device and %E terminal it goes to · %3N three digits: 001</source>
-        <translation type="unfinished">%N número en el proyecto · %n número en el folio · %F folio · %C columna · %R fila · %P tipo de potencial (L1, N, PE, P1, M1) · %S aparato y %T borne de origen · %D aparato y %E borne de destino · %3N tres cifras: 001</translation>
+        <translation type="unfinished">%N número en el proyecto · %n número en el folio · %F folio · %C columna · %R fila · %P tipo de potencial (L1, N, PE, P1, M1) · %S aparato y %T borna de origen · %D aparato y %E borna de destino · %3N tres cifras: 001</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberingdialog.cpp" line="80"/>
@@ -39511,7 +39511,7 @@ asociar el nombre de &quot;volta&quot; y el valor &quot;1745&quot; reemplazara %
     </message>
     <message>
         <source>The section IEC 60204-1 (table 6, copper, PVC) asks for the wires each protection feeds, from its rated current: the wires on its outgoing terminals (2, 4, 6…) and every wire joined to them.</source>
-        <translation type="obsolete">La sección que pide la IEC 60204-1 (tabla 6, cobre, PVC) para los conductores que alimenta cada protección, según su intensidad nominal: los conductores de sus bornes de salida (2, 4, 6…) y todos los que están unidos a ellos.</translation>
+        <translation type="obsolete">La sección que pide la IEC 60204-1 (tabla 6, cobre, PVC) para los conductores que alimenta cada protección, según su intensidad nominal: los conductores de sus bornas de salida (2, 4, 6…) y todos los que están unidos a ellos.</translation>
     </message>
     <message>
         <location filename="../sources/ui/wiresectionsdialog.cpp" line="59"/>
@@ -39626,7 +39626,7 @@ asociar el nombre de &quot;volta&quot; y el valor &quot;1745&quot; reemplazara %
     <message>
         <location filename="../sources/ui/wiresectionsdialog.cpp" line="51"/>
         <source>The section IEC 60204-1 (table 6, copper, PVC) asks for the wires each protection feeds, from its rated current, and the wires each device feeds whose part has a maximum current, from it: the wires on its outgoing terminals (2, 4, 6…) and every wire joined to them.</source>
-        <translation type="unfinished">La sección que pide la IEC 60204-1 (tabla 6, cobre, PVC) para los conductores que alimenta cada protección, según su corriente nominal, y para los que alimenta cada aparato cuyo artículo tiene corriente máxima, según ella: los conductores de sus bornes de salida (2, 4, 6…) y todos los unidos a ellos.</translation>
+        <translation type="unfinished">La sección que pide la IEC 60204-1 (tabla 6, cobre, PVC) para los conductores que alimenta cada protección, según su corriente nominal, y para los que alimenta cada aparato cuyo artículo tiene corriente máxima, según ella: los conductores de sus bornas de salida (2, 4, 6…) y todos los unidos a ellos.</translation>
     </message>
 </context>
 <context>
@@ -39653,7 +39653,7 @@ asociar el nombre de &quot;volta&quot; y el valor &quot;1745&quot; reemplazara %
         <location filename="../sources/ui/wiringlistdialog.cpp" line="68"/>
         <source>Terminal 1</source>
         <comment>column title</comment>
-        <translation>Borne 1</translation>
+        <translation>Borna 1</translation>
     </message>
     <message>
         <location filename="../sources/ui/wiringlistdialog.cpp" line="69"/>
@@ -39665,7 +39665,7 @@ asociar el nombre de &quot;volta&quot; y el valor &quot;1745&quot; reemplazara %
         <location filename="../sources/ui/wiringlistdialog.cpp" line="70"/>
         <source>Terminal 2</source>
         <comment>column title</comment>
-        <translation>Borne 2</translation>
+        <translation>Borna 2</translation>
     </message>
     <message>
         <location filename="../sources/ui/wiringlistdialog.cpp" line="71"/>
@@ -39737,7 +39737,7 @@ asociar el nombre de &quot;volta&quot; y el valor &quot;1745&quot; reemplazara %
         <location filename="../sources/wiringlistexport.cpp" line="479"/>
         <source>Terminal 1</source>
         <comment>Wiring list CSV header</comment>
-        <translation>Borne 1</translation>
+        <translation>Borna 1</translation>
     </message>
     <message>
         <location filename="../sources/wiringlistexport.cpp" line="480"/>
@@ -39749,7 +39749,7 @@ asociar el nombre de &quot;volta&quot; y el valor &quot;1745&quot; reemplazara %
         <location filename="../sources/wiringlistexport.cpp" line="481"/>
         <source>Terminal 2</source>
         <comment>Wiring list CSV header</comment>
-        <translation>Borne 2</translation>
+        <translation>Borna 2</translation>
     </message>
     <message>
         <location filename="../sources/wiringlistexport.cpp" line="482"/>
@@ -39802,7 +39802,7 @@ asociar el nombre de &quot;volta&quot; y el valor &quot;1745&quot; reemplazara %
     <message>
         <location filename="../sources/ui/wiringruleswarning.cpp" line="38"/>
         <source>&lt;b&gt;The conductors-per-terminal rules are an experimental feature.&lt;/b&gt;&lt;br&gt;&lt;br&gt;They count conductors as QElectroTech represents them today. They may change, and your settings may need redoing, if wires and conductors become separate objects in a future version.&lt;br&gt;&lt;br&gt;All these rules can be turned off in Configure QElectroTech &gt; General.</source>
-        <translation>&lt;b&gt;Las reglas de conductores por borne son una función experimental.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Cuentan los conductores tal como QElectroTech los representa hoy. Pueden cambiar, y puede que haya que rehacer sus ajustes, si en una versión futura los hilos y los conductores pasan a ser objetos separados.&lt;br&gt;&lt;br&gt;Todas estas reglas se pueden desactivar en Configurar QElectroTech &gt; General.</translation>
+        <translation>&lt;b&gt;Las reglas de conductores por borna son una función experimental.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Cuentan los conductores tal como QElectroTech los representa hoy. Pueden cambiar, y puede que haya que rehacer sus ajustes, si en una versión futura los hilos y los conductores pasan a ser objetos separados.&lt;br&gt;&lt;br&gt;Todas estas reglas se pueden desactivar en Configurar QElectroTech &gt; General.</translation>
     </message>
 </context>
 <context>
@@ -40009,7 +40009,7 @@ asociar el nombre de &quot;volta&quot; y el valor &quot;1745&quot; reemplazara %
     <message>
         <location filename="../sources/ui/xrefpropertieswidget.ui" line="160"/>
         <source>Display terminal numbers in Xrefs</source>
-        <translation>Mostrar los números de borne en las referencias cruzadas</translation>
+        <translation>Mostrar los números de borna en las referencias cruzadas</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefpropertieswidget.ui" line="167"/>
