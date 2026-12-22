@@ -2150,6 +2150,10 @@ void DiagramView::updateWindowTitle()
 */
 void DiagramView::adjustGridToZoom()
 {
+		//Two views of one folio side by side: only the one with the focus
+		//sets what the folio draws (Brandon, 2026-12-22)
+	if (property("qet_passive_view").toBool())
+		return;
 	QRectF viewed_scene = viewedSceneRect();
 	if (diagramEditor()->drawGrid())
 		m_diagram->setDisplayGrid(viewed_scene.width() < 2000 || viewed_scene.height() < 2000);
@@ -2282,6 +2286,8 @@ bool DiagramView::event(QEvent *e) {
 */
 void DiagramView::paintingInverted(bool inverted)
 {
+	if (property("qet_passive_view").toBool())
+		return;
 	m_diagram->setInvertedLightness(inverted);
 }
 

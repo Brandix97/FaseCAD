@@ -103,9 +103,13 @@ class ProjectView : public QWidget
 		void changeFirstTab();
 		void changeLastTab();
 		void setDiagramPosition(Diagram *diagram, int new_position);
+		bool isSplit() const;
+		DiagramView *splitView() const;
 
 	public slots:
 		void removeDiagram(DiagramView *diagram_view, bool silent = false);
+		void setSplitView(bool split);
+		void showInOtherPane(Diagram *diagram);
 		void removeDiagram(Diagram *diagram, bool silent = false);
 		void putAwayTab(int tab);
 		void takeOutTab(QWidget *view);
@@ -146,6 +150,10 @@ class ProjectView : public QWidget
 		void diagramRemoved(DiagramView *);
 		void diagramActivated(DiagramView *);
 		void projectClosed(ProjectView *);
+			/// The second pane was opened or closed
+		void splitViewChanged(bool split);
+			/// A view of a folio was made for the second pane
+		void splitViewAdded(DiagramView *);
 		void errorEncountered(const QString &);
 			// relayed signals
 		void findElementRequired(const ElementsLocation &);
@@ -175,6 +183,10 @@ class ProjectView : public QWidget
 		void adjustReadOnlyState();
 		void diagramAdded(Diagram *diagram);
 		void diagramRemoved(Diagram *diagram);
+		void setSplitDiagram(Diagram *diagram);
+		void setSplitFocused(bool focused);
+		void fillSplitCombo();
+		void applyPassiveViews();
 
 		// attributes
 	private:
@@ -197,6 +209,12 @@ class ProjectView : public QWidget
 		QMap<int, DiagramView *> m_diagram_ids;
 		int m_previous_tab_index = -1;
 		QList<DiagramView *> m_diagram_view_list;
+			//The second pane, beside the tabs (Brandon, 2026-12-22)
+		QSplitter *m_splitter = nullptr;
+		QWidget *m_split_pane = nullptr;
+		QComboBox *m_split_combo = nullptr;
+		DiagramView *m_split_view = nullptr;
+		bool m_split_focused = false;
 };
 
 

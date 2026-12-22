@@ -25,6 +25,7 @@
 #include "../undocommand/linkelementcommand.h"
 #include "../qetinformation.h"
 #include "../qetproject.h"
+#include "../structureboxes.h"
 #include "../qetgraphicsitem/masterelement.h"
 #include "../ui_linksingleelementwidget.h"
 
@@ -491,6 +492,12 @@ QVector <QPointer<Element>> LinkSingleElementWidget::availableElements()
 				     m_element->elementData().m_slave_type == ElementData::PLCSlave);
 	for (int i = elmt_vector.size() - 1; i >= 0; --i) {
 		Element *elmt = elmt_vector.at(i);
+
+			// Cross references stay in their structure (2026-12-22)
+		if (!StructureBoxes::sameStructure(m_element.data(), elmt)) {
+			elmt_vector.removeAt(i);
+			continue;
+		}
 
 		if (elmt->linkType() == Element::Master) {
 			const bool master_is_plc = (elmt->elementData().m_master_type == ElementData::PLC);

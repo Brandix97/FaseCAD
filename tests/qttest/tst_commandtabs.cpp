@@ -56,6 +56,7 @@ class TstCommandTabs : public QObject
 		void noPlaceholderLeft();
 		void stripFolds();
 		void terminalsHaveTheirSettings();
+		void editTabAligns();
 };
 
 void TstCommandTabs::initTestCase()
@@ -236,6 +237,30 @@ void TstCommandTabs::terminalsHaveTheirSettings()
 		}
 	}
 	QVERIFY(found);
+}
+
+/**
+	The six alignments are in Edit › Align (Brandon, 2026-12-22)
+*/
+void TstCommandTabs::editTabAligns()
+{
+	const QStringList ids = {
+		QStringLiteral("align_left"), QStringLiteral("align_hcenter"),
+		QStringLiteral("align_right"), QStringLiteral("align_top"),
+		QStringLiteral("align_vcenter"), QStringLiteral("align_bottom")};
+	QSet<QString> found;
+	for (const CommandTabs::Tab &tab : CommandTabs::layout()) {
+		if (tab.title != QCoreApplication::translate("CommandTabs", "Edit"))
+			continue;
+		for (const CommandTabs::Group &group : tab.groups) {
+			for (const CommandTabs::Command &command : group.commands) {
+				if (command.id.startsWith(QLatin1String("diagrameditor.align_")))
+					found.insert(command.id.mid(14));
+			}
+		}
+	}
+	for (const QString &id : ids)
+		QVERIFY2(found.contains(id), qPrintable(id));
 }
 
 QTEST_MAIN(TstCommandTabs)

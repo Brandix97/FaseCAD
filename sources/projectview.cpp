@@ -62,6 +62,12 @@ ProjectView::ProjectView(QETProject *project, QWidget *parent) :
 */
 ProjectView::~ProjectView()
 {
+	if (m_split_view) {
+		QSettings().setValue(QStringLiteral("diagrameditor/split_view_sizes"),
+							 m_splitter->saveState());
+		delete m_split_view;
+		m_split_view = nullptr;
+	}
 	for (auto dv_ : m_diagram_ids.values())
 		dv_->deleteLater();
 }
@@ -117,6 +123,8 @@ QList<DiagramView *> ProjectView::diagram_views() const
 */
 DiagramView *ProjectView::currentDiagram() const
 {
+	if (m_split_view && m_split_focused)
+		return m_split_view;
 	int current_tab_index = m_tab -> currentIndex();
 	if (current_tab_index == -1)
 		return nullptr;
@@ -508,6 +516,11 @@ void ProjectView::removeDiagram(DiagramView *diagram_view, bool silent)
 */
 void ProjectView::diagramRemoved(Diagram *diagram)
 {
+		//The second pane must not keep a view of a folio going away
+	if (m_split_view && m_split_view->diagram() == diagram)
+		setSplitView(false);
+	fillSplitCombo();
+
 	DiagramView *diagram_view = findDiagram(diagram);
 	if (!diagram_view)
 		return;
@@ -1096,7 +1109,14 @@ void ProjectView::initWidgets()
 		QAction *others = menu.addAction(tr("Close the other sheets"));
 		menu.addSeparator();
 		QAction *all = menu.addAction(tr("Open every sheet"));
+		menu.addSeparator();
+		QAction *other = menu.addAction(tr("Show in other pane"));
 		QAction *chosen = menu.exec(m_tab->tabBar()->mapToGlobal(point));
+		if (chosen == other) {
+			if (DiagramView *dv = m_diagram_ids.value(tab))
+				showInOtherPane(dv->diagram());
+			return;
+		}
 		if (chosen == close) {
 			putAwayTab(tab);
 		} else if (chosen == others) {
@@ -1114,8 +1134,205 @@ void ProjectView::initWidgets()
 	connect(m_tab, &QTabWidget::tabBarDoubleClicked, this, &ProjectView::tabDoubleClicked);
 	connect(m_tab->tabBar(), &QTabBar::tabMoved, this, &ProjectView::tabMoved, Qt::QueuedConnection);
 
+		//The second pane: a folio chosen in the list, shown beside the
+		//tabs (Brandon, 2026-12-22)
+	m_splitter = new QSplitter(Qt::Horizontal, this);
+	m_splitter->setChildrenCollapsible(false);
+	m_splitter->addWidget(m_tab);
+	m_split_pane = new QWidget(m_splitter);
+	auto *split_layout = new QVBoxLayout(m_split_pane);
+	split_layout->setContentsMargins(0, 0, 0, 0);
+	split_layout->setSpacing(0);
+	m_split_combo = new QComboBox(m_split_pane);
+	m_split_combo->setToolTip(tr("Sheet shown in this pane"));
+	split_layout->addWidget(m_split_combo);
+	m_splitter->addWidget(m_split_pane);
+	m_split_pane->setVisible(false);
+	connect(m_split_combo, qOverload<int>(&QComboBox::activated), this, [this](int index) {
+		auto *diagram = reinterpret_cast<Diagram *>(
+					m_split_combo->itemData(index).value<quintptr>());
+		if (m_project && m_project->diagrams().contains(diagram))
+			setSplitDiagram(diagram);
+	});
+	connect(qApp, &QApplication::focusChanged, this, [this](QWidget *, QWidget *now) {
+		if (!now || !m_split_view) return;
+		if (m_split_pane->isAncestorOf(now))
+			setSplitFocused(true);
+		else if (m_tab->isAncestorOf(now))
+			setSplitFocused(false);
+	});
+
 	fallback_widget_ -> setVisible(false);
-	m_tab -> setVisible(false);
+	m_splitter -> setVisible(false);
+}
+
+/**
+	@return true when a second pane shows a folio beside the tabs
+*/
+bool ProjectView::isSplit() const
+{
+	return m_split_view != nullptr;
+}
+
+/**
+	@return the view of the second pane, or nullptr when it is closed
+*/
+DiagramView *ProjectView::splitView() const
+{
+	return m_split_view;
+}
+
+/**
+	@brief ProjectView::setSplitView
+	Open or close the second pane. It opens on the folio after the one
+	shown, or the same one when it is the last.
+*/
+void ProjectView::setSplitView(bool split)
+{
+	if (split == isSplit()) return;
+	if (split) {
+		if (!m_project || m_project->diagrams().isEmpty()) {
+			emit splitViewChanged(false);
+			return;
+		}
+		const QList<Diagram *> diagrams = m_project->diagrams();
+		Diagram *diagram = diagrams.first();
+		if (DiagramView *dv = currentDiagram()) {
+			const int i = diagrams.indexOf(dv->diagram());
+			diagram = diagrams.value(i + 1, dv->diagram());
+		}
+		m_split_pane->setVisible(true);
+		const QByteArray state = QSettings().value(
+					QStringLiteral("diagrameditor/split_view_sizes")).toByteArray();
+		if (state.isEmpty() || !m_splitter->restoreState(state)) {
+			const int half = qMax(1, m_splitter->width() / 2);
+			m_splitter->setSizes({half, half});
+		}
+		m_split_pane->setVisible(true);
+		setSplitDiagram(diagram);
+	} else {
+		setSplitFocused(false);
+		QSettings().setValue(QStringLiteral("diagrameditor/split_view_sizes"),
+							 m_splitter->saveState());
+		delete m_split_view;
+		m_split_view = nullptr;
+		m_split_pane->setVisible(false);
+		applyPassiveViews();
+	}
+	emit splitViewChanged(isSplit());
+}
+
+/**
+	@brief ProjectView::showInOtherPane
+	Show @p diagram in the second pane, opening it if needed
+*/
+void ProjectView::showInOtherPane(Diagram *diagram)
+{
+	if (!diagram || !m_project || !m_project->diagrams().contains(diagram))
+		return;
+	if (!isSplit()) {
+		setSplitView(true);
+	}
+	setSplitDiagram(diagram);
+}
+
+/**
+	@brief ProjectView::setSplitDiagram
+	Show @p diagram in the second pane: a view of its own on the same
+	scene as the tab of the folio.
+*/
+void ProjectView::setSplitDiagram(Diagram *diagram)
+{
+	if (!diagram || !m_split_pane->isVisible()) return;
+	if (m_split_view && m_split_view->diagram() == diagram) {
+		fillSplitCombo();
+		return;
+	}
+	const bool focused = m_split_focused;
+	if (m_split_view) {
+		m_split_focused = false;
+		delete m_split_view;
+		m_split_view = nullptr;
+	}
+	m_split_view = new DiagramView(diagram, m_split_pane);
+	m_split_view->setFrameStyle(QFrame::Plain | QFrame::NoFrame);
+	m_split_pane->layout()->addWidget(m_split_view);
+	connect(m_split_view, &DiagramView::showDiagram, this, QOverload<Diagram*>::of(&ProjectView::showDiagram));
+	connect(m_split_view, &DiagramView::findElementRequired, this, &ProjectView::findElementRequired);
+		//A folio not built yet (lazy folios) is built now
+	m_split_view->buildFolio();
+	fillSplitCombo();
+	emit splitViewAdded(m_split_view);
+	applyPassiveViews();
+	if (focused) {
+		m_split_view->setFocus();
+		m_split_focused = true;
+		applyPassiveViews();
+		emit diagramActivated(m_split_view);
+		diagram->diagramActivated();
+	}
+}
+
+/**
+	@brief ProjectView::setSplitFocused
+	The commands work on the folio of the pane with the focus
+*/
+void ProjectView::setSplitFocused(bool focused)
+{
+	if (!m_split_view) focused = false;
+	if (focused == m_split_focused) return;
+	DiagramView *previous = currentDiagram();
+	m_split_focused = focused;
+	DiagramView *current = currentDiagram();
+	applyPassiveViews();
+	if (previous && current && previous->diagram() != current->diagram())
+		previous->diagram()->clearEventInterface();
+	emit diagramActivated(current);
+	if (current) current->diagram()->diagramActivated();
+}
+
+/**
+	@brief ProjectView::applyPassiveViews
+	Two views of one folio: only the one with the focus sets the grid
+	and the inverted drawing of the folio
+*/
+void ProjectView::applyPassiveViews()
+{
+	DiagramView *tab_view = m_diagram_ids.value(m_tab->currentIndex());
+	for (DiagramView *dv : std::as_const(m_diagram_view_list)) {
+		dv->setProperty("qet_passive_view",
+						m_split_view && m_split_focused
+						&& dv->diagram() == m_split_view->diagram());
+	}
+	if (m_split_view) {
+		m_split_view->setProperty("qet_passive_view",
+								  !m_split_focused && tab_view
+								  && tab_view->diagram() == m_split_view->diagram());
+	}
+	if (DiagramView *dv = currentDiagram())
+		QMetaObject::invokeMethod(dv, "adjustGridToZoom");
+}
+
+/**
+	@brief ProjectView::fillSplitCombo
+	The list of the folios of the second pane
+*/
+void ProjectView::fillSplitCombo()
+{
+	if (!m_split_combo || !m_project) return;
+	QSignalBlocker blocker(m_split_combo);
+	m_split_combo->clear();
+	const QList<Diagram *> diagrams = m_project->diagrams();
+	for (int i = 0 ; i < diagrams.size() ; ++i) {
+		Diagram *diagram = diagrams.at(i);
+		const QString title = diagram->title();
+		m_split_combo->addItem(
+					title.isEmpty() ? QString::number(i + 1)
+									: QStringLiteral("%1 - %2").arg(i + 1).arg(title),
+					QVariant::fromValue<quintptr>(reinterpret_cast<quintptr>(diagram)));
+		if (m_split_view && m_split_view->diagram() == diagram)
+			m_split_combo->setCurrentIndex(i);
+	}
 }
 
 /**
@@ -1134,7 +1351,7 @@ void ProjectView::initLayout()
 #endif
 	layout_ -> setSpacing(0);
 	layout_ -> addWidget(fallback_widget_);
-	layout_ -> addWidget(m_tab);
+	layout_ -> addWidget(m_splitter);
 }
 
 
@@ -1250,6 +1467,7 @@ void ProjectView::diagramAdded(Diagram *diagram)
 	connect(dv, &DiagramView::findElementRequired, this, &ProjectView::findElementRequired);
 	connect(&dv->diagram()->border_and_titleblock , &BorderTitleBlock::titleBlockFolioChanged, [this, dv]() {this->updateTabTitle(dv);});
 
+	fillSplitCombo();
 		// signal diagram view was added
 	emit(diagramAdded(dv));
 	m_project->setModified(true);
@@ -1297,6 +1515,7 @@ void ProjectView::updateAllTabsTitle()
 {
 	for (DiagramView *dv : m_diagram_ids.values())
 		updateTabTitle(dv);
+	fillSplitCombo();
 }
 
 /**
@@ -1409,6 +1628,10 @@ void ProjectView::tabChanged(int tab_id)
 	if (auto dv = qobject_cast<DiagramView *>(m_tab->widget(tab_id)))
 		dv->buildFolio();
 
+		//A tab chosen: the commands go to the tabs, not the second pane
+	m_split_focused = false;
+	applyPassiveViews();
+
 	if (tab_id == -1)
 		setDisplayFallbackWidget(true);
 	else if(m_tab->count() == 1)
@@ -1445,5 +1668,5 @@ void ProjectView::tabDoubleClicked(int tab_id) {
 */
 void ProjectView::setDisplayFallbackWidget(bool fallback) {
 	fallback_widget_ -> setVisible(fallback);
-	m_tab -> setVisible(!fallback);
+	m_splitter -> setVisible(!fallback);
 }

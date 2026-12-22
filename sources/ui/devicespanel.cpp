@@ -45,6 +45,7 @@
 #include "../undocommand/linkelementcommand.h"
 #include "../qetgraphicsitem/element.h"
 #include "../qetproject.h"
+#include "../structureboxes.h"
 
 #include <QInputDialog>
 #include <QPointer>
@@ -1309,34 +1310,48 @@ void DevicesPanel::placeUnplaced(QTreeWidgetItem *item)
 	}
 		//The coil (or other master) of the device: a contact placed is
 		//linked to it, and shows in its cross reference
-	QPointer<Element> master;
+		//One for each structure: a K1 in another structure box is another
+		//device (StructureBoxes::sameStructure())
+	QList<QPointer<Element>> device_masters;
 	QSqlQuery masters = m_project->dataBase()->newQuery();
 	masters.prepare(QStringLiteral(
 		"SELECT e.uuid, e.diagram_uuid FROM element e "
 		"JOIN element_info ei ON ei.element_uuid = e.uuid "
 		"WHERE e.type = 'master' AND TRIM(ei.label) = :label"));
 	masters.bindValue(QStringLiteral(":label"), label);
-	if (masters.exec() && masters.next()) {
-		const QUuid uuid(masters.value(0).toString());
-		if (Diagram *folio = m_project->diagramByUuid(QUuid(masters.value(1).toString()))) {
-			if (!folio->isLoaded()) {
-				m_project->buildFolios({folio});
-			}
-			for (Element *element : folio->elements()) {
-				if (element->uuid() == uuid) {
-					master = element;
-					break;
+	if (masters.exec()) {
+		while (masters.next()) {
+			const QUuid uuid(masters.value(0).toString());
+			if (Diagram *folio = m_project->diagramByUuid(QUuid(masters.value(1).toString()))) {
+				if (!folio->isLoaded()) {
+					m_project->buildFolios({folio});
+				}
+				for (Element *element : folio->elements()) {
+					if (element->uuid() == uuid) {
+						device_masters << QPointer<Element>(element);
+						break;
+					}
 				}
 			}
 		}
 	}
 	if (auto *event = dynamic_cast<DiagramEventAddElement *>(view->diagram()->eventInterface())) {
-		event->setPrepare([label, master](Element *element, QUndoCommand *undo) {
+		event->setPrepare([label, device_masters](Element *element, QUndoCommand *undo) {
 			DiagramContext information = element->elementInformations();
 			information.addValue(QETInformation::ELMT_LABEL, label);
 			information.remove(QETInformation::ELMT_FORMULA);
 			information.remove(QETInformation::ELMT_FORMULA_ID);
 			element->setElementInformations(information);
+				//The master of its structure, the box it is put in
+			QPointer<Element> master;
+			const DiagramContext structure = StructureBoxes::structureOf(element);
+			for (const QPointer<Element> &candidate : device_masters) {
+				if (candidate && StructureBoxes::sameStructure(
+						structure, candidate->elementInformations())) {
+					master = candidate;
+					break;
+				}
+			}
 				//Linked with its placement: one undo takes both away
 			if (master && element->linkType() == Element::Slave
 				&& LinkElementCommand::isLinkable(element, master)) {

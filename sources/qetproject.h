@@ -151,6 +151,10 @@ class QETProject : public QObject
 		QList<Diagram *> folios() const;
 		bool deferringFolios() const {return m_deferring_folios;}
 		int unloadedFolioCount() const;
+			/// How many cross references opening removed, being between
+			/// two structures (StructureBoxes::unlinkOtherStructures())
+		int linksRemovedAcrossStructures() const
+		{return m_links_removed_across_structures;}
 		QList<Diagram *> builtFolios() const;
 		QList<Diagram *> cableLabelFolios();
 		QList<Diagram *> foliosWithWiresNotReconnected();
@@ -617,6 +621,7 @@ class QETProject : public QObject
 		QVersionNumber m_project_qet_version;
 			/// Whether options were modified
 		bool m_modified = false;
+		int m_links_removed_across_structures = 0;
 			/// Whether the project is read only
 		bool m_read_only = false;
 		bool m_from_later_version = false;

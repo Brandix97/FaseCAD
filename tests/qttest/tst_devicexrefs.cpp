@@ -53,6 +53,15 @@ private slots:
 		QETProject::setBackupEnabled(false);
 	}
 
+	void oneLabelInTwoStructuresIsTwoDevices()
+	{
+			//The same label in and out of a structure box (2026-12-22)
+		QCOMPARE(DeviceXRefs::deviceKey(" -K1 ", "", ""), QStringLiteral("-K1"));
+		QVERIFY(DeviceXRefs::deviceKey("-K1", "", "S1") != DeviceXRefs::deviceKey("-K1", "", ""));
+		QVERIFY(DeviceXRefs::deviceKey("-K1", "", "S1") != DeviceXRefs::deviceKey("-K1", "", "S2"));
+		QCOMPARE(DeviceXRefs::deviceKey("-K1", "A1", "S1"), DeviceXRefs::deviceKey("-K1", " a1", "s1 "));
+	}
+
 	void placesAreWrittenWithTheFormat()
 	{
 		Part p = part(3, QStringLiteral("B4"));

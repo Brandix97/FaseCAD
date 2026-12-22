@@ -645,6 +645,10 @@ qet_add_app_test(tst_gridsnap tst_gridsnap.cpp)
 # cabinet sheet, the commands of the cabinet work on a cabinet folio only.
 qet_add_app_test(tst_cabinetcommands tst_cabinetcommands.cpp)
 
+# Split view: two folios of one project side by side, the commands
+# following the pane with the focus.
+qet_add_app_test(tst_splitview tst_splitview.cpp)
+
 # The docks of the right side could not be made narrower than about 310 px:
 # the Assistant's check box text never wraps, the Auto numbering fields
 # never shrink.
@@ -2680,3 +2684,11 @@ qet_add_app_test(tst_titleblockcache tst_titleblockcache.cpp)
 
 # FaseCAD settings: copied from QElectroTech, new design applied once
 qet_add_app_test(tst_brandmigration tst_brandmigration.cpp)
+
+# Cross references by structure: same structure or none, links across
+# structures removed on opening and when a symbol changes box.
+qet_add_app_test(tst_xrefstructure tst_xrefstructure.cpp)
+
+# Multi-level terminals: levels by position when grouped, a level moved
+# swaps, reorder by position, block key grouping, old levels kept.
+qet_add_app_test(tst_terminallevels tst_terminallevels.cpp)

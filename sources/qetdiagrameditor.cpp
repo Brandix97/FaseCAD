@@ -1846,6 +1846,18 @@ void QETDiagramEditor::setUpActions()
 	m_cascade_window->setStatusTip(tr("Arranges windows in a cascade pattern", "status bar tip"));
 	connect(m_cascade_window, &QAction::triggered, &m_workspace, &QMdiArea::cascadeSubWindows);
 
+		//Two folios of one project side by side (Brandon, 2026-12-22)
+	m_split_view = new QAction(QIcon(QStringLiteral(":/ico/ribbon/split_view.svg")), tr("Split view"), this);
+	m_split_view->setCheckable(true);
+	m_split_view->setData(QStringLiteral("split_view"));
+	ShortcutManager::instance().registerAction(m_split_view, "diagrameditor.split_view", tr("Diagram editors"), QKeySequence());
+	m_split_view->setStatusTip(tr("Shows a second sheet of the project beside the tabs", "status bar tip"));
+	connect(m_split_view, &QAction::triggered, this, [this](bool checked) {
+		if (ProjectView *pv = currentProjectView())
+			pv->setSplitView(checked);
+		m_split_view->setChecked(currentProjectView() && currentProjectView()->isSplit());
+	});
+
 		//Switch selection/view mode
 	m_mode_selection = new QAction(QET::Icons::PartSelect, tr("Select"), this);
 	ShortcutManager::instance().registerAction(m_mode_selection, "diagrameditor.mode_selection", tr("Diagram editors"), QKeySequence());
@@ -3793,6 +3805,14 @@ bool QETDiagramEditor::addProject(QETProject *project, bool update_panel)
 
 	m_element_collection_widget->addProject(project);
 
+		//The cross references between different structure boxes,
+		//removed while it was read (Brandon, 2026-12-22)
+	if (const int removed = project->linksRemovedAcrossStructures()) {
+		QET::QetMessageBox::information(this, tr("Cross references"),
+			tr("%n cross reference(s) between different structure boxes were removed. "
+			   "Save the project to keep it so.", nullptr, removed));
+	}
+
 	// met a jour le panel d'elements
 	if (update_panel) {
 		pa -> elementsPanel().projectWasOpened(project);
@@ -4664,6 +4684,8 @@ void QETDiagramEditor::slot_updateActions()
 	m_draw_guides->                 setEnabled(opened_diagram);
 	m_cell_rulers->                 setEnabled(opened_diagram);
 	m_cell_lines->                  setEnabled(opened_diagram);
+	m_split_view->                  setEnabled(opened_diagram);
+	m_split_view->                  setChecked(pv && pv->isSplit());
 
 		//Project menu
 	m_project_edit_properties     -> setEnabled(opened_project);
@@ -5169,6 +5191,23 @@ void QETDiagramEditor::addProjectView(ProjectView *project_view)
 	connect(project_view, &ProjectView::diagramActivated, this, [this]() {
 		updateCabinetActions();
 	});
+		//The second pane: the commands follow the pane with the focus
+	connect(project_view, &ProjectView::splitViewAdded, this, [this](DiagramView *dv) {
+		connect(dv, &DiagramView::modeChanged, this, &QETDiagramEditor::slot_updateModeActions);
+		connect(dv, &DiagramView::elementPlacementStarted, this, &QETDiagramEditor::rememberPlacedElement);
+		connect(dv, &DiagramView::zoomChanged, this, &QETDiagramEditor::updateZoomLabel);
+		connect(dv, &DiagramView::pointedItemChanged, this, &QETDiagramEditor::updateItemInfo);
+	});
+	connect(project_view, &ProjectView::splitViewChanged, this, [this, project_view](bool split) {
+		if (project_view == currentProjectView())
+			m_split_view->setChecked(split);
+	});
+	connect(project_view, &ProjectView::diagramActivated, this, [this, project_view]() {
+		if (project_view != currentProjectView() || !project_view->isSplit())
+			return;
+		slot_updateActions();
+		selectionChanged();
+	});
 
 	//Highlight the current page
 	connect(project_view, &ProjectView::diagramActivated, this, [this](DiagramView *dv) {
@@ -5363,6 +5402,7 @@ void QETDiagramEditor::slot_updateWindowsMenu()
 	windows_menu -> addSeparator();
 	windows_menu -> addAction(m_tile_window);
 	windows_menu -> addAction(m_cascade_window);
+	windows_menu -> addAction(m_split_view);
 
 	// actions de deplacement entre les fenetres
 	windows_menu -> addSeparator();

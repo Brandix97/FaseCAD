@@ -52,8 +52,12 @@ namespace DeviceXRefs
 		bool has_parts = false;	///< made of parts (its Parts tab)
 	};
 
+		/// What makes the symbols one device: the label, and the structure
+		/// (plant and location) when it has one (Brandon, 2026-12-22): the
+		/// same label in two structure boxes is two devices
+	QString deviceKey(const QString &label, const QString &plant, const QString &location);
 		/// The parts of every device of @p project with more than one,
-		/// by label, in the order of the folios
+		/// by deviceKey(), in the order of the folios
 	QHash<QString, QList<Part>> devices(QETProject *project);
 		/// Which of @p parts is the main one
 	int mainOf(const QList<Part> &parts);

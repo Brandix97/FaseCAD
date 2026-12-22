@@ -29,6 +29,7 @@
 #include "../qetgraphicsitem/terminal.h"
 #include "../ui/potentialselectordialog.h"
 #include "../qetinformation.h"
+#include "../structureboxes.h"
 #include "../properties/elementdata.h"
 #include "../properties/xrefproperties.h"
 #include "../autoNum/assignvariables.h"
@@ -162,6 +163,9 @@ bool LinkElementCommand::isLinkable(Element *element_a, Element *element_b, bool
 			if (master_is_plc != slave_is_plc) return false;
 		}
 
+			// Cross references stay in their structure (2026-12-22)
+		if (!StructureBoxes::sameStructure(element_a, element_b)) return false;
+
 			//element_b is free
 		if (element_b->isFree()) return true;
 			//element_b isn't free but already linked to element_a and already_linked is true
@@ -181,6 +185,9 @@ bool LinkElementCommand::isLinkable(Element *element_a, Element *element_b, bool
 				const bool master_is_plc = (element_b->elementData().m_master_type == ElementData::PLC);
 				if (slave_is_plc != master_is_plc) return false;
 			}
+
+				// Cross references stay in their structure (2026-12-22)
+			if (!StructureBoxes::sameStructure(element_a, element_b)) return false;
 
 				//Element_a is free
 			if (element_a->isFree()) return true;

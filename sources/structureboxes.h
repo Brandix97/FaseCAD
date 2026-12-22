@@ -22,8 +22,10 @@
 #include <QPointF>
 
 class Diagram;
+class DiagramContext;
 class DiagramView;
 class Element;
+class QETProject;
 class QetShapeItem;
 class QUndoCommand;
 class QWidget;
@@ -53,6 +55,25 @@ namespace StructureBoxes
 		/// Ask the plant and location of @p box again and give them to
 		/// what it holds, in one step of undo
 	void edit(QetShapeItem *box, QWidget *parent);
+
+		/// Cross references by structure (Brandon, 2026-12-22), always on:
+		/// a symbol with a plant or a location is in a structure, the same
+		/// one as another's when both are equal (trimmed, case ignored).
+		/// Two symbols may be linked only when they are in the same
+		/// structure; outside any box counts as one structure too.
+	bool sameStructure(const Element *a, const Element *b);
+		/// The same for the information @p a and @p b of two symbols
+	bool sameStructure(const DiagramContext &a, const DiagramContext &b);
+		/// The information of @p element with the plant and location of
+		/// the box it lies in, as apply() will give it
+	DiagramContext structureOf(Element *element);
+		/// Remove the cross references (master and slave) of the symbols
+		/// built in @p project between two structures, building first the
+		/// folios not built holding one (the project database tells), out
+		/// of undo: what opening a project does. Folio reports are not
+		/// cross references, they are kept.
+		/// @return how many links were removed
+	int unlinkOtherStructures(QETProject *project);
 }
 
 #endif // STRUCTUREBOXES_H

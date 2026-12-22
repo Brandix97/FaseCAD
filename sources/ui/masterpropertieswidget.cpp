@@ -18,6 +18,7 @@
 #include "masterpropertieswidget.h"
 #include "contactgroupselectiondialog.h"
 #include "../qetproject.h"
+#include "../structureboxes.h"
 #include "../diagram.h"
 #include "../diagramposition.h"
 #include "../elementprovider.h"
@@ -669,6 +670,9 @@ void MasterPropertiesWidget::updateUi()
 		{
 			// Filter out PLC-Slave elements — they should only link to PLC-Master
 			if (elmt->elementData().m_slave_type == ElementData::PLCSlave)
+				continue;
+			// Cross references stay in their structure (2026-12-22)
+			if (!StructureBoxes::sameStructure(m_element.data(), elmt.data()))
 				continue;
 
 			QTreeWidgetItem *qtwi = new QTreeWidgetItem(ui->m_free_tree_widget);

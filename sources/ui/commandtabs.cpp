@@ -209,6 +209,14 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 				small(editor("add_fillet"), tr("Fillet")),
 				small(editor("rotate_group_selection"), tr("Rotate group")),
 				small(editor("snap_selection_to_grid"), tr("Align to grid"))}},
+				//Align the selection from the ribbon (Brandon, 2026-12-22)
+			{tr("Align"), {
+				small(editor("align_left"), tr("Left")),
+				small(editor("align_hcenter"), tr("Center")),
+				small(editor("align_right"), tr("Right")),
+				small(editor("align_top"), tr("Top")),
+				small(editor("align_vcenter"), tr("Middle")),
+				small(editor("align_bottom"), tr("Bottom"))}},
 			{tr("Group"), {
 				small(editor("group_selection"), tr("Group")),
 				small(editor("ungroup_selection"), tr("Ungroup")),
@@ -322,7 +330,8 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 				small(editor("tabbed_view_mode"), tr("Tabs")),
 				small(editor("windowed_view_mode"), tr("Windows")),
 				small(editor("tile_windows"), tr("Tile")),
-				small(editor("cascade_windows"), tr("Cascade"))}}}},
+				small(editor("cascade_windows"), tr("Cascade")),
+				small(editor("split_view"), tr("Split view"))}}}},
 		{tr("Tools"), {
 			{tr("Scripts"), {
 				large(editor("run_script"), tr("Run")),

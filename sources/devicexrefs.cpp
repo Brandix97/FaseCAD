@@ -85,6 +85,16 @@ QString formulaOf(QETProject *project)
 
 }
 
+QString DeviceXRefs::deviceKey(const QString &label, const QString &plant, const QString &location)
+{
+	const QString plant_ = plant.trimmed().toLower();
+	const QString location_ = location.trimmed().toLower();
+	if (plant_.isEmpty() && location_.isEmpty()) {
+		return label.trimmed();
+	}
+	return label.trimmed() + QChar(0x1f) + QLatin1Char('=') + plant_ + QLatin1Char('+') + location_;
+}
+
 QHash<QString, QList<DeviceXRefs::Part>> DeviceXRefs::devices(QETProject *project)
 {
 	QHash<QString, QList<Part>> result;
@@ -92,7 +102,7 @@ QHash<QString, QList<DeviceXRefs::Part>> DeviceXRefs::devices(QETProject *projec
 		return result;
 	}
 	QSqlQuery query = project->dataBase()->newQuery(QStringLiteral(
-		"SELECT e.uuid, e.diagram_uuid, d.pos, di.folio, e.pos, ei.label "
+		"SELECT e.uuid, e.diagram_uuid, d.pos, di.folio, e.pos, ei.label, ei.plant, ei.location "
 		"FROM element e "
 		"JOIN diagram d ON d.uuid = e.diagram_uuid "
 		"LEFT JOIN diagram_info di ON di.diagram_uuid = d.uuid "
@@ -113,7 +123,7 @@ QHash<QString, QList<DeviceXRefs::Part>> DeviceXRefs::devices(QETProject *projec
 		part.folio_index = query.value(2).toInt() - 1;
 		part.folio_label = query.value(3).toString().trimmed();
 		part.cell = query.value(4).toString().trimmed();
-		result[label] << part;
+		result[deviceKey(label, query.value(6).toString(), query.value(7).toString())] << part;
 	}
 	for (auto it = result.begin() ; it != result.end() ; ) {
 		if (it.value().size() < 2) {
@@ -226,7 +236,10 @@ void DeviceXRefs::refresh(QETProject *project)
 			}
 			const QString label = element->elementInformations()
 					.value(QETInformation::ELMT_LABEL).toString().trimmed();
-			const QStringList places = placesFor(element->uuid(), parts, label, formula);
+			const DiagramContext info = element->elementInformations();
+			const QStringList places = placesFor(element->uuid(), parts,
+					deviceKey(label, info.value(QETInformation::ELMT_PLANT).toString(),
+							  info.value(QETInformation::ELMT_LOCATION).toString()), formula);
 			if (!places.isEmpty()) {
 				texts.insert(element, places.join(QLatin1Char('\n')));
 			}

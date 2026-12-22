@@ -369,6 +369,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_export_project_db,		///Export to file the internal database of the current project
 		*m_tile_window,			///< Show MDI subwindows as tile
 		*m_cascade_window,		///< Show MDI subwindows as cascade
+		*m_split_view,			///< Two folios of the project side by side
 		*m_previous_window,		///< Switch to the previous document
 		*m_next_window,			///< Switch to the next document
 		*m_edit_selection,		///< To edit selected item

@@ -18,11 +18,14 @@
 #include "structureboxes.h"
 
 #include "QPropertyUndoCommand/qpropertyundocommand.h"
+#include "dataBase/projectdatabase.h"
 #include "diagram.h"
 #include "diagramview.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "qetinformation.h"
+#include "qetproject.h"
+#include "undocommand/linkelementcommand.h"
 #include "undocommand/addgraphicsobjectcommand.h"
 #include "undocommand/changeelementinformationcommand.h"
 
@@ -32,6 +35,7 @@
 #include <QFormLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QSet>
 #include <QUndoStack>
 
 namespace {
@@ -105,17 +109,49 @@ void StructureBoxes::apply(Diagram *folio, QUndoCommand *parent, const QList<Ele
 	if (!any_box) {
 		return;
 	}
+	QList<QetShapeItem *> boxes;
+	for (QGraphicsItem *item : folio->items()) {
+		auto *shape = qgraphicsitem_cast<QetShapeItem *>(item);
+		if (shape && shape->isStructureBox()) {
+			boxes << shape;
+		}
+	}
 	const QList<Element *> elements = only.isEmpty() ? folio->elements() : only;
+	QHash<Element *, DiagramContext> changed;
 	for (Element *element : elements) {
 		if (!element || element->diagram() != folio) {
 			continue;
 		}
 		QetShapeItem *box = boxAt(folio, element->sceneBoundingRect().center());
-		if (!box) {
-			continue;
-		}
 		const DiagramContext before = element->elementInformations();
 		DiagramContext after = before;
+		if (!box) {
+				//Taken out of a box (Brandon, 2026-12-22): what a box of
+				//this folio gave it goes, it is in no structure any more
+			const QString plant = before.value(QETInformation::ELMT_PLANT).toString().trimmed();
+			const QString location = before.value(QETInformation::ELMT_LOCATION).toString().trimmed();
+			for (QetShapeItem *given : std::as_const(boxes)) {
+				const bool plant_given = given->structurePlant().isEmpty()
+						|| given->structurePlant().trimmed() == plant;
+				const bool location_given = given->structureLocation().isEmpty()
+						|| given->structureLocation().trimmed() == location;
+				if (!plant_given || !location_given) {
+					continue;
+				}
+				if (!given->structurePlant().isEmpty()) {
+					after.remove(QETInformation::ELMT_PLANT);
+				}
+				if (!given->structureLocation().isEmpty()) {
+					after.remove(QETInformation::ELMT_LOCATION);
+				}
+				break;
+			}
+			if (after != before) {
+				new ChangeElementInformationCommand(element, before, after, parent);
+				changed.insert(element, after);
+			}
+			continue;
+		}
 		if (!box->structurePlant().isEmpty()) {
 			after.addValue(QETInformation::ELMT_PLANT, box->structurePlant());
 		}
@@ -124,8 +160,126 @@ void StructureBoxes::apply(Diagram *folio, QUndoCommand *parent, const QList<Ele
 		}
 		if (after != before) {
 			new ChangeElementInformationCommand(element, before, after, parent);
+			changed.insert(element, after);
 		}
 	}
+
+		//A symbol put in another structure loses its cross references to
+		//the symbols of other structures: one step of undo with the change
+	auto info = [&changed](Element *element) {
+		return changed.contains(element) ? changed.value(element)
+										 : element->elementInformations();
+	};
+	QSet<Element *> masters;
+	for (auto it = changed.cbegin() ; it != changed.cend() ; ++it) {
+		Element *element = it.key();
+		if (element->linkType() == Element::Master) {
+			masters.insert(element);
+		} else if (element->linkType() == Element::Slave) {
+			for (Element *master : element->linkedElements())
+				masters.insert(master);
+		}
+	}
+	for (Element *master : std::as_const(masters)) {
+		QList<Element *> away;
+		for (Element *slave : master->linkedElements()) {
+			if (slave->linkType() == Element::Slave
+				&& !sameStructure(info(master), info(slave))) {
+				away << slave;
+			}
+		}
+		if (!away.isEmpty()) {
+			auto *unlink = new LinkElementCommand(master, parent);
+			unlink->unlink(away);
+		}
+	}
+}
+
+bool StructureBoxes::sameStructure(const DiagramContext &a, const DiagramContext &b)
+{
+	const QString plant_a = a.value(QETInformation::ELMT_PLANT).toString().trimmed();
+	const QString location_a = a.value(QETInformation::ELMT_LOCATION).toString().trimmed();
+	const QString plant_b = b.value(QETInformation::ELMT_PLANT).toString().trimmed();
+	const QString location_b = b.value(QETInformation::ELMT_LOCATION).toString().trimmed();
+		//Outside any box is a structure too: a symbol in a box and one
+		//outside are of different ones (Brandon, 2026-12-22)
+	return plant_a.compare(plant_b, Qt::CaseInsensitive) == 0
+			&& location_a.compare(location_b, Qt::CaseInsensitive) == 0;
+}
+
+DiagramContext StructureBoxes::structureOf(Element *element)
+{
+	DiagramContext info = element ? element->elementInformations() : DiagramContext();
+	QetShapeItem *box = element && element->diagram()
+			? boxAt(element->diagram(), element->sceneBoundingRect().center()) : nullptr;
+	if (box && !box->structurePlant().isEmpty()) {
+		info.addValue(QETInformation::ELMT_PLANT, box->structurePlant());
+	}
+	if (box && !box->structureLocation().isEmpty()) {
+		info.addValue(QETInformation::ELMT_LOCATION, box->structureLocation());
+	}
+	return info;
+}
+
+bool StructureBoxes::sameStructure(const Element *a, const Element *b)
+{
+	if (!a || !b) {
+		return true;
+	}
+	return sameStructure(a->elementInformations(), b->elementInformations());
+}
+
+int StructureBoxes::unlinkOtherStructures(QETProject *project)
+{
+	if (!project) {
+		return 0;
+	}
+		//The folios not built holding a master linked across: built
+		//first, the database knows their symbols and links
+	if (project->unloadedFolioCount()) {
+		projectDataBase *database = project->dataBase();
+		QList<QUuid> unbuilt;
+		for (Diagram *folio : project->folios())
+			if (!folio->isLoaded())
+				unbuilt << folio->uuid();
+		QSet<QUuid> needed;
+		for (const auto &symbol : database->symbolsOnFolios(unbuilt)) {
+			if (!(ElementData::typeFromString(symbol.kind) & ElementData::Master)) {
+				continue;
+			}
+			const DiagramContext info = database->elementInformation(symbol.uuid);
+			for (const QUuid &link : database->linkedSymbols(symbol.uuid)) {
+				if (!sameStructure(info, database->elementInformation(link))) {
+					needed << symbol.uuid << link;
+				}
+			}
+		}
+		if (!needed.isEmpty()) {
+			project->buildFoliosHoldingSymbols(needed);
+		}
+	}
+	int removed = 0;
+	for (Diagram *folio : project->builtFolios()) {
+		for (Element *master : folio->elements()) {
+			if (master->linkType() != Element::Master) {
+				continue;
+			}
+			QList<Element *> away;
+			for (Element *slave : master->linkedElements()) {
+				if (slave->linkType() == Element::Slave && !sameStructure(master, slave)) {
+					away << slave;
+				}
+			}
+			if (away.isEmpty()) {
+				continue;
+			}
+			LinkElementCommand unlink(master);
+			unlink.unlink(away);
+			unlink.redo();
+			removed += away.size();
+		}
+	}
+	return removed;
 }
 
 void StructureBoxes::insert(DiagramView *view)

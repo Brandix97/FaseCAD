@@ -18,6 +18,7 @@
 
 #include "partsdb/projectparts.h"
 #include "qetproject.h"
+#include "structureboxes.h"
 #include "branding/projectextensions.h"
 #include "TerminalStrip/terminalfunctions.h"
 #include "TerminalStrip/terminalstriplabels.h"
@@ -4521,6 +4522,15 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 			<< ", cables " << cables_ms / 1000.0
 			<< ", refresh " << refresh_ms / 1000.0
 			<< ", database " << database_ms / 1000.0 << ")";
+
+		//A cross reference between two structures is none: removed, and
+		//the project is modified (the editor tells the user)
+	m_links_removed_across_structures = StructureBoxes::unlinkOtherStructures(this);
+	if (m_links_removed_across_structures) {
+		qInfo().noquote() << m_links_removed_across_structures
+						  << "cross references between different structures removed";
+		setModified(true);
+	}
 
 	m_state = Ok;
 }
