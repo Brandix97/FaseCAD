@@ -17362,6 +17362,50 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
         <source>PLC, others</source>
         <translation type="unfinished">PLC, ostatní</translation>
     </message>
+    <message>
+        <source>Inductive sensor</source>
+        <translation type="unfinished">Indukční snímač</translation>
+    </message>
+    <message>
+        <source>Capacitive sensor</source>
+        <translation type="unfinished">Kapacitní snímač</translation>
+    </message>
+    <message>
+        <source>Photoelectric sensor</source>
+        <translation type="unfinished">Optický snímač</translation>
+    </message>
+    <message>
+        <source>Magnetic cylinder sensor</source>
+        <translation type="unfinished">Magnetický snímač pro válce</translation>
+    </message>
+    <message>
+        <source>Limit switch</source>
+        <translation type="unfinished">Koncový spínač</translation>
+    </message>
+    <message>
+        <source>Temperature sensor</source>
+        <translation type="unfinished">Snímač teploty</translation>
+    </message>
+    <message>
+        <source>Pressure sensor</source>
+        <translation type="unfinished">Snímač tlaku</translation>
+    </message>
+    <message>
+        <source>Level sensor</source>
+        <translation type="unfinished">Snímač hladiny</translation>
+    </message>
+    <message>
+        <source>Flow sensor</source>
+        <translation type="unfinished">Snímač průtoku</translation>
+    </message>
+    <message>
+        <source>Encoder</source>
+        <translation type="unfinished">Enkodér</translation>
+    </message>
+    <message>
+        <source>Sensor, others</source>
+        <translation type="unfinished">Snímač, ostatní</translation>
+    </message>
 </context>
 <context>
     <name>PartDynamicTextField</name>
@@ -18634,6 +18678,46 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
     <message>
         <source>Analog outputs</source>
         <translation type="unfinished">Analogové výstupy</translation>
+    </message>
+    <message>
+        <source>Inductive sensors</source>
+        <translation type="unfinished">Indukční snímače</translation>
+    </message>
+    <message>
+        <source>Capacitive sensors</source>
+        <translation type="unfinished">Kapacitní snímače</translation>
+    </message>
+    <message>
+        <source>Photoelectric sensors</source>
+        <translation type="unfinished">Optické snímače</translation>
+    </message>
+    <message>
+        <source>Magnetic cylinder sensors</source>
+        <translation type="unfinished">Magnetické snímače pro válce</translation>
+    </message>
+    <message>
+        <source>Limit switches</source>
+        <translation type="unfinished">Koncové spínače</translation>
+    </message>
+    <message>
+        <source>Temperature sensors</source>
+        <translation type="unfinished">Snímače teploty</translation>
+    </message>
+    <message>
+        <source>Pressure sensors</source>
+        <translation type="unfinished">Snímače tlaku</translation>
+    </message>
+    <message>
+        <source>Level sensors</source>
+        <translation type="unfinished">Snímače hladiny</translation>
+    </message>
+    <message>
+        <source>Flow sensors</source>
+        <translation type="unfinished">Snímače průtoku</translation>
+    </message>
+    <message>
+        <source>Encoders</source>
+        <translation type="unfinished">Enkodéry</translation>
     </message>
 </context>
 <context>

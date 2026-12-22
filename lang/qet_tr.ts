@@ -17204,6 +17204,50 @@ Yine de bu bağımlı kontağı bağlamak istiyor musunuz?</translation>
         <source>PLC, others</source>
         <translation type="unfinished">PLC, diğer</translation>
     </message>
+    <message>
+        <source>Inductive sensor</source>
+        <translation type="unfinished">Endüktif sensör</translation>
+    </message>
+    <message>
+        <source>Capacitive sensor</source>
+        <translation type="unfinished">Kapasitif sensör</translation>
+    </message>
+    <message>
+        <source>Photoelectric sensor</source>
+        <translation type="unfinished">Fotoelektrik sensör</translation>
+    </message>
+    <message>
+        <source>Magnetic cylinder sensor</source>
+        <translation type="unfinished">Silindir manyetik sensörü</translation>
+    </message>
+    <message>
+        <source>Limit switch</source>
+        <translation type="unfinished">Limit şalteri</translation>
+    </message>
+    <message>
+        <source>Temperature sensor</source>
+        <translation type="unfinished">Sıcaklık sensörü</translation>
+    </message>
+    <message>
+        <source>Pressure sensor</source>
+        <translation type="unfinished">Basınç sensörü</translation>
+    </message>
+    <message>
+        <source>Level sensor</source>
+        <translation type="unfinished">Seviye sensörü</translation>
+    </message>
+    <message>
+        <source>Flow sensor</source>
+        <translation type="unfinished">Akış sensörü</translation>
+    </message>
+    <message>
+        <source>Encoder</source>
+        <translation type="unfinished">Enkoder</translation>
+    </message>
+    <message>
+        <source>Sensor, others</source>
+        <translation type="unfinished">Sensör, diğer</translation>
+    </message>
 </context>
 <context>
     <name>PartDynamicTextField</name>
@@ -18470,6 +18514,46 @@ Yine de bu bağımlı kontağı bağlamak istiyor musunuz?</translation>
     <message>
         <source>Analog outputs</source>
         <translation type="unfinished">Analog çıkışlar</translation>
+    </message>
+    <message>
+        <source>Inductive sensors</source>
+        <translation type="unfinished">Endüktif sensörler</translation>
+    </message>
+    <message>
+        <source>Capacitive sensors</source>
+        <translation type="unfinished">Kapasitif sensörler</translation>
+    </message>
+    <message>
+        <source>Photoelectric sensors</source>
+        <translation type="unfinished">Fotoelektrik sensörler</translation>
+    </message>
+    <message>
+        <source>Magnetic cylinder sensors</source>
+        <translation type="unfinished">Silindir manyetik sensörleri</translation>
+    </message>
+    <message>
+        <source>Limit switches</source>
+        <translation type="unfinished">Limit şalterleri</translation>
+    </message>
+    <message>
+        <source>Temperature sensors</source>
+        <translation type="unfinished">Sıcaklık sensörleri</translation>
+    </message>
+    <message>
+        <source>Pressure sensors</source>
+        <translation type="unfinished">Basınç sensörleri</translation>
+    </message>
+    <message>
+        <source>Level sensors</source>
+        <translation type="unfinished">Seviye sensörleri</translation>
+    </message>
+    <message>
+        <source>Flow sensors</source>
+        <translation type="unfinished">Akış sensörleri</translation>
+    </message>
+    <message>
+        <source>Encoders</source>
+        <translation type="unfinished">Enkoderler</translation>
     </message>
 </context>
 <context>

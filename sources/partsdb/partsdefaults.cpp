@@ -95,6 +95,21 @@ namespace
 		{"plc_other", QT_TRANSLATE_NOOP("PartsDefaults", "Others")},
 	};
 
+		/// The subcategories of the sensors (Brandon, 2026-12-22)
+	const Default sensor_kinds[] = {
+		{"sensor_inductive", QT_TRANSLATE_NOOP("PartsDefaults", "Inductive sensors")},
+		{"sensor_capacitive", QT_TRANSLATE_NOOP("PartsDefaults", "Capacitive sensors")},
+		{"sensor_photo", QT_TRANSLATE_NOOP("PartsDefaults", "Photoelectric sensors")},
+		{"sensor_magnetic", QT_TRANSLATE_NOOP("PartsDefaults", "Magnetic cylinder sensors")},
+		{"sensor_limit", QT_TRANSLATE_NOOP("PartsDefaults", "Limit switches")},
+		{"sensor_temperature", QT_TRANSLATE_NOOP("PartsDefaults", "Temperature sensors")},
+		{"sensor_pressure", QT_TRANSLATE_NOOP("PartsDefaults", "Pressure sensors")},
+		{"sensor_level", QT_TRANSLATE_NOOP("PartsDefaults", "Level sensors")},
+		{"sensor_flow", QT_TRANSLATE_NOOP("PartsDefaults", "Flow sensors")},
+		{"sensor_encoder", QT_TRANSLATE_NOOP("PartsDefaults", "Encoders")},
+		{"sensor_other", QT_TRANSLATE_NOOP("PartsDefaults", "Others")},
+	};
+
 		/// The categories of the terminal blocks of several levels
 		/// (Brandon, 2026-12-14), each found by its icon
 	const Default terminal_levels[] = {
@@ -221,10 +236,30 @@ namespace
 		{"signal_tower", "ST-3-24", EX_DESC("Signal tower, 3 colours, 24 V"), "ST 3C", "24 VDC", "", "PGB",
 		 "10_senalizacion_medida/piloto_senalizacion|10_senalizacion_medida/piloto_senalizacion|10_senalizacion_medida/piloto_senalizacion",
 		 60, 250, 60, "Colours=Red, amber, green", 0, ""},
-		{"sensor", "SN-IND-M18", EX_DESC("Inductive sensor M18, PNP, NO, 8 mm"), "IND M18 PNP", "10-30 VDC", "", "BGA",
+		{"sensor_inductive", "SN-IND-M18", EX_DESC("Inductive sensor M18, PNP, NO, 8 mm"), "IND M18 PNP", "10-30 VDC", "", "BGA",
 		 "07_sensores/detector_proximidad_na", 18, 60, 18, "Output=PNP NO|Range=8 mm", 0, ""},
-		{"sensor", "SN-PHOTO", EX_DESC("Photoelectric sensor, PNP, NO, 2 m"), "PHOTO PNP", "10-30 VDC", "", "BGA",
+		{"sensor_photo", "SN-PHOTO", EX_DESC("Photoelectric sensor, PNP, NO, 2 m"), "PHOTO PNP", "10-30 VDC", "", "BGA",
 		 "07_sensores/detector_proximidad_na", 20, 50, 30, "Output=PNP NO|Range=2 m", 0, ""},
+		{"sensor_inductive", "SN-IND-M12", EX_DESC("Inductive sensor M12, PNP, NO, 4 mm"), "IND M12 PNP", "10-30 VDC", "", "BGA",
+		 "07_sensores/detector_proximidad_na", 12, 60, 12, "Output=PNP NO|Range=4 mm", 0, ""},
+		{"sensor_capacitive", "SN-CAP-M18", EX_DESC("Capacitive sensor M18, PNP, NO, 8 mm"), "CAP M18 PNP", "10-30 VDC", "", "BGA",
+		 "07_sensores/detector_proximidad_na", 18, 70, 18, "Output=PNP NO|Range=8 mm", 0, ""},
+		{"sensor_photo", "SN-PHOTO-RR", EX_DESC("Retro-reflective photoelectric sensor, PNP, 5 m"), "PHOTO RR PNP", "10-30 VDC", "", "BGA",
+		 "07_sensores/detector_proximidad_na", 20, 50, 30, "Output=PNP NO|Range=5 m", 0, ""},
+		{"sensor_magnetic", "SN-MAG-T", EX_DESC("Magnetic cylinder sensor for T-slot, PNP, NO"), "MAG T-SLOT", "10-30 VDC", "", "BGA",
+		 "07_sensores/detector_proximidad_na", 3, 30, 5, "Output=PNP NO|Mounting=T-slot", 0, ""},
+		{"sensor_limit", "SN-LS-ROLL", EX_DESC("Limit switch with roller lever, 1 NO + 1 NC"), "LS ROLLER", "10-30 VDC", "", "BGA",
+		 "07_sensores/final_de_carrera_na", 30, 65, 35, "Contacts=1 NO + 1 NC|Actuator=Roller lever", 0, ""},
+		{"sensor_temperature", "SN-TEMP-PT100", EX_DESC("Temperature switch with PT100 probe, 0 to 100 °C"), "TEMP PT100", "10-30 VDC", "", "BGA",
+		 "07_sensores/termostato_na", 45, 90, 60, "Range=0 - 100 °C|Probe=PT100", 0, ""},
+		{"sensor_pressure", "SN-PRES-10", EX_DESC("Pressure switch 0 to 10 bar, 1 NO"), "PRES 10 bar", "10-30 VDC", "", "BGA",
+		 "07_sensores/presostato_na", 40, 90, 40, "Range=0 - 10 bar", 0, ""},
+		{"sensor_level", "SN-LVL-FLOAT", EX_DESC("Float level switch, 1 NO"), "LEVEL FLOAT", "10-30 VDC", "", "BGA",
+		 "07_sensores/interruptor_nivel_na", 30, 80, 30, "Contacts=1 NO", 0, ""},
+		{"sensor_flow", "SN-FLOW-1", EX_DESC("Flow switch for liquids, 1 NO"), "FLOW SWITCH", "10-30 VDC", "", "BGA",
+		 "07_sensores/flujostato_na", 50, 90, 50, "Contacts=1 NO|Medium=Liquids", 0, ""},
+		{"sensor_encoder", "SN-ENC-1024", EX_DESC("Incremental encoder, 1024 pulses, push-pull"), "ENC 1024", "10-30 VDC", "", "BGA",
+		 "07_sensores/encoder", 58, 60, 58, "Resolution=1024 ppr|Output=Push-pull", 0, ""},
 		{"drive", "VFD-0.75", EX_DESC("Frequency inverter 0.75 kW, 230 VAC"), "VFD 0.75kW", "230 VAC", "4.2 A", "TBB",
 		 "", 72, 142, 120, "Power=0.75 kW", 0, ""},
 		{"drive", "SS-4", EX_DESC("Soft starter 4 kW, 400 VAC"), "SS 4kW", "400 VAC", "9 A", "TBB",
@@ -611,6 +646,7 @@ bool PartsDefaults::isBuiltinCategory(const PartsDatabase &database, const QStri
 	for (const Default &each : categories) ids << QLatin1String(each.icon);
 	for (const Default &each : breaker_poles) ids << QLatin1String(each.icon);
 	for (const Default &each : plc_kinds) ids << QLatin1String(each.icon);
+	for (const Default &each : sensor_kinds) ids << QLatin1String(each.icon);
 	for (const Default &each : terminal_levels) ids << QLatin1String(each.icon);
 	for (const TerminalSection &size : terminal_sections)
 		ids << QStringLiteral("terminal_block_s")
@@ -654,6 +690,24 @@ void PartsDefaults::atStart()
 	if (database.metaValue(QStringLiteral("plc_subcategories")).isEmpty()) {
 		addPlcKinds(database);
 		database.setMetaValue(QStringLiteral("plc_subcategories"), QStringLiteral("1"));
+		changed = true;
+	}
+	if (database.metaValue(QStringLiteral("sensor_subcategories_2")).isEmpty()) {
+		addSensorKinds(database);
+		database.setMetaValue(QStringLiteral("sensor_subcategories_2"), QStringLiteral("1"));
+		changed = true;
+	}
+		//The subcategories made before their names were translated
+		//(Brandon, 2026-12-22): in the language of FaseCAD
+	if (database.metaValue(QStringLiteral("translated_subcategories_2")).isEmpty()) {
+		translateSubcategories(database);
+		database.setMetaValue(QStringLiteral("translated_subcategories_2"), QStringLiteral("1"));
+		changed = true;
+	}
+		//An example of each kind of sensor (Brandon, 2026-12-22)
+	if (database.metaValue(QStringLiteral("sensor_examples")).isEmpty()) {
+		addExampleParts(database, QStringLiteral("sensor_"));
+		database.setMetaValue(QStringLiteral("sensor_examples"), QStringLiteral("1"));
 		changed = true;
 	}
 	if (database.metaValue(QStringLiteral("example_parts")).isEmpty()) {
@@ -752,7 +806,40 @@ void PartsDefaults::addPlcKinds(PartsDatabase &database)
 	}
 }
 
-void PartsDefaults::addExampleParts(PartsDatabase &database)
+void PartsDefaults::addSensorKinds(PartsDatabase &database)
+{
+	const QString parent = categoryWith(database, PartCategoryIcons::builtinData(QStringLiteral("sensor")));
+	if (parent.isEmpty()) return;
+	for (const Default &each : sensor_kinds)
+	{
+		const QByteArray icon = PartCategoryIcons::builtinData(QLatin1String(each.icon));
+		if (icon.isEmpty() || !categoryWith(database, icon).isEmpty()) continue;
+		const QString name = PartCategoryPath::join({parent, tr(each.name)});
+		database.addCategory(name);
+		database.setCategoryIcon(name, icon);
+	}
+}
+
+void PartsDefaults::translateSubcategories(PartsDatabase &database)
+{
+	QList<Default> all(std::begin(breaker_poles), std::end(breaker_poles));
+	for (const Default &each : plc_kinds) all << each;
+	for (const Default &each : sensor_kinds) all << each;
+	for (const Default &each : std::as_const(all))
+	{
+		const QString english = QString::fromLatin1(each.name);
+		const QString translated = tr(each.name);
+		if (translated == english) continue;
+		const QString path = categoryWith(database, PartCategoryIcons::builtinData(QLatin1String(each.icon)));
+			//Only the name it was given: one the user changed stays
+		if (path.isEmpty() || PartCategoryPath::leaf(path) != english) continue;
+		const QString parent = PartCategoryPath::parent(path);
+		database.renameCategory(path, parent.isEmpty() ? translated
+							: PartCategoryPath::join({parent, translated}));
+	}
+}
+
+void PartsDefaults::addExampleParts(PartsDatabase &database, const QString &only)
 {
 	const QString manufacturer = QStringLiteral("FaseCAD");
 	const QString folder = QStringLiteral("common://10_electric/05_iec_60617_cuadros/");
@@ -760,6 +847,7 @@ void PartsDefaults::addExampleParts(PartsDatabase &database)
 	{
 		Part part;
 		part.manufacturer = manufacturer;
+		if (!only.isEmpty() && !QLatin1String(each.icon).startsWith(only)) continue;
 		part.order_number = QStringLiteral("EX-") + QLatin1String(each.order);
 		if (database.findPart(part.manufacturer, part.order_number) > 0) continue;
 		part.description = tr(each.description);
@@ -768,6 +856,9 @@ void PartsDefaults::addExampleParts(PartsDatabase &database)
 		part.current = QString::fromUtf8(each.current);
 		part.code_letter = QString::fromUtf8(each.code);
 		part.category = categoryWith(database, PartCategoryIcons::builtinData(QLatin1String(each.icon)));
+			//A sensor without its kind among the categories: the sensors
+		if (part.category.isEmpty() && QLatin1String(each.icon).startsWith(QLatin1String("sensor_")))
+			part.category = categoryWith(database, PartCategoryIcons::builtinData(QStringLiteral("sensor")));
 		for (const QString &symbol : QString::fromUtf8(each.symbols).split(QLatin1Char('|'), Qt::SkipEmptyParts))
 			part.symbols << folder + symbol + QStringLiteral(".elmt");
 		if (each.width > 0) part.width = each.width;

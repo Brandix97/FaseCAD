@@ -556,6 +556,17 @@
 	<file>ico/categories/plc_ai.svg</file>
 	<file>ico/categories/plc_aq.svg</file>
 	<file>ico/categories/plc_other.svg</file>
+	<file>ico/categories/sensor_inductive.svg</file>
+	<file>ico/categories/sensor_capacitive.svg</file>
+	<file>ico/categories/sensor_photo.svg</file>
+	<file>ico/categories/sensor_magnetic.svg</file>
+	<file>ico/categories/sensor_limit.svg</file>
+	<file>ico/categories/sensor_temperature.svg</file>
+	<file>ico/categories/sensor_pressure.svg</file>
+	<file>ico/categories/sensor_level.svg</file>
+	<file>ico/categories/sensor_flow.svg</file>
+	<file>ico/categories/sensor_encoder.svg</file>
+	<file>ico/categories/sensor_other.svg</file>
 	<file>ico/categories/pneumatics.svg</file>
 	<file>ico/categories/power_supply.svg</file>
 	<file>ico/categories/push_button.svg</file>
@@ -587,6 +598,14 @@
 	<file>ico/parts_manager.svg</file>
 	<file>ico/ribbon/add_cable_list.svg</file>
 	<file>ico/ribbon/cable_manager.svg</file>
+	<file>ico/ribbon/terminal_parts.svg</file>
+	<file>ico/ribbon/terminal_strip_plugin.svg</file>
+	<file>ico/ribbon/terminal_strip_bridges.svg</file>
+	<file>ico/ribbon/terminal_strip_labels.svg</file>
+	<file>ico/ribbon/terminal_numbering.svg</file>
+	<file>ico/ribbon/terminal_strip_dialog.svg</file>
+	<file>ico/ribbon/add_terminal_strip.svg</file>
+	<file>ico/ribbon/add_terminal.svg</file>
 	<file>ico/ribbon/wiring_list_view.svg</file>
 	<file>ico/ribbon/wire_sections.svg</file>
 	<file>ico/ribbon/wire_numbering.svg</file>
@@ -625,6 +644,13 @@
 	<file>ico/ribbon/tile_windows.svg</file>
 	<file>ico/ribbon/ungroup_selection.svg</file>
 	<file>ico/ribbon/windowed_view_mode.svg</file>
+	<file>ico/ribbon/align_left.svg</file>
+	<file>ico/ribbon/align_hcenter.svg</file>
+	<file>ico/ribbon/align_right.svg</file>
+	<file>ico/ribbon/align_top.svg</file>
+	<file>ico/ribbon/align_vcenter.svg</file>
+	<file>ico/ribbon/align_bottom.svg</file>
+	<file>ico/ribbon/split_view.svg</file>
 	<file>ico/format-apply.svg</file>
 	<file>ico/dimension-linear.svg</file>
 	<file>ico/dimension-chain.svg</file>

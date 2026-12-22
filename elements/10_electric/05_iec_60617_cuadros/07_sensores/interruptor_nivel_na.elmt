@@ -1,0 +1,29 @@
+<definition version="0.100.0" type="element" link_type="simple" width="20" height="50" hotspot_x="17" hotspot_y="25">
+    <uuid uuid="{33051b42-204c-454d-b244-98fd965cde45}"/>
+    <names>
+        <name lang="de">Schwimmerschalter, Schließer</name>
+        <name lang="en">Level switch, NO</name>
+        <name lang="es">Interruptor de nivel NA</name>
+        <name lang="fr">Interrupteur à flotteur, NO</name>
+        <name lang="it">Interruttore di livello NA</name>
+        <name lang="pt">Interruptor de nível NA</name>
+        <name lang="tr">Seviye şalteri, NA</name>
+        <name lang="zh">液位开关，常开</name>
+    </names>
+    <informations>Author: FaseCAD. Drawn following IEC 60617 (graphical symbols) and IEC 61082-1 (document rules).
+License: see ELEMENTS.LICENSE (CC-BY 3.0).</informations>
+    <description>
+        <line x1="0" y1="-20" x2="0" y2="-10" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <line x1="0" y1="10" x2="0" y2="20" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <line x1="0" y1="10" x2="-8" y2="-10" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true"/>
+        <line x1="-14" y1="0" x2="-4" y2="0" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:dashed;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <ellipse x="-21" y="-3" width="6" height="6" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true"/>
+        <line x1="-22" y1="5" x2="-14" y2="5" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="-30.31" y="-10.49" z="4" text_width="-1" Halignment="AlignRight" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="false" text_from="ElementInfo" uuid="{a2ded58d-7dc6-41cf-a6b3-c12ba94e497a}" font="Liberation Sans,9,-1,5,75,0,0,0,0,0,Bold">
+            <text></text>
+            <info_name>label</info_name>
+        </dynamic_text>
+        <terminal uuid="{f36f356c-1f12-4eed-aa57-cc4ac191063d}" name="13" x="0" y="-20" orientation="n" type="Generic" show_name="true" label_x="1" label_y="4" label_font="Liberation Sans,8,-1,0,50,0,0,0,0,0,Regular" label_rotation="0" label_halign="1" label_valign="128"/>
+        <terminal uuid="{3c41d2e4-ae6d-47dc-beb4-00724ee1f38a}" name="14" x="0" y="20" orientation="s" type="Generic" show_name="true" label_x="1" label_y="-4" label_font="Liberation Sans,8,-1,0,50,0,0,0,0,0,Regular" label_rotation="0" label_halign="1" label_valign="128"/>
+    </description>
+</definition>

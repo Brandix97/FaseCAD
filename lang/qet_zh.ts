@@ -17200,6 +17200,50 @@ Do you still want to link this slave contact?</source>
         <source>PLC, others</source>
         <translation type="unfinished">PLC，其他</translation>
     </message>
+    <message>
+        <source>Inductive sensor</source>
+        <translation type="unfinished">电感式传感器</translation>
+    </message>
+    <message>
+        <source>Capacitive sensor</source>
+        <translation type="unfinished">电容式传感器</translation>
+    </message>
+    <message>
+        <source>Photoelectric sensor</source>
+        <translation type="unfinished">光电传感器</translation>
+    </message>
+    <message>
+        <source>Magnetic cylinder sensor</source>
+        <translation type="unfinished">气缸磁性传感器</translation>
+    </message>
+    <message>
+        <source>Limit switch</source>
+        <translation type="unfinished">限位开关</translation>
+    </message>
+    <message>
+        <source>Temperature sensor</source>
+        <translation type="unfinished">温度传感器</translation>
+    </message>
+    <message>
+        <source>Pressure sensor</source>
+        <translation type="unfinished">压力传感器</translation>
+    </message>
+    <message>
+        <source>Level sensor</source>
+        <translation type="unfinished">液位传感器</translation>
+    </message>
+    <message>
+        <source>Flow sensor</source>
+        <translation type="unfinished">流量传感器</translation>
+    </message>
+    <message>
+        <source>Encoder</source>
+        <translation type="unfinished">编码器</translation>
+    </message>
+    <message>
+        <source>Sensor, others</source>
+        <translation type="unfinished">传感器，其他</translation>
+    </message>
 </context>
 <context>
     <name>PartDynamicTextField</name>
@@ -18466,6 +18510,46 @@ Do you still want to link this slave contact?</source>
     <message>
         <source>Analog outputs</source>
         <translation type="unfinished">模拟量输出</translation>
+    </message>
+    <message>
+        <source>Inductive sensors</source>
+        <translation type="unfinished">电感式传感器</translation>
+    </message>
+    <message>
+        <source>Capacitive sensors</source>
+        <translation type="unfinished">电容式传感器</translation>
+    </message>
+    <message>
+        <source>Photoelectric sensors</source>
+        <translation type="unfinished">光电传感器</translation>
+    </message>
+    <message>
+        <source>Magnetic cylinder sensors</source>
+        <translation type="unfinished">气缸磁性传感器</translation>
+    </message>
+    <message>
+        <source>Limit switches</source>
+        <translation type="unfinished">限位开关</translation>
+    </message>
+    <message>
+        <source>Temperature sensors</source>
+        <translation type="unfinished">温度传感器</translation>
+    </message>
+    <message>
+        <source>Pressure sensors</source>
+        <translation type="unfinished">压力传感器</translation>
+    </message>
+    <message>
+        <source>Level sensors</source>
+        <translation type="unfinished">液位传感器</translation>
+    </message>
+    <message>
+        <source>Flow sensors</source>
+        <translation type="unfinished">流量传感器</translation>
+    </message>
+    <message>
+        <source>Encoders</source>
+        <translation type="unfinished">编码器</translation>
     </message>
 </context>
 <context>

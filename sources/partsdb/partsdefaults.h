@@ -46,9 +46,15 @@ namespace PartsDefaults
 	void addSubcategories(PartsDatabase &database);
 		/// CPU, inputs, outputs and others under the PLC (2026-12-18)
 	void addPlcKinds(PartsDatabase &database);
+		/// The most usual kinds of sensor under the sensors (2026-12-22)
+	void addSensorKinds(PartsDatabase &database);
+		/// Those subcategories still under their English names, renamed
+		/// into the language of FaseCAD (2026-12-22)
+	void translateSubcategories(PartsDatabase &database);
 		/// The generic example parts (Brandon, 2026-12-12), those
 		/// @p database has not: one or two in each category
-	void addExampleParts(PartsDatabase &database);
+		/// @p only: just those whose category icon starts with it
+	void addExampleParts(PartsDatabase &database, const QString &only = QString());
 		/// The terminal blocks (Brandon, 2026-12-14): under the terminal
 		/// blocks, a subcategory for each section from 2.5 to 16 mm²
 		/// in six colours; under the 2.5 mm² one a category for 2, 3

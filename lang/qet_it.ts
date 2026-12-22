@@ -17269,6 +17269,50 @@ Vuoi comunque collegare questo contatto slave?</translation>
         <source>PLC, others</source>
         <translation type="unfinished">PLC, altro</translation>
     </message>
+    <message>
+        <source>Inductive sensor</source>
+        <translation type="unfinished">Sensore induttivo</translation>
+    </message>
+    <message>
+        <source>Capacitive sensor</source>
+        <translation type="unfinished">Sensore capacitivo</translation>
+    </message>
+    <message>
+        <source>Photoelectric sensor</source>
+        <translation type="unfinished">Sensore fotoelettrico</translation>
+    </message>
+    <message>
+        <source>Magnetic cylinder sensor</source>
+        <translation type="unfinished">Sensore magnetico per cilindri</translation>
+    </message>
+    <message>
+        <source>Limit switch</source>
+        <translation type="unfinished">Finecorsa</translation>
+    </message>
+    <message>
+        <source>Temperature sensor</source>
+        <translation type="unfinished">Sensore di temperatura</translation>
+    </message>
+    <message>
+        <source>Pressure sensor</source>
+        <translation type="unfinished">Sensore di pressione</translation>
+    </message>
+    <message>
+        <source>Level sensor</source>
+        <translation type="unfinished">Sensore di livello</translation>
+    </message>
+    <message>
+        <source>Flow sensor</source>
+        <translation type="unfinished">Sensore di portata</translation>
+    </message>
+    <message>
+        <source>Encoder</source>
+        <translation type="unfinished">Encoder</translation>
+    </message>
+    <message>
+        <source>Sensor, others</source>
+        <translation type="unfinished">Sensore, altri</translation>
+    </message>
 </context>
 <context>
     <name>PartDynamicTextField</name>
@@ -18538,6 +18582,46 @@ Vuoi comunque collegare questo contatto slave?</translation>
     <message>
         <source>Analog outputs</source>
         <translation type="unfinished">Uscite analogiche</translation>
+    </message>
+    <message>
+        <source>Inductive sensors</source>
+        <translation type="unfinished">Sensori induttivi</translation>
+    </message>
+    <message>
+        <source>Capacitive sensors</source>
+        <translation type="unfinished">Sensori capacitivi</translation>
+    </message>
+    <message>
+        <source>Photoelectric sensors</source>
+        <translation type="unfinished">Sensori fotoelettrici</translation>
+    </message>
+    <message>
+        <source>Magnetic cylinder sensors</source>
+        <translation type="unfinished">Sensori magnetici per cilindri</translation>
+    </message>
+    <message>
+        <source>Limit switches</source>
+        <translation type="unfinished">Finecorsa</translation>
+    </message>
+    <message>
+        <source>Temperature sensors</source>
+        <translation type="unfinished">Sensori di temperatura</translation>
+    </message>
+    <message>
+        <source>Pressure sensors</source>
+        <translation type="unfinished">Sensori di pressione</translation>
+    </message>
+    <message>
+        <source>Level sensors</source>
+        <translation type="unfinished">Sensori di livello</translation>
+    </message>
+    <message>
+        <source>Flow sensors</source>
+        <translation type="unfinished">Sensori di portata</translation>
+    </message>
+    <message>
+        <source>Encoders</source>
+        <translation type="unfinished">Encoder</translation>
     </message>
 </context>
 <context>

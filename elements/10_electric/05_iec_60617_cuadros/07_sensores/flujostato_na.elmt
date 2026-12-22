@@ -1,0 +1,28 @@
+<definition version="0.100.0" type="element" link_type="simple" width="20" height="50" hotspot_x="17" hotspot_y="25">
+    <uuid uuid="{0c19d0b7-8712-4612-896f-63d9e97914c0}"/>
+    <names>
+        <name lang="de">Strömungsschalter, Schließer</name>
+        <name lang="en">Flow switch, NO</name>
+        <name lang="es">Flujostato NA</name>
+        <name lang="fr">Contrôleur de débit, NO</name>
+        <name lang="it">Flussostato NA</name>
+        <name lang="pt">Fluxostato NA</name>
+        <name lang="tr">Akış şalteri, NA</name>
+        <name lang="zh">流量开关，常开</name>
+    </names>
+    <informations>Author: FaseCAD. Drawn following IEC 60617 (graphical symbols) and IEC 61082-1 (document rules).
+License: see ELEMENTS.LICENSE (CC-BY 3.0).</informations>
+    <description>
+        <line x1="0" y1="-20" x2="0" y2="-10" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <line x1="0" y1="10" x2="0" y2="20" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <line x1="0" y1="10" x2="-8" y2="-10" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true"/>
+        <line x1="-14" y1="0" x2="-4" y2="0" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:dashed;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <polygon x1="-22" y1="-3" x2="-16" y2="0" x3="-22" y3="3" closed="true" style="line-style:normal;line-weight:normal;filling:black;color:black" antialias="true"/>
+        <dynamic_text x="-30.31" y="-10.49" z="4" text_width="-1" Halignment="AlignRight" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="false" text_from="ElementInfo" uuid="{7cb8e8fd-45b6-437f-bad4-94f8bc639eb1}" font="Liberation Sans,9,-1,5,75,0,0,0,0,0,Bold">
+            <text></text>
+            <info_name>label</info_name>
+        </dynamic_text>
+        <terminal uuid="{46eac3e6-9905-48e2-b0f0-af2ddde785ae}" name="13" x="0" y="-20" orientation="n" type="Generic" show_name="true" label_x="1" label_y="4" label_font="Liberation Sans,8,-1,0,50,0,0,0,0,0,Regular" label_rotation="0" label_halign="1" label_valign="128"/>
+        <terminal uuid="{13c5c605-d8b7-4b76-8f5a-828006be43d0}" name="14" x="0" y="20" orientation="s" type="Generic" show_name="true" label_x="1" label_y="-4" label_font="Liberation Sans,8,-1,0,50,0,0,0,0,0,Regular" label_rotation="0" label_halign="1" label_valign="128"/>
+    </description>
+</definition>

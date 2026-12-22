@@ -17433,6 +17433,50 @@ Czy mimo to chcesz powiązać ten zestyk podrzędny?</translation>
         <source>PLC, others</source>
         <translation type="unfinished">PLC, inne</translation>
     </message>
+    <message>
+        <source>Inductive sensor</source>
+        <translation type="unfinished">Czujnik indukcyjny</translation>
+    </message>
+    <message>
+        <source>Capacitive sensor</source>
+        <translation type="unfinished">Czujnik pojemnościowy</translation>
+    </message>
+    <message>
+        <source>Photoelectric sensor</source>
+        <translation type="unfinished">Czujnik fotoelektryczny</translation>
+    </message>
+    <message>
+        <source>Magnetic cylinder sensor</source>
+        <translation type="unfinished">Czujnik magnetyczny do siłowników</translation>
+    </message>
+    <message>
+        <source>Limit switch</source>
+        <translation type="unfinished">Wyłącznik krańcowy</translation>
+    </message>
+    <message>
+        <source>Temperature sensor</source>
+        <translation type="unfinished">Czujnik temperatury</translation>
+    </message>
+    <message>
+        <source>Pressure sensor</source>
+        <translation type="unfinished">Czujnik ciśnienia</translation>
+    </message>
+    <message>
+        <source>Level sensor</source>
+        <translation type="unfinished">Czujnik poziomu</translation>
+    </message>
+    <message>
+        <source>Flow sensor</source>
+        <translation type="unfinished">Czujnik przepływu</translation>
+    </message>
+    <message>
+        <source>Encoder</source>
+        <translation type="unfinished">Enkoder</translation>
+    </message>
+    <message>
+        <source>Sensor, others</source>
+        <translation type="unfinished">Czujnik, inne</translation>
+    </message>
 </context>
 <context>
     <name>PartDynamicTextField</name>
@@ -18709,6 +18753,46 @@ Czy mimo to chcesz powiązać ten zestyk podrzędny?</translation>
     <message>
         <source>Analog outputs</source>
         <translation type="unfinished">Wyjścia analogowe</translation>
+    </message>
+    <message>
+        <source>Inductive sensors</source>
+        <translation type="unfinished">Czujniki indukcyjne</translation>
+    </message>
+    <message>
+        <source>Capacitive sensors</source>
+        <translation type="unfinished">Czujniki pojemnościowe</translation>
+    </message>
+    <message>
+        <source>Photoelectric sensors</source>
+        <translation type="unfinished">Czujniki fotoelektryczne</translation>
+    </message>
+    <message>
+        <source>Magnetic cylinder sensors</source>
+        <translation type="unfinished">Czujniki magnetyczne do siłowników</translation>
+    </message>
+    <message>
+        <source>Limit switches</source>
+        <translation type="unfinished">Wyłączniki krańcowe</translation>
+    </message>
+    <message>
+        <source>Temperature sensors</source>
+        <translation type="unfinished">Czujniki temperatury</translation>
+    </message>
+    <message>
+        <source>Pressure sensors</source>
+        <translation type="unfinished">Czujniki ciśnienia</translation>
+    </message>
+    <message>
+        <source>Level sensors</source>
+        <translation type="unfinished">Czujniki poziomu</translation>
+    </message>
+    <message>
+        <source>Flow sensors</source>
+        <translation type="unfinished">Czujniki przepływu</translation>
+    </message>
+    <message>
+        <source>Encoders</source>
+        <translation type="unfinished">Enkodery</translation>
     </message>
 </context>
 <context>

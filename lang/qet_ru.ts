@@ -17407,6 +17407,50 @@ Do you still want to link this slave contact?</source>
         <source>PLC, others</source>
         <translation type="unfinished">ПЛК, прочее</translation>
     </message>
+    <message>
+        <source>Inductive sensor</source>
+        <translation type="unfinished">Индуктивный датчик</translation>
+    </message>
+    <message>
+        <source>Capacitive sensor</source>
+        <translation type="unfinished">Ёмкостный датчик</translation>
+    </message>
+    <message>
+        <source>Photoelectric sensor</source>
+        <translation type="unfinished">Оптический датчик</translation>
+    </message>
+    <message>
+        <source>Magnetic cylinder sensor</source>
+        <translation type="unfinished">Магнитный датчик для цилиндров</translation>
+    </message>
+    <message>
+        <source>Limit switch</source>
+        <translation type="unfinished">Концевой выключатель</translation>
+    </message>
+    <message>
+        <source>Temperature sensor</source>
+        <translation type="unfinished">Датчик температуры</translation>
+    </message>
+    <message>
+        <source>Pressure sensor</source>
+        <translation type="unfinished">Датчик давления</translation>
+    </message>
+    <message>
+        <source>Level sensor</source>
+        <translation type="unfinished">Датчик уровня</translation>
+    </message>
+    <message>
+        <source>Flow sensor</source>
+        <translation type="unfinished">Датчик расхода</translation>
+    </message>
+    <message>
+        <source>Encoder</source>
+        <translation type="unfinished">Энкодер</translation>
+    </message>
+    <message>
+        <source>Sensor, others</source>
+        <translation type="unfinished">Датчик, прочее</translation>
+    </message>
 </context>
 <context>
     <name>PartDynamicTextField</name>
@@ -18680,6 +18724,46 @@ Do you still want to link this slave contact?</source>
     <message>
         <source>Analog outputs</source>
         <translation type="unfinished">Аналоговые выходы</translation>
+    </message>
+    <message>
+        <source>Inductive sensors</source>
+        <translation type="unfinished">Индуктивные датчики</translation>
+    </message>
+    <message>
+        <source>Capacitive sensors</source>
+        <translation type="unfinished">Ёмкостные датчики</translation>
+    </message>
+    <message>
+        <source>Photoelectric sensors</source>
+        <translation type="unfinished">Оптические датчики</translation>
+    </message>
+    <message>
+        <source>Magnetic cylinder sensors</source>
+        <translation type="unfinished">Магнитные датчики для цилиндров</translation>
+    </message>
+    <message>
+        <source>Limit switches</source>
+        <translation type="unfinished">Концевые выключатели</translation>
+    </message>
+    <message>
+        <source>Temperature sensors</source>
+        <translation type="unfinished">Датчики температуры</translation>
+    </message>
+    <message>
+        <source>Pressure sensors</source>
+        <translation type="unfinished">Датчики давления</translation>
+    </message>
+    <message>
+        <source>Level sensors</source>
+        <translation type="unfinished">Датчики уровня</translation>
+    </message>
+    <message>
+        <source>Flow sensors</source>
+        <translation type="unfinished">Датчики расхода</translation>
+    </message>
+    <message>
+        <source>Encoders</source>
+        <translation type="unfinished">Энкодеры</translation>
     </message>
 </context>
 <context>

@@ -83,6 +83,27 @@ class tst_partsdefaults : public QObject
 			QCOMPARE(under, 6);
 		}
 
+		void theSensorsHaveTheirKinds()
+		{
+				//The usual kinds of sensor under the sensors (2026-12-22)
+			PartsDatabase database;
+			QString error;
+			QVERIFY2(database.open(m_dir.filePath(QStringLiteral("sensors.sqlite")), &error), qPrintable(error));
+			PartsDefaults::addCategories(database);
+			const int before = database.categoryList().size();
+			PartsDefaults::addSensorKinds(database);
+			PartsDefaults::addSensorKinds(database);
+			QCOMPARE(database.categoryList().size(), before + 11);
+			int under = 0;
+			for (const PartCategory &category : database.categoryList())
+				if (category.name.startsWith(QStringLiteral("Sensors") + PartCategoryPath::separator())) {
+					QVERIFY(!category.icon.isEmpty());
+					QVERIFY(PartsDefaults::isBuiltinCategory(database, category.name));
+					++under;
+				}
+			QCOMPARE(under, 11);
+		}
+
 		void theCategoriesThatComeAreKept()
 		{
 				//Those of FaseCAD are not removed, the user's are (2026-12-18)
@@ -153,7 +174,7 @@ class tst_partsdefaults : public QObject
 							QStringLiteral("common://10_electric/05_iec_60617_cuadros/"), elements)),
 							qPrintable(symbol));
 			}
-			QCOMPARE(count, 49);
+			QCOMPARE(count, 59);
 				//Again: nothing doubled
 			PartsDefaults::addExampleParts(database);
 			int again = 0;
