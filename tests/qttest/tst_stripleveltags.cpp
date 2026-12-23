@@ -40,6 +40,8 @@
 
 #include <QImage>
 #include <QPainter>
+#include <QFontMetricsF>
+#include "TerminalStrip/GraphicsItem/terminalstripdrawerhelpers.h"
 #include <QSet>
 #include <QTemporaryDir>
 #include <QUndoStack>
@@ -277,6 +279,55 @@ private slots:
 					 << "at" << row.positions.at(i)
 					 << "drawing" << row.items.at(i).drawing.boundingRect();
 		qDebug() << "outline" << row.outline.length << row.outline.width;
+	}
+
+		/// Names of 4-5 characters on the levels: the tags tall (the text
+		/// along them), all the same, the common font fits the longest
+		/// name and stays readable
+	void longNamesReadable()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		const QStringList names{"juan", "paco", "lucas", "24V"};
+		QVector<TerminalElement *> list;
+		for (int i = 0; i < names.size(); ++i) {
+			list << place(folio, QPointF(100 + 40 * i, 100), "X1:" + names.at(i));
+			QVERIFY(list.last());
+		}
+		for (int i = 0; i < names.size(); ++i) apply(list.at(i), names.at(i), i + 1);
+		TerminalStrip *strip = list.first()->realTerminal()->parentStrip();
+		QCOMPARE(strip->physicalTerminalCount(), 1);
+		QCOMPARE(tags(strip), names);
+
+		TerminalStripDrawer::TrueTerminalStrip drawn(strip);
+		TerminalStripLayoutPattern pattern;
+		const qreal s = pattern.m_realistic_px_per_mm;
+		const qreal length = pattern.m_realistic_length_mm * s;
+		const qreal part_w = TerminalStripDrawer::Helpers::referenceTerminalWidthMm() * s;
+		QRectF first;
+		for (int k = 0; k < 4; ++k) {
+			const qreal inset = length * 0.07 * k;
+			const QRectF tag = TerminalStripDrawer::Realistic::steppedTagRect(
+						QRectF(k * part_w, inset, part_w, length - 2 * inset), length, s);
+			QVERIFY(tag.height() > 2 * tag.width());
+			if (k == 0) first = tag;
+			QVERIFY(qAbs(tag.height() - first.height()) < 0.001);
+			QVERIFY(qAbs(tag.width() - first.width()) < 0.001);
+			QVERIFY(qAbs(tag.top() - first.top()) < 0.001);
+		}
+		QImage image(10, 10, QImage::Format_ARGB32);
+		QPainter painter(&image);
+		painter.setFont(pattern.font());
+		const QFont font = TerminalStripDrawer::Realistic::steppedTagFont(&painter, drawn, pattern);
+		const QFontMetricsF metrics(font);
+		QVERIFY(metrics.horizontalAdvance("lucas") <= first.height());
+		QVERIFY(metrics.height() <= first.width() + 0.5);
+			//Readable: the text at least half as thick as the tag is wide,
+			//or the font of the layout itself
+		QVERIFY(metrics.height() >= first.width() * 0.5 || font == pattern.font());
+		qDebug() << "tag" << first << "font px" << font.pixelSize() << "pt" << font.pointSizeF()
+				 << "text height" << metrics.height() << "lucas" << metrics.horizontalAdvance("lucas");
+		draw(strip);
 	}
 
 		/// A lone terminal at level 2 (nothing before it) stays alone,

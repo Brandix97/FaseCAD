@@ -536,21 +536,29 @@ qreal levelInset(int k, int levels, qreal length)
 	return levels > 1 ? length * 0.07 * k : 0;
 }
 
+	//Middle zone of the levels of a stepped terminal, in fraction of the
+	//length of the terminal (not of the level), the same on every level so
+	//that every tag is the same: the band, the bridge channels on top (where
+	//the bridges are plugged, see paint()), then a tall marker tag, then the
+	//symbol of the type. The wire entries of each level fill what is left
+	//of it above and under (Brandon, 2026-12-23: names of 4-5 characters).
+constexpr qreal stepped_band_top{0.385};
+constexpr qreal stepped_tag_top{0.455};
+constexpr qreal stepped_tag_bottom{0.64};
+constexpr qreal stepped_symbol_bottom{0.68};
+constexpr qreal stepped_band_bottom{0.69};
+
 /**
  * @brief steppedTag
- * The marker tag of a level part of a stepped terminal: the same size for
- * every level of every terminal of the strip (the height of the tag of
- * the shortest level of a 4-level terminal), centered where the tag of a
- * terminal stands, so that all the stepped terminals look alike whatever
- * way their levels were grouped (Brandon, 2026-12-23).
+ * The marker tag of a level part of a stepped terminal: tall, the text
+ * written along it, and the same size and place for every level of every
+ * terminal of the strip, so that they all look alike.
  */
 QRectF steppedTag(const QRectF &part, qreal length, qreal s)
 {
-	const qreal tag_h{0.08 * (length - 2 * levelInset(3, 4, length))};
 	const qreal margin{std::min(0.6 * s, part.width() * 0.12)};
-	const qreal center_y{part.top() + part.height() * 0.495};
-	return QRectF{part.left() + margin, center_y - tag_h / 2,
-				  part.width() - 2 * margin, tag_h};
+	return QRectF{part.left() + margin, length * stepped_tag_top,
+				  part.width() - 2 * margin, length * (stepped_tag_bottom - stepped_tag_top)};
 }
 
 /**
@@ -592,27 +600,27 @@ void drawSteppedLevels(QPainter *painter, qreal x, qreal w, qreal length, qreal 
 
 		const qreal max_r{max_entry_radius_mm * s};
 		drawEntriesHalf(painter, part, part.top() + h * entries_top,
-						part.top() + h * band_top, 1, max_r, fill, screw);
-		drawEntriesHalf(painter, part, part.top() + h * (1 - entries_top),
-						part.top() + h * band_bottom, 1, max_r, fill, screw);
+						length * stepped_band_top, 1, max_r, fill, screw);
+		drawEntriesHalf(painter, part, part.bottom() - h * entries_top,
+						length * stepped_band_bottom, 1, max_r, fill, screw);
 
 		painter->save();
 		painter->setPen(Qt::NoPen);
 		painter->setBrush(band_color);
-		painter->drawRect(QRectF{part.left(), part.top() + h * band_top,
-								 part_w, h * (band_bottom - band_top)});
+		painter->drawRect(QRectF{part.left(), length * stepped_band_top,
+								 part_w, length * (stepped_band_bottom - stepped_band_top)});
 		painter->setBrush(channel_color);
 		painter->drawRect(QRectF{part.left() + part_w * 0.15,
-								 part.top() + h * channels_top,
-								 part_w * 0.7, h * (channels_bottom - channels_top)});
+								 length * channels_top,
+								 part_w * 0.7, length * (channels_bottom - channels_top)});
 		painter->restore();
 
 		if (real_t && (real_t->type() != ElementData::TTGeneric || real_t->isLed()))
 		{
 			painter->save();
 			painter->setPen(QPen(Qt::white, 0.5));
-			Helpers::drawTypeSymbol(painter, QRectF{part.left(), part.top() + h * 0.54,
-													 part_w, h * 0.055},
+			Helpers::drawTypeSymbol(painter, QRectF{part.left(), length * (stepped_tag_bottom + 0.005),
+													 part_w, length * (stepped_symbol_bottom - stepped_tag_bottom - 0.005)},
 									real_t->type(), real_t->isLed());
 			painter->restore();
 		}
@@ -712,6 +720,59 @@ bool haveCable(const AbstractTerminalStripInterface *strip)
 
 } //End anonymous namespace
 
+/**
+ * @brief steppedTagFont
+ * The font of the tags of the stepped terminals of @a strip: the font of
+ * @a painter, made smaller if needed so that the longest tag text fits.
+ */
+QFont steppedTagFont(QPainter *painter, const AbstractTerminalStripInterface &strip,
+					 const TerminalStripLayoutPattern &pattern)
+{
+	QFont stepped_font_{painter->font()};
+	const qreal s_{pattern.m_realistic_px_per_mm};
+	const qreal length_{pattern.m_realistic_length_mm * s_};
+	{
+		qreal px_{-1};
+		for (const auto &g_ : geometry(&strip))
+		{
+			const int levels_{static_cast<int>(g_.reals.size())};
+			if (levels_ < 2 && g_.reals.first()->level() <= 1) {
+				continue;
+			}
+			const qreal part_w_{g_.width_mm * s_ / levels_};
+			const QRectF tag_{steppedTag(QRectF{0, 0, part_w_, length_}, length_, s_)};
+			for (const auto &real_t : g_.reals)
+			{
+				const QString text_{tagText(real_t)};
+					//At least 3 characters wide, so that short numbers do
+					//not make the tags of the strip read bigger than others
+				const QString measured_{text_.size() < 3 ? QStringLiteral("888") : text_};
+				painter->save();
+				painter->setFont(stepped_font_);
+				fitFont(painter, measured_, tag_.height() - 2, tag_.width() - 1);
+				const QFont f_{painter->font()};
+				const qreal size_{f_.pixelSize() > 0 ? qreal(f_.pixelSize()) : f_.pointSizeF()};
+				painter->restore();
+				px_ = px_ < 0 ? size_ : std::min(px_, size_);
+			}
+		}
+		if (px_ > 0) {
+			if (stepped_font_.pixelSize() > 0) {
+				stepped_font_.setPixelSize(std::max(1, static_cast<int>(px_)));
+			} else {
+				stepped_font_.setPointSizeF(px_);
+			}
+		}
+	}
+
+	return stepped_font_;
+}
+
+QRectF steppedTagRect(const QRectF &part, qreal length, qreal s)
+{
+	return steppedTag(part, length, s);
+}
+
 QRectF boundingRect(const AbstractTerminalStripInterface *strip,
 					const TerminalStripLayoutPattern &pattern)
 {
@@ -801,39 +862,8 @@ void paint(QPainter *painter,
 	}
 
 		//One font for the tags of every stepped terminal: the size the
-		//narrowest of them needs, so that they all read alike
-	QFont stepped_font_{painter->font()};
-	{
-		qreal px_{-1};
-		for (const auto &g_ : geometry(&strip))
-		{
-			const int levels_{static_cast<int>(g_.reals.size())};
-			if (levels_ < 2 && g_.reals.first()->level() <= 1) {
-				continue;
-			}
-			const qreal part_w_{g_.width_mm * s_ / levels_};
-			const QRectF tag_{steppedTag(QRectF{0, 0, part_w_, length_}, length_, s_)};
-			for (const auto &real_t : g_.reals)
-			{
-				const QString text_{tagText(real_t)};
-				const QString measured_{text_.size() < 2 ? QStringLiteral("88") : text_};
-				painter->save();
-				painter->setFont(stepped_font_);
-				fitFont(painter, measured_, tag_.height() - 2, tag_.width() - 1);
-				const QFont f_{painter->font()};
-				const qreal size_{f_.pixelSize() > 0 ? qreal(f_.pixelSize()) : f_.pointSizeF()};
-				painter->restore();
-				px_ = px_ < 0 ? size_ : std::min(px_, size_);
-			}
-		}
-		if (px_ > 0) {
-			if (stepped_font_.pixelSize() > 0) {
-				stepped_font_.setPixelSize(std::max(1, static_cast<int>(px_)));
-			} else {
-				stepped_font_.setPointSizeF(px_);
-			}
-		}
-	}
+		//longest of them needs, so that they all read alike
+	const QFont stepped_font_{steppedTagFont(painter, strip, pattern)};
 
 	QHash<QUuid, QVector<BridgePoint>> bridges_;
 		//The cells the cables are drawn from, worked out once for the whole

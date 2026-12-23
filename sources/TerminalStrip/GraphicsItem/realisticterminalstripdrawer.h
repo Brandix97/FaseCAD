@@ -53,6 +53,12 @@ namespace TerminalStripDrawer
 				   QVector<XrefRect> *xref_rects = nullptr);
 			//The text of the marker tag of a terminal: its number only,
 			//the level is shown by the stepped drawing
+			//The font of the tags of the stepped terminals of @a strip
+			//(one for all), and the tag of a level part @a part of a
+			//stepped terminal of length @a length, @a s px by mm
+		QFont steppedTagFont(QPainter *painter, const AbstractTerminalStripInterface &strip,
+							 const TerminalStripLayoutPattern &pattern);
+		QRectF steppedTagRect(const QRectF &part, qreal length, qreal s);
 		QString tagText(const QSharedPointer<AbstractRealTerminalInterface> &real_t);
 	}
 }
