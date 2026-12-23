@@ -51,6 +51,9 @@ namespace TerminalStripDrawer
 				   bool preview_draw = false,
 				   const QPointF &hover_pos = QPointF(),
 				   QVector<XrefRect> *xref_rects = nullptr);
+			//The text of the marker tag of a terminal: its number only,
+			//the level is shown by the stepped drawing
+		QString tagText(const QSharedPointer<AbstractRealTerminalInterface> &real_t);
 	}
 }
 

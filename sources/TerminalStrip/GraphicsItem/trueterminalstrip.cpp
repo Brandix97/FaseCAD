@@ -31,6 +31,7 @@
 #include "../../qetgraphicsitem/element.h"
 #include "../../qetgraphicsitem/terminal.h"
 #include "../../qetproject.h"
+#include "../../terminals/faseterminal.h"
 
 #include "terminalstripdrawer.h"
 
@@ -158,6 +159,30 @@ namespace TerminalStripDrawer
 			return TerminalFunctions::functionOf(m_real->element());
 		}
 		return QString();
+	}
+
+	/**
+	 * @brief TrueRealTerminal::level
+	 * The level (from 1) of the terminal when it matters: it is a level
+	 * of a terminal of several levels, or a level above 1 was chosen for
+	 * it in the terminal tab. 0 for a plain terminal of one level.
+	 */
+	int TrueRealTerminal::level() const
+	{
+		if (!m_real) {
+			return 0;
+		}
+		if (m_real->isElement()) {
+			const int level_ = FaseTerminal::levelOf(m_real->element());
+			const auto physical_ = m_real->physicalTerminal();
+			const bool levels_ = physical_ && physical_->levelCount() > 1;
+			return (levels_ || level_ > 1) ? level_ : 0;
+		}
+		const auto physical_ = m_real->physicalTerminal();
+		if (physical_ && physical_->levelCount() > 1) {
+			return m_real->level() + 1;
+		}
+		return 0;
 	}
 
 	ElementData::TerminalType TrueRealTerminal::type() const

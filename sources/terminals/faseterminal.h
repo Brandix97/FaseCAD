@@ -24,12 +24,16 @@
 #include <QList>
 #include <QPointer>
 #include <QSet>
+#include <QSharedPointer>
 #include <QString>
 #include <QStringList>
 #include <QUndoCommand>
 #include <QVector>
 
 class Element;
+class PhysicalTerminal;
+class RealTerminal;
+class TerminalStrip;
 class QETProject;
 
 /**
@@ -98,6 +102,9 @@ namespace FaseTerminal
 
 		/// The settings @p element has now
 	Settings settingsOf(const Element *element);
+		/// The level (from 1) of the terminal @p element, as the terminal
+		/// tab shows it
+	int levelOf(const Element *element);
 		/// The strip of the nearest terminal on the left of @p element on
 		/// its folio (the terminal before it, left to right, then top to
 		/// bottom), the one a terminal without strip name belongs to
@@ -149,6 +156,9 @@ namespace FaseTerminal
 			void step(QUndoCommand *command);
 			void scheduleLabels();
 			void defaultParts();
+			QVector<QSharedPointer<RealTerminal>> positionChain(
+					TerminalStrip *strip, const QSharedPointer<RealTerminal> &real);
+			void blockKey(const QSharedPointer<PhysicalTerminal> &physical);
 
 			QList<QUndoCommand *> m_steps;
 

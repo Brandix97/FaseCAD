@@ -72,8 +72,15 @@ CabinetTerminalRow::Row CabinetTerminalRow::of(TerminalStrip *strip)
 			Element *each = real ? real->element() : nullptr;
 			if (!each) continue;
 			if (!element) element = each;
-			const QString own = each->elementInformations()
-					.value(PartsLinks::infoKey()).toString();
+			const DiagramContext each_info = each->elementInformations();
+			const QString own = each_info.value(PartsLinks::infoKey()).toString();
+				//A terminal of several levels is one block: a part given
+				//automatically to one level alone (a terminal of one level,
+				//before its levels were grouped) does not stand for it,
+				//the block of its levels does (Brandon, 2026-12-23)
+			if (physical->realTerminalCount() > 1 && TerminalParts::isAutomatic(each_info)) {
+				continue;
+			}
 			if (!own.trimmed().isEmpty()) {
 				element = each;
 				parts = own;
@@ -91,8 +98,10 @@ CabinetTerminalRow::Row CabinetTerminalRow::of(TerminalStrip *strip)
 			//Those of its levels without a part get the one drawn
 		for (const auto &real : physical->realTerminals()) {
 			Element *each = real ? real->element() : nullptr;
-			if (each && each->elementInformations().value(PartsLinks::infoKey())
-					.toString().trimmed().isEmpty())
+			if (each && (each->elementInformations().value(PartsLinks::infoKey())
+					.toString().trimmed().isEmpty()
+					|| (physical->realTerminalCount() > 1
+						&& TerminalParts::isAutomatic(each->elementInformations()))))
 				row.without_part << each;
 		}
 		CabinetItem::Properties properties = drawingOf(parts);

@@ -23,6 +23,7 @@
 #include "../realterminal.h"
 #include "../terminalcolor.h"
 #include "../terminalstripbridge.h"
+#include "../../terminals/faseterminal.h"
 #include <QColor>
 #include <QCoreApplication>
 #include <QDebug>
@@ -223,7 +224,17 @@ QVariant TerminalStripModel::data(const QModelIndex &index, int role) const
 	{
 		switch (index.column()) {
 			case POS_CELL :        return physicalDataAtIndex(index.row()).pos_;
-			case LEVEL_CELL :      return mrtd.level_;
+			case LEVEL_CELL :
+					//A lone terminal shows the level chosen in its
+					//terminal tab (FaseTerminal::levelOf())
+				if (physicalDataAtIndex(index.row()).real_data.size() < 2) {
+					if (const auto real_t = mrtd.real_terminal.toStrongRef()) {
+						if (real_t->element()) {
+							return FaseTerminal::levelOf(real_t->element()) - 1;
+						}
+					}
+				}
+				return mrtd.level_;
 			case LABEL_CELL :      return mrtd.label_;
 			case CONDUCTOR_CELL :  return mrtd.conductor_;
 			case XREF_CELL :       return mrtd.spare_ ? tr("Spare") : mrtd.Xref_;

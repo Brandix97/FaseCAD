@@ -26,6 +26,9 @@
 #include "undocommand/addgraphicsobjectcommand.h"
 
 #include <QAction>
+#include <QTabWidget>
+#include <QTest>
+#include <QToolButton>
 #include <QUndoStack>
 
 /**
@@ -34,7 +37,9 @@
 	* the action opens a second pane on another folio of the project;
 	* the folio the commands work on follows the pane with the focus;
 	* a command done in the second pane is undone;
-	* removing the folio the second pane shows closes the pane.
+	* removing the folio the second pane shows closes the pane;
+	* both panes have the same folio tabs, none moved by dragging;
+	* each pane keeps its own folio.
 */
 class tst_splitview : public QObject
 {
@@ -51,6 +56,42 @@ class tst_splitview : public QObject
 		QCoreApplication::processEvents();
 	}
 
+	static QTabWidget *tabsOf(QWidget *widget)
+	{
+		for (QWidget *w = widget ; w ; w = w->parentWidget())
+			if (auto *tabs = qobject_cast<QTabWidget *>(w)) return tabs;
+		return nullptr;
+	}
+
+	static QList<QIcon> buttons(QWidget *corner)
+	{
+		QList<QIcon> icons;
+		if (!corner) return icons;
+		for (QToolButton *b : corner->findChildren<QToolButton *>())
+			icons << b->icon();
+		return icons;
+	}
+
+	QTabWidget *leftTabs() const
+	{
+		return tabsOf(m_pv->diagram_views().value(0));
+	}
+
+	Diagram *leftDiagram() const
+	{
+		QTabWidget *tabs = leftTabs();
+		auto *dv = qobject_cast<DiagramView *>(tabs->currentWidget());
+		return dv ? dv->diagram() : nullptr;
+	}
+
+		//Tell the focus change even when the widget had the focus already
+	static void focusAgain(QWidget *widget)
+	{
+		focus(widget);
+		emit qApp->focusChanged(nullptr, widget);
+		QCoreApplication::processEvents();
+	}
+
 	ProjectView *m_pv = nullptr;
 	Diagram *m_first = nullptr;
 	Diagram *m_second = nullptr;
@@ -62,7 +103,7 @@ class tst_splitview : public QObject
 			m_pv = QetAppTest::editor()->currentProjectView();
 			QVERIFY(m_pv);
 			QETProject *project = m_pv->project();
-			while (project->diagrams().size() < 2)
+			while (project->diagrams().size() < 3)
 				project->addNewDiagram();
 			QCoreApplication::processEvents();
 			m_first = project->diagrams().at(0);
@@ -85,6 +126,87 @@ class tst_splitview : public QObject
 			QVERIFY(m_pv->splitView());
 			QCOMPARE(m_pv->splitView()->diagram(), m_second);
 			QCOMPARE(m_pv->currentDiagram()->diagram(), m_first);
+		}
+
+		void bothPanesHaveTheSameTabs()
+		{
+			QTabWidget *left = leftTabs();
+			QTabWidget *right = tabsOf(m_pv->splitView());
+			QVERIFY(left);
+			QVERIFY(right);
+			QVERIFY(left != right);
+			QCOMPARE(right->count(), left->count());
+			for (int i = 0 ; i < left->count() ; ++i)
+				QCOMPARE(right->tabText(i), left->tabText(i));
+			QCOMPARE(right->tabsClosable(), left->tabsClosable());
+			QCOMPARE(right->usesScrollButtons(), left->usesScrollButtons());
+			const QList<QIcon> lr = buttons(left->cornerWidget(Qt::TopRightCorner));
+			const QList<QIcon> rr = buttons(right->cornerWidget(Qt::TopRightCorner));
+			const QList<QIcon> ll = buttons(left->cornerWidget(Qt::TopLeftCorner));
+			const QList<QIcon> rl = buttons(right->cornerWidget(Qt::TopLeftCorner));
+			QCOMPARE(lr.size(), 3);
+			QCOMPARE(ll.size(), 2);
+			QCOMPARE(rr.size(), lr.size());
+			QCOMPARE(rl.size(), ll.size());
+			for (int i = 0 ; i < lr.size() ; ++i)
+				QCOMPARE(rr.at(i).cacheKey(), lr.at(i).cacheKey());
+			for (int i = 0 ; i < ll.size() ; ++i)
+				QCOMPARE(rl.at(i).cacheKey(), ll.at(i).cacheKey());
+		}
+
+		void tabsAreNotMovedByDragging()
+		{
+			const QList<Diagram *> order = m_pv->project()->diagrams();
+			for (QTabWidget *tabs : {leftTabs(), tabsOf(m_pv->splitView())}) {
+				QVERIFY(!tabs->tabBar()->isMovable());
+				QTabBar *bar = tabs->tabBar();
+				const QPoint from = bar->tabRect(0).center();
+				const QPoint to = bar->tabRect(bar->count() - 1).center();
+				QTest::mousePress(bar, Qt::LeftButton, {}, from);
+				QTest::mouseMove(bar, (from + to) / 2);
+				QTest::mouseMove(bar, to);
+				QTest::mouseRelease(bar, Qt::LeftButton, {}, to);
+				QCoreApplication::processEvents();
+				QCOMPARE(m_pv->project()->diagrams(), order);
+			}
+				//The press may have chosen a tab: back as it was
+			m_pv->showDiagram(m_first);
+			tabsOf(m_pv->splitView())->setCurrentIndex(1);
+			QCoreApplication::processEvents();
+			focusAgain(leftTabs()->currentWidget());
+			QCOMPARE(m_pv->splitView()->diagram(), m_second);
+			QCOMPARE(leftDiagram(), m_first);
+		}
+
+		void eachPaneKeepsItsFolio()
+		{
+			QCOMPARE(leftDiagram(), m_first);
+			Diagram *third = m_pv->project()->diagrams().at(2);
+				//A tab chosen in the second pane
+			QTabWidget *right = tabsOf(m_pv->splitView());
+			right->setCurrentIndex(2);
+			QCoreApplication::processEvents();
+			QCOMPARE(m_pv->splitView()->diagram(), third);
+			QCOMPARE(tabsOf(m_pv->splitView()), right);
+			QCOMPARE(leftDiagram(), m_first);
+			QCOMPARE(m_pv->currentDiagram(), m_pv->splitView());
+				//A command of the second pane asks to show its folio
+			third->showMe();
+			QCoreApplication::processEvents();
+			QCOMPARE(leftDiagram(), m_first);
+			QCOMPARE(m_pv->splitView()->diagram(), third);
+				//The focus in the first pane leaves the second one alone
+			focusAgain(leftTabs()->currentWidget());
+			QCOMPARE(m_pv->currentDiagram()->diagram(), m_first);
+			QCOMPARE(m_pv->splitView()->diagram(), third);
+			m_first->showMe();
+			QCOMPARE(m_pv->splitView()->diagram(), third);
+				//Back to the second folio for the next tests
+			right->setCurrentIndex(1);
+			QCoreApplication::processEvents();
+			QCOMPARE(m_pv->splitView()->diagram(), m_second);
+			focusAgain(leftTabs()->currentWidget());
+			QCOMPARE(leftDiagram(), m_first);
 		}
 
 		void currentFollowsTheFocus()
@@ -115,6 +237,9 @@ class tst_splitview : public QObject
 				diagram->undoStack().undo();
 			QCoreApplication::processEvents();
 			QVERIFY(!text->scene());
+				//The undo in the second pane leaves the first one alone
+			QCOMPARE(leftDiagram(), m_first);
+			QCOMPARE(m_pv->splitView()->diagram(), m_second);
 		}
 
 		void removingTheShownFolioClosesThePane()

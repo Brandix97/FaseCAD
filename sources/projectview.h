@@ -185,8 +185,13 @@ class ProjectView : public QWidget
 		void diagramRemoved(Diagram *diagram);
 		void setSplitDiagram(Diagram *diagram);
 		void setSplitFocused(bool focused);
-		void fillSplitCombo();
+		void fillSplitTabs();
+		void showSplitTab(int index);
 		void applyPassiveViews();
+		void setUpFolioTabs(QTabWidget *tabs, const QList<QAction *> &left,
+							const QList<QAction *> &right);
+		void showFolioTabMenu(QTabWidget *tabs, const QPoint &point);
+		int visibleTabs(QTabWidget *tabs) const;
 
 		// attributes
 	private:
@@ -211,8 +216,13 @@ class ProjectView : public QWidget
 		QList<DiagramView *> m_diagram_view_list;
 			//The second pane, beside the tabs (Brandon, 2026-12-22)
 		QSplitter *m_splitter = nullptr;
-		QWidget *m_split_pane = nullptr;
-		QComboBox *m_split_combo = nullptr;
+			//The second pane has the same folio tabs as the first one; its
+			//pages are empty and the one shown holds m_split_view
+		QTabWidget *m_split_pane = nullptr;
+		QAction *m_split_first = nullptr,
+			*m_split_previous = nullptr,
+			*m_split_next = nullptr,
+			*m_split_last = nullptr;
 		DiagramView *m_split_view = nullptr;
 		bool m_split_focused = false;
 };

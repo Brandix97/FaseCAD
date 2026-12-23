@@ -23,6 +23,7 @@
 #include "../TerminalStrip/UndoCommand/addterminaltostripcommand.h"
 #include "../TerminalStrip/UndoCommand/changeterminallevel.h"
 #include "../TerminalStrip/UndoCommand/groupterminalscommand.h"
+#include "../TerminalStrip/UndoCommand/sortterminalstripcommand.h"
 #include "../TerminalStrip/physicalterminal.h"
 #include "../TerminalStrip/realterminal.h"
 #include "../TerminalStrip/terminalcolor.h"
@@ -34,6 +35,7 @@
 #include "../qetgraphicsitem/terminalelement.h"
 #include "../qetproject.h"
 #include "../undocommand/changeelementdatacommand.h"
+#include "../undocommand/changeelementinformationcommand.h"
 #include "../utils/qetutils.h"
 
 #include <QCoreApplication>
@@ -165,17 +167,41 @@ FaseTerminal::Settings FaseTerminal::settingsOf(const Element *element)
 			if (TerminalStrip *strip = real->parentStrip()) {
 				settings.strip = strip->name();
 			}
-			if (real->physicalTerminal()
-					&& real->physicalTerminal()->realTerminalCount() > 1) {
-				settings.level = real->level() + 1;
-			}
 		}
 	}
+	settings.level = levelOf(element);
 	settings.color = TerminalColor::current(info.value(RealTerminal::colorInfoKey()).toString());
 	settings.section = info.value(RealTerminal::sectionInfoKey()).toString();
 	settings.type = data.terminalType();
 	settings.led = data.terminalLed();
 	return settings;
+}
+
+/**
+	@brief FaseTerminal::levelOf
+	The level (from 1) of the terminal @p element: its place in its
+	terminal of several levels, or the level chosen in the terminal tab
+	(RealTerminal::levelInfoKey()) when its terminal has not that many
+	levels -- a lone terminal has one: the choice is kept, not clamped to
+	level 1 (Brandon, 2026-12-22).
+*/
+int FaseTerminal::levelOf(const Element *element)
+{
+	if (!element) {
+		return 1;
+	}
+	const int chosen = qMax(1, element->elementData().m_informations
+			.value(RealTerminal::levelInfoKey()).toInt());
+	if (auto *terminal = qobject_cast<const TerminalElement *>(element)) {
+		if (const auto real = terminal->realTerminal()) {
+			const auto physical = real->physicalTerminal();
+			if (physical && physical->realTerminalCount() > 1
+					&& chosen <= physical->realTerminalCount()) {
+				return real->level() + 1;
+			}
+		}
+	}
+	return chosen;
 }
 
 QString FaseTerminal::inheritedStrip(const Element *element)
@@ -433,6 +459,8 @@ void FaseTerminal::ChangeCommand::build()
 	set(QStringLiteral("label"), label(m_settings.strip, m_settings.number));
 	set(RealTerminal::colorInfoKey(), m_settings.color);
 	set(RealTerminal::sectionInfoKey(), m_settings.section);
+	set(RealTerminal::levelInfoKey(), m_settings.level > 1
+		? QString::number(m_settings.level) : QString());
 	data.setTerminalType(m_settings.type);
 	data.setTerminalLED(m_settings.led);
 	if (data != m_element->elementData()) {
@@ -493,8 +521,28 @@ void FaseTerminal::ChangeCommand::build()
 			break;
 		}
 	}
+		//(b) Other numbers drawn one after the other with rising levels
+		//(1, 2, 3...): the levels of one terminal, whatever the order their
+		//levels were chosen in (see positionChain())
+	QVector<QSharedPointer<RealTerminal>> chain;
+	if (!partner) {
+		chain = positionChain(target, real);
+	}
 	const QSharedPointer<PhysicalTerminal> own = real->physicalTerminal();
-	if (partner && partner != own) {
+	if (chain.size() > 1) {
+		const auto receiver = chain.first()->physicalTerminal();
+		for (const auto &each : std::as_const(chain)) {
+			const auto each_physical = each->physicalTerminal();
+			if (!receiver || !each_physical || each_physical == receiver) {
+				continue;
+			}
+			if (each_physical->realTerminalCount() > 1) {
+				step(new UnGroupTerminalsCommand(target, {each}));
+			}
+			step(new GroupTerminalsCommand(target, receiver, {each}));
+		}
+		blockKey(receiver);
+	} else if (partner && partner != own) {
 		if (own && own->realTerminalCount() > 1) {
 			step(new UnGroupTerminalsCommand(target, {real}));
 		}
@@ -504,11 +552,109 @@ void FaseTerminal::ChangeCommand::build()
 	}
 	const int level = qMax(0, m_settings.level - 1);
 	if (real->physicalTerminal()
+			&& real->physicalTerminal()->realTerminalCount() > level
 			&& real->physicalTerminal()->realTerminalCount() > 1
 			&& real->level() != level) {
 		step(new ChangeTerminalLevel(target, real, level));
 	}
 	defaultParts();
+}
+
+/**
+	@brief FaseTerminal::ChangeCommand::positionChain
+	The terminals of @p strip on the folio of @p real, in plan order
+	(SortTerminalStripCommand::planOrderLessThan), cut in runs: a run goes
+	on while each next terminal has a level (terminal_level, @p real the
+	one being set) above the one before it and a number not in the run yet.
+	@return the run holding @p real: the levels of one terminal when it
+	holds more than one (X1:2 level 1, X1:3 level 2, X1:4 level 3...)
+*/
+QVector<QSharedPointer<RealTerminal>> FaseTerminal::ChangeCommand::positionChain(
+		TerminalStrip *strip, const QSharedPointer<RealTerminal> &real)
+{
+	if (!strip || !real || !real->element() || !real->element()->diagram()) {
+		return {real};
+	}
+	const Diagram *folio = real->element()->diagram();
+	QVector<QSharedPointer<RealTerminal>> order;
+	for (const auto &other : strip->realTerminals()) {
+		if (other && other->element() && other->element()->diagram() == folio) {
+			order << other;
+		}
+	}
+	std::stable_sort(order.begin(), order.end(), &SortTerminalStripCommand::planOrderLessThan);
+	auto level_of = [this, &real](const QSharedPointer<RealTerminal> &each) {
+		if (each == real) {
+			return qMax(1, m_settings.level);
+		}
+		return qMax(1, each->element()->elementData().m_informations
+					.value(RealTerminal::levelInfoKey()).toInt());
+	};
+	auto number_of = [this, &real](const QSharedPointer<RealTerminal> &each) {
+		if (each == real) {
+			return m_settings.number;
+		}
+		QString number;
+		parseLabel(each->label(), nullptr, &number);
+		return number;
+	};
+	QVector<QSharedPointer<RealTerminal>> run;
+	QStringList numbers;
+	for (const auto &each : std::as_const(order)) {
+		const bool goes_on = !run.isEmpty()
+				&& level_of(each) > level_of(run.last())
+				&& !numbers.contains(number_of(each));
+		if (!goes_on) {
+			if (run.contains(real)) {
+				break;
+			}
+			run.clear();
+			numbers.clear();
+		}
+		run << each;
+		numbers << number_of(each);
+	}
+	if (!run.contains(real)) {
+		return {real};
+	}
+	return run;
+}
+
+/**
+	@brief FaseTerminal::ChangeCommand::blockKey
+	The levels of @p physical grouped by their place get one block key, so
+	the auto import keeps them one terminal whatever their numbers.
+*/
+void FaseTerminal::ChangeCommand::blockKey(const QSharedPointer<PhysicalTerminal> &physical)
+{
+	if (!physical) {
+		return;
+	}
+	QList<Element *> elements;
+	QString key;
+	for (const auto &other : physical->realTerminals()) {
+		if (other && other->element()) {
+			elements << other->element();
+			if (key.isEmpty()) {
+				key = other->element()->elementInformations()
+						.value(RealTerminal::blockInfoKey()).toString();
+			}
+		}
+	}
+	if (elements.isEmpty()) {
+		return;
+	}
+	if (key.isEmpty()) {
+		key = elements.first()->uuid().toString(QUuid::WithoutBraces);
+	}
+	for (Element *element : std::as_const(elements)) {
+		const DiagramContext old_info = element->elementInformations();
+		DiagramContext new_info = old_info;
+		new_info.addValue(RealTerminal::blockInfoKey(), key);
+		if (new_info != old_info) {
+			step(new ChangeElementInformationCommand(element, old_info, new_info));
+		}
+	}
 }
 
 /**

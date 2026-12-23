@@ -32,6 +32,16 @@
 namespace TerminalStripDrawer {
 namespace Realistic {
 
+/**
+ * @brief tagText
+ * What the marker tag of @a real_t says: its number. Its level (piso)
+ * is told by the stepped drawing, not by text (Brandon, 2026-12-22).
+ */
+QString tagText(const QSharedPointer<AbstractRealTerminalInterface> &real_t)
+{
+	return real_t ? Helpers::terminalNumber(real_t->label()) : QString();
+}
+
 namespace {
 
 	//Width (mm) of the accessories. Values of usual products, enough for a drawing.
@@ -527,6 +537,23 @@ qreal levelInset(int k, int levels, qreal length)
 }
 
 /**
+ * @brief steppedTag
+ * The marker tag of a level part of a stepped terminal: the same size for
+ * every level of every terminal of the strip (the height of the tag of
+ * the shortest level of a 4-level terminal), centered where the tag of a
+ * terminal stands, so that all the stepped terminals look alike whatever
+ * way their levels were grouped (Brandon, 2026-12-23).
+ */
+QRectF steppedTag(const QRectF &part, qreal length, qreal s)
+{
+	const qreal tag_h{0.08 * (length - 2 * levelInset(3, 4, length))};
+	const qreal margin{std::min(0.6 * s, part.width() * 0.12)};
+	const qreal center_y{part.top() + part.height() * 0.495};
+	return QRectF{part.left() + margin, center_y - tag_h / 2,
+				  part.width() - 2 * margin, tag_h};
+}
+
+/**
  * @brief drawSteppedLevels
  * A terminal of several levels seen from the side of its levels: one
  * part by level, level 1 on the left and tallest, each next one shorter,
@@ -534,14 +561,16 @@ qreal levelInset(int k, int levels, qreal length)
  */
 void drawSteppedLevels(QPainter *painter, qreal x, qreal w, qreal length, qreal s,
 					   const QVector<QSharedPointer<AbstractRealTerminalInterface>> &reals,
-					   bool screw)
+					   bool screw, int first_level = 0)
 {
 	const int levels{static_cast<int>(reals.size())};
+		//A lone terminal set at a level above 1 is drawn as that level
+		//of a stepped terminal: as short as that level would be
 	const qreal part_w{w / levels};
 	for (int k = 0 ; k < levels ; ++k)
 	{
 		const auto &real_t{reals.at(k)};
-		const qreal inset{levelInset(k, levels, length)};
+		const qreal inset{levelInset(k + first_level, levels + first_level, length)};
 		const QRectF part{x + k * part_w, inset, part_w, length - 2 * inset};
 		const qreal h{part.height()};
 
@@ -588,16 +617,14 @@ void drawSteppedLevels(QPainter *painter, qreal x, qreal w, qreal length, qreal 
 			painter->restore();
 		}
 
-		const qreal margin{std::min(0.6 * s, part_w * 0.12)};
-		const QRectF tag{part.left() + margin, part.top() + h * 0.455,
-						 part_w - 2 * margin, h * 0.08};
+		const QRectF tag{steppedTag(part, length, s)};
 		painter->save();
 		painter->setPen(QPen(QColor(120, 120, 120), 0.3));
 		painter->setBrush(Qt::white);
 		painter->drawRect(tag);
 		painter->restore();
 		drawVerticalText(painter, tag,
-						 real_t ? Helpers::terminalNumber(real_t->label()) : QString(),
+						 tagText(real_t),
 						 QColor(Qt::black));
 	}
 }
@@ -773,6 +800,41 @@ void paint(QPainter *painter,
 		x_ += w_;
 	}
 
+		//One font for the tags of every stepped terminal: the size the
+		//narrowest of them needs, so that they all read alike
+	QFont stepped_font_{painter->font()};
+	{
+		qreal px_{-1};
+		for (const auto &g_ : geometry(&strip))
+		{
+			const int levels_{static_cast<int>(g_.reals.size())};
+			if (levels_ < 2 && g_.reals.first()->level() <= 1) {
+				continue;
+			}
+			const qreal part_w_{g_.width_mm * s_ / levels_};
+			const QRectF tag_{steppedTag(QRectF{0, 0, part_w_, length_}, length_, s_)};
+			for (const auto &real_t : g_.reals)
+			{
+				const QString text_{tagText(real_t)};
+				const QString measured_{text_.size() < 2 ? QStringLiteral("88") : text_};
+				painter->save();
+				painter->setFont(stepped_font_);
+				fitFont(painter, measured_, tag_.height() - 2, tag_.width() - 1);
+				const QFont f_{painter->font()};
+				const qreal size_{f_.pixelSize() > 0 ? qreal(f_.pixelSize()) : f_.pointSizeF()};
+				painter->restore();
+				px_ = px_ < 0 ? size_ : std::min(px_, size_);
+			}
+		}
+		if (px_ > 0) {
+			if (stepped_font_.pixelSize() > 0) {
+				stepped_font_.setPixelSize(std::max(1, static_cast<int>(px_)));
+			} else {
+				stepped_font_.setPointSizeF(px_);
+			}
+		}
+	}
+
 	QHash<QUuid, QVector<BridgePoint>> bridges_;
 		//The cells the cables are drawn from, worked out once for the whole
 		//strip: the depth the strip reserves under it is built on the same
@@ -804,7 +866,16 @@ void paint(QPainter *painter,
 			//as the colour menu shows them (Brandon, 2026-12-06)
 		DarkImageRendering::paintAsIs(painter, body_, [&]() {
 		if (levels_ > 1) {
+			painter->save();
+			painter->setFont(stepped_font_);
 			drawSteppedLevels(painter, x_, w_, length_, s_, g_.reals, screw_);
+			painter->restore();
+		} else if (first_->level() > 1) {
+			painter->save();
+			painter->setFont(stepped_font_);
+			drawSteppedLevels(painter, x_, w_, length_, s_, g_.reals, screw_,
+							  first_->level() - 1);
+			painter->restore();
 		} else {
 				//Body
 			painter->save();
@@ -875,7 +946,7 @@ void paint(QPainter *painter,
 				//Marker tag with the number(s) of the terminal
 			QStringList numbers_;
 			for (const auto &real_t : g_.reals) {
-				numbers_ << Helpers::terminalNumber(real_t->label());
+				numbers_ << tagText(real_t);
 			}
 			const bool sectional_{first_->type() == ElementData::TTSectional};
 			const QRectF tag_{x_ + std::min(0.6 * s_, w_ * 0.12), tag_top_,
@@ -897,7 +968,7 @@ void paint(QPainter *painter,
 		QVector<XrefRect> terminal_rects_;
 		for (int k = 0 ; k < levels_ ; ++k)
 		{
-			if (g_.reals.at(k)->xref().isEmpty()) {
+			if (g_.reals.at(k)->xref().isEmpty() && g_.reals.at(k)->function().isEmpty()) {
 				continue;
 			}
 			const int physical_{g_.physical_index};
@@ -905,9 +976,12 @@ void paint(QPainter *painter,
 			if (levels_ == 1) {
 				terminal_rects_.append({body_, physical_, real_});
 			} else {
-				const qreal top_h_{length_ * (band_top - entries_top) / levels_};
-				terminal_rects_.append({QRectF{x_, length_ * entries_top + k * top_h_, w_, top_h_}, physical_, real_});
-				terminal_rects_.append({QRectF{x_, length_ * (1 - entries_top) - (k + 1) * top_h_, w_, top_h_}, physical_, real_});
+					//The stepped part of the level: its own column, so
+					//that each level gets its own xref and function text
+				const qreal part_w_{w_ / levels_};
+				const qreal inset_{levelInset(k, levels_, length_)};
+				terminal_rects_.append({QRectF{x_ + k * part_w_, inset_, part_w_, length_ - 2 * inset_},
+										physical_, real_});
 			}
 		}
 		if (xref_rects) {

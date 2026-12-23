@@ -152,6 +152,10 @@ namespace TerminalStripDrawer
 			//Its function: the function text over it in the schematic
 			//(TerminalFunctions), in the active language of the project
 			virtual QString function() const { return QString(); }
+			//Its level (piso, from 1) when it is a level of a terminal of
+			//several levels or a level above 1 was chosen for it, else 0:
+			//a lone terminal above level 1 is drawn stepped, as that level
+			virtual int level() const { return 0; }
     };
 
 	class AbstractPhysicalTerminalInterface

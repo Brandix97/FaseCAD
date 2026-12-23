@@ -2692,3 +2692,6 @@ qet_add_app_test(tst_xrefstructure tst_xrefstructure.cpp)
 # Multi-level terminals: levels by position when grouped, a level moved
 # swaps, reorder by position, block key grouping, old levels kept.
 qet_add_app_test(tst_terminallevels tst_terminallevels.cpp)
+
+# The level (piso) written on the tags of the terminal strip summary.
+qet_add_app_test(tst_stripleveltags tst_stripleveltags.cpp)

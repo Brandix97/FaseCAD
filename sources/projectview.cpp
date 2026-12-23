@@ -519,7 +519,7 @@ void ProjectView::diagramRemoved(Diagram *diagram)
 		//The second pane must not keep a view of a folio going away
 	if (m_split_view && m_split_view->diagram() == diagram)
 		setSplitView(false);
-	fillSplitCombo();
+	fillSplitTabs();
 
 	DiagramView *diagram_view = findDiagram(diagram);
 	if (!diagram_view)
@@ -557,10 +557,7 @@ void ProjectView::removeDiagram(Diagram *diagram, bool silent) {
 */
 void ProjectView::putAwayTab(int tab)
 {
-	int shown = 0;
-	for (int i = 0 ; i < m_tab->count() ; ++i)
-		shown += m_tab->isTabVisible(i) ? 1 : 0;
-	if (shown < 2 || tab < 0 || tab >= m_tab->count()) return;
+	if (visibleTabs(m_tab) < 2 || tab < 0 || tab >= m_tab->count()) return;
 	m_tab->setTabVisible(tab, false);
 }
 
@@ -590,6 +587,19 @@ void ProjectView::showDiagram(DiagramView *diagram) {
 */
 void ProjectView::showDiagram(Diagram *diagram) {
 	if (!diagram) return;
+		//Two panes: each keeps its own folio. A folio already shown in a
+		//pane stays there (an undo in the second pane must not change the
+		//tab of the first one), another one goes to the pane with the
+		//focus (Brandon, 2026-12-22)
+	if (m_split_view) {
+		if (m_split_view->diagram() == diagram) return;
+		DiagramView *tab_view = m_diagram_ids.value(m_tab->currentIndex());
+		if (tab_view && tab_view->diagram() == diagram) return;
+		if (m_split_focused) {
+			setSplitDiagram(diagram);
+			return;
+		}
+	}
 	if (DiagramView *diagram_view = findDiagram(diagram)) {
 		takeOutTab(diagram_view);
 		m_tab -> setCurrentWidget(diagram_view);
@@ -1040,119 +1050,59 @@ void ProjectView::initWidgets()
 #else
 	m_tab = new QTabWidget(this);
 #endif
-	m_tab -> setMovable(true);
-		// setting UsesScrollButton ensures that when the tab bar is full, the tabs are scrolled.
-	m_tab -> setUsesScrollButtons(true);
-		// disable the internal scroll buttons of the TabWidget, we will use our own buttons.
-	m_tab->setStyleSheet("QTabBar QToolButton {border-image: ;border-width: 0px}");
-	m_tab->setStyleSheet("QTabBar::scroller {width: 0px;}");
-
-		   // add layouts
-	QHBoxLayout *TopRightCorner_Layout = new QHBoxLayout();
-	TopRightCorner_Layout->setContentsMargins(0,0,0,0);
-	// some place left to the 'next_right_view_button' button
-	TopRightCorner_Layout->addSpacing(10);
-
-	QHBoxLayout *TopLeftCorner_Layout = new QHBoxLayout();
-	TopLeftCorner_Layout->setContentsMargins(0,0,0,0);
-
-		// add buttons
-	QToolButton *m_next_right_view_button =new QToolButton;
-	m_next_right_view_button->setDefaultAction(m_next_view_right);
-	m_next_right_view_button->setAutoRaise(true);
-	TopRightCorner_Layout->addWidget(m_next_right_view_button);
-
-	QToolButton *m_end_view_button =new QToolButton;
-	m_end_view_button->setDefaultAction(m_end_view);
-	m_end_view_button->setAutoRaise(true);
-	TopRightCorner_Layout->addWidget(m_end_view_button);
-
-	QToolButton *add_new_diagram_button = new QToolButton;
-	add_new_diagram_button -> setDefaultAction(m_add_new_diagram);
-	add_new_diagram_button -> setAutoRaise(true);
-	TopRightCorner_Layout->addWidget(add_new_diagram_button);
-		// some place right to the 'add_new_diagram_button' button
-	TopRightCorner_Layout->addSpacing(5);
-
-	QToolButton *m_first_view_button =new QToolButton;
-	m_first_view_button->setDefaultAction(m_first_view);
-	m_first_view_button->setAutoRaise(true);
-	TopLeftCorner_Layout->addWidget(m_first_view_button);
-
-	QToolButton *m_next_left_view_button =new QToolButton;
-	m_next_left_view_button->setDefaultAction(m_next_view_left);
-	m_next_left_view_button->setAutoRaise(true);
-	TopLeftCorner_Layout->addWidget(m_next_left_view_button);
-
-		// some place right to the 'first_view_button' button
-	TopLeftCorner_Layout->addSpacing(10);
-
-		// add widgets to tabbar
-	QWidget *tabwidgetRight=new QWidget(this);
-	tabwidgetRight->setLayout(TopRightCorner_Layout);
-	m_tab -> setCornerWidget(tabwidgetRight, Qt::TopRightCorner);
-
-	QWidget *tabwidgetLeft=new QWidget(this);
-	tabwidgetLeft->setLayout(TopLeftCorner_Layout);
-	m_tab -> setCornerWidget(tabwidgetLeft, Qt::TopLeftCorner);
-
-		//A sheet is put away with the cross of its tab, not deleted: shown
-		//again from the project tree (Brandon, 2026-12-03)
-	m_tab->setTabsClosable(true);
-	connect(m_tab, &QTabWidget::tabCloseRequested, this, &ProjectView::putAwayTab);
-	m_tab->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
-	connect(m_tab->tabBar(), &QWidget::customContextMenuRequested, this, [this](const QPoint &point) {
-		const int tab = m_tab->tabBar()->tabAt(point);
-		if (tab < 0) return;
-		QMenu menu(this);
-		QAction *close = menu.addAction(tr("Close this sheet"));
-		QAction *others = menu.addAction(tr("Close the other sheets"));
-		menu.addSeparator();
-		QAction *all = menu.addAction(tr("Open every sheet"));
-		menu.addSeparator();
-		QAction *other = menu.addAction(tr("Show in other pane"));
-		QAction *chosen = menu.exec(m_tab->tabBar()->mapToGlobal(point));
-		if (chosen == other) {
-			if (DiagramView *dv = m_diagram_ids.value(tab))
-				showInOtherPane(dv->diagram());
-			return;
-		}
-		if (chosen == close) {
-			putAwayTab(tab);
-		} else if (chosen == others) {
-			m_tab->setCurrentIndex(tab);
-			for (int i = 0 ; i < m_tab->count() ; ++i)
-				if (i != tab) m_tab->setTabVisible(i, false);
-		} else if (chosen == all) {
-			for (int i = 0 ; i < m_tab->count() ; ++i)
-				m_tab->setTabVisible(i, true);
-		}
-	});
+	setUpFolioTabs(m_tab, {m_first_view, m_next_view_left},
+				   {m_next_view_right, m_end_view, m_add_new_diagram});
 
 		// manage signals
+	connect(m_tab, &QTabWidget::tabCloseRequested, this, &ProjectView::putAwayTab);
 	connect(m_tab, &QTabWidget::currentChanged, this, &ProjectView::tabChanged);
 	connect(m_tab, &QTabWidget::tabBarDoubleClicked, this, &ProjectView::tabDoubleClicked);
 	connect(m_tab->tabBar(), &QTabBar::tabMoved, this, &ProjectView::tabMoved, Qt::QueuedConnection);
 
-		//The second pane: a folio chosen in the list, shown beside the
-		//tabs (Brandon, 2026-12-22)
+		//The second pane: the same folio tabs, its own folio shown beside
+		//the first pane (Brandon, 2026-12-22)
 	m_splitter = new QSplitter(Qt::Horizontal, this);
 	m_splitter->setChildrenCollapsible(false);
 	m_splitter->addWidget(m_tab);
-	m_split_pane = new QWidget(m_splitter);
-	auto *split_layout = new QVBoxLayout(m_split_pane);
-	split_layout->setContentsMargins(0, 0, 0, 0);
-	split_layout->setSpacing(0);
-	m_split_combo = new QComboBox(m_split_pane);
-	m_split_combo->setToolTip(tr("Sheet shown in this pane"));
-	split_layout->addWidget(m_split_combo);
+	m_split_pane = new QTabWidget(m_splitter);
+	m_split_first = new QAction(m_first_view->icon(), m_first_view->text(), this);
+	m_split_previous = new QAction(m_next_view_left->icon(), m_next_view_left->text(), this);
+	m_split_next = new QAction(m_next_view_right->icon(), m_next_view_right->text(), this);
+	m_split_last = new QAction(m_end_view->icon(), m_end_view->text(), this);
+	connect(m_split_first, &QAction::triggered, this, [this]() { showSplitTab(0); });
+	connect(m_split_last, &QAction::triggered, this, [this]() {
+		showSplitTab(m_split_pane->count() - 1);
+	});
+	connect(m_split_previous, &QAction::triggered, this, [this]() {
+		const int i = m_split_pane->currentIndex();
+		if (i > 0) showSplitTab(i - 1);
+	});
+	connect(m_split_next, &QAction::triggered, this, [this]() {
+		const int i = m_split_pane->currentIndex();
+		if (i + 1 < m_split_pane->count()) showSplitTab(i + 1);
+	});
+	setUpFolioTabs(m_split_pane, {m_split_first, m_split_previous},
+				   {m_split_next, m_split_last, m_add_new_diagram});
 	m_splitter->addWidget(m_split_pane);
 	m_split_pane->setVisible(false);
-	connect(m_split_combo, qOverload<int>(&QComboBox::activated), this, [this](int index) {
+	connect(m_split_pane, &QTabWidget::tabCloseRequested, this, [this](int tab) {
+		if (visibleTabs(m_split_pane) < 2 || tab < 0) return;
+		m_split_pane->setTabVisible(tab, false);
+	});
+	connect(m_split_pane, &QTabWidget::currentChanged, this, [this](int index) {
 		auto *diagram = reinterpret_cast<Diagram *>(
-					m_split_combo->itemData(index).value<quintptr>());
-		if (m_project && m_project->diagrams().contains(diagram))
-			setSplitDiagram(diagram);
+					m_split_pane->tabBar()->tabData(index).value<quintptr>());
+		if (!diagram || !m_project || !m_project->diagrams().contains(diagram))
+			return;
+		setSplitDiagram(diagram);
+			//A tab of this pane chosen: the commands go to this pane
+		setSplitFocused(true);
+	});
+	connect(m_split_pane, &QTabWidget::tabBarDoubleClicked, this, [this](int index) {
+		auto *diagram = reinterpret_cast<Diagram *>(
+					m_split_pane->tabBar()->tabData(index).value<quintptr>());
+		if (m_split_view && m_split_view->diagram() == diagram)
+			m_split_view->editDiagramProperties();
 	});
 	connect(qApp, &QApplication::focusChanged, this, [this](QWidget *, QWidget *now) {
 		if (!now || !m_split_view) return;
@@ -1164,6 +1114,124 @@ void ProjectView::initWidgets()
 
 	fallback_widget_ -> setVisible(false);
 	m_splitter -> setVisible(false);
+}
+
+/**
+	@brief ProjectView::setUpFolioTabs
+	The folio tabs of a pane: both panes look and work the same. The tabs
+	are not moved by dragging: the order of the folios changes only with
+	the commands of the project tree (Brandon, 2026-12-22).
+	@param tabs : the tabs of the pane
+	@param left : the actions of the buttons left of the tabs
+	@param right : the actions of the buttons right of the tabs
+*/
+void ProjectView::setUpFolioTabs(QTabWidget *tabs, const QList<QAction *> &left,
+								 const QList<QAction *> &right)
+{
+	tabs->setMovable(false);
+		// setting UsesScrollButton ensures that when the tab bar is full, the tabs are scrolled.
+	tabs->setUsesScrollButtons(true);
+		// disable the internal scroll buttons of the TabWidget, we will use our own buttons.
+	tabs->setStyleSheet("QTabBar::scroller {width: 0px;}");
+
+	auto *right_layout = new QHBoxLayout();
+	right_layout->setContentsMargins(0, 0, 0, 0);
+	right_layout->addSpacing(10);
+	for (QAction *action : right) {
+		auto *button = new QToolButton;
+		button->setDefaultAction(action);
+		button->setAutoRaise(true);
+		right_layout->addWidget(button);
+	}
+	right_layout->addSpacing(5);
+
+	auto *left_layout = new QHBoxLayout();
+	left_layout->setContentsMargins(0, 0, 0, 0);
+	for (QAction *action : left) {
+		auto *button = new QToolButton;
+		button->setDefaultAction(action);
+		button->setAutoRaise(true);
+		left_layout->addWidget(button);
+	}
+	left_layout->addSpacing(10);
+
+	auto *right_widget = new QWidget(this);
+	right_widget->setLayout(right_layout);
+	tabs->setCornerWidget(right_widget, Qt::TopRightCorner);
+	auto *left_widget = new QWidget(this);
+	left_widget->setLayout(left_layout);
+	tabs->setCornerWidget(left_widget, Qt::TopLeftCorner);
+
+		//A sheet is put away with the cross of its tab, not deleted: shown
+		//again from the project tree (Brandon, 2026-12-03)
+	tabs->setTabsClosable(true);
+	tabs->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
+	connect(tabs->tabBar(), &QWidget::customContextMenuRequested, this,
+			[this, tabs](const QPoint &point) { showFolioTabMenu(tabs, point); });
+}
+
+/**
+	@return the number of tabs of @p tabs not put away
+*/
+int ProjectView::visibleTabs(QTabWidget *tabs) const
+{
+	int shown = 0;
+	for (int i = 0 ; i < tabs->count() ; ++i)
+		shown += tabs->isTabVisible(i) ? 1 : 0;
+	return shown;
+}
+
+/**
+	@brief ProjectView::showFolioTabMenu
+	The menu of a folio tab, the same in both panes
+*/
+void ProjectView::showFolioTabMenu(QTabWidget *tabs, const QPoint &point)
+{
+	const int tab = tabs->tabBar()->tabAt(point);
+	if (tab < 0) return;
+	const bool second = tabs == m_split_pane;
+	QMenu menu(this);
+	QAction *close = menu.addAction(tr("Close this sheet"));
+	QAction *others = menu.addAction(tr("Close the other sheets"));
+	menu.addSeparator();
+	QAction *all = menu.addAction(tr("Open every sheet"));
+	menu.addSeparator();
+	QAction *other = menu.addAction(tr("Show in other pane"));
+	QAction *chosen = menu.exec(tabs->tabBar()->mapToGlobal(point));
+	if (chosen == other) {
+		if (second) {
+			auto *diagram = reinterpret_cast<Diagram *>(
+						tabs->tabBar()->tabData(tab).value<quintptr>());
+			if (DiagramView *dv = findDiagram(diagram)) {
+				takeOutTab(dv);
+				m_tab->setCurrentWidget(dv);
+			}
+		} else if (DiagramView *dv = m_diagram_ids.value(tab)) {
+			showInOtherPane(dv->diagram());
+		}
+		return;
+	}
+	if (chosen == close) {
+		if (visibleTabs(tabs) >= 2) tabs->setTabVisible(tab, false);
+	} else if (chosen == others) {
+		tabs->setCurrentIndex(tab);
+		for (int i = 0 ; i < tabs->count() ; ++i)
+			if (i != tab) tabs->setTabVisible(i, false);
+	} else if (chosen == all) {
+		for (int i = 0 ; i < tabs->count() ; ++i)
+			tabs->setTabVisible(i, true);
+	}
+}
+
+/**
+	@brief ProjectView::showSplitTab
+	Show the tab @p index of the second pane, taken out if it was put away
+*/
+void ProjectView::showSplitTab(int index)
+{
+	if (index < 0 || index >= m_split_pane->count()) return;
+	m_split_pane->setTabVisible(index, true);
+	m_split_pane->setCurrentIndex(index);
 }
 
 /**
@@ -1243,9 +1311,9 @@ void ProjectView::showInOtherPane(Diagram *diagram)
 */
 void ProjectView::setSplitDiagram(Diagram *diagram)
 {
-	if (!diagram || !m_split_pane->isVisible()) return;
+	if (!diagram || m_split_pane->isHidden()) return;
 	if (m_split_view && m_split_view->diagram() == diagram) {
-		fillSplitCombo();
+		fillSplitTabs();
 		return;
 	}
 	const bool focused = m_split_focused;
@@ -1256,12 +1324,12 @@ void ProjectView::setSplitDiagram(Diagram *diagram)
 	}
 	m_split_view = new DiagramView(diagram, m_split_pane);
 	m_split_view->setFrameStyle(QFrame::Plain | QFrame::NoFrame);
-	m_split_pane->layout()->addWidget(m_split_view);
 	connect(m_split_view, &DiagramView::showDiagram, this, QOverload<Diagram*>::of(&ProjectView::showDiagram));
 	connect(m_split_view, &DiagramView::findElementRequired, this, &ProjectView::findElementRequired);
 		//A folio not built yet (lazy folios) is built now
 	m_split_view->buildFolio();
-	fillSplitCombo();
+		//fillSplitTabs() puts the view in the page of its tab
+	fillSplitTabs();
 	emit splitViewAdded(m_split_view);
 	applyPassiveViews();
 	if (focused) {
@@ -1314,24 +1382,59 @@ void ProjectView::applyPassiveViews()
 }
 
 /**
-	@brief ProjectView::fillSplitCombo
-	The list of the folios of the second pane
+	@brief ProjectView::fillSplitTabs
+	The tabs of the second pane: one per folio, with the text and icon of
+	the folio's tab in the first pane. The tab of the folio shown holds
+	the view of the pane.
 */
-void ProjectView::fillSplitCombo()
+void ProjectView::fillSplitTabs()
 {
-	if (!m_split_combo || !m_project) return;
-	QSignalBlocker blocker(m_split_combo);
-	m_split_combo->clear();
+	if (!m_split_pane || !m_project || m_split_pane->isHidden()) return;
 	const QList<Diagram *> diagrams = m_project->diagrams();
+	QSignalBlocker blocker(m_split_pane);
+	QTabBar *bar = m_split_pane->tabBar();
+	bool same = m_split_pane->count() == diagrams.size();
+	for (int i = 0 ; same && i < diagrams.size() ; ++i)
+		same = bar->tabData(i).value<quintptr>()
+			   == reinterpret_cast<quintptr>(diagrams.at(i));
+	if (!same) {
+		QSet<quintptr> hidden;
+		for (int i = 0 ; i < m_split_pane->count() ; ++i)
+			if (!m_split_pane->isTabVisible(i))
+				hidden.insert(bar->tabData(i).value<quintptr>());
+			//The view lives on while its page goes
+		if (m_split_view) m_split_view->setParent(m_split_pane);
+		while (m_split_pane->count()) {
+			QWidget *page = m_split_pane->widget(0);
+			m_split_pane->removeTab(0);
+			delete page;
+		}
+		for (Diagram *diagram : diagrams) {
+			auto *page = new QWidget();
+			auto *layout = new QVBoxLayout(page);
+			layout->setContentsMargins(0, 0, 0, 0);
+			layout->setSpacing(0);
+			const int i = m_split_pane->addTab(page, QString());
+			const quintptr key = reinterpret_cast<quintptr>(diagram);
+			bar->setTabData(i, QVariant::fromValue<quintptr>(key));
+			if (hidden.contains(key)) m_split_pane->setTabVisible(i, false);
+		}
+	}
 	for (int i = 0 ; i < diagrams.size() ; ++i) {
-		Diagram *diagram = diagrams.at(i);
-		const QString title = diagram->title();
-		m_split_combo->addItem(
-					title.isEmpty() ? QString::number(i + 1)
-									: QStringLiteral("%1 - %2").arg(i + 1).arg(title),
-					QVariant::fromValue<quintptr>(reinterpret_cast<quintptr>(diagram)));
-		if (m_split_view && m_split_view->diagram() == diagram)
-			m_split_combo->setCurrentIndex(i);
+		const int tab = m_tab->indexOf(findDiagram(diagrams.at(i)));
+		if (tab < 0) continue;
+		m_split_pane->setTabText(i, m_tab->tabText(tab));
+		m_split_pane->setTabIcon(i, m_tab->tabIcon(tab));
+	}
+	if (!m_split_view) return;
+	const int index = diagrams.indexOf(m_split_view->diagram());
+	if (index < 0) return;
+	m_split_pane->setTabVisible(index, true);
+	m_split_pane->setCurrentIndex(index);
+	QWidget *page = m_split_pane->widget(index);
+	if (m_split_view->parentWidget() != page) {
+		page->layout()->addWidget(m_split_view);
+		m_split_view->show();
 	}
 }
 
@@ -1431,8 +1534,7 @@ void ProjectView::adjustReadOnlyState()
 {
 	bool editable = !(m_project -> isReadOnly());
 
-	// prevent users from moving existing diagrams
-	m_tab -> setMovable(editable);
+		//The tabs are never moved by dragging (Brandon, 2026-12-22)
 	// prevent users from adding new diagrams
 	m_add_new_diagram -> setEnabled(editable);
 
@@ -1467,7 +1569,7 @@ void ProjectView::diagramAdded(Diagram *diagram)
 	connect(dv, &DiagramView::findElementRequired, this, &ProjectView::findElementRequired);
 	connect(&dv->diagram()->border_and_titleblock , &BorderTitleBlock::titleBlockFolioChanged, [this, dv]() {this->updateTabTitle(dv);});
 
-	fillSplitCombo();
+	fillSplitTabs();
 		// signal diagram view was added
 	emit(diagramAdded(dv));
 	m_project->setModified(true);
@@ -1505,6 +1607,7 @@ void ProjectView::updateTabTitle(DiagramView *diagram_view)
 		title += diagram->title();
 		m_tab->setTabText(diagram_tab_id ,title);
 	}
+	fillSplitTabs();
 }
 
 /**
@@ -1515,7 +1618,7 @@ void ProjectView::updateAllTabsTitle()
 {
 	for (DiagramView *dv : m_diagram_ids.values())
 		updateTabTitle(dv);
-	fillSplitCombo();
+	fillSplitTabs();
 }
 
 /**

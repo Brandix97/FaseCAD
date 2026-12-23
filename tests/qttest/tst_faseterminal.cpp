@@ -197,6 +197,47 @@ private slots:
 				 FaseTerminal::colorChoices().at(1).spec);
 	}
 
+	/**
+		The level chosen in the terminal tab of a lone terminal stays when
+		the terminal is selected again (Brandon, 2026-12-22): it went back
+		to 1, the terminal having one level only.
+	*/
+	void levelOfALoneTerminalIsKept()
+	{
+		TerminalElement *element = terminal(
+			QStringLiteral("{891b70f2-2822-41c3-9f94-28efb448b5c4}"));
+		QVERIFY(element);
+		QVERIFY(element->realTerminal()->physicalTerminal());
+		QCOMPARE(element->realTerminal()->physicalTerminal()
+				 ->realTerminalCount(), 1);
+		{
+			ElementPropertiesWidget properties(element);
+			properties.setLiveEdit(true);
+			auto *form = properties.findChild<TerminalSettingsWidget *>();
+			QVERIFY(form);
+			QComboBox *level = nullptr;
+			for (QComboBox *combo : form->findChildren<QComboBox *>()) {
+				if (combo->count() == 4 && combo->itemData(2).toInt() == 3) {
+					level = combo;
+				}
+			}
+			QVERIFY(level);
+			level->setCurrentIndex(level->findData(3));
+			QCOMPARE(form->settings().level, 3);
+		}
+		QCOMPARE(FaseTerminal::settingsOf(element).level, 3);
+			//Selected again: a new tab reads it back
+		ElementPropertiesWidget again(element);
+		auto *form = again.findChild<TerminalSettingsWidget *>();
+		QVERIFY(form);
+		QCOMPARE(form->settings().level, 3);
+			//Undo takes it back
+		element->diagram()->undoStack().undo();
+		QCOMPARE(FaseTerminal::settingsOf(element).level, 1);
+		element->diagram()->undoStack().redo();
+		QCOMPARE(FaseTerminal::settingsOf(element).level, 3);
+	}
+
 	void pastedTerminalTakesTheNextNumber()
 	{
 		TerminalElement *element = terminal(
