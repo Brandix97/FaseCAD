@@ -55,6 +55,10 @@ class PartPickerDialog : public QDialog
 			/// default: for the enclosure whose plate is clicked in 3D
 			/// (Brandon, 2026-11-26)
 		void offerOnlyWithStep();
+			/// Let the user choose several parts: selectedIds()
+		void allowSeveral();
+			/// The parts chosen, in the order they are listed
+		QList<qint64> selectedIds() const;
 
 	protected:
 		void changeEvent(QEvent *event) override;

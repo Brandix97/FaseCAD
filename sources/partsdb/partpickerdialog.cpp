@@ -35,6 +35,8 @@
 #include <QTableWidget>
 #include <QVBoxLayout>
 
+#include <algorithm>
+
 namespace {
 
 const int id_role = Qt::UserRole;
@@ -157,6 +159,12 @@ void PartPickerDialog::offerOnlyWithStep()
 	refresh();
 }
 
+void PartPickerDialog::allowSeveral()
+{
+	setWindowTitle(tr("Choose parts"));
+	m_table->setSelectionMode(QAbstractItemView::ExtendedSelection);
+}
+
 /**
 	@brief PartPickerDialog::changeEvent
 	Coming back from the parts manager shows what was added there.
@@ -178,7 +186,7 @@ void PartPickerDialog::refresh()
 	if (!m_db || !m_db->isOpen()) {
 		return;
 	}
-	const qint64 selected = selectedId();
+	const QList<qint64> selected = selectedIds();
 	const QString category = m_category->currentData().toString();
 	{
 		const QSignalBlocker blocker(m_category);
@@ -222,8 +230,10 @@ void PartPickerDialog::refresh()
 		picture->setData(id_role, part.id);
 		picture->setData(PartPictureDelegate::fileRole(), images.value(part.id));
 		m_table->setItem(row, picture_column, picture);
-		if (part.id == selected) {
-			m_table->selectRow(row);
+		if (selected.contains(part.id)) {
+			m_table->selectionModel()->select(
+					m_table->model()->index(row, 0),
+					QItemSelectionModel::Select | QItemSelectionModel::Rows);
 		}
 	}
 	m_table->resizeColumnsToContents();
@@ -235,6 +245,18 @@ qint64 PartPickerDialog::selectedId() const
 {
 	const QList<QTableWidgetItem *> items = m_table->selectedItems();
 	return items.isEmpty() ? 0 : items.first()->data(id_role).toLongLong();
+}
+
+QList<qint64> PartPickerDialog::selectedIds() const
+{
+	QList<int> rows;
+	for (const QModelIndex &index : m_table->selectionModel()->selectedRows())
+		rows << index.row();
+	std::sort(rows.begin(), rows.end());
+	QList<qint64> ids;
+	for (const int row : std::as_const(rows))
+		ids << m_table->item(row, 0)->data(id_role).toLongLong();
+	return ids;
 }
 
 std::optional<Part> PartPickerDialog::selectedPart() const

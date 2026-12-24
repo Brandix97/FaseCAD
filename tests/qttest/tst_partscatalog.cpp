@@ -17,11 +17,15 @@
 */
 #include "qetapptest.h"
 #include "partsdb/partsarchive.h"
+#include "partsdb/partpickerdialog.h"
 #include "partsdb/partscatalogdialog.h"
 #include "utils/fasecadaccount.h"
 #include "partsdb/partsdatabase.h"
+#include "partsdb/partsdefaults.h"
 
+#include <QAction>
 #include <QBuffer>
+#include <QComboBox>
 #include <QFile>
 #include <QHash>
 #include <QImage>
@@ -35,6 +39,7 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTemporaryDir>
+#include <QTreeWidget>
 #include <QUrlQuery>
 
 /**
@@ -60,6 +65,7 @@ class tst_partscatalog : public QObject
 	bool m_pro = true;
 	bool m_admin = false;
 	QStringList m_asked;
+	QJsonArray m_categories{QStringLiteral("Power supplies")};
 	QHash<QTcpSocket *, QByteArray> m_pending;
 	QList<QByteArray> m_uploads;
 	QJsonObject m_changes;
@@ -135,14 +141,15 @@ class tst_partscatalog : public QObject
 							 {QStringLiteral("description"), QStringLiteral("Power supply 24 V")},
 							 {QStringLiteral("category"), QStringLiteral("Power supplies")},
 							 {QStringLiteral("photo"), true}};
-			const bool found = !query.hasQueryItem(QStringLiteral("q"))
-					|| QStringLiteral("acme ps-30 power supply").contains(query.queryItemValue(QStringLiteral("q")).toLower());
+			const bool found = !query.hasQueryItem(QStringLiteral("articulo"))
+					|| QStringLiteral("acme ps-30 power supply").contains(query.queryItemValue(QStringLiteral("articulo")).toLower());
 			body = QJsonDocument(QJsonObject{
 				{QStringLiteral("total"), found ? 1 : 0},
 				{QStringLiteral("pagina"), 1},
 				{QStringLiteral("por_pagina"), 60},
 				{QStringLiteral("admin"), m_admin},
-				{QStringLiteral("categorias"), QJsonArray{QStringLiteral("Power supplies")}},
+				{QStringLiteral("fabricantes"), QJsonArray{QStringLiteral("Acme"), QStringLiteral("R&D + Co")}},
+				{QStringLiteral("categorias"), m_categories},
 				{QStringLiteral("piezas"), found ? QJsonArray{part} : QJsonArray{}}}).toJson();
 		} else if (query.queryItemValue(QStringLiteral("foto")) == QLatin1String("acme-ps-30")) {
 			body = m_photo;
@@ -194,6 +201,7 @@ private slots:
 		content.part.order_number = QStringLiteral("PS-30");
 		content.part.description = QStringLiteral("Power supply 24 V");
 		content.part.power_loss = 7.5;
+		content.part.category = QStringLiteral("Power supplies");
 		content.files.append({PartFileKind::Image, QStringLiteral("ps-30.png"), m_photo});
 		const QString path = m_dir.filePath(QStringLiteral("acme-ps-30.faspart"));
 		m_faspart_path = path;
@@ -238,6 +246,48 @@ private slots:
 		QVERIFY(dialog.status().contains(QStringLiteral("already")));
 	}
 
+		/// The category of the catalog is shown, and kept, as the parts
+		/// database of the user calls it (2026-12-24)
+	void aCategoryIsShownInTheLanguageOfTheUser()
+	{
+		PartsDatabase database;
+		QVERIFY(database.open(PartsDatabase::path()));
+		QVERIFY(database.removePart(database.findPart(QStringLiteral("Acme"), QStringLiteral("PS-30"))));
+		const QString mine = QStringLiteral("Alimentación");
+		QVERIFY(database.addCategory(mine));
+		QVERIFY(database.setCategoryTexts(mine, {{QStringLiteral("en"), QStringLiteral("Power supplies")},
+												 {QStringLiteral("de"), QStringLiteral("Netzteile")}}));
+		PartsDatabase::setDisplayLanguage(QStringLiteral("de"));
+
+		PartsCatalogDialog dialog;
+		QSignalSpy listed(&dialog, &PartsCatalogDialog::listShown);
+		QVERIFY(listed.wait(10000));
+		PartsDatabase::setDisplayLanguage(QString());
+		auto *table = dialog.findChild<QTableWidget *>(QStringLiteral("catalog_table"));
+		QVERIFY(table);
+		QCOMPARE(table->item(0, 4)->text(), QStringLiteral("Netzteile"));
+		auto *tree = dialog.findChild<QTreeWidget *>(QStringLiteral("catalog_category"));
+		QVERIFY(tree);
+		const auto found = tree->findItems(QStringLiteral("Netzteile"), Qt::MatchExactly | Qt::MatchRecursive);
+		QCOMPARE(found.size(), 1);
+			//The server is asked for it as it calls it
+		const qsizetype before = m_asked.size();
+		tree->setCurrentItem(found.first());
+		QVERIFY(listed.wait(10000));
+		const QStringList lists = m_asked.mid(before).filter(QStringLiteral("lista"));
+		QCOMPARE(lists.size(), 1);
+		QCOMPARE(QUrlQuery(lists.first()).queryItemValue(QStringLiteral("categoria[]"), QUrl::FullyDecoded),
+				 QStringLiteral("Power supplies"));
+
+		table->selectRow(0);
+		QSignalSpy added(&dialog, &PartsCatalogDialog::partsAdded);
+		dialog.addSelected();
+		QVERIFY(added.wait(10000));
+		const qint64 id = database.findPart(QStringLiteral("Acme"), QStringLiteral("PS-30"));
+		QVERIFY(id > 0);
+		QCOMPARE(database.part(id)->category, mine);
+	}
+
 	void theAccountIsSentOnceAsked()
 	{
 		PartsDatabase database;
@@ -278,8 +328,95 @@ private slots:
 		QCOMPARE(dialog.listed().size(), 0);
 			//The photos of the first list may still be asked after it
 		const QStringList after = m_asked.mid(before);
-		QVERIFY2(!after.filter(QStringLiteral("q=nothing")).isEmpty(),
+		QVERIFY2(!after.filter(QStringLiteral("articulo=nothing")).isEmpty(),
 			qPrintable(after.join(QLatin1Char('|'))));
+	}
+
+		/// The categories which come with FaseCAD are on the left, in a tree;
+		/// one asks for its subcategories too, one without parts is grey
+	void theCategoriesAreATree()
+	{
+		{
+			PartsDatabase database;
+			QVERIFY(database.open(PartsDatabase::path()));
+			PartsDefaults::addCategories(database);
+			PartsDefaults::addSubcategories(database);
+			QVERIFY(database.addCategory(QStringLiteral("Only mine")));
+		}
+		m_categories = QJsonArray{QStringLiteral("Circuit breakers › 1 Pole"),
+								  QStringLiteral("Circuit breakers"), QStringLiteral("Unknown › Kind")};
+		PartsCatalogDialog dialog;
+		QSignalSpy listed(&dialog, &PartsCatalogDialog::listShown);
+		QVERIFY(listed.wait(10000));
+		m_categories = QJsonArray{QStringLiteral("Power supplies")};
+		auto *tree = dialog.findChild<QTreeWidget *>(QStringLiteral("catalog_category"));
+		QVERIFY(tree);
+		const auto item = [tree](const char *name) {
+			return tree->findItems(QLatin1String(name), Qt::MatchExactly | Qt::MatchRecursive).value(0);
+		};
+		QTreeWidgetItem *breakers = item("Circuit breakers");
+		QTreeWidgetItem *relays = item("Relays");
+		QVERIFY(breakers && relays && item("Kind"));
+		QCOMPARE(item("1 Pole")->parent(), breakers);
+		QCOMPARE(item("Kind")->parent(), item("Unknown"));
+		QVERIFY(!breakers->icon(0).isNull());
+		QVERIFY(!item("Only mine"));
+		QVERIFY(relays->foreground(0) != breakers->foreground(0));
+
+		qsizetype before = m_asked.size();
+		tree->setCurrentItem(breakers);
+		QVERIFY(listed.wait(10000));
+		QStringList lists = m_asked.mid(before).filter(QStringLiteral("lista"));
+		QCOMPARE(lists.size(), 1);
+		QCOMPARE(QUrlQuery(lists.first()).allQueryItemValues(QStringLiteral("categoria[]"), QUrl::FullyDecoded),
+				 QStringList({QStringLiteral("Circuit breakers"), QStringLiteral("Circuit breakers › 1 Pole")}));
+			//Still the chosen one, and "Clear filters" leaves it
+		QCOMPARE(tree->currentItem()->text(0), QStringLiteral("Circuit breakers"));
+		before = m_asked.size();
+		dialog.findChild<QPushButton *>(QStringLiteral("catalog_clear_pb"))->click();
+		QVERIFY(listed.wait(10000));
+		lists = m_asked.mid(before).filter(QStringLiteral("lista"));
+		QCOMPARE(lists.size(), 1);
+		QVERIFY(!lists.first().contains(QStringLiteral("categoria")));
+	}
+
+		/// The manufacturer and the article are filters of their own
+	void theManufacturerAndTheArticleAreFilters()
+	{
+		PartsCatalogDialog dialog;
+		QSignalSpy listed(&dialog, &PartsCatalogDialog::listShown);
+		QVERIFY(listed.wait(10000));
+		auto *maker = dialog.findChild<QComboBox *>(QStringLiteral("catalog_manufacturer"));
+		auto *article = dialog.findChild<QLineEdit *>(QStringLiteral("catalog_search"));
+		auto *clear = dialog.findChild<QPushButton *>(QStringLiteral("catalog_clear_pb"));
+		QVERIFY(maker && article && clear);
+		QCOMPARE(maker->count(), 3);
+		QCOMPARE(maker->itemText(1), QStringLiteral("Acme"));
+
+		qsizetype before = m_asked.size();
+		maker->setCurrentIndex(2);
+		article->setText(QStringLiteral("ps-30"));
+		dialog.search();
+		QVERIFY(listed.wait(10000));
+		QStringList lists = m_asked.mid(before).filter(QStringLiteral("lista"));
+		QCOMPARE(lists.size(), 1);
+		const QUrlQuery query(lists.first());
+		QCOMPARE(query.queryItemValue(QStringLiteral("articulo")), QStringLiteral("ps-30"));
+		QCOMPARE(query.queryItemValue(QStringLiteral("fabricante"), QUrl::FullyDecoded),
+				 QStringLiteral("R&D + Co"));
+			//Raw, no "+" for the server to read as a space
+		QVERIFY2(!lists.first().contains(QLatin1Char('+')), qPrintable(lists.first()));
+			//The one chosen stays chosen with the new list
+		QCOMPARE(maker->currentText(), QStringLiteral("R&D + Co"));
+
+		before = m_asked.size();
+		clear->click();
+		QVERIFY(listed.wait(10000));
+		lists = m_asked.mid(before).filter(QStringLiteral("lista"));
+		QCOMPARE(lists.size(), 1);
+		QVERIFY(!lists.first().contains(QStringLiteral("fabricante")));
+		QVERIFY(!lists.first().contains(QStringLiteral("articulo")));
+		QCOMPARE(maker->currentIndex(), 0);
 	}
 
 	void aSearchWithoutProSaysWhy()
@@ -339,6 +476,135 @@ private slots:
 		QVERIFY(listed.wait(10000));
 		QVERIFY2(dialog.status().contains(QStringLiteral("1 part(s) uploaded")), qPrintable(dialog.status()));
 		QVERIFY2(dialog.status().contains(QStringLiteral("missing.faspart")), qPrintable(dialog.status()));
+		m_admin = false;
+	}
+
+		/// The parts of the parts database go up as their .faspart, without
+		/// what is only the user's own
+	void anAdministratorUploadsPartsOfTheDatabase()
+	{
+		m_admin = true;
+		m_uploads.clear();
+		QList<qint64> ids;
+		{
+			PartsDatabase database;
+			QVERIFY(database.open(PartsDatabase::path()));
+			for (const char *number : {"UP-1", "UP-2"}) {
+				Part part;
+				part.manufacturer = QStringLiteral("Local");
+				part.order_number = QLatin1String(number);
+				part.category = QStringLiteral("Power supplies");
+				part.voltage = QStringLiteral("24 V");
+				part.internal_reference = QStringLiteral("ERP-7");
+				part.supplier = QStringLiteral("My shop");
+				part.supplier_reference = QStringLiteral("S-7");
+				part.price = 12.5;
+				ids << database.addPart(part);
+				QVERIFY(ids.last() > 0);
+				QVERIFY(database.addFile(ids.last(), PartFileKind::Image, QStringLiteral("a.png"), m_photo) > 0);
+			}
+
+				//Several may be chosen in the list
+			PartPickerDialog picker(&database);
+			picker.allowSeveral();
+			auto *table = picker.findChild<QTableWidget *>();
+			QVERIFY(table);
+			table->selectAll();
+			QCOMPARE(picker.selectedIds().size(), table->rowCount());
+			QVERIFY(picker.selectedIds().contains(ids.first()));
+			QVERIFY(picker.selectedIds().contains(ids.last()));
+		}
+		PartsCatalogDialog dialog;
+		QSignalSpy listed(&dialog, &PartsCatalogDialog::listShown);
+		QVERIFY(listed.wait(10000));
+		QVERIFY(dialog.findChild<QAction *>(QStringLiteral("catalog_upload_database")));
+		QVERIFY(dialog.findChild<QAction *>(QStringLiteral("catalog_upload_files")));
+		QSignalSpy changed(&dialog, &PartsCatalogDialog::catalogChanged);
+		dialog.uploadParts(ids);
+		QVERIFY(changed.wait(10000));
+		QCOMPARE(changed.first().first().toBool(), true);
+		QCOMPARE(m_uploads.size(), 2);
+		const auto sent = PartsArchive::fromBytes(m_uploads.first());
+		QVERIFY(sent);
+		QCOMPARE(sent->part.order_number, QStringLiteral("UP-1"));
+		QCOMPARE(sent->part.voltage, QStringLiteral("24 V"));
+		QCOMPARE(sent->files.size(), 1);
+		QCOMPARE(sent->files.first().content, m_photo);
+		QVERIFY(sent->part.internal_reference.isEmpty());
+		QVERIFY(sent->part.supplier.isEmpty());
+		QVERIFY(sent->part.supplier_reference.isEmpty());
+		QVERIFY(!sent->part.price);
+		{
+				//The part of the user keeps it
+			PartsDatabase database;
+			QVERIFY(database.open(PartsDatabase::path()));
+			QCOMPARE(database.part(ids.first())->supplier, QStringLiteral("My shop"));
+		}
+		QVERIFY(listed.wait(10000));
+		QVERIFY2(dialog.status().contains(QStringLiteral("2 part(s) uploaded")), qPrintable(dialog.status()));
+		m_admin = false;
+	}
+
+		/// Every data of a part is the same after going from one parts
+		/// database to the catalog and from there to another one
+	void aPartIsTheSameThroughTheCatalog()
+	{
+		m_admin = true;
+		m_uploads.clear();
+		const QStringList texts{"unit", "description", "designation", "category", "model",
+			"voltage", "current", "datasheet_url", "notes", "core_colors", "section",
+			"sheath_color", "gtin", "code_letter", "climate_kind"};
+		const QStringList numbers{"width", "height", "depth", "weight", "power_loss",
+			"clearance_top", "clearance_bottom", "clearance_left", "clearance_right",
+			"clearance_front", "clearance_rear", "max_current", "bar_width", "bar_thickness",
+			"bar_length", "bar_poles", "cooling_power", "airflow"};
+		QJsonObject every{{"manufacturer", "Local"}, {"order_number", "ALL-1"}, {"core_count", 5},
+			{"translations", "{\"description\":{\"de\":\"Netzteil\"}}"},
+			{"technical_data", QJsonArray{QJsonArray{"Poles", "3"}, QJsonArray{"Curve", "C"}}},
+			{"functions", QJsonArray{QJsonObject{{"kind", "supply_plus"}, {"plug", "X1"}, {"pin", "1"},
+				{"description", "L+"}, {"address", "I0.0"}}}},
+			{"connections", QJsonArray{QJsonObject{{"plug", "X1"}, {"pin", "1"}, {"screwdriver", "PH2"},
+				{"direction", "up"}, {"section_min", 0.5}, {"section_max", 2.5}, {"strip_length", 9.5},
+				{"torque", 0.6}, {"x", 1.5}, {"y", 2.5}, {"z", 3.5}, {"max_wires", 2}}}}};
+		for (const QString &name : texts) every.insert(name, QStringLiteral("%1 Ø ñ").arg(name));
+		every.insert(QStringLiteral("notes"), QString(5000, QLatin1Char('n')));
+		double value = 1.25;
+		for (const QString &name : numbers) every.insert(name, value += 1);
+
+		PartsDatabase from;
+		QVERIFY(from.open(PartsDatabase::path()));
+		const qint64 id = from.addPart(PartsDatabase::fromJson(every));
+		QVERIFY(id > 0);
+		QCOMPARE(PartsDatabase::toJson(*from.part(id)), every);
+		QVERIFY(from.addFile(id, PartFileKind::Image, QStringLiteral("a.png"), m_photo) > 0);
+		const qint64 step = from.addFile(id, PartFileKind::Step, QStringLiteral("a.step"), "ISO-10303-21;");
+		QVERIFY(step > 0);
+		from.setStepPlate(step, QStringLiteral("plate"));
+
+		PartsCatalogDialog dialog;
+		QSignalSpy listed(&dialog, &PartsCatalogDialog::listShown);
+		QVERIFY(listed.wait(10000));
+		QSignalSpy changed(&dialog, &PartsCatalogDialog::catalogChanged);
+		dialog.uploadParts({id});
+		QVERIFY(changed.wait(10000));
+		QCOMPARE(m_uploads.size(), 1);
+		QVERIFY(listed.wait(10000));
+
+		PartsDatabase to;
+		QVERIFY(to.open(m_dir.filePath(QStringLiteral("another.sqlite"))));
+		const auto content = PartsArchive::fromBytes(m_uploads.first());
+		QVERIFY(content);
+		const qint64 there = PartsArchive::store(to, *content, 0, {}, nullptr);
+		QVERIFY(there > 0);
+		QCOMPARE(PartsDatabase::toJson(*to.part(there)), every);
+		const QList<PartFile> mine = from.files(id);
+		const QList<PartFile> theirs = to.files(there);
+		QCOMPARE(theirs.size(), mine.size());
+		for (int i = 0 ; i < mine.size() ; ++i) {
+			QCOMPARE(theirs.at(i).file_name, mine.at(i).file_name);
+			QCOMPARE(to.fileContent(theirs.at(i).id), from.fileContent(mine.at(i).id));
+			QCOMPARE(to.stepPlate(theirs.at(i).id), from.stepPlate(mine.at(i).id));
+		}
 		m_admin = false;
 	}
 

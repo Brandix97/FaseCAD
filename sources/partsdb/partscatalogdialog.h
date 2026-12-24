@@ -35,6 +35,7 @@ class QNetworkReply;
 class QPushButton;
 class QTableWidget;
 class QTimer;
+class QTreeWidget;
 
 /**
 	The official parts catalog of FaseCAD (Brandon, 2026-11-25): the parts
@@ -78,6 +79,10 @@ class PartsCatalogDialog : public QDialog
 			/// A part with the same manufacturer and order number is
 			/// replaced there
 		void upload(const QStringList &paths);
+			/// Administrators: the same with these parts of the parts
+			/// database in use. What is only the user's own (internal
+			/// number, supplier, price) stays out
+		void uploadParts(const QList<qint64> &ids);
 			/// Administrators: change these data of the part @p id
 			/// (PartsDatabase::toJson() names; an empty value removes one)
 		void saveData(const QString &id, const QJsonObject &changes);
@@ -100,11 +105,20 @@ class PartsCatalogDialog : public QDialog
 		void showList(const QByteArray &data);
 		void showRefusal(QNetworkReply *reply);
 		QString refusal(QNetworkReply *reply, const QString &name = QString());
+		void fillCategories(const QStringList &catalog);
 		void askPhoto(int row, const QString &id);
 		void signIn();
 		void showAccount();
 		void showAdmin(bool admin);
+			/// A part to upload: how it is called, and its .faspart, read
+			/// when its turn comes (empty with the error set)
+		struct Upload {
+			QString name;
+			std::function<QByteArray(QString *error)> read;
+		};
+		void send(const QList<Upload> &uploads);
 		void chooseUploads();
+		void chooseUploadParts();
 		void editSelected();
 		QNetworkReply *get(const QUrl &url, bool cached = false);
 		QNetworkReply *post(const QUrl &url, const QByteArray &body, const QByteArray &type);
@@ -114,7 +128,14 @@ class PartsCatalogDialog : public QDialog
 
 		QNetworkAccessManager *m_network = nullptr;
 		QLineEdit *m_search = nullptr;
-		QComboBox *m_category = nullptr;
+		QComboBox *m_manufacturer = nullptr;
+		QTreeWidget *m_category = nullptr;
+			/// The categories which come with FaseCAD (path, icon)
+		QList<QPair<QString, QByteArray>> m_defaults;
+			/// Each category of the catalog, as the parts database of the
+			/// user calls it, and as it is shown
+		QHash<QString, QString> m_called;
+		QHash<QString, QString> m_labels;
 		QTableWidget *m_table = nullptr;
 		QPushButton *m_add = nullptr;
 		QPushButton *m_previous = nullptr;

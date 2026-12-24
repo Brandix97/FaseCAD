@@ -17,8 +17,11 @@
 */
 #include "partscatalogdialog.h"
 
+#include "partcategories.h"
+#include "partpickerdialog.h"
 #include "partsarchive.h"
 #include "partsdatabase.h"
+#include "partsdefaults.h"
 #include "partsmanagerdialog.h"
 #include "partssymbolfiles.h"
 #include "../ui/accountbuttons.h"
@@ -32,6 +35,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFormLayout>
+#include <QGridLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QIcon>
@@ -40,6 +44,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QLocale>
+#include <QMenu>
 #include <QMessageBox>
 #include <QNetworkAccessManager>
 #include <QNetworkDiskCache>
@@ -48,10 +53,13 @@
 #include <QPainter>
 #include <QPushButton>
 #include <QSettings>
+#include <QSplitter>
 #include <QStandardPaths>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QTreeWidget>
+#include <QTreeWidgetItemIterator>
 #include <QUrlQuery>
 #include <QVBoxLayout>
 
@@ -61,6 +69,8 @@ namespace {
 	const QString url_key = QStringLiteral("parts-catalog/url");
 	const QString default_url = QStringLiteral("https://api.fasecad.com/catalogo.php");
 	constexpr int photo_side = 40;
+		///The category of an item of the tree, empty for all of them
+	constexpr int path_role = Qt::UserRole;
 	constexpr qint64 photo_cache_size = 50 * 1024 * 1024;
 	enum Column { Photo, Manufacturer, OrderNumber, Description, Category, Columns };
 	const QString pro_url = QStringLiteral("https://my.fasecad.com");
@@ -71,6 +81,15 @@ namespace {
 	{
 		return QStringLiteral("%1 %2").arg(part.value(QStringLiteral("manufacturer")).toString(),
 										   part.value(QStringLiteral("order_number")).toString()).trimmed();
+	}
+}
+
+namespace {
+		///What a filter asks, for a QUrlQuery: it leaves "+" and "&" as they
+		///are, and the server reads them as a space and as another filter
+	QString asked(const QString &text)
+	{
+		return QString::fromLatin1(QUrl::toPercentEncoding(text));
 	}
 }
 
@@ -134,23 +153,42 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	m_network->setCache(cache);
 
 	auto *layout = new QVBoxLayout(this);
-	auto *filters = new QHBoxLayout();
+		//Each filter under its name: the maker and the article
+	auto *filters = new QGridLayout();
+	m_manufacturer = new QComboBox(this);
+	m_manufacturer->setObjectName(QStringLiteral("catalog_manufacturer"));
+	m_manufacturer->addItem(tr("Every manufacturer"), QString());
+	m_manufacturer->setMinimumWidth(180);
 	m_search = new QLineEdit(this);
 	m_search->setObjectName(QStringLiteral("catalog_search"));
-	m_search->setPlaceholderText(tr("Manufacturer, order number, description..."));
+	m_search->setPlaceholderText(tr("Order number, article number, description..."));
 	m_search->setClearButtonEnabled(true);
-	m_category = new QComboBox(this);
-	m_category->setObjectName(QStringLiteral("catalog_category"));
-	m_category->addItem(tr("Every category"), QString());
 	m_account = new QPushButton(this);
 	m_account->setObjectName(QStringLiteral("catalog_account_pb"));
 	showAccount();
-	filters->addWidget(m_search, 1);
-	filters->addWidget(m_category);
-	filters->addWidget(m_account);
+	auto *clear = new QPushButton(tr("Clear filters"), this);
+	clear->setObjectName(QStringLiteral("catalog_clear_pb"));
+	clear->setAutoDefault(false);
+	const auto filter = [this, filters](int column, const QString &name, QWidget *widget) {
+		auto *label = new QLabel(name, this);
+		label->setBuddy(widget);
+		filters->addWidget(label, 0, column);
+		filters->addWidget(widget, 1, column);
+	};
+	filter(0, tr("Manufacturer"), m_manufacturer);
+	filter(1, tr("Article"), m_search);
+	filters->addWidget(clear, 1, 2);
+	filters->addWidget(m_account, 1, 3);
+	filters->setColumnStretch(1, 1);
 	layout->addLayout(filters);
 
-	m_table = new QTableWidget(0, Columns, this);
+		//The categories on the left, as in the parts manager
+	auto *splitter = new QSplitter(Qt::Horizontal, this);
+	m_category = new QTreeWidget(splitter);
+	m_category->setObjectName(QStringLiteral("catalog_category"));
+	m_category->setHeaderHidden(true);
+	fillCategories({});
+	m_table = new QTableWidget(0, Columns, splitter);
 	m_table->setObjectName(QStringLiteral("catalog_table"));
 	m_table->setHorizontalHeaderLabels({QString(), tr("Manufacturer"), tr("Order number"),
 										tr("Description"), tr("Category")});
@@ -162,7 +200,11 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	m_table->setIconSize(QSize(photo_side, photo_side));
 	m_table->horizontalHeader()->setSectionResizeMode(Description, QHeaderView::Stretch);
 	m_table->setColumnWidth(Photo, photo_side + 8);
-	layout->addWidget(m_table, 1);
+	splitter->setStretchFactor(0, 0);
+	splitter->setStretchFactor(1, 1);
+	splitter->setSizes({260, 800});
+	splitter->setChildrenCollapsible(false);
+	layout->addWidget(splitter, 1);
 
 	auto *pages = new QHBoxLayout();
 	m_previous = new QPushButton(tr("< Previous"), this);
@@ -183,8 +225,14 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	admin->setContentsMargins(0, 0, 0, 0);
 	m_upload = new QPushButton(tr("Upload parts..."), m_admin_bar);
 	m_upload->setObjectName(QStringLiteral("catalog_upload_pb"));
-	m_upload->setToolTip(tr("Send .faspart files of the parts manager to the official catalog. "
+	m_upload->setToolTip(tr("Send parts to the official catalog. "
 							"A part with the same manufacturer and order number is replaced."));
+	auto *sources = new QMenu(m_upload);
+	QAction *from_database = sources->addAction(tr("From my parts database..."));
+	from_database->setObjectName(QStringLiteral("catalog_upload_database"));
+	QAction *from_files = sources->addAction(tr("From .faspart files..."));
+	from_files->setObjectName(QStringLiteral("catalog_upload_files"));
+	m_upload->setMenu(sources);
 	m_edit = new QPushButton(tr("Edit data..."), m_admin_bar);
 	m_edit->setObjectName(QStringLiteral("catalog_edit_pb"));
 	m_remove = new QPushButton(tr("Remove from the catalog"), m_admin_bar);
@@ -213,8 +261,19 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	m_typing->setSingleShot(true);
 	m_typing->setInterval(400);
 	connect(m_typing, &QTimer::timeout, this, [this]() {search(1);});
+	connect(m_manufacturer, qOverload<int>(&QComboBox::activated), this, [this]() {search(1);});
+	connect(clear, &QPushButton::clicked, this, [this]() {
+		m_typing->stop();
+		m_manufacturer->setCurrentIndex(0);
+		m_search->clear();
+		{
+			const QSignalBlocker blocker(m_category);
+			m_category->setCurrentItem(m_category->topLevelItem(0));
+		}
+		search(1);
+	});
 	connect(m_search, &QLineEdit::textEdited, m_typing, qOverload<>(&QTimer::start));
-	connect(m_category, qOverload<int>(&QComboBox::activated), this, [this]() {search(1);});
+	connect(m_category, &QTreeWidget::itemSelectionChanged, this, [this]() {search(1);});
 	connect(m_previous, &QPushButton::clicked, this, [this]() {search(m_page - 1);});
 	connect(m_next, &QPushButton::clicked, this, [this]() {search(m_page + 1);});
 	connect(m_table, &QTableWidget::itemSelectionChanged, this, [this]() {
@@ -224,7 +283,8 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 		m_remove->setEnabled(selected > 0);
 	});
 	connect(m_add, &QPushButton::clicked, this, &PartsCatalogDialog::addSelected);
-	connect(m_upload, &QPushButton::clicked, this, &PartsCatalogDialog::chooseUploads);
+	connect(from_database, &QAction::triggered, this, &PartsCatalogDialog::chooseUploadParts);
+	connect(from_files, &QAction::triggered, this, &PartsCatalogDialog::chooseUploads);
 	connect(m_edit, &QPushButton::clicked, this, &PartsCatalogDialog::editSelected);
 	connect(m_remove, &QPushButton::clicked, this, &PartsCatalogDialog::removeSelected);
 	connect(m_account, &QPushButton::clicked, this, &PartsCatalogDialog::signIn);
@@ -232,7 +292,7 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	setProperty("replace", false);
 	connect(replace, &QCheckBox::toggled, this, [this](bool on) {setProperty("replace", on);});
 
-	resize(900, 600);
+	resize(1100, 640);
 	QTimer::singleShot(0, this, [this]() {search(1);});
 }
 
@@ -278,10 +338,23 @@ void PartsCatalogDialog::search(int page)
 	QUrlQuery query;
 	query.addQueryItem(QStringLiteral("lista"), QString());
 	if (!m_search->text().trimmed().isEmpty())
-		query.addQueryItem(QStringLiteral("q"), m_search->text().trimmed());
-	const QString category = m_category->currentData().toString();
-	if (!category.isEmpty())
-		query.addQueryItem(QStringLiteral("categoria"), category);
+		query.addQueryItem(QStringLiteral("articulo"), asked(m_search->text().trimmed()));
+	const QString manufacturer = m_manufacturer->currentData().toString();
+	if (!manufacturer.isEmpty())
+		query.addQueryItem(QStringLiteral("fabricante"), asked(manufacturer));
+		//A category holds the parts of its subcategories, each asked for as
+		//the catalog calls it
+	if (const QTreeWidgetItem *item = m_category->currentItem()) {
+		const QString path = item->data(0, path_role).toString();
+		QStringList names;
+		for (auto it = m_called.constBegin() ; it != m_called.constEnd() ; ++it)
+			if (!path.isEmpty() && PartCategoryPath::isWithin(it.value(), path)) names << it.key();
+			//None in the catalog: asked for all the same, nothing is listed
+		if (!path.isEmpty() && names.isEmpty()) names << path;
+		names.sort();
+		for (const QString &name : std::as_const(names))
+			query.addQueryItem(QStringLiteral("categoria[]"), asked(name));
+	}
 	query.addQueryItem(QStringLiteral("pagina"), QString::number(m_page));
 	QUrl url = serverUrl();
 	url.setQuery(query);
@@ -339,6 +412,71 @@ QString PartsCatalogDialog::refusal(QNetworkReply *reply, const QString &name)
 	return name.isEmpty() ? text : QStringLiteral("%1: %2").arg(name, text);
 }
 
+/**
+	@brief PartsCatalogDialog::fillCategories
+	The tree of the categories: those which come with FaseCAD, as the parts
+	database of the user calls them and in the language in use, and those
+	of @p catalog (which has each in one language only). One without parts
+	in the catalog is grey. The chosen one stays chosen
+*/
+void PartsCatalogDialog::fillCategories(const QStringList &catalog)
+{
+	PartsDatabase database;
+	const bool known = PartsDatabase::isEnabled() && database.open(PartsDatabase::path());
+	if (known && m_defaults.isEmpty())
+		for (const PartCategory &category : database.categoryList())
+			if (PartsDefaults::isBuiltinCategory(database, category.name))
+				m_defaults.append({category.name, category.icon});
+
+	m_called.clear();
+	m_labels.clear();
+	QStringList paths;
+	QHash<QString, QByteArray> icons;
+	for (const auto &[path, icon] : std::as_const(m_defaults)) {
+		paths << path;
+		icons.insert(path.toLower(), icon);
+	}
+	for (const QString &name : catalog) {
+		const QString path = PartCategoryPath::normalized(
+				known ? database.categoryCalledHere(name) : name);
+		m_called.insert(name, path);
+		m_labels.insert(name, known ? database.categoryLabel(path) : path);
+		for (QString up = path ; !up.isEmpty() ; up = PartCategoryPath::parent(up))
+			if (!paths.contains(up, Qt::CaseInsensitive)) paths << up;
+	}
+	std::sort(paths.begin(), paths.end(), &PartCategoryPath::less);
+
+	const QTreeWidgetItem *current = m_category->currentItem();
+	const QString chosen = current ? current->data(0, path_role).toString() : QString();
+	QSet<QString> closed;
+	for (QTreeWidgetItemIterator it(m_category) ; *it ; ++it)
+		if ((*it)->childCount() && !(*it)->isExpanded())
+			closed.insert((*it)->data(0, path_role).toString());
+
+	const QSignalBlocker blocker(m_category);
+	m_category->clear();
+	auto *all = new QTreeWidgetItem(m_category, {tr("Every category")});
+	QTreeWidgetItem *to_select = all;
+	QHash<QString, QTreeWidgetItem *> items;
+	for (const QString &path : std::as_const(paths)) {
+		QTreeWidgetItem *parent = items.value(PartCategoryPath::parent(path).toLower(), all);
+		auto *item = new QTreeWidgetItem(parent, {PartCategoryPath::leaf(
+				known ? database.categoryLabel(path) : path)});
+		item->setData(0, path_role, path);
+		item->setIcon(0, PartCategoryIcons::icon(icons.value(path.toLower())));
+		const bool any = std::any_of(m_called.constBegin(), m_called.constEnd(),
+									 [&path](const QString &called) {
+			return PartCategoryPath::isWithin(called, path);
+		});
+		if (!any) item->setForeground(0, palette().brush(QPalette::Disabled, QPalette::Text));
+		items.insert(path.toLower(), item);
+		if (path == chosen) to_select = item;
+	}
+	for (QTreeWidgetItemIterator it(m_category) ; *it ; ++it)
+		(*it)->setExpanded(!closed.contains((*it)->data(0, path_role).toString()));
+	m_category->setCurrentItem(to_select);
+}
+
 void PartsCatalogDialog::showList(const QByteArray &data)
 {
 	const QJsonObject answer = QJsonDocument::fromJson(data).object();
@@ -347,15 +485,19 @@ void PartsCatalogDialog::showList(const QByteArray &data)
 		emit listShown();
 		return;
 	}
-		//The categories, the chosen one kept
-	const QString chosen = m_category->currentData().toString();
+	QStringList categories;
+	for (const QJsonValue &category : answer.value(QStringLiteral("categorias")).toArray())
+		categories << category.toString();
+	fillCategories(categories);
+		//The manufacturers, the chosen one kept
+	const QString maker = m_manufacturer->currentData().toString();
 	{
-		const QSignalBlocker blocker(m_category);
-		m_category->clear();
-		m_category->addItem(tr("Every category"), QString());
-		for (const QJsonValue &category : answer.value(QStringLiteral("categorias")).toArray())
-			m_category->addItem(category.toString(), category.toString());
-		m_category->setCurrentIndex(qMax(0, m_category->findData(chosen)));
+		const QSignalBlocker blocker(m_manufacturer);
+		m_manufacturer->clear();
+		m_manufacturer->addItem(tr("Every manufacturer"), QString());
+		for (const QJsonValue &name : answer.value(QStringLiteral("fabricantes")).toArray())
+			m_manufacturer->addItem(name.toString(), name.toString());
+		m_manufacturer->setCurrentIndex(qMax(0, m_manufacturer->findData(maker)));
 	}
 
 	m_listed.clear();
@@ -374,7 +516,7 @@ void PartsCatalogDialog::showList(const QByteArray &data)
 		const QString description = part.value(QStringLiteral("description")).toString();
 		cell(Description, description.isEmpty() ? part.value(QStringLiteral("designation")).toString()
 												: description);
-		cell(Category, part.value(QStringLiteral("category")).toString());
+		cell(Category, m_labels.value(part.value(QStringLiteral("category")).toString()));
 		const QString id = part.value(QStringLiteral("id")).toString();
 		if (part.value(QStringLiteral("photo")).toBool()) askPhoto(row, id);
 	}
@@ -535,11 +677,71 @@ void PartsCatalogDialog::chooseUploads()
 	upload(paths);
 }
 
+void PartsCatalogDialog::chooseUploadParts()
+{
+	if (!PartsDatabase::isEnabled()) {
+		m_status->setText(tr("The parts database is not in use (Settings > General)."));
+		return;
+	}
+	PartsDatabase database;
+	QString error;
+	if (!database.open(PartsDatabase::path(), &error)) {
+		m_status->setText(error);
+		return;
+	}
+	PartPickerDialog picker(&database, this, QStringLiteral("catalog"));
+	picker.allowSeveral();
+	if (picker.exec() == QDialog::Accepted) uploadParts(picker.selectedIds());
+}
+
 void PartsCatalogDialog::upload(const QStringList &paths)
 {
-	if (paths.isEmpty()) return;
+	QList<Upload> uploads;
+	for (const QString &path : paths)
+		uploads.append({QFileInfo(path).fileName(), [path](QString *error) {
+			QFile file(path);
+			if (file.open(QIODevice::ReadOnly)) return file.readAll();
+			*error = tr("the file cannot be read");
+			return QByteArray();
+		}});
+	send(uploads);
+}
+
+void PartsCatalogDialog::uploadParts(const QList<qint64> &ids)
+{
+	PartsDatabase database;
+	QString open_error;
+	if (!database.open(PartsDatabase::path(), &open_error)) {
+		m_status->setText(open_error);
+		return;
+	}
+	QList<Upload> uploads;
+	for (const qint64 id : ids) {
+		const std::optional<Part> part = database.part(id);
+		if (!part) continue;
+		const QString name = QStringLiteral("%1 %2").arg(part->manufacturer, part->order_number).trimmed();
+		uploads.append({name, [id](QString *error) {
+			PartsDatabase database;
+			if (!database.open(PartsDatabase::path(), error)) return QByteArray();
+			std::optional<PartsArchive::Content> content =
+					PartsArchive::contentOf(database, id, &PartsSymbolFiles::read, error);
+			if (!content) return QByteArray();
+				//The user's own: every user of the catalog would see it
+			content->part.internal_reference.clear();
+			content->part.supplier.clear();
+			content->part.supplier_reference.clear();
+			content->part.price.reset();
+			return PartsArchive::toBytes(*content, error);
+		}});
+	}
+	send(uploads);
+}
+
+void PartsCatalogDialog::send(const QList<Upload> &uploads)
+{
+	if (uploads.isEmpty()) return;
 		//One after the other: a part can carry a 3D model of many MB
-	auto left = std::make_shared<QStringList>(paths);
+	auto left = std::make_shared<QList<Upload>>(uploads);
 	auto state = std::make_shared<QPair<QStringList, QStringList>>();  //sent, failed
 	auto next = std::make_shared<std::function<void()>>();
 	std::weak_ptr<std::function<void()>> weak_next = next;
@@ -558,17 +760,18 @@ void PartsCatalogDialog::upload(const QStringList &paths)
 			emit catalogChanged(state->second.isEmpty());
 			return;
 		}
-		const QString path = left->takeFirst();
-		const QString name = QFileInfo(path).fileName();
-		QFile file(path);
-		if (!file.open(QIODevice::ReadOnly)) {
-			state->second << tr("%1: the file cannot be read").arg(name);
+		const Upload upload = left->takeFirst();
+		const QString name = upload.name;
+		QString error;
+		const QByteArray faspart = upload.read(&error);
+		if (faspart.isEmpty()) {
+			state->second << QStringLiteral("%1: %2").arg(name, error);
 			(*next)();
 			return;
 		}
 		m_status->setText(tr("Uploading %1...").arg(name));
 		++m_busy;
-		QNetworkReply *reply = post(urlFor(QStringLiteral("subir")), file.readAll(), "application/octet-stream");
+		QNetworkReply *reply = post(urlFor(QStringLiteral("subir")), faspart, "application/octet-stream");
 		connect(reply, &QNetworkReply::finished, this, [this, reply, name, left, state, next]() {
 			reply->deleteLater();
 			--m_busy;
