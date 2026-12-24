@@ -25,14 +25,14 @@
 #include "partsmanagerdialog.h"
 #include "partssymbolfiles.h"
 #include "../ui/accountbuttons.h"
+#include "../ui/searchcombobox.h"
 #include "../utils/fasecadaccount.h"
 #include "../utils/fasecadservices.h"
 
 #include <QCheckBox>
 #include <QComboBox>
-#include <QCompleter>
+#include <QDesktopServices>
 #include <QDialogButtonBox>
-#include <QEvent>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -56,6 +56,7 @@
 #include <QPushButton>
 #include <QSettings>
 #include <QSplitter>
+#include <QStackedWidget>
 #include <QStandardPaths>
 #include <QTableWidget>
 #include <QTemporaryDir>
@@ -154,20 +155,23 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	cache->setMaximumCacheSize(photo_cache_size);
 	m_network->setCache(cache);
 
-	auto *layout = new QVBoxLayout(this);
+	auto *root = new QVBoxLayout(this);
+	m_stack = new QStackedWidget(this);
+	m_catalog = new QWidget(m_stack);
+	m_stack->addWidget(m_catalog);
+	m_gate = makeGate();
+	m_stack->addWidget(m_gate);
+	root->addWidget(m_stack, 1);
+
+	auto *layout = new QVBoxLayout(m_catalog);
+	layout->setContentsMargins(0, 0, 0, 0);
 		//Each filter under its name: the maker and the article
 	auto *filters = new QGridLayout();
-	m_manufacturer = new QComboBox(this);
+	m_manufacturer = new SearchComboBox(this);
 	m_manufacturer->setObjectName(QStringLiteral("catalog_manufacturer"));
 	m_manufacturer->addItem(tr("Every manufacturer"), QString());
 	m_manufacturer->setMinimumWidth(220);
-		//Written in it, only the manufacturers with that text are offered
-	m_manufacturer->setEditable(true);
-	m_manufacturer->setInsertPolicy(QComboBox::NoInsert);
-	m_manufacturer->completer()->setCompletionMode(QCompleter::PopupCompletion);
-	m_manufacturer->completer()->setFilterMode(Qt::MatchContains);
-	m_manufacturer->completer()->setCaseSensitivity(Qt::CaseInsensitive);
-	m_manufacturer->lineEdit()->installEventFilter(this);
+	m_manufacturer->setSearchPlaceholder(tr("Search a manufacturer"));
 	m_search = new QLineEdit(this);
 	m_search->setObjectName(QStringLiteral("catalog_search"));
 	m_search->setPlaceholderText(tr("Order number, article number, description..."));
@@ -254,26 +258,23 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	layout->addWidget(m_admin_bar);
 	showAdmin(false);
 
-	auto *replace = new QCheckBox(tr("Replace the parts my database has already"), this);
-	replace->setObjectName(QStringLiteral("catalog_replace"));
+	m_replace = new QCheckBox(tr("Replace the parts my database has already"), this);
+	m_replace->setObjectName(QStringLiteral("catalog_replace"));
 	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
 	m_add = buttons->addButton(tr("Add to my parts database"), QDialogButtonBox::ActionRole);
 	m_add->setObjectName(QStringLiteral("catalog_add_pb"));
 	m_add->setEnabled(false);
 	auto *bottom = new QHBoxLayout();
-	bottom->addWidget(replace);
+	bottom->addWidget(m_replace);
 	bottom->addStretch();
 	bottom->addWidget(buttons);
-	layout->addLayout(bottom);
+	root->addLayout(bottom);
 
 	m_typing = new QTimer(this);
 	m_typing->setSingleShot(true);
 	m_typing->setInterval(400);
 	connect(m_typing, &QTimer::timeout, this, [this]() {search(1);});
-	connect(m_manufacturer, qOverload<int>(&QComboBox::activated),
-			this, &PartsCatalogDialog::chooseManufacturer);
-	connect(m_manufacturer->lineEdit(), &QLineEdit::editingFinished,
-			this, &PartsCatalogDialog::chooseManufacturer);
+	connect(m_manufacturer, qOverload<int>(&QComboBox::activated), this, [this]() {search(1);});
 	connect(clear, &QPushButton::clicked, this, [this]() {
 		m_typing->stop();
 		m_manufacturer->setCurrentIndex(0);
@@ -302,11 +303,16 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	connect(m_account, &QPushButton::clicked, this, &PartsCatalogDialog::signIn);
 	connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
 	setProperty("replace", false);
-	connect(replace, &QCheckBox::toggled, this, [this](bool on) {setProperty("replace", on);});
+	connect(m_replace, &QCheckBox::toggled, this, [this](bool on) {setProperty("replace", on);});
 
 		//Enter in a filter searches: it presses no button
 	for (QPushButton *button : findChildren<QPushButton *>()) button->setAutoDefault(false);
 	resize(1100, 640);
+		//Closed by another computer while this window is open
+	connect(FaseCadServices::instance(), &FaseCadServices::sessionLost,
+			this, [this]() {showGate(Gate::Closed);});
+	if (FaseCadAccount::isSet()) showCatalog();
+	else showGate(Gate::SignIn);
 	QTimer::singleShot(0, this, [this]() {search(1);});
 }
 
@@ -354,7 +360,6 @@ void PartsCatalogDialog::search(int page)
 	if (!m_search->text().trimmed().isEmpty())
 		query.addQueryItem(QStringLiteral("articulo"), asked(m_search->text().trimmed()));
 	const QString manufacturer = m_manufacturer->currentData().toString();
-	m_manufacturer_asked = manufacturer;
 	if (!manufacturer.isEmpty())
 		query.addQueryItem(QStringLiteral("fabricante"), asked(manufacturer));
 		//A category holds the parts of its subcategories, each asked for as
@@ -398,7 +403,182 @@ void PartsCatalogDialog::showRefusal(QNetworkReply *reply)
 	m_previous->setEnabled(false);
 	m_next->setEnabled(false);
 	showAdmin(false);
+	const int code = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 	m_status->setText(refusal(reply));
+	if (code == 401) showGate(FaseCadAccount::isSet() ? Gate::Wrong : Gate::SignIn);
+	else if (code == 402) showGate(Gate::NoPro);
+	else if (code == 409) showGate(Gate::Closed);
+	else if (m_stack->currentWidget() == m_gate) {
+			//Not the account: the server does not answer
+		m_gate_error->setText(m_status->text());
+		m_gate_error->show();
+	}
+}
+
+/**
+	@brief PartsCatalogDialog::makeGate
+	The screen in the place of the catalog for who cannot use it: signing in
+	right there, or subscribing
+*/
+QWidget *PartsCatalogDialog::makeGate()
+{
+	auto *gate = new QWidget(m_stack);
+	gate->setObjectName(QStringLiteral("catalog_gate"));
+	auto *column = new QWidget(gate);
+	column->setFixedWidth(400);
+	auto *middle = new QGridLayout(gate);
+	middle->addWidget(column, 1, 1);
+	middle->setRowStretch(0, 1);
+	middle->setRowStretch(2, 1);
+	middle->setColumnStretch(0, 1);
+	middle->setColumnStretch(2, 1);
+
+	auto *layout = new QVBoxLayout(column);
+	layout->setSpacing(12);
+	auto *logo = new QLabel(column);
+	logo->setPixmap(QIcon(QStringLiteral(":/ico/branding/logo.svg")).pixmap(QSize(72, 72), devicePixelRatioF()));
+	logo->setAlignment(Qt::AlignCenter);
+	layout->addWidget(logo);
+	m_gate_title = new QLabel(column);
+	m_gate_title->setObjectName(QStringLiteral("catalog_gate_title"));
+	m_gate_title->setAlignment(Qt::AlignCenter);
+	m_gate_title->setWordWrap(true);
+	QFont font = m_gate_title->font();
+	font.setPointSizeF(font.pointSizeF() * 1.6);
+	font.setBold(true);
+	m_gate_title->setFont(font);
+	layout->addWidget(m_gate_title);
+	m_gate_text = new QLabel(column);
+	m_gate_text->setObjectName(QStringLiteral("catalog_gate_text"));
+	m_gate_text->setAlignment(Qt::AlignCenter);
+	m_gate_text->setWordWrap(true);
+	layout->addWidget(m_gate_text);
+	m_gate_error = new QLabel(column);
+	m_gate_error->setObjectName(QStringLiteral("catalog_gate_error"));
+	m_gate_error->setAlignment(Qt::AlignCenter);
+	m_gate_error->setWordWrap(true);
+	m_gate_error->setStyleSheet(QStringLiteral("color: #E74C3C; font-weight: bold;"));
+	layout->addWidget(m_gate_error);
+
+	m_gate_form = new QWidget(column);
+	auto *form = new QVBoxLayout(m_gate_form);
+	form->setContentsMargins(0, 0, 0, 0);
+	m_user = new QLineEdit(m_gate_form);
+	m_user->setObjectName(QStringLiteral("catalog_user"));
+	m_password = new QLineEdit(m_gate_form);
+	m_password->setObjectName(QStringLiteral("catalog_password"));
+	m_password->setEchoMode(QLineEdit::Password);
+	const auto field = [this, form](const QString &name, QLineEdit *edit) {
+		auto *label = new QLabel(name, m_gate_form);
+		label->setBuddy(edit);
+		edit->setMinimumHeight(32);
+		form->addWidget(label);
+		form->addWidget(edit);
+	};
+	field(tr("User or email"), m_user);
+	field(tr("Password"), m_password);
+	m_enter = new QPushButton(tr("Sign in"), m_gate_form);
+	m_enter->setObjectName(QStringLiteral("catalog_enter_pb"));
+	m_enter->setMinimumHeight(36);
+	form->addSpacing(6);
+	form->addWidget(m_enter);
+	auto *links = new QLabel(QStringLiteral("<a href=\"%1/registro.php\">%2</a> · <a href=\"%1/olvido.php\">%3</a>")
+							 .arg(pro_url, tr("Create an account"), tr("Forgot the password?")), m_gate_form);
+	links->setAlignment(Qt::AlignCenter);
+	links->setOpenExternalLinks(true);
+	links->setTextInteractionFlags(Qt::TextBrowserInteraction);
+	form->addWidget(links);
+	layout->addWidget(m_gate_form);
+
+	m_subscribe = new QPushButton(tr("Subscribe to FaseCAD Pro"), column);
+	m_subscribe->setObjectName(QStringLiteral("catalog_subscribe_pb"));
+	m_subscribe->setMinimumHeight(36);
+	layout->addWidget(m_subscribe);
+	m_other_account = new QPushButton(tr("Use another account"), column);
+	m_other_account->setObjectName(QStringLiteral("catalog_other_account_pb"));
+	layout->addWidget(m_other_account);
+
+	connect(m_enter, &QPushButton::clicked, this, &PartsCatalogDialog::enter);
+	connect(m_password, &QLineEdit::returnPressed, this, &PartsCatalogDialog::enter);
+	connect(m_user, &QLineEdit::returnPressed, m_password, qOverload<>(&QWidget::setFocus));
+	connect(m_subscribe, &QPushButton::clicked, this, []() {QDesktopServices::openUrl(QUrl(pro_url));});
+	connect(m_other_account, &QPushButton::clicked, this, [this]() {
+		showGate(Gate::SignIn);
+		m_user->clear();
+		m_user->setFocus();
+	});
+	return gate;
+}
+
+void PartsCatalogDialog::showGate(Gate gate)
+{
+	QString title = tr("Sign in to use the catalog");
+	QString text = tr("The official parts catalog is part of FaseCAD Pro. Sign in with your "
+					  "fasecad.com account to search it and add its parts to your database.");
+	QString error;
+	if (gate == Gate::NoPro) {
+		title = tr("This account has no FaseCAD Pro");
+		text = tr("You are signed in as %1. The official parts catalog needs a FaseCAD Pro "
+				  "subscription running.").arg(FaseCadAccount::user());
+	} else if (gate == Gate::Wrong) {
+		error = tr("The user or the password is wrong.");
+	} else if (gate == Gate::Closed) {
+		error = tr("Your session was closed: the account is open on another computer.");
+	}
+	m_gate_title->setText(title);
+	m_gate_text->setText(text);
+	m_gate_error->setText(error);
+	m_gate_error->setVisible(!error.isEmpty());
+	m_gate_form->setVisible(gate != Gate::NoPro);
+	m_subscribe->setVisible(gate == Gate::NoPro);
+	m_other_account->setVisible(gate == Gate::NoPro);
+	if (m_user->text().isEmpty()) m_user->setText(FaseCadAccount::user());
+	m_password->clear();
+	m_stack->setCurrentWidget(m_gate);
+	m_add->hide();
+	m_replace->hide();
+	(m_user->text().isEmpty() ? m_user : m_password)->setFocus();
+}
+
+void PartsCatalogDialog::showCatalog()
+{
+	if (m_stack->currentWidget() == m_gate) m_search->setFocus();
+	m_stack->setCurrentWidget(m_catalog);
+	m_add->show();
+	m_replace->show();
+}
+
+/**
+	@brief PartsCatalogDialog::enter
+	Sign in with what is written in the sign-in screen
+*/
+void PartsCatalogDialog::enter()
+{
+	if (!m_enter->isEnabled()) return;
+	const QString user = m_user->text().trimmed();
+	if (user.isEmpty() || m_password->text().isEmpty()) {
+		(user.isEmpty() ? m_user : m_password)->setFocus();
+		return;
+	}
+	m_enter->setEnabled(false);
+	m_enter->setText(tr("Signing in..."));
+	m_gate_error->hide();
+	FaseCadAccount::set(user, m_password->text());
+	QString error;
+	const bool open = AccountButtons::openSession(this, &error);
+	m_enter->setEnabled(true);
+	m_enter->setText(tr("Sign in"));
+	showAccount();
+	if (open) {
+			//The answer shows the catalog, or that it needs FaseCAD Pro
+		m_password->clear();
+		search(1);
+	} else if (!error.isEmpty()) {
+		m_gate_error->setText(error);
+		m_gate_error->show();
+		m_password->selectAll();
+		m_password->setFocus();
+	}
 }
 
 QString PartsCatalogDialog::refusal(QNetworkReply *reply, const QString &name)
@@ -425,35 +605,6 @@ QString PartsCatalogDialog::refusal(QNetworkReply *reply, const QString &name)
 		text = tr("The catalog cannot be reached: %1").arg(reply->errorString());
 	}
 	return name.isEmpty() ? text : QStringLiteral("%1: %2").arg(name, text);
-}
-
-/**
-	@brief PartsCatalogDialog::chooseManufacturer
-	What is written in the manufacturers becomes one of the list: the one
-	of that name, or the only one with that text; nothing written is all of
-	them. Anything else is discarded and the one there was comes back
-*/
-void PartsCatalogDialog::chooseManufacturer()
-{
-	const QString text = m_manufacturer->currentText().trimmed();
-	int index = text.isEmpty() ? 0 : m_manufacturer->findText(text, Qt::MatchFixedString);
-	if (index < 0) {
-		QList<int> found;
-		for (int i = 1 ; i < m_manufacturer->count() ; ++i)
-			if (m_manufacturer->itemText(i).contains(text, Qt::CaseInsensitive)) found << i;
-		index = found.size() == 1 ? found.first() : m_manufacturer->currentIndex();
-	}
-	m_manufacturer->setCurrentIndex(index);
-	m_manufacturer->setEditText(m_manufacturer->itemText(index));
-	if (m_manufacturer->currentData().toString() != m_manufacturer_asked) search(1);
-}
-
-bool PartsCatalogDialog::eventFilter(QObject *watched, QEvent *event)
-{
-		//Clicked, all of it is selected: writing replaces it
-	if (watched == m_manufacturer->lineEdit() && event->type() == QEvent::FocusIn)
-		QTimer::singleShot(0, m_manufacturer->lineEdit(), &QLineEdit::selectAll);
-	return QDialog::eventFilter(watched, event);
 }
 
 /**
@@ -529,24 +680,19 @@ void PartsCatalogDialog::showList(const QByteArray &data)
 		emit listShown();
 		return;
 	}
+	showCatalog();
 	QStringList categories;
 	for (const QJsonValue &category : answer.value(QStringLiteral("categorias")).toArray())
 		categories << category.toString();
 	fillCategories(categories);
 		//The manufacturers, the chosen one kept
 	const QString maker = m_manufacturer->currentData().toString();
-	QStringList makers, listed_makers;
-	for (const QJsonValue &name : answer.value(QStringLiteral("fabricantes")).toArray())
-		makers << name.toString();
-	for (int i = 1 ; i < m_manufacturer->count() ; ++i)
-		listed_makers << m_manufacturer->itemText(i);
-		//The same ones: left alone, the user may be writing in it
-	if (makers != listed_makers) {
+	{
 		const QSignalBlocker blocker(m_manufacturer);
 		m_manufacturer->clear();
 		m_manufacturer->addItem(tr("Every manufacturer"), QString());
-		for (const QString &name : std::as_const(makers))
-			m_manufacturer->addItem(name, name);
+		for (const QJsonValue &name : answer.value(QStringLiteral("fabricantes")).toArray())
+			m_manufacturer->addItem(name.toString(), name.toString());
 		m_manufacturer->setCurrentIndex(qMax(0, m_manufacturer->findData(maker)));
 	}
 
@@ -696,6 +842,11 @@ void PartsCatalogDialog::signIn()
 {
 	if (!AccountButtons::signIn(this)) return;
 	showAccount();
+		//Signed out: nothing of the catalog stays in sight
+	if (!FaseCadAccount::isSet()) {
+		m_user->clear();
+		showGate(Gate::SignIn);
+	}
 	search(m_page);
 }
 

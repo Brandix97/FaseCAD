@@ -20,20 +20,23 @@
 #include "partsdb/partpickerdialog.h"
 #include "partsdb/partscatalogdialog.h"
 #include "utils/fasecadaccount.h"
+#include "utils/fasecadservices.h"
 #include "partsdb/partsdatabase.h"
 #include "partsdb/partsdefaults.h"
 
 #include <QAction>
 #include <QBuffer>
 #include <QComboBox>
-#include <QCompleter>
 #include <QFile>
+#include <QFrame>
 #include <QHash>
 #include <QImage>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QPushButton>
 #include <QSignalSpy>
 #include <QTableWidget>
@@ -66,6 +69,8 @@ class tst_partscatalog : public QObject
 	bool m_pro = true;
 	bool m_admin = false;
 	QStringList m_asked;
+	bool m_gate = false;
+	QJsonArray m_makers{QStringLiteral("Acme"), QStringLiteral("R&D + Co")};
 	QJsonArray m_categories{QStringLiteral("Power supplies")};
 	QHash<QTcpSocket *, QByteArray> m_pending;
 	QList<QByteArray> m_uploads;
@@ -113,7 +118,14 @@ class tst_partscatalog : public QObject
 		const bool changing = query.hasQueryItem(QStringLiteral("subir"))
 				|| query.hasQueryItem(QStringLiteral("borrar"))
 				|| (posted && query.hasQueryItem(QStringLiteral("datos")));
-		if (changing && !m_admin) {
+		if (query.hasQueryItem(QStringLiteral("entrar"))) {
+			code = keyed ? 200 : 401;
+			body = keyed ? "{\"sesion\":\"0123456789abcdef0123456789abcdef\",\"suscripcion\":true}"
+						 : "{\"error\":\"No.\"}";
+		} else if (m_gate && !(keyed && request.toLower().contains("x-fasecad-sesion: "))) {
+			code = 401;
+			body = "{\"error\":\"Hace falta una cuenta.\"}";
+		} else if (changing && !m_admin) {
 			code = 403;
 			body = "{\"error\":\"Solo los administradores pueden cambiar el catálogo.\"}";
 		} else if (query.hasQueryItem(QStringLiteral("subir"))) {
@@ -149,7 +161,7 @@ class tst_partscatalog : public QObject
 				{QStringLiteral("pagina"), 1},
 				{QStringLiteral("por_pagina"), 60},
 				{QStringLiteral("admin"), m_admin},
-				{QStringLiteral("fabricantes"), QJsonArray{QStringLiteral("Acme"), QStringLiteral("R&D + Co")}},
+				{QStringLiteral("fabricantes"), m_makers},
 				{QStringLiteral("categorias"), m_categories},
 				{QStringLiteral("piezas"), found ? QJsonArray{part} : QJsonArray{}}}).toJson();
 		} else if (query.queryItemValue(QStringLiteral("foto")) == QLatin1String("acme-ps-30")) {
@@ -190,6 +202,9 @@ private slots:
 		});
 		PartsCatalogDialog::setServerUrl(QUrl(QStringLiteral("http://127.0.0.1:%1/catalogo.php")
 											  .arg(m_server.serverPort())));
+
+		FaseCadServices::setServerUrl(QUrl(QStringLiteral("http://127.0.0.1:%1/cuenta.php")
+										   .arg(m_server.serverPort())));
 
 			//The part the catalog offers, as a .faspart with its photo
 		QImage image(16, 16, QImage::Format_ARGB32);
@@ -420,53 +435,78 @@ private slots:
 		QCOMPARE(maker->currentIndex(), 0);
 	}
 
-		/// The manufacturer can be written: only those with that text are
-		/// offered, and one not in the list is discarded
-	void theManufacturerIsWritten()
+		/// The list of manufacturers opens with a field to write in: only
+		/// those with that text are left, and only they can be chosen
+	void theManufacturerIsSearchedInItsList()
 	{
+		m_makers = {QStringLiteral("ABB"), QStringLiteral("Acme"), QStringLiteral("Weidmüller")};
 		PartsCatalogDialog dialog;
+		dialog.show();
 		QSignalSpy listed(&dialog, &PartsCatalogDialog::listShown);
 		QVERIFY(listed.wait(10000));
 		auto *maker = dialog.findChild<QComboBox *>(QStringLiteral("catalog_manufacturer"));
 		QVERIFY(maker);
-		QLineEdit *edit = maker->lineEdit();
-		QVERIFY(edit);
+		auto *popup = maker->findChild<QFrame *>(QStringLiteral("search_popup"));
+		auto *field = maker->findChild<QLineEdit *>(QStringLiteral("search_le"));
+		auto *list = maker->findChild<QListWidget *>(QStringLiteral("search_list"));
+		QVERIFY(popup && field && list);
+		QVERIFY(!field->actions().isEmpty() && !field->actions().first()->icon().isNull());
+		const auto shown = [list]() {
+			QStringList names;
+			for (int i = 0 ; i < list->count() ; ++i)
+				if (!list->item(i)->isHidden()) names << list->item(i)->text();
+			return names;
+		};
 
-			//In the middle of the name, any case
-		maker->completer()->setCompletionPrefix(QStringLiteral("+ co"));
-		QCOMPARE(maker->completer()->completionCount(), 1);
-		QCOMPARE(maker->completer()->currentCompletion(), QStringLiteral("R&D + Co"));
-		maker->completer()->setCompletionPrefix(QStringLiteral("zzz"));
-		QCOMPARE(maker->completer()->completionCount(), 0);
+		maker->showPopup();
+		QVERIFY(popup->isVisible());
+			//The field is over the list
+		QVERIFY(field->geometry().bottom() < list->geometry().top());
+		QCOMPARE(shown(), QStringList({QStringLiteral("Every manufacturer"), QStringLiteral("ABB"),
+									   QStringLiteral("Acme"), QStringLiteral("Weidmüller")}));
 
+			//None with that text: nothing to choose, nothing asked
 		qsizetype before = m_asked.size();
-		edit->selectAll();
-		QTest::keyClicks(edit, QStringLiteral("acm"));
-		QTest::keyClick(edit, Qt::Key_Return);
+		QTest::keyClicks(field, QStringLiteral("nobody"));
+		QVERIFY(shown().isEmpty());
+		QTest::keyClick(field, Qt::Key_Return);
+		QCOMPARE(maker->currentIndex(), 0);
+		QVERIFY(popup->isVisible());
+
+			//In the middle of the name, without its accent
+		field->clear();
+		QTest::keyClicks(field, QStringLiteral("MULL"));
+		QCOMPARE(shown(), QStringList{QStringLiteral("Weidmüller")});
+		QTest::keyClick(field, Qt::Key_Return);
+		QVERIFY(!popup->isVisible());
 		QVERIFY(listed.wait(10000));
-		QCOMPARE(maker->currentText(), QStringLiteral("Acme"));
+		QCOMPARE(maker->currentText(), QStringLiteral("Weidmüller"));
 		QStringList lists = m_asked.mid(before).filter(QStringLiteral("lista"));
 		QCOMPARE(lists.size(), 1);
-		QCOMPARE(QUrlQuery(lists.first()).queryItemValue(QStringLiteral("fabricante")), QStringLiteral("Acme"));
+		QCOMPARE(QUrlQuery(lists.first()).queryItemValue(QStringLiteral("fabricante"), QUrl::FullyDecoded),
+				 QStringLiteral("Weidmüller"));
 
-			//Not in the list: the one there was, and nothing is asked
+			//Opened again nothing is written, and a click chooses
 		before = m_asked.size();
-		edit->selectAll();
-		QTest::keyClicks(edit, QStringLiteral("nobody"));
-		QTest::keyClick(edit, Qt::Key_Return);
-		QCOMPARE(maker->currentText(), QStringLiteral("Acme"));
-		QTest::qWait(200);
-		QVERIFY(m_asked.mid(before).filter(QStringLiteral("lista")).isEmpty());
-
-			//Emptied: all of them
-		edit->selectAll();
-		QTest::keyClick(edit, Qt::Key_Delete);
-		QTest::keyClick(edit, Qt::Key_Return);
+		maker->showPopup();
+		QVERIFY(field->text().isEmpty());
+		QCOMPARE(shown().size(), 4);
+		QCOMPARE(list->currentRow(), 3);
+		QTest::mouseClick(list->viewport(), Qt::LeftButton, {}, list->visualItemRect(list->item(0)).center());
 		QVERIFY(listed.wait(10000));
 		QCOMPARE(maker->currentIndex(), 0);
 		lists = m_asked.mid(before).filter(QStringLiteral("lista"));
 		QCOMPARE(lists.size(), 1);
 		QVERIFY(!lists.first().contains(QStringLiteral("fabricante")));
+
+			//Escape closes it and changes nothing
+		maker->showPopup();
+		QTest::keyClicks(field, QStringLiteral("abb"));
+		if (qEnvironmentVariableIsSet("CAT_SHOT")) {QTest::qWait(300); popup->grab().save(qEnvironmentVariable("CAT_SHOT"));}
+		QTest::keyClick(field, Qt::Key_Escape);
+		QVERIFY(!popup->isVisible());
+		QCOMPARE(maker->currentIndex(), 0);
+		m_makers = {QStringLiteral("Acme"), QStringLiteral("R&D + Co")};
 	}
 
 	void aSearchWithoutProSaysWhy()
@@ -481,6 +521,72 @@ private slots:
 		QVERIFY2(dialog.status().contains(QStringLiteral("my.fasecad.com")), qPrintable(dialog.status()));
 		QVERIFY(!dialog.isAdmin());
 		m_pro = true;
+	}
+
+		/// Without an account there is a sign-in screen in the place of the
+		/// catalog; signing in there shows it (2026-12-24)
+	void withoutAnAccountThereIsASignInScreen()
+	{
+		FaseCadAccount::set(QString(), QString());
+		m_gate = true;
+		PartsCatalogDialog dialog;
+		dialog.show();
+		auto *gate = dialog.findChild<QWidget *>(QStringLiteral("catalog_gate"));
+		auto *table = dialog.findChild<QWidget *>(QStringLiteral("catalog_table"));
+		auto *user = dialog.findChild<QLineEdit *>(QStringLiteral("catalog_user"));
+		auto *password = dialog.findChild<QLineEdit *>(QStringLiteral("catalog_password"));
+		auto *error = dialog.findChild<QLabel *>(QStringLiteral("catalog_gate_error"));
+		auto *subscribe = dialog.findChild<QWidget *>(QStringLiteral("catalog_subscribe_pb"));
+		auto *add = dialog.findChild<QWidget *>(QStringLiteral("catalog_add_pb"));
+		QVERIFY(gate && table && user && password && error && subscribe && add);
+			//From the start, before the server says anything
+		QVERIFY(gate->isVisible());
+		QVERIFY(!table->isVisible());
+		QVERIFY(!add->isVisible());
+		QSignalSpy listed(&dialog, &PartsCatalogDialog::listShown);
+		QVERIFY(listed.wait(10000));
+		QVERIFY(gate->isVisible());
+		QVERIFY(!error->isVisible());
+		QVERIFY(!subscribe->isVisible());
+		if (qEnvironmentVariableIsSet("CAT_SHOT2")) {QTest::qWait(300); dialog.grab().save(qEnvironmentVariable("CAT_SHOT2"));}
+
+			//A wrong password is said there
+		QTest::keyClicks(user, QStringLiteral("taller"));
+		QTest::keyClicks(password, QStringLiteral("other"));
+		QTest::keyClick(password, Qt::Key_Return);
+		QVERIFY(gate->isVisible());
+		QVERIFY(error->isVisible());
+		QVERIFY(!error->text().isEmpty());
+
+		password->clear();
+		QTest::keyClicks(password, QStringLiteral("clave-del-taller"));
+		QTest::keyClick(password, Qt::Key_Return);
+		QVERIFY(listed.wait(10000));
+		QVERIFY(table->isVisible());
+		QVERIFY(!gate->isVisible());
+		QVERIFY(add->isVisible());
+		QCOMPARE(dialog.listed().size(), 1);
+
+			//Without FaseCAD Pro, what is offered is subscribing
+		m_pro = false;
+		dialog.search();
+		QVERIFY(listed.wait(10000));
+		QVERIFY(gate->isVisible());
+		QVERIFY(subscribe->isVisible());
+		QVERIFY(!user->isVisible());
+		m_pro = true;
+		dialog.search();
+		QVERIFY(listed.wait(10000));
+		QVERIFY(table->isVisible());
+
+			//The account opened on another computer
+		FaseCadServices::instance()->sessionClosed();
+		QVERIFY(gate->isVisible());
+		QVERIFY(user->isVisible());
+		QVERIFY(error->text().contains(QStringLiteral("another computer")));
+
+		FaseCadAccount::set(QString(), QString());
+		m_gate = false;
 	}
 
 	void theAdministratorButtonsAreForAdministrators()

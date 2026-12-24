@@ -27,7 +27,7 @@
 
 #include <functional>
 
-class QComboBox;
+class QCheckBox;
 class QLabel;
 class QLineEdit;
 class QNetworkAccessManager;
@@ -35,7 +35,9 @@ class QNetworkReply;
 class QPushButton;
 class QTableWidget;
 class QTimer;
+class QStackedWidget;
 class QTreeWidget;
+class SearchComboBox;
 
 /**
 	The official parts catalog of FaseCAD (Brandon, 2026-11-25): the parts
@@ -101,14 +103,21 @@ class PartsCatalogDialog : public QDialog
 			/// An administrator's change is over (upload, data, removal)
 		void catalogChanged(bool ok);
 
-	protected:
-		bool eventFilter(QObject *watched, QEvent *event) override;
-
 	private:
 		void showList(const QByteArray &data);
 		void showRefusal(QNetworkReply *reply);
 		QString refusal(QNetworkReply *reply, const QString &name = QString());
-		void chooseManufacturer();
+			/// Why the catalog cannot be used, said instead of it
+		enum class Gate {
+			SignIn,		///< no account signed in
+			Wrong,		///< the user or the password is not good
+			Closed,		///< the account was opened on another computer
+			NoPro		///< signed in, without FaseCAD Pro
+		};
+		QWidget *makeGate();
+		void showGate(Gate gate);
+		void showCatalog();
+		void enter();
 		void fillCategories(const QStringList &catalog);
 		void askPhoto(int row, const QString &id);
 		void signIn();
@@ -132,9 +141,7 @@ class PartsCatalogDialog : public QDialog
 
 		QNetworkAccessManager *m_network = nullptr;
 		QLineEdit *m_search = nullptr;
-		QComboBox *m_manufacturer = nullptr;
-			/// The manufacturer of the last search
-		QString m_manufacturer_asked;
+		SearchComboBox *m_manufacturer = nullptr;
 		QTreeWidget *m_category = nullptr;
 			/// The categories which come with FaseCAD (path, icon)
 		QList<QPair<QString, QByteArray>> m_defaults;
@@ -148,6 +155,20 @@ class PartsCatalogDialog : public QDialog
 		QPushButton *m_next = nullptr;
 		QLabel *m_status = nullptr;
 		QPushButton *m_account = nullptr;
+			/// The catalog, or the sign-in screen in its place
+		QStackedWidget *m_stack = nullptr;
+		QWidget *m_catalog = nullptr;
+		QWidget *m_gate = nullptr;
+		QWidget *m_gate_form = nullptr;
+		QLabel *m_gate_title = nullptr;
+		QLabel *m_gate_text = nullptr;
+		QLabel *m_gate_error = nullptr;
+		QLineEdit *m_user = nullptr;
+		QLineEdit *m_password = nullptr;
+		QPushButton *m_enter = nullptr;
+		QPushButton *m_subscribe = nullptr;
+		QPushButton *m_other_account = nullptr;
+		QCheckBox *m_replace = nullptr;
 		QWidget *m_admin_bar = nullptr;
 		QPushButton *m_upload = nullptr;
 		QPushButton *m_edit = nullptr;
