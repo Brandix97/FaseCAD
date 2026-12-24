@@ -30,7 +30,9 @@
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QCompleter>
 #include <QDialogButtonBox>
+#include <QEvent>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -158,7 +160,14 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	m_manufacturer = new QComboBox(this);
 	m_manufacturer->setObjectName(QStringLiteral("catalog_manufacturer"));
 	m_manufacturer->addItem(tr("Every manufacturer"), QString());
-	m_manufacturer->setMinimumWidth(180);
+	m_manufacturer->setMinimumWidth(220);
+		//Written in it, only the manufacturers with that text are offered
+	m_manufacturer->setEditable(true);
+	m_manufacturer->setInsertPolicy(QComboBox::NoInsert);
+	m_manufacturer->completer()->setCompletionMode(QCompleter::PopupCompletion);
+	m_manufacturer->completer()->setFilterMode(Qt::MatchContains);
+	m_manufacturer->completer()->setCaseSensitivity(Qt::CaseInsensitive);
+	m_manufacturer->lineEdit()->installEventFilter(this);
 	m_search = new QLineEdit(this);
 	m_search->setObjectName(QStringLiteral("catalog_search"));
 	m_search->setPlaceholderText(tr("Order number, article number, description..."));
@@ -261,7 +270,10 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	m_typing->setSingleShot(true);
 	m_typing->setInterval(400);
 	connect(m_typing, &QTimer::timeout, this, [this]() {search(1);});
-	connect(m_manufacturer, qOverload<int>(&QComboBox::activated), this, [this]() {search(1);});
+	connect(m_manufacturer, qOverload<int>(&QComboBox::activated),
+			this, &PartsCatalogDialog::chooseManufacturer);
+	connect(m_manufacturer->lineEdit(), &QLineEdit::editingFinished,
+			this, &PartsCatalogDialog::chooseManufacturer);
 	connect(clear, &QPushButton::clicked, this, [this]() {
 		m_typing->stop();
 		m_manufacturer->setCurrentIndex(0);
@@ -292,6 +304,8 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	setProperty("replace", false);
 	connect(replace, &QCheckBox::toggled, this, [this](bool on) {setProperty("replace", on);});
 
+		//Enter in a filter searches: it presses no button
+	for (QPushButton *button : findChildren<QPushButton *>()) button->setAutoDefault(false);
 	resize(1100, 640);
 	QTimer::singleShot(0, this, [this]() {search(1);});
 }
@@ -340,6 +354,7 @@ void PartsCatalogDialog::search(int page)
 	if (!m_search->text().trimmed().isEmpty())
 		query.addQueryItem(QStringLiteral("articulo"), asked(m_search->text().trimmed()));
 	const QString manufacturer = m_manufacturer->currentData().toString();
+	m_manufacturer_asked = manufacturer;
 	if (!manufacturer.isEmpty())
 		query.addQueryItem(QStringLiteral("fabricante"), asked(manufacturer));
 		//A category holds the parts of its subcategories, each asked for as
@@ -410,6 +425,35 @@ QString PartsCatalogDialog::refusal(QNetworkReply *reply, const QString &name)
 		text = tr("The catalog cannot be reached: %1").arg(reply->errorString());
 	}
 	return name.isEmpty() ? text : QStringLiteral("%1: %2").arg(name, text);
+}
+
+/**
+	@brief PartsCatalogDialog::chooseManufacturer
+	What is written in the manufacturers becomes one of the list: the one
+	of that name, or the only one with that text; nothing written is all of
+	them. Anything else is discarded and the one there was comes back
+*/
+void PartsCatalogDialog::chooseManufacturer()
+{
+	const QString text = m_manufacturer->currentText().trimmed();
+	int index = text.isEmpty() ? 0 : m_manufacturer->findText(text, Qt::MatchFixedString);
+	if (index < 0) {
+		QList<int> found;
+		for (int i = 1 ; i < m_manufacturer->count() ; ++i)
+			if (m_manufacturer->itemText(i).contains(text, Qt::CaseInsensitive)) found << i;
+		index = found.size() == 1 ? found.first() : m_manufacturer->currentIndex();
+	}
+	m_manufacturer->setCurrentIndex(index);
+	m_manufacturer->setEditText(m_manufacturer->itemText(index));
+	if (m_manufacturer->currentData().toString() != m_manufacturer_asked) search(1);
+}
+
+bool PartsCatalogDialog::eventFilter(QObject *watched, QEvent *event)
+{
+		//Clicked, all of it is selected: writing replaces it
+	if (watched == m_manufacturer->lineEdit() && event->type() == QEvent::FocusIn)
+		QTimer::singleShot(0, m_manufacturer->lineEdit(), &QLineEdit::selectAll);
+	return QDialog::eventFilter(watched, event);
 }
 
 /**
@@ -491,12 +535,18 @@ void PartsCatalogDialog::showList(const QByteArray &data)
 	fillCategories(categories);
 		//The manufacturers, the chosen one kept
 	const QString maker = m_manufacturer->currentData().toString();
-	{
+	QStringList makers, listed_makers;
+	for (const QJsonValue &name : answer.value(QStringLiteral("fabricantes")).toArray())
+		makers << name.toString();
+	for (int i = 1 ; i < m_manufacturer->count() ; ++i)
+		listed_makers << m_manufacturer->itemText(i);
+		//The same ones: left alone, the user may be writing in it
+	if (makers != listed_makers) {
 		const QSignalBlocker blocker(m_manufacturer);
 		m_manufacturer->clear();
 		m_manufacturer->addItem(tr("Every manufacturer"), QString());
-		for (const QJsonValue &name : answer.value(QStringLiteral("fabricantes")).toArray())
-			m_manufacturer->addItem(name.toString(), name.toString());
+		for (const QString &name : std::as_const(makers))
+			m_manufacturer->addItem(name, name);
 		m_manufacturer->setCurrentIndex(qMax(0, m_manufacturer->findData(maker)));
 	}
 

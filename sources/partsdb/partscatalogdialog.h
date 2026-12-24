@@ -101,10 +101,14 @@ class PartsCatalogDialog : public QDialog
 			/// An administrator's change is over (upload, data, removal)
 		void catalogChanged(bool ok);
 
+	protected:
+		bool eventFilter(QObject *watched, QEvent *event) override;
+
 	private:
 		void showList(const QByteArray &data);
 		void showRefusal(QNetworkReply *reply);
 		QString refusal(QNetworkReply *reply, const QString &name = QString());
+		void chooseManufacturer();
 		void fillCategories(const QStringList &catalog);
 		void askPhoto(int row, const QString &id);
 		void signIn();
@@ -129,6 +133,8 @@ class PartsCatalogDialog : public QDialog
 		QNetworkAccessManager *m_network = nullptr;
 		QLineEdit *m_search = nullptr;
 		QComboBox *m_manufacturer = nullptr;
+			/// The manufacturer of the last search
+		QString m_manufacturer_asked;
 		QTreeWidget *m_category = nullptr;
 			/// The categories which come with FaseCAD (path, icon)
 		QList<QPair<QString, QByteArray>> m_defaults;

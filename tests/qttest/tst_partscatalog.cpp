@@ -26,6 +26,7 @@
 #include <QAction>
 #include <QBuffer>
 #include <QComboBox>
+#include <QCompleter>
 #include <QFile>
 #include <QHash>
 #include <QImage>
@@ -417,6 +418,55 @@ private slots:
 		QVERIFY(!lists.first().contains(QStringLiteral("fabricante")));
 		QVERIFY(!lists.first().contains(QStringLiteral("articulo")));
 		QCOMPARE(maker->currentIndex(), 0);
+	}
+
+		/// The manufacturer can be written: only those with that text are
+		/// offered, and one not in the list is discarded
+	void theManufacturerIsWritten()
+	{
+		PartsCatalogDialog dialog;
+		QSignalSpy listed(&dialog, &PartsCatalogDialog::listShown);
+		QVERIFY(listed.wait(10000));
+		auto *maker = dialog.findChild<QComboBox *>(QStringLiteral("catalog_manufacturer"));
+		QVERIFY(maker);
+		QLineEdit *edit = maker->lineEdit();
+		QVERIFY(edit);
+
+			//In the middle of the name, any case
+		maker->completer()->setCompletionPrefix(QStringLiteral("+ co"));
+		QCOMPARE(maker->completer()->completionCount(), 1);
+		QCOMPARE(maker->completer()->currentCompletion(), QStringLiteral("R&D + Co"));
+		maker->completer()->setCompletionPrefix(QStringLiteral("zzz"));
+		QCOMPARE(maker->completer()->completionCount(), 0);
+
+		qsizetype before = m_asked.size();
+		edit->selectAll();
+		QTest::keyClicks(edit, QStringLiteral("acm"));
+		QTest::keyClick(edit, Qt::Key_Return);
+		QVERIFY(listed.wait(10000));
+		QCOMPARE(maker->currentText(), QStringLiteral("Acme"));
+		QStringList lists = m_asked.mid(before).filter(QStringLiteral("lista"));
+		QCOMPARE(lists.size(), 1);
+		QCOMPARE(QUrlQuery(lists.first()).queryItemValue(QStringLiteral("fabricante")), QStringLiteral("Acme"));
+
+			//Not in the list: the one there was, and nothing is asked
+		before = m_asked.size();
+		edit->selectAll();
+		QTest::keyClicks(edit, QStringLiteral("nobody"));
+		QTest::keyClick(edit, Qt::Key_Return);
+		QCOMPARE(maker->currentText(), QStringLiteral("Acme"));
+		QTest::qWait(200);
+		QVERIFY(m_asked.mid(before).filter(QStringLiteral("lista")).isEmpty());
+
+			//Emptied: all of them
+		edit->selectAll();
+		QTest::keyClick(edit, Qt::Key_Delete);
+		QTest::keyClick(edit, Qt::Key_Return);
+		QVERIFY(listed.wait(10000));
+		QCOMPARE(maker->currentIndex(), 0);
+		lists = m_asked.mid(before).filter(QStringLiteral("lista"));
+		QCOMPARE(lists.size(), 1);
+		QVERIFY(!lists.first().contains(QStringLiteral("fabricante")));
 	}
 
 	void aSearchWithoutProSaysWhy()
