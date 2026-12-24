@@ -29,6 +29,8 @@
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -37,12 +39,16 @@
 #include <QJsonDocument>
 #include <QLabel>
 #include <QLineEdit>
+#include <QLocale>
+#include <QMessageBox>
 #include <QNetworkAccessManager>
+#include <QNetworkDiskCache>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QPainter>
 #include <QPushButton>
 #include <QSettings>
+#include <QStandardPaths>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -55,8 +61,29 @@ namespace {
 	const QString url_key = QStringLiteral("parts-catalog/url");
 	const QString default_url = QStringLiteral("https://api.fasecad.com/catalogo.php");
 	constexpr int photo_side = 40;
+	constexpr qint64 photo_cache_size = 50 * 1024 * 1024;
 	enum Column { Photo, Manufacturer, OrderNumber, Description, Category, Columns };
+	const QString pro_url = QStringLiteral("https://my.fasecad.com");
+
+		/// A part of the catalog in the messages: manufacturer and order
+		/// number
+	QString nameOf(const QJsonObject &part)
+	{
+		return QStringLiteral("%1 %2").arg(part.value(QStringLiteral("manufacturer")).toString(),
+										   part.value(QStringLiteral("order_number")).toString()).trimmed();
+	}
 }
+
+std::function<bool(QWidget *, const QStringList &)> PartsCatalogDialog::askRemove =
+	[](QWidget *parent, const QStringList &names) {
+		return QMessageBox::question(parent, tr("Remove from the catalog"),
+									 tr("Remove %n part(s) from the official catalog?", "", int(names.size()))
+									 + QStringLiteral("\n\n") + names.join(QLatin1Char('\n'))
+									 + QStringLiteral("\n\n")
+									 + tr("Every user stops seeing them. The server keeps them in its "
+										  "bin, from where they can be put back."))
+				== QMessageBox::Yes;
+	};
 
 QUrl PartsCatalogDialog::serverUrl()
 {
@@ -99,6 +126,12 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	setWindowTitle(tr("Official FaseCAD parts catalog"));
 	setWindowIcon(icon());
 	m_network = new QNetworkAccessManager(this);
+		//The photos, kept from one opening to the next
+	auto *cache = new QNetworkDiskCache(m_network);
+	cache->setCacheDirectory(QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
+							 + QStringLiteral("/parts-catalog"));
+	cache->setMaximumCacheSize(photo_cache_size);
+	m_network->setCache(cache);
 
 	auto *layout = new QVBoxLayout(this);
 	auto *filters = new QHBoxLayout();
@@ -137,10 +170,32 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	m_status = new QLabel(this);
 	m_status->setObjectName(QStringLiteral("catalog_status"));
 	m_status->setWordWrap(true);
+	m_status->setOpenExternalLinks(true);
 	pages->addWidget(m_previous);
 	pages->addWidget(m_next);
 	pages->addWidget(m_status, 1);
 	layout->addLayout(pages);
+
+		//What an administrator of fasecad.com does to the catalog
+	m_admin_bar = new QWidget(this);
+	m_admin_bar->setObjectName(QStringLiteral("catalog_admin"));
+	auto *admin = new QHBoxLayout(m_admin_bar);
+	admin->setContentsMargins(0, 0, 0, 0);
+	m_upload = new QPushButton(tr("Upload parts..."), m_admin_bar);
+	m_upload->setObjectName(QStringLiteral("catalog_upload_pb"));
+	m_upload->setToolTip(tr("Send .faspart files of the parts manager to the official catalog. "
+							"A part with the same manufacturer and order number is replaced."));
+	m_edit = new QPushButton(tr("Edit data..."), m_admin_bar);
+	m_edit->setObjectName(QStringLiteral("catalog_edit_pb"));
+	m_remove = new QPushButton(tr("Remove from the catalog"), m_admin_bar);
+	m_remove->setObjectName(QStringLiteral("catalog_remove_pb"));
+	admin->addWidget(new QLabel(tr("Administrator:"), m_admin_bar));
+	admin->addWidget(m_upload);
+	admin->addWidget(m_edit);
+	admin->addWidget(m_remove);
+	admin->addStretch();
+	layout->addWidget(m_admin_bar);
+	showAdmin(false);
 
 	auto *replace = new QCheckBox(tr("Replace the parts my database has already"), this);
 	replace->setObjectName(QStringLiteral("catalog_replace"));
@@ -163,9 +218,15 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	connect(m_previous, &QPushButton::clicked, this, [this]() {search(m_page - 1);});
 	connect(m_next, &QPushButton::clicked, this, [this]() {search(m_page + 1);});
 	connect(m_table, &QTableWidget::itemSelectionChanged, this, [this]() {
-		m_add->setEnabled(!m_table->selectionModel()->selectedRows().isEmpty() && !m_busy);
+		const qsizetype selected = m_table->selectionModel()->selectedRows().size();
+		m_add->setEnabled(selected > 0 && !m_busy);
+		m_edit->setEnabled(selected == 1);
+		m_remove->setEnabled(selected > 0);
 	});
 	connect(m_add, &QPushButton::clicked, this, &PartsCatalogDialog::addSelected);
+	connect(m_upload, &QPushButton::clicked, this, &PartsCatalogDialog::chooseUploads);
+	connect(m_edit, &QPushButton::clicked, this, &PartsCatalogDialog::editSelected);
+	connect(m_remove, &QPushButton::clicked, this, &PartsCatalogDialog::removeSelected);
 	connect(m_account, &QPushButton::clicked, this, &PartsCatalogDialog::signIn);
 	connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
 	setProperty("replace", false);
@@ -188,13 +249,27 @@ QUrl PartsCatalogDialog::urlFor(const QString &query) const
 	return url;
 }
 
-QNetworkReply *PartsCatalogDialog::get(const QUrl &url)
+QNetworkReply *PartsCatalogDialog::get(const QUrl &url, bool cached)
 {
 	QNetworkRequest request(url);
 	request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("FaseCAD"));
 	request.setTransferTimeout(30000);
+	if (cached)
+		request.setAttribute(QNetworkRequest::CacheLoadControlAttribute,
+							 QNetworkRequest::PreferCache);
 	FaseCadAccount::applyTo(request);
 	return m_network->get(request);
+}
+
+QNetworkReply *PartsCatalogDialog::post(const QUrl &url, const QByteArray &body, const QByteArray &type)
+{
+	QNetworkRequest request(url);
+	request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("FaseCAD"));
+	request.setHeader(QNetworkRequest::ContentTypeHeader, type);
+		//A part with its 3D model takes a while to go up
+	request.setTransferTimeout(300000);
+	FaseCadAccount::applyTo(request);
+	return m_network->post(request, body);
 }
 
 void PartsCatalogDialog::search(int page)
@@ -217,12 +292,51 @@ void PartsCatalogDialog::search(int page)
 		reply->deleteLater();
 		--m_busy;
 		if (reply->error() != QNetworkReply::NoError) {
-			m_status->setText(tr("The catalog cannot be reached: %1").arg(reply->errorString()));
+			showRefusal(reply);
 			emit listShown();
 			return;
 		}
 		showList(reply->readAll());
 	});
+}
+
+void PartsCatalogDialog::showRefusal(QNetworkReply *reply)
+{
+		//Nothing listed: the server tells why (no account, no FaseCAD Pro,
+		//the session closed) or it cannot be reached
+	m_listed.clear();
+	m_table->setRowCount(0);
+	m_pages = 1;
+	m_previous->setEnabled(false);
+	m_next->setEnabled(false);
+	showAdmin(false);
+	m_status->setText(refusal(reply));
+}
+
+QString PartsCatalogDialog::refusal(QNetworkReply *reply, const QString &name)
+{
+	const int code = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+	const QString message = QJsonDocument::fromJson(reply->readAll()).object()
+			.value(QStringLiteral("error")).toString();
+	QString text;
+	if (code == 409) {
+		text = tr("Your session was closed: the account is open on another computer (Sign in...)");
+		FaseCadServices::instance()->sessionClosed();
+	} else if (code == 402) {
+		text = tr("The official parts catalog is part of FaseCAD Pro: subscribe at %1")
+				.arg(QStringLiteral("<a href=\"%1\">my.fasecad.com</a>").arg(pro_url));
+	} else if (code == 401) {
+		text = FaseCadAccount::isSet()
+				? tr("The catalog does not accept this user and password (Sign in...)")
+				: tr("Sign in with a FaseCAD Pro account to use the official catalog (Sign in...)");
+	} else if (code == 403) {
+		text = tr("Only the administrators of fasecad.com can change the catalog.");
+	} else if (code >= 400 && !message.isEmpty()) {
+		text = tr("The catalog refused it: %1").arg(message);
+	} else {
+		text = tr("The catalog cannot be reached: %1").arg(reply->errorString());
+	}
+	return name.isEmpty() ? text : QStringLiteral("%1: %2").arg(name, text);
 }
 
 void PartsCatalogDialog::showList(const QByteArray &data)
@@ -269,8 +383,17 @@ void PartsCatalogDialog::showList(const QByteArray &data)
 	m_pages = qMax(1, (total + per_page - 1) / per_page);
 	m_previous->setEnabled(m_page > 1);
 	m_next->setEnabled(m_page < m_pages);
+	showAdmin(answer.value(QStringLiteral("admin")).toBool());
 	m_status->setText(tr("%n part(s) found, page %1 of %2.", "", total).arg(m_page).arg(m_pages));
 	emit listShown();
+}
+
+void PartsCatalogDialog::showAdmin(bool admin)
+{
+	m_admin = admin;
+	m_admin_bar->setVisible(admin);
+	m_edit->setEnabled(false);
+	m_remove->setEnabled(false);
 }
 
 void PartsCatalogDialog::askPhoto(int row, const QString &id)
@@ -279,7 +402,7 @@ void PartsCatalogDialog::askPhoto(int row, const QString &id)
 		if (QTableWidgetItem *item = m_table->item(row, Photo)) item->setIcon(QIcon(m_photos.value(id)));
 		return;
 	}
-	QNetworkReply *reply = get(urlFor(QStringLiteral("foto=") + QString::fromLatin1(QUrl::toPercentEncoding(id))));
+	QNetworkReply *reply = get(urlFor(QStringLiteral("foto=") + QString::fromLatin1(QUrl::toPercentEncoding(id))), true);
 	connect(reply, &QNetworkReply::finished, this, [this, reply, row, id]() {
 		reply->deleteLater();
 		if (reply->error() != QNetworkReply::NoError) return;
@@ -392,6 +515,219 @@ void PartsCatalogDialog::showAccount()
 							  .arg(FaseCadAccount::user()));
 	} else {
 		m_account->setText(tr("Sign in..."));
-		m_account->setToolTip(tr("Sign in to fasecad.com to download the parts"));
+		m_account->setToolTip(tr("Sign in to fasecad.com with a FaseCAD Pro account to use the catalog"));
+	}
+}
+
+QStringList PartsCatalogDialog::selectedNames() const
+{
+	QStringList names;
+	for (const QModelIndex &index : m_table->selectionModel()->selectedRows())
+		names << nameOf(m_listed.value(index.row()));
+	return names;
+}
+
+void PartsCatalogDialog::chooseUploads()
+{
+	const QStringList paths = QFileDialog::getOpenFileNames(
+			this, tr("Upload parts to the official catalog"), QString(),
+			tr("FaseCAD parts (*.%1)").arg(PartsArchive::suffix()));
+	upload(paths);
+}
+
+void PartsCatalogDialog::upload(const QStringList &paths)
+{
+	if (paths.isEmpty()) return;
+		//One after the other: a part can carry a 3D model of many MB
+	auto left = std::make_shared<QStringList>(paths);
+	auto state = std::make_shared<QPair<QStringList, QStringList>>();  //sent, failed
+	auto next = std::make_shared<std::function<void()>>();
+	std::weak_ptr<std::function<void()>> weak_next = next;
+	*next = [this, left, state, weak_next]() {
+		const auto next = weak_next.lock();
+		if (!next) return;
+		if (left->isEmpty()) {
+			QString text = tr("%n part(s) uploaded to the catalog.", "", int(state->first.size()));
+			if (!state->second.isEmpty())
+				text += QLatin1Char(' ') + tr("Not uploaded: %1").arg(state->second.join(QStringLiteral("; ")));
+			search(m_page);
+				//The list asked above says "Asking..."; the result of the upload stays
+			connect(this, &PartsCatalogDialog::listShown, this, [this, text]() {
+				m_status->setText(text);
+			}, Qt::SingleShotConnection);
+			emit catalogChanged(state->second.isEmpty());
+			return;
+		}
+		const QString path = left->takeFirst();
+		const QString name = QFileInfo(path).fileName();
+		QFile file(path);
+		if (!file.open(QIODevice::ReadOnly)) {
+			state->second << tr("%1: the file cannot be read").arg(name);
+			(*next)();
+			return;
+		}
+		m_status->setText(tr("Uploading %1...").arg(name));
+		++m_busy;
+		QNetworkReply *reply = post(urlFor(QStringLiteral("subir")), file.readAll(), "application/octet-stream");
+		connect(reply, &QNetworkReply::finished, this, [this, reply, name, left, state, next]() {
+			reply->deleteLater();
+			--m_busy;
+			if (reply->error() == QNetworkReply::NoError) {
+				state->first << name;
+			} else {
+				if (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 409)
+					left->clear();  //no session any more: the next ones would fail alike
+				state->second << refusal(reply, name);
+			}
+			(*next)();
+		});
+	};
+	(*next)();
+}
+
+void PartsCatalogDialog::editSelected()
+{
+	const QModelIndexList rows = m_table->selectionModel()->selectedRows();
+	if (rows.size() != 1) return;
+	const QJsonObject listed = m_listed.value(rows.first().row());
+	const QString id = listed.value(QStringLiteral("id")).toString();
+		//Every data of the part, not only those the list shows
+	++m_busy;
+	QNetworkReply *reply = get(urlFor(QStringLiteral("datos=") + QString::fromLatin1(QUrl::toPercentEncoding(id))));
+	connect(reply, &QNetworkReply::finished, this, [this, reply, id, listed]() {
+		reply->deleteLater();
+		--m_busy;
+		if (reply->error() != QNetworkReply::NoError) {
+			m_status->setText(refusal(reply, nameOf(listed)));
+			return;
+		}
+		const QJsonObject part = QJsonDocument::fromJson(reply->readAll()).object()
+				.value(QStringLiteral("part")).toObject();
+
+		struct Field {
+			QString key;
+			QString label;
+			bool number;
+		};
+			//The names the parts manager gives them
+		const QList<Field> fields = {
+			{QStringLiteral("manufacturer"), tr("Manufacturer"), false},
+			{QStringLiteral("order_number"), tr("Order number"), false},
+			{QStringLiteral("designation"), tr("Article number"), false},
+			{QStringLiteral("description"), tr("Short description"), false},
+			{QStringLiteral("model"), tr("Description"), false},
+			{QStringLiteral("category"), tr("Category"), false},
+			{QStringLiteral("voltage"), tr("Rated voltage"), false},
+			{QStringLiteral("current"), tr("Rated current"), false},
+			{QStringLiteral("datasheet_url"), tr("Datasheet"), false},
+			{QStringLiteral("width"), tr("Width (mm)"), true},
+			{QStringLiteral("height"), tr("Height (mm)"), true},
+			{QStringLiteral("depth"), tr("Depth (mm)"), true},
+			{QStringLiteral("notes"), tr("Notes"), false}
+		};
+		QDialog dialog(this);
+		dialog.setWindowTitle(tr("Data of %1").arg(nameOf(listed)));
+		auto *form = new QFormLayout(&dialog);
+		QHash<QString, QLineEdit *> edits;
+		const QLocale locale;
+		for (const Field &field : fields) {
+			auto *edit = new QLineEdit(&dialog);
+			edit->setObjectName(QStringLiteral("catalog_data_") + field.key);
+			const QJsonValue value = part.value(field.key);
+			if (field.number && value.isDouble())
+				edit->setText(locale.toString(value.toDouble()));
+			else
+				edit->setText(value.toVariant().toString());
+			form->addRow(field.label, edit);
+			edits.insert(field.key, edit);
+		}
+		auto *buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel, &dialog);
+		form->addRow(buttons);
+		connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+		connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+		dialog.resize(480, dialog.sizeHint().height());
+		if (dialog.exec() != QDialog::Accepted) return;
+
+			//Only what changed goes to the server
+		QJsonObject changes;
+		for (const Field &field : fields) {
+			const QString text = edits.value(field.key)->text().trimmed();
+			const QJsonValue before = part.value(field.key);
+			if (field.number) {
+				bool ok = text.isEmpty();
+				double number = 0;
+				if (!text.isEmpty()) {
+					number = locale.toDouble(text, &ok);
+					if (!ok) number = QString(text).replace(QLatin1Char(','), QLatin1Char('.')).toDouble(&ok);
+				}
+				if (!ok) {
+					m_status->setText(tr("%1 has to be a number.").arg(field.label));
+					return;
+				}
+				if (text.isEmpty() ? !before.isUndefined() : (!before.isDouble() || before.toDouble() != number))
+					changes.insert(field.key, text.isEmpty() ? QJsonValue(QString()) : QJsonValue(number));
+			} else if (text != before.toVariant().toString()) {
+				changes.insert(field.key, text);
+			}
+		}
+		if (changes.isEmpty()) return;
+		saveData(id, changes);
+	});
+}
+
+void PartsCatalogDialog::saveData(const QString &id, const QJsonObject &changes)
+{
+	const QByteArray body = QJsonDocument(QJsonObject{{QStringLiteral("part"), changes}})
+			.toJson(QJsonDocument::Compact);
+	++m_busy;
+	QNetworkReply *reply = post(urlFor(QStringLiteral("datos=") + QString::fromLatin1(QUrl::toPercentEncoding(id))),
+								body, "application/json");
+	connect(reply, &QNetworkReply::finished, this, [this, reply, id]() {
+		reply->deleteLater();
+		--m_busy;
+		if (reply->error() != QNetworkReply::NoError) {
+			m_status->setText(refusal(reply, id));
+			emit catalogChanged(false);
+			return;
+		}
+		const QJsonObject part = QJsonDocument::fromJson(reply->readAll()).object()
+				.value(QStringLiteral("part")).toObject();
+		const QString text = tr("The data of %1 are saved.").arg(nameOf(part));
+		search(m_page);
+		connect(this, &PartsCatalogDialog::listShown, this, [this, text]() {
+			m_status->setText(text);
+		}, Qt::SingleShotConnection);
+		emit catalogChanged(true);
+	});
+}
+
+void PartsCatalogDialog::removeSelected()
+{
+	QList<QJsonObject> parts;
+	for (const QModelIndex &index : m_table->selectionModel()->selectedRows())
+		parts << m_listed.value(index.row());
+	if (parts.isEmpty() || !askRemove(this, selectedNames())) return;
+	auto state = std::make_shared<QPair<int, QStringList>>();  //removed, failed
+	auto left = std::make_shared<int>(int(parts.size()));
+	for (const QJsonObject &part : std::as_const(parts)) {
+		const QString id = part.value(QStringLiteral("id")).toString();
+		++m_busy;
+		QNetworkReply *reply = post(urlFor(QStringLiteral("borrar=") + QString::fromLatin1(QUrl::toPercentEncoding(id))),
+									QByteArray(), "application/octet-stream");
+		connect(reply, &QNetworkReply::finished, this, [this, reply, part, state, left]() {
+			reply->deleteLater();
+			--m_busy;
+			if (reply->error() == QNetworkReply::NoError) ++state->first;
+			else state->second << refusal(reply, nameOf(part));
+			if (--*left > 0) return;
+			QString text = tr("%n part(s) removed from the catalog.", "", state->first);
+			if (!state->second.isEmpty())
+				text += QLatin1Char(' ') + tr("Not removed: %1").arg(state->second.join(QStringLiteral("; ")));
+			search(m_page);
+			connect(this, &PartsCatalogDialog::listShown, this, [this, text]() {
+				m_status->setText(text);
+			}, Qt::SingleShotConnection);
+			emit catalogChanged(state->second.isEmpty());
+		});
 	}
 }

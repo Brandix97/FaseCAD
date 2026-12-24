@@ -22,7 +22,10 @@
 #include <QHash>
 #include <QJsonObject>
 #include <QPixmap>
+#include <QStringList>
 #include <QUrl>
+
+#include <functional>
 
 class QComboBox;
 class QLabel;
@@ -38,7 +41,12 @@ class QTimer;
 	fasecad.com offers (catalogo.php), searched by text and category, each
 	with its photo, put into the user's parts database as a .faspart is.
 	The fasecad.com account of the user (FaseCadAccount) goes with each
-	request: the server asks for it to download a part.
+	request: the server asks for it, and for FaseCAD Pro, to search, to
+	show the photos and to download a part (Brandon, 2026-12-24), and says
+	why when it refuses. The photos are kept in a disk cache.
+
+	An administrator of fasecad.com (the server says so with each list)
+	also uploads parts, changes their data and removes them.
 */
 class PartsCatalogDialog : public QDialog
 {
@@ -63,19 +71,45 @@ class PartsCatalogDialog : public QDialog
 		QList<QJsonObject> listed() const {return m_listed;}
 		bool isBusy() const {return m_busy > 0;}
 		QString status() const;
+			/// The server lets this account change the catalog
+		bool isAdmin() const {return m_admin;}
+
+			/// Administrators: send these .faspart files to the catalog.
+			/// A part with the same manufacturer and order number is
+			/// replaced there
+		void upload(const QStringList &paths);
+			/// Administrators: change these data of the part @p id
+			/// (PartsDatabase::toJson() names; an empty value removes one)
+		void saveData(const QString &id, const QJsonObject &changes);
+			/// Administrators: take the parts of the rows selected out of
+			/// the catalog, once askRemove() agrees
+		void removeSelected();
+
+			/// The question asked before removing @p names from the
+			/// catalog; true to remove them. The tests change it
+		static std::function<bool(QWidget *, const QStringList &)> askRemove;
 
 	signals:
 			/// A list came, a part was added: for whoever waits on it
 		void listShown();
 		void partsAdded(int count);
+			/// An administrator's change is over (upload, data, removal)
+		void catalogChanged(bool ok);
 
 	private:
 		void showList(const QByteArray &data);
+		void showRefusal(QNetworkReply *reply);
+		QString refusal(QNetworkReply *reply, const QString &name = QString());
 		void askPhoto(int row, const QString &id);
 		void signIn();
 		void showAccount();
-		QNetworkReply *get(const QUrl &url);
+		void showAdmin(bool admin);
+		void chooseUploads();
+		void editSelected();
+		QNetworkReply *get(const QUrl &url, bool cached = false);
+		QNetworkReply *post(const QUrl &url, const QByteArray &body, const QByteArray &type);
 		QUrl urlFor(const QString &query) const;
+		QStringList selectedNames() const;
 		int addPart(const QByteArray &faspart, const QJsonObject &listed, QString *error);
 
 		QNetworkAccessManager *m_network = nullptr;
@@ -87,12 +121,17 @@ class PartsCatalogDialog : public QDialog
 		QPushButton *m_next = nullptr;
 		QLabel *m_status = nullptr;
 		QPushButton *m_account = nullptr;
+		QWidget *m_admin_bar = nullptr;
+		QPushButton *m_upload = nullptr;
+		QPushButton *m_edit = nullptr;
+		QPushButton *m_remove = nullptr;
 		QTimer *m_typing = nullptr;
 		QList<QJsonObject> m_listed;
 		QHash<QString, QPixmap> m_photos;
 		int m_page = 1;
 		int m_pages = 1;
 		int m_busy = 0;
+		bool m_admin = false;
 };
 
 #endif // PARTSCATALOGDIALOG_H
