@@ -58,6 +58,7 @@ jobs:
             mingw-w64-ucrt-x86_64-angleproject
             mingw-w64-ucrt-x86_64-qt6-declarative
             mingw-w64-ucrt-x86_64-hidapi
+            mingw-w64-ucrt-x86_64-opencascade
 
       - name: Cache ccache
         uses: actions/cache@v5

@@ -1,7 +1,7 @@
 # FaseCAD: set up a Windows development machine.
 #
 # Installs Git, GitHub CLI and MSYS2 (with Qt 6, KDE Frameworks 6, CMake,
-# Ninja, GCC and SQLite), clones the FaseCAD fork, configures git and builds
+# Ninja, GCC, SQLite and OpenCASCADE), clones the FaseCAD fork, configures git and builds
 # a debug version.
 #
 # Run it from a normal PowerShell window (not as administrator; winget asks
@@ -51,7 +51,8 @@ Step "Installing Qt 6 and the build dependencies"
 $packages = @(
 	"toolchain", "qt6-base", "qt6-svg", "qt6-tools", "qt6-translations",
 	"qt6-declarative", "qt6-pdf", "cmake", "ninja", "pkg-config", "sqlite3",
-	"kcoreaddons", "kwidgetsaddons", "extra-cmake-modules"
+	"kcoreaddons", "kwidgetsaddons", "extra-cmake-modules",
+	"opencascade"	# the 3D models (STEP) of the parts
 ) | ForEach-Object { "mingw-w64-ucrt-x86_64-$_" }
 & $bash -lc "pacman -S --needed --noconfirm $($packages -join ' ')"
 if ($LASTEXITCODE -ne 0) { throw "pacman failed" }

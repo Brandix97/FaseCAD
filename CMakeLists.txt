@@ -388,7 +388,19 @@ target_link_libraries(
 # cabinetstep.cpp only: the other objects keep their flags.
 find_package(Qt6 REQUIRED COMPONENTS OpenGL OpenGLWidgets)
 target_link_libraries(${PROJECT_NAME}_objects INTERFACE Qt6::OpenGL Qt6::OpenGLWidgets)
+# On Windows a build other than Debug is one to give to the users: it stops
+# here without OpenCASCADE, not to lose the 3D models without a word.
+set(QET_REQUIRE_OPENCASCADE_DEFAULT OFF)
+if(WIN32 AND CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo|MinSizeRel)$")
+    set(QET_REQUIRE_OPENCASCADE_DEFAULT ON)
+endif()
+option(QET_REQUIRE_OPENCASCADE "Stop when OpenCASCADE (STEP models) is not found" ${QET_REQUIRE_OPENCASCADE_DEFAULT})
 find_package(OpenCASCADE CONFIG QUIET)
+if(QET_REQUIRE_OPENCASCADE AND NOT OpenCASCADE_FOUND)
+    message(FATAL_ERROR "OpenCASCADE not found: this build would have no 3D models. "
+        "Install it (MSYS2: pacman -S mingw-w64-ucrt-x86_64-opencascade), or "
+        "build without them with -DQET_REQUIRE_OPENCASCADE=OFF.")
+endif()
 if(OpenCASCADE_FOUND)
     message(STATUS "OpenCASCADE ${OpenCASCADE_VERSION}: STEP models for the cabinet in 3D")
     set_source_files_properties(${QET_DIR}/sources/cabinet/cabinetstep.cpp PROPERTIES
