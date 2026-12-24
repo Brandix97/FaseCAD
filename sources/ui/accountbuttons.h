@@ -50,6 +50,10 @@ class AccountButtons : public QWidget
 			/// asks whether to close it there. Signing out too. True when
 			/// the account changed
 		static bool signIn(QWidget *parent);
+			/// Open the session with the user and the password kept
+			/// (FaseCadAccount::set()), asking before closing the one of
+			/// another computer; false with @p error said when it cannot
+		static bool openSession(QWidget *parent, QString *error);
 			/// The question asked when the account is open on @p computer
 			/// since @p since; true to close it there. The tests change it
 		static std::function<bool(QWidget *, const QString &, const QDateTime &)> askTakeOver;
