@@ -22,6 +22,7 @@
 #include <QHash>
 #include <QJsonObject>
 #include <QPixmap>
+#include <QPointer>
 #include <QSet>
 #include <QStringList>
 #include <QUrl>
@@ -38,6 +39,7 @@ class QTableWidget;
 class QTimer;
 class QStackedWidget;
 class QTreeWidget;
+class PartsManagerDialog;
 class SearchComboBox;
 
 /**
@@ -86,9 +88,9 @@ class PartsCatalogDialog : public QDialog
 			/// database in use. What is only the user's own (internal
 			/// number, supplier, price) stays out
 		void uploadParts(const QList<qint64> &ids);
-			/// Administrators: change these data of the part @p id
-			/// (PartsDatabase::toJson() names; an empty value removes one)
-		void saveData(const QString &id, const QJsonObject &changes);
+			/// Administrators: the part of the row selected in the form of
+			/// the parts manager (PartsManagerDialog::editArchive())
+		void editSelected();
 			/// Administrators: take the parts of the rows selected out of
 			/// the catalog, once askRemove() agrees
 		void removeSelected();
@@ -96,6 +98,9 @@ class PartsCatalogDialog : public QDialog
 			/// The question asked before removing @p names from the
 			/// catalog; true to remove them. The tests change it
 		static std::function<bool(QWidget *, const QStringList &)> askRemove;
+
+	public slots:
+		void reject() override;
 
 	signals:
 			/// A list came, a part was added: for whoever waits on it
@@ -133,7 +138,9 @@ class PartsCatalogDialog : public QDialog
 		void send(const QList<Upload> &uploads);
 		void chooseUploads();
 		void chooseUploadParts();
-		void editSelected();
+			/// @p faspart in place of the part @p id of the catalog
+		void saveEdited(const QString &id, const QByteArray &faspart,
+						const std::function<void(const QString &error)> &done);
 		QNetworkReply *get(const QUrl &url, bool cached = false);
 		QNetworkReply *post(const QUrl &url, const QByteArray &body, const QByteArray &type);
 		QUrl urlFor(const QString &query) const;
@@ -143,6 +150,8 @@ class PartsCatalogDialog : public QDialog
 		QNetworkAccessManager *m_network = nullptr;
 		QLineEdit *m_search = nullptr;
 		SearchComboBox *m_manufacturer = nullptr;
+			/// The part being edited, if any
+		QPointer<PartsManagerDialog> m_editor;
 		QTreeWidget *m_category = nullptr;
 			/// The categories the user has collapsed
 		QSet<QString> m_closed;

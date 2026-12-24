@@ -24,6 +24,7 @@
 #include "edz/edzreviewdialog.h"
 #include "partcategories.h"
 #include "partsdbsymbols.h"
+#include "partsdefaults.h"
 #include "partthumbnails.h"
 #include "stepaxesdialog.h"
 
@@ -128,9 +129,9 @@ namespace {
 	///The window asking for the symbol of a part (setSymbolChooser())
 std::function<QString(QWidget *)> symbol_chooser;
 	///The name and icon of a symbol (setSymbolDescriber())
-std::function<QPair<QIcon, QString>(const QString &)> symbol_describer;
+std::function<QPair<QIcon, QString>(const QString &, const QString &)> symbol_describer;
 	///How a symbol is opened in the symbol editor (setSymbolEditor())
-std::function<void(const QString &)> symbol_editor;
+std::function<void(const QString &, const QString &)> symbol_editor;
 	///The symbols of a .faspart (setSymbolArchiver())
 PartsArchive::SymbolReader symbol_reader;
 PartsArchive::SymbolWriter symbol_writer;
@@ -156,7 +157,8 @@ void PartsManagerDialog::setSymbolArchiver(PartsArchive::SymbolReader reader,
 	collection: the parts manager itself knows nothing of the collection.
 */
 void PartsManagerDialog::setSymbolDescriber(
-		std::function<QPair<QIcon, QString>(const QString &location)> describer)
+		std::function<QPair<QIcon, QString>(const QString &location,
+											const QString &database)> describer)
 {
 	symbol_describer = std::move(describer);
 }
@@ -167,7 +169,7 @@ void PartsManagerDialog::setSymbolDescriber(
 	the parts manager itself knows nothing of the collection.
 */
 void PartsManagerDialog::setSymbolEditor(
-		std::function<void(const QString &location)> editor)
+		std::function<void(const QString &location, const QString &database)> editor)
 {
 	symbol_editor = std::move(editor);
 }
@@ -233,9 +235,10 @@ PartsManagerDialog::PartsManagerDialog(QWidget *parent) :
 	buildUi();
 
 	QString error;
-	m_db_ok = m_db.open(PartsDatabase::path(), &error);
+	m_db_path = PartsDatabase::path();
+	m_db_ok = m_db.open(m_db_path, &error);
 	m_path_label->setText(tr("Database: %1")
-						  .arg(QDir::toNativeSeparators(PartsDatabase::path())));
+						  .arg(QDir::toNativeSeparators(m_db_path)));
 	if (!m_db_ok) {
 		m_splitter->setEnabled(false);
 		showError(error);
@@ -255,9 +258,205 @@ PartsManagerDialog::PartsManagerDialog(QWidget *parent) :
 	reloadParts();
 }
 
+/**
+	@brief PartsManagerDialog::editArchive
+	Open the form of the parts manager for the part of a .faspart. What the
+	parts manager does to a part (translations, symbols, files, 3D axes,
+	mounting plate) is done to it as it is to any other: it is in a parts
+	database of its own, in a temporary folder.
+*/
+PartsManagerDialog *PartsManagerDialog::editArchive(
+		const PartsArchive::Content &content, const ArchiveSaver &saver,
+		QWidget *parent, QString *error)
+{
+	auto *dialog = new PartsManagerDialog(saver, parent);
+	if (!dialog->loadArchive(content, error)) {
+		delete dialog;
+		return nullptr;
+	}
+	dialog->setAttribute(Qt::WA_DeleteOnClose);
+	dialog->show();
+	return dialog;
+}
+
+PartsManagerDialog::PartsManagerDialog(const ArchiveSaver &saver, QWidget *parent) :
+	QDialog(parent),
+	m_archive_dir(std::make_unique<QTemporaryDir>()),
+	m_archive_saver(saver)
+{
+	setObjectName(QStringLiteral("catalog_part_editor"));
+	setWindowTitle(tr("Part of the official catalog"));
+	buildUi();
+	m_path_label->setText(tr("What is saved here changes the part for every user of the"
+							 " official catalog. Your parts database stays as it is."));
+	m_path_label->setWordWrap(true);
+	m_save_pb->setText(tr("Save to the catalog"));
+
+		//Only the form: there is one part. Nothing linked, nothing that is
+		//only the user's own (PartsArchive::clearOwnData())
+	m_splitter->widget(0)->hide();
+	m_splitter->widget(1)->hide();
+	m_file_buttons.last()->hide();
+	if (auto *general = qobject_cast<QFormLayout *>(m_notes_te->parentWidget()->layout())) {
+		for (const TextEdit &field : std::as_const(m_text_edits)) {
+			if (field.member == &Part::internal_reference || field.member == &Part::supplier
+				|| field.member == &Part::supplier_reference) {
+				general->setRowVisible(field.edit, false);
+			}
+		}
+		for (const NumberEdit &field : std::as_const(m_number_edits)) {
+			if (field.member == &Part::price) general->setRowVisible(field.edit, false);
+		}
+	}
+	resize(820, 720);
+	restoreGeometry(QSettings().value(
+			QStringLiteral("parts-database/catalog-part-geometry")).toByteArray());
+
+		//A symbol of the part saved in the symbol editor
+	connect(PartsDatabaseChanges::instance(), &PartsDatabaseChanges::changed, this, [this]() {
+		const QList<QByteArray> symbols = storedSymbols();
+		if (m_saving || symbols == m_archive_symbols) return;
+		m_archive_symbols = symbols;
+		refreshPreview();
+		setModified(true);
+	});
+}
+
+/**
+	@brief PartsManagerDialog::loadArchive
+	Put @p content in the database of this window, in place of what it
+	has, and show it
+*/
+bool PartsManagerDialog::loadArchive(const PartsArchive::Content &content, QString *error)
+{
+	if (!m_db_ok) {
+		m_db_path = m_archive_dir->filePath(QStringLiteral("part.sqlite"));
+		m_db_ok = m_archive_dir->isValid() && m_db.open(m_db_path, error);
+		if (!m_db_ok) return false;
+			//The categories which come with FaseCAD, as the user calls
+			//them: only those are for the catalog
+		PartsDatabase mine;
+		if (PartsDatabase::isEnabled() && mine.open(PartsDatabase::path())) {
+			QList<PartCategory> list = mine.categoryList();
+			std::sort(list.begin(), list.end(), [](const PartCategory &a, const PartCategory &b) {
+				return PartCategoryPath::less(a.name, b.name);
+			});
+			for (const PartCategory &category : std::as_const(list)) {
+				if (!PartsDefaults::isBuiltinCategory(mine, category.name)) continue;
+				m_db.addCategory(category.name);
+				m_db.setCategoryIcon(category.name, category.icon);
+				const QMap<QString, QString> texts = mine.categoryTexts(category.name);
+				if (!texts.isEmpty()) m_db.setCategoryTexts(category.name, texts);
+			}
+		}
+		PartsDefaults::addCategories(m_db);
+		PartsDefaults::addSubcategories(m_db);
+		PartsDefaults::addPlcKinds(m_db);
+		PartsDefaults::addSensorKinds(m_db);
+	}
+	if (m_current.id && !m_db.removePart(m_current.id, error)) return false;
+
+	const qint64 id = PartsArchive::store(m_db, content, 0, nullptr, error);
+	if (!id) return false;
+	std::optional<Part> part = m_db.part(id);
+	if (!part) return false;
+		//The symbols stay with the part, none goes into the collection
+	for (const PartsArchive::SymbolFile &symbol : content.symbols) {
+		const QString location = PartsDbSymbols::store(
+				m_db, id, QFileInfo(symbol.name).completeBaseName(), symbol.definition, error);
+		if (location.isEmpty()) return false;
+		if (!part->symbols.contains(location)) part->symbols << location;
+	}
+	if (!m_db.updatePart(*part, error)) return false;
+	m_archive = content;
+	m_archive_category = part->category;
+	m_archive_symbols = storedSymbols();
+	setModified(false);
+	showPart(*part, false);
+	return true;
+}
+
+QList<QByteArray> PartsManagerDialog::storedSymbols() const
+{
+	QList<QByteArray> symbols;
+	for (const PartFile &file : m_db.files(m_current.id)) {
+		if (file.kind == PartFileKind::Symbol) symbols << m_db.fileContent(file.id);
+	}
+	return symbols;
+}
+
+/**
+	@brief PartsManagerDialog::saveArchive
+	Give the part, already written in the database of this window, to who
+	keeps it. The form waits for the answer.
+*/
+void PartsManagerDialog::saveArchive()
+{
+	QString error;
+	QStringList unread;
+	std::optional<PartsArchive::Content> content =
+			PartsArchive::contentOf(m_db, m_current.id, symbol_reader, &error, &unread);
+	if (content && !unread.isEmpty()) {
+		error = tr("%1 cannot be read.").arg(unread.join(QStringLiteral(", ")));
+		content.reset();
+	}
+	QByteArray faspart;
+	if (content) {
+		PartsArchive::clearOwnData(content->part);
+			//This database knows no other part to name them
+		content->accessories = m_archive.accessories;
+			//Still as the catalog calls it, in whatever language
+		if (content->part.category == m_archive_category)
+			content->part.category = m_archive.part.category;
+		faspart = PartsArchive::toBytes(*content, &error);
+	}
+	if (faspart.isEmpty()) {
+		showError(error);
+		return;
+	}
+	m_saving = true;
+	m_form->setEnabled(false);
+	QPointer<PartsManagerDialog> guard(this);
+	m_archive_saver(faspart, [guard, content = *content](const QString &problem) {
+		if (guard) guard->archiveSaved(content, problem);
+	});
+}
+
+void PartsManagerDialog::archiveSaved(const PartsArchive::Content &content, const QString &error)
+{
+	m_saving = false;
+	m_form->setEnabled(true);
+	const bool leave = m_close_when_saved;
+	m_close_when_saved = false;
+	if (!error.isEmpty()) {
+			//Everything stays as it was written, to save it again
+		showError(error);
+		return;
+	}
+	m_archive = content;
+	m_archive_symbols = storedSymbols();
+	setModified(false);
+	if (const std::optional<Part> part = m_db.part(m_current.id)) {
+		m_archive_category = part->category;
+		showPart(*part, false);
+	}
+	if (leave) close();
+}
+
+void PartsManagerDialog::databaseWritten()
+{
+	if (m_archive_saver) setModified(true);
+	else emit PartsDatabaseChanges::instance()->changed();
+}
+
 PartsManagerDialog::~PartsManagerDialog()
 {
 	QSettings settings;
+	if (m_archive_saver) {
+		settings.setValue(QStringLiteral("parts-database/catalog-part-geometry"),
+						  saveGeometry());
+		return;
+	}
 	settings.setValue(QStringLiteral("parts-database/manager-geometry"),
 					  saveGeometry());
 	settings.setValue(QStringLiteral("parts-database/manager-splitter"),
@@ -280,7 +479,7 @@ void PartsManagerDialog::reject()
 
 void PartsManagerDialog::closeEvent(QCloseEvent *event)
 {
-	if (maySwitchPart()) {
+	if (!m_saving && maySwitchPart()) {
 		event->accept();
 	} else {
 		event->ignore();
@@ -1432,7 +1631,7 @@ QWidget *PartsManagerDialog::buildSymbolsTab()
 	auto editSymbol = [this]() {
 		QListWidgetItem *item = m_symbols_list->currentItem();
 		if (item && symbol_editor) {
-			symbol_editor(item->data(Qt::UserRole).toString());
+			symbol_editor(item->data(Qt::UserRole).toString(), m_db_path);
 		}
 	};
 	connect(edit, &QPushButton::clicked, this, editSymbol);
@@ -1507,7 +1706,7 @@ bool PartsManagerDialog::importSymbolDefinition(const QString &base_name,
 	addSymbolRow(location);
 	m_symbols_list->setCurrentRow(m_symbols_list->count() - 1);
 	setModified(true);
-	emit PartsDatabaseChanges::instance()->changed();
+	databaseWritten();
 	reloadFiles();
 	return true;
 }
@@ -1523,7 +1722,7 @@ void PartsManagerDialog::addSymbolRow(const QString &location)
 	item->setData(Qt::UserRole, location);
 	item->setToolTip(location);
 	if (symbol_describer) {
-		const QPair<QIcon, QString> described = symbol_describer(location);
+		const QPair<QIcon, QString> described = symbol_describer(location, m_db_path);
 		if (!described.second.isEmpty()) {
 			item->setText(described.second);
 		}
@@ -1886,7 +2085,11 @@ bool PartsManagerDialog::maySwitchPart()
 		return false;
 	}
 	if (answer == QMessageBox::Save) {
-		return save();
+			//The catalog answers later: closed then
+		m_close_when_saved = bool(m_archive_saver);
+		const bool saved = save();
+		if (!m_saving) m_close_when_saved = false;
+		return saved;
 	}
 	m_is_new = false;
 	setModified(false);
@@ -2158,6 +2361,10 @@ bool PartsManagerDialog::save()
 		showError(error);
 		return false;
 	}
+	if (m_archive_saver) {
+		saveArchive();
+		return false;
+	}
 
 	m_is_new = false;
 	setModified(false);
@@ -2173,6 +2380,12 @@ bool PartsManagerDialog::save()
 
 void PartsManagerDialog::revert()
 {
+		//Its files are written at once: the whole part again
+	if (m_archive_saver) {
+		QString error;
+		if (!loadArchive(PartsArchive::Content(m_archive), &error)) showError(error);
+		return;
+	}
 	if (m_is_new) {
 		m_is_new = false;
 		setModified(false);
@@ -2341,7 +2554,7 @@ void PartsManagerDialog::fillCategories(const QString &select)
 		m_category_cb->addItem(select, select);
 		index = m_category_cb->count() - 1;
 	}
-	if (m_db_ok) {
+	if (m_db_ok && !m_archive_saver) {
 		m_category_cb->insertSeparator(m_category_cb->count());
 		m_category_cb->addItem(tr("Manage categories..."));
 		m_category_cb->setItemData(m_category_cb->count() - 1, true,
@@ -2853,7 +3066,13 @@ void PartsManagerDialog::refreshPreview()
 		if (m_preview) m_preview->clear();
 		return;
 	}
-	m_preview->setPart(&m_db, m_current, symbol_describer);
+	std::function<QPair<QIcon, QString>(const QString &)> describer;
+	if (symbol_describer) {
+		describer = [path = m_db_path](const QString &location) {
+			return symbol_describer(location, path);
+		};
+	}
+	m_preview->setPart(&m_db, m_current, describer);
 }
 
 void PartsManagerDialog::fileSelectionChanged()
@@ -2912,6 +3131,7 @@ void PartsManagerDialog::editStepAxes()
 	if (!m_db.setStepPose(file_id, dialog.pose().toString(), &error)) {
 		QMessageBox::warning(this, windowTitle(), error);
 	}
+	if (m_archive_saver) setModified(true);
 	refreshPreview();
 }
 
@@ -2935,9 +3155,13 @@ void PartsManagerDialog::choosePlate()
 	QApplication::setOverrideCursor(Qt::WaitCursor);
 	StepPlateDialog dialog(step, m_db.stepPlate(file_id), this);
 	QApplication::restoreOverrideCursor();
-	if (dialog.exec() == QDialog::Accepted && !m_db.setStepPlate(file_id, dialog.plate(), &error)) {
+	if (dialog.exec() != QDialog::Accepted) {
+		return;
+	}
+	if (!m_db.setStepPlate(file_id, dialog.plate(), &error)) {
 		QMessageBox::warning(this, windowTitle(), error);
 	}
+	if (m_archive_saver) setModified(true);
 }
 
 void PartsManagerDialog::addFile(PartFileKind kind)
@@ -2964,7 +3188,7 @@ void PartsManagerDialog::addFile(PartFileKind kind)
 		showError(error);
 		return;
 	}
-	emit PartsDatabaseChanges::instance()->changed();
+	databaseWritten();
 	reloadFiles();
 }
 
@@ -2991,7 +3215,7 @@ void PartsManagerDialog::linkFile()
 		showError(error);
 		return;
 	}
-	emit PartsDatabaseChanges::instance()->changed();
+	databaseWritten();
 	reloadFiles();
 }
 
@@ -3035,7 +3259,7 @@ void PartsManagerDialog::removeFile()
 		showError(error);
 		return;
 	}
-	emit PartsDatabaseChanges::instance()->changed();
+	databaseWritten();
 	reloadFiles();
 }
 

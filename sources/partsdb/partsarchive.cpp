@@ -106,6 +106,14 @@ QString PartsArchive::fileNameFor(const Part &part)
 	return words.join(QLatin1Char('_')) + QLatin1Char('.') + suffix();
 }
 
+void PartsArchive::clearOwnData(Part &part)
+{
+	part.internal_reference.clear();
+	part.supplier.clear();
+	part.supplier_reference.clear();
+	part.price.reset();
+}
+
 /**
 	@brief PartsArchive::contentOf
 	@return what the .faspart of the part @p id of @p database holds: the

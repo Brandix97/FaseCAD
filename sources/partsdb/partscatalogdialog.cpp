@@ -45,7 +45,6 @@
 #include <QJsonDocument>
 #include <QLabel>
 #include <QLineEdit>
-#include <QLocale>
 #include <QMenu>
 #include <QMessageBox>
 #include <QNetworkAccessManager>
@@ -246,7 +245,7 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	QAction *from_files = sources->addAction(tr("From .faspart files..."));
 	from_files->setObjectName(QStringLiteral("catalog_upload_files"));
 	m_upload->setMenu(sources);
-	m_edit = new QPushButton(tr("Edit data..."), m_admin_bar);
+	m_edit = new QPushButton(tr("Edit..."), m_admin_bar);
 	m_edit->setObjectName(QStringLiteral("catalog_edit_pb"));
 	m_remove = new QPushButton(tr("Remove from the catalog"), m_admin_bar);
 	m_remove->setObjectName(QStringLiteral("catalog_remove_pb"));
@@ -952,10 +951,7 @@ void PartsCatalogDialog::uploadParts(const QList<qint64> &ids)
 					PartsArchive::contentOf(database, id, &PartsSymbolFiles::read, error);
 			if (!content) return QByteArray();
 				//The user's own: every user of the catalog would see it
-			content->part.internal_reference.clear();
-			content->part.supplier.clear();
-			content->part.supplier_reference.clear();
-			content->part.price.reset();
+			PartsArchive::clearOwnData(content->part);
 			return PartsArchive::toBytes(*content, error);
 		}});
 	}
@@ -1013,120 +1009,83 @@ void PartsCatalogDialog::send(const QList<Upload> &uploads)
 	(*next)();
 }
 
+/**
+	@brief PartsCatalogDialog::editSelected
+	The part of the row selected, whole, in the form of the parts manager;
+	saved there, it takes its own place in the catalog
+*/
 void PartsCatalogDialog::editSelected()
 {
+	if (m_editor) {
+		m_editor->raise();
+		m_editor->activateWindow();
+		return;
+	}
 	const QModelIndexList rows = m_table->selectionModel()->selectedRows();
 	if (rows.size() != 1) return;
 	const QJsonObject listed = m_listed.value(rows.first().row());
 	const QString id = listed.value(QStringLiteral("id")).toString();
-		//Every data of the part, not only those the list shows
+	m_status->setText(tr("Opening %1...").arg(nameOf(listed)));
+	m_edit->setEnabled(false);
 	++m_busy;
-	QNetworkReply *reply = get(urlFor(QStringLiteral("datos=") + QString::fromLatin1(QUrl::toPercentEncoding(id))));
+	QNetworkReply *reply = get(urlFor(QStringLiteral("pieza=") + QString::fromLatin1(QUrl::toPercentEncoding(id))));
+		//With its 3D model it can be many MB
 	connect(reply, &QNetworkReply::finished, this, [this, reply, id, listed]() {
 		reply->deleteLater();
 		--m_busy;
+		m_edit->setEnabled(m_table->selectionModel()->selectedRows().size() == 1);
 		if (reply->error() != QNetworkReply::NoError) {
 			m_status->setText(refusal(reply, nameOf(listed)));
 			return;
 		}
-		const QJsonObject part = QJsonDocument::fromJson(reply->readAll()).object()
-				.value(QStringLiteral("part")).toObject();
-
-		struct Field {
-			QString key;
-			QString label;
-			bool number;
-		};
-			//The names the parts manager gives them
-		const QList<Field> fields = {
-			{QStringLiteral("manufacturer"), tr("Manufacturer"), false},
-			{QStringLiteral("order_number"), tr("Order number"), false},
-			{QStringLiteral("designation"), tr("Article number"), false},
-			{QStringLiteral("description"), tr("Short description"), false},
-			{QStringLiteral("model"), tr("Description"), false},
-			{QStringLiteral("category"), tr("Category"), false},
-			{QStringLiteral("voltage"), tr("Rated voltage"), false},
-			{QStringLiteral("current"), tr("Rated current"), false},
-			{QStringLiteral("datasheet_url"), tr("Datasheet"), false},
-			{QStringLiteral("width"), tr("Width (mm)"), true},
-			{QStringLiteral("height"), tr("Height (mm)"), true},
-			{QStringLiteral("depth"), tr("Depth (mm)"), true},
-			{QStringLiteral("notes"), tr("Notes"), false}
-		};
-		QDialog dialog(this);
-		dialog.setWindowTitle(tr("Data of %1").arg(nameOf(listed)));
-		auto *form = new QFormLayout(&dialog);
-		QHash<QString, QLineEdit *> edits;
-		const QLocale locale;
-		for (const Field &field : fields) {
-			auto *edit = new QLineEdit(&dialog);
-			edit->setObjectName(QStringLiteral("catalog_data_") + field.key);
-			const QJsonValue value = part.value(field.key);
-			if (field.number && value.isDouble())
-				edit->setText(locale.toString(value.toDouble()));
-			else
-				edit->setText(value.toVariant().toString());
-			form->addRow(field.label, edit);
-			edits.insert(field.key, edit);
+		QString error;
+		const auto content = PartsArchive::fromBytes(reply->readAll(), &error);
+		if (content && !m_editor) {
+			m_editor = PartsManagerDialog::editArchive(
+					*content, [this, id](const QByteArray &faspart, const auto &done) {
+				saveEdited(id, faspart, done);
+			}, this, &error);
 		}
-		auto *buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel, &dialog);
-		form->addRow(buttons);
-		connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
-		connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-		dialog.resize(480, dialog.sizeHint().height());
-		if (dialog.exec() != QDialog::Accepted) return;
-
-			//Only what changed goes to the server
-		QJsonObject changes;
-		for (const Field &field : fields) {
-			const QString text = edits.value(field.key)->text().trimmed();
-			const QJsonValue before = part.value(field.key);
-			if (field.number) {
-				bool ok = text.isEmpty();
-				double number = 0;
-				if (!text.isEmpty()) {
-					number = locale.toDouble(text, &ok);
-					if (!ok) number = QString(text).replace(QLatin1Char(','), QLatin1Char('.')).toDouble(&ok);
-				}
-				if (!ok) {
-					m_status->setText(tr("%1 has to be a number.").arg(field.label));
-					return;
-				}
-				if (text.isEmpty() ? !before.isUndefined() : (!before.isDouble() || before.toDouble() != number))
-					changes.insert(field.key, text.isEmpty() ? QJsonValue(QString()) : QJsonValue(number));
-			} else if (text != before.toVariant().toString()) {
-				changes.insert(field.key, text);
-			}
-		}
-		if (changes.isEmpty()) return;
-		saveData(id, changes);
+		m_status->setText(m_editor ? QString() : QStringLiteral("%1: %2").arg(nameOf(listed), error));
 	});
 }
 
-void PartsCatalogDialog::saveData(const QString &id, const QJsonObject &changes)
+void PartsCatalogDialog::saveEdited(const QString &id, const QByteArray &faspart,
+									const std::function<void(const QString &)> &done)
 {
-	const QByteArray body = QJsonDocument(QJsonObject{{QStringLiteral("part"), changes}})
-			.toJson(QJsonDocument::Compact);
+	const QString encoded = QString::fromLatin1(QUrl::toPercentEncoding(id));
 	++m_busy;
-	QNetworkReply *reply = post(urlFor(QStringLiteral("datos=") + QString::fromLatin1(QUrl::toPercentEncoding(id))),
-								body, "application/json");
-	connect(reply, &QNetworkReply::finished, this, [this, reply, id]() {
+	QNetworkReply *reply = post(urlFor(QStringLiteral("subir&id=") + encoded), faspart,
+								"application/octet-stream");
+	connect(reply, &QNetworkReply::finished, this, [this, reply, id, encoded, done]() {
 		reply->deleteLater();
 		--m_busy;
 		if (reply->error() != QNetworkReply::NoError) {
-			m_status->setText(refusal(reply, id));
+			done(refusal(reply));
 			emit catalogChanged(false);
 			return;
 		}
-		const QJsonObject part = QJsonDocument::fromJson(reply->readAll()).object()
-				.value(QStringLiteral("part")).toObject();
-		const QString text = tr("The data of %1 are saved.").arg(nameOf(part));
+			//Its photo may be another one now
+		m_photos.remove(id);
+		m_network->cache()->remove(urlFor(QStringLiteral("foto=") + encoded));
+		const QString text = tr("%1 is saved in the catalog.").arg(id);
 		search(m_page);
 		connect(this, &PartsCatalogDialog::listShown, this, [this, text]() {
 			m_status->setText(text);
 		}, Qt::SingleShotConnection);
+		done(QString());
 		emit catalogChanged(true);
 	});
+}
+
+/**
+	@brief PartsCatalogDialog::reject
+	The part being edited is asked about first
+*/
+void PartsCatalogDialog::reject()
+{
+	if (m_editor && !m_editor->close()) return;
+	QDialog::reject();
 }
 
 void PartsCatalogDialog::removeSelected()

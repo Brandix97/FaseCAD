@@ -23,10 +23,13 @@
 #include "utils/fasecadservices.h"
 #include "partsdb/partsdatabase.h"
 #include "partsdb/partsdefaults.h"
+#include "partsdb/partsmanagerdialog.h"
 
 #include <QAction>
+#include <QApplication>
 #include <QBuffer>
 #include <QComboBox>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFrame>
 #include <QHash>
@@ -37,12 +40,16 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMessageBox>
+#include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QSignalSpy>
 #include <QTableWidget>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QTreeWidget>
 #include <QUrlQuery>
 
@@ -76,7 +83,6 @@ class tst_partscatalog : public QObject
 	QJsonObject m_maker_categories;
 	QHash<QTcpSocket *, QByteArray> m_pending;
 	QList<QByteArray> m_uploads;
-	QJsonObject m_changes;
 	QStringList m_removed;
 
 		/// The request of @p socket once it is whole: its headers and as
@@ -138,11 +144,6 @@ class tst_partscatalog : public QObject
 			body = "{\"ok\":true}";
 		} else if (query.hasQueryItem(QStringLiteral("datos"))) {
 			QJsonObject part = part_data;
-			if (posted) {
-				m_changes = QJsonDocument::fromJson(sent).object().value(QStringLiteral("part")).toObject();
-				for (auto it = m_changes.constBegin() ; it != m_changes.constEnd() ; ++it)
-					part.insert(it.key(), it.value());
-			}
 			body = QJsonDocument(QJsonObject{{QStringLiteral("ok"), true},
 											 {QStringLiteral("id"), QStringLiteral("acme-ps-30")},
 											 {QStringLiteral("part"), part}}).toJson();
@@ -846,26 +847,142 @@ private slots:
 		QVERIFY2(dialog.status().contains(QStringLiteral("administrators")), qPrintable(dialog.status()));
 	}
 
-	void anAdministratorChangesTheData()
+		/// A part of the catalog is edited in the form of the parts manager,
+		/// whole: what it has and is not touched stays, and the parts
+		/// database of the user is not written
+	void anAdministratorEditsAPart()
 	{
+		const QByteArray before_part = m_faspart;
+		const QByteArray symbol = "<definition type=\"element\" width=\"20\" height=\"20\"/>";
+		const QByteArray other_symbol = "<definition type=\"element\" width=\"40\" height=\"20\"/>";
+		QString error;
+		{
+			auto content = PartsArchive::fromBytes(m_faspart, &error);
+			QVERIFY2(content, qPrintable(error));
+				//In the words of another language: they stay
+			content->part.category = QStringLiteral("Netzteile");
+			content->files.append({PartFileKind::Step, QStringLiteral("ps-30.stp"), "ISO-10303-21;",
+								   QStringLiteral("pose"), QStringLiteral("plate")});
+			content->files.append({PartFileKind::Symbol, QStringLiteral("Acme-PS-30.elmt"), symbol});
+			content->symbols.append({QStringLiteral("Acme-PS-30.elmt"), symbol});
+			content->symbols.append({QStringLiteral("other.elmt"), other_symbol});
+			content->accessories.append({QStringLiteral("Acme"), QStringLiteral("LID-1"), 2});
+			m_faspart = PartsArchive::toBytes(*content, &error);
+			QVERIFY2(!m_faspart.isEmpty(), qPrintable(error));
+		}
+		int mine = 0;
+		{
+			PartsDatabase database;
+			QVERIFY(database.open(PartsDatabase::path()));
+			mine = int(database.parts().size());
+		}
 		m_admin = true;
-		m_changes = QJsonObject();
-		PartsCatalogDialog dialog;
-		QSignalSpy listed(&dialog, &PartsCatalogDialog::listShown);
+		m_uploads.clear();
+		auto *dialog = new PartsCatalogDialog;
+		dialog->show();
+		QSignalSpy listed(dialog, &PartsCatalogDialog::listShown);
 		QVERIFY(listed.wait(10000));
-		const qsizetype before = m_asked.size();
-		QSignalSpy changed(&dialog, &PartsCatalogDialog::catalogChanged);
-		const QJsonObject changes{{QStringLiteral("description"), QStringLiteral("Power supply 24 V 1.3 A")},
-								  {QStringLiteral("width"), 22.5},
-								  {QStringLiteral("notes"), QString()}};
-		dialog.saveData(QStringLiteral("acme-ps-30"), changes);
+		dialog->findChild<QTableWidget *>(QStringLiteral("catalog_table"))->selectRow(0);
+		dialog->findChild<QPushButton *>(QStringLiteral("catalog_edit_pb"))->click();
+		QPointer<PartsManagerDialog> editor;
+		QElapsedTimer opening;
+		opening.start();
+		QTRY_VERIFY_WITH_TIMEOUT((editor = dialog->findChild<PartsManagerDialog *>()), 20000);
+		qInfo("opened in %lld ms", opening.elapsed());
+		if (qEnvironmentVariableIsSet("CAT_SHOT3")) {QTest::qWait(300); editor->grab().save(qEnvironmentVariable("CAT_SHOT3"));}
+
+		auto *symbols = editor->findChild<QListWidget *>(QStringLiteral("symbols_list"));
+		auto *notes = editor->findChild<QPlainTextEdit *>();
+		auto *texts = editor->findChild<QTableWidget *>(QStringLiteral("translations_table"));
+		auto *category = editor->findChild<QComboBox *>(QStringLiteral("category_cb"));
+		auto *save = editor->findChild<QPushButton *>(QStringLiteral("save_part_pb"));
+		auto *revert = editor->findChild<QPushButton *>(QStringLiteral("revert_part_pb"));
+		QVERIFY(symbols && notes && texts && category && save && revert);
+		QVERIFY(editor->findChild<QPushButton *>(QStringLiteral("step_axes")));
+		QVERIFY(editor->findChild<QPushButton *>(QStringLiteral("step_plate")));
+		QCOMPARE(symbols->count(), 2);
+		QVERIFY(category->count() > 10);
+		QVERIFY(!save->isEnabled());
+
+			//Discarded: the symbol removed is back
+		symbols->setCurrentRow(1);
+		editor->findChild<QPushButton *>(QStringLiteral("remove_symbol_pb"))->click();
+		QCOMPARE(symbols->count(), 1);
+		QVERIFY(save->isEnabled());
+		revert->click();
+		QCOMPARE(symbols->count(), 2);
+		QVERIFY(!save->isEnabled());
+
+			//Refused: said, and nothing written is lost
+		notes->setPlainText(QStringLiteral("Seen by all"));
+		int german = -1;
+		for (int row = 0 ; row < texts->rowCount() ; ++row)
+			if (texts->item(row, 0)->data(Qt::UserRole).toString() == QLatin1String("de")) german = row;
+		QVERIFY(german >= 0);
+		texts->item(german, 1)->setText(QStringLiteral("Netzteil 24 V"));
+		m_admin = false;
+		QString said;
+		QTimer closer;
+		connect(&closer, &QTimer::timeout, this, [&said]() {
+			if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+				said = box->text();
+				box->reject();
+			}
+		});
+		closer.start(50);
+		QSignalSpy changed(dialog, &PartsCatalogDialog::catalogChanged);
+		save->click();
+		QVERIFY(changed.wait(10000));
+		closer.stop();
+		QCOMPARE(changed.takeFirst().first().toBool(), false);
+		QVERIFY2(said.contains(QStringLiteral("administrators")), qPrintable(said));
+		QVERIFY(m_uploads.isEmpty());
+		QVERIFY(save->isEnabled());
+		QCOMPARE(notes->toPlainText(), QStringLiteral("Seen by all"));
+
+			//Saved: in its own place, with all it had
+		m_admin = true;
+		const qsizetype asked = m_asked.size();
+		save->click();
 		QVERIFY(changed.wait(10000));
 		QCOMPARE(changed.first().first().toBool(), true);
-		QCOMPARE(m_changes, changes);
-			//The list asked again, the change said once it is there
-		QVERIFY(listed.wait(10000));
-		QVERIFY(!m_asked.mid(before).filter(QStringLiteral("lista")).isEmpty());
-		QVERIFY2(dialog.status().contains(QStringLiteral("saved")), qPrintable(dialog.status()));
+		QCOMPARE(m_uploads.size(), 1);
+		QVERIFY(!save->isEnabled());
+		const QStringList sent_to = m_asked.mid(asked).filter(QStringLiteral("subir"));
+		QCOMPARE(sent_to.size(), 1);
+		QCOMPARE(QUrlQuery(sent_to.first()).queryItemValue(QStringLiteral("id")), QStringLiteral("acme-ps-30"));
+		const auto sent = PartsArchive::fromBytes(m_uploads.first(), &error);
+		QVERIFY2(sent, qPrintable(error));
+		QCOMPARE(sent->part.notes, QStringLiteral("Seen by all"));
+		QCOMPARE(PartTranslations::translation(sent->part, QStringLiteral("description"), QStringLiteral("de")),
+				 QStringLiteral("Netzteil 24 V"));
+		QCOMPARE(sent->part.power_loss, std::optional<double>(7.5));
+		QCOMPARE(sent->part.category, QStringLiteral("Netzteile"));
+		QCOMPARE(sent->accessories.size(), 1);
+		QCOMPARE(sent->accessories.first().order_number, QStringLiteral("LID-1"));
+		QCOMPARE(sent->symbols.size(), 2);
+		QCOMPARE(sent->symbols.at(0).definition, symbol);
+		QCOMPARE(sent->symbols.at(1).definition, other_symbol);
+		bool model = false;
+		for (const PartsArchive::File &file : sent->files) {
+			if (file.kind != PartFileKind::Step) continue;
+			model = true;
+			QCOMPARE(file.pose, QStringLiteral("pose"));
+			QCOMPARE(file.plate, QStringLiteral("plate"));
+		}
+		QVERIFY(model);
+		{
+			PartsDatabase database;
+			QVERIFY(database.open(PartsDatabase::path()));
+			QCOMPARE(int(database.parts().size()), mine);
+		}
+
+			//The catalog closed takes the part with it
+		dialog->reject();
+		QVERIFY(!dialog->isVisible());
+		QTRY_VERIFY(editor.isNull());
+		delete dialog;
+		m_faspart = before_part;
 		m_admin = false;
 	}
 
