@@ -72,6 +72,8 @@ class tst_partscatalog : public QObject
 	bool m_gate = false;
 	QJsonArray m_makers{QStringLiteral("Acme"), QStringLiteral("R&D + Co")};
 	QJsonArray m_categories{QStringLiteral("Power supplies")};
+		/// The categories of each manufacturer, told when it is asked for
+	QJsonObject m_maker_categories;
 	QHash<QTcpSocket *, QByteArray> m_pending;
 	QList<QByteArray> m_uploads;
 	QJsonObject m_changes;
@@ -156,14 +158,18 @@ class tst_partscatalog : public QObject
 							 {QStringLiteral("photo"), true}};
 			const bool found = !query.hasQueryItem(QStringLiteral("articulo"))
 					|| QStringLiteral("acme ps-30 power supply").contains(query.queryItemValue(QStringLiteral("articulo")).toLower());
-			body = QJsonDocument(QJsonObject{
+			QJsonObject list{
 				{QStringLiteral("total"), found ? 1 : 0},
 				{QStringLiteral("pagina"), 1},
 				{QStringLiteral("por_pagina"), 60},
 				{QStringLiteral("admin"), m_admin},
 				{QStringLiteral("fabricantes"), m_makers},
 				{QStringLiteral("categorias"), m_categories},
-				{QStringLiteral("piezas"), found ? QJsonArray{part} : QJsonArray{}}}).toJson();
+				{QStringLiteral("piezas"), found ? QJsonArray{part} : QJsonArray{}}};
+			const QString maker = query.queryItemValue(QStringLiteral("fabricante"), QUrl::FullyDecoded);
+			if (m_maker_categories.contains(maker))
+				list.insert(QStringLiteral("categorias_fabricante"), m_maker_categories.value(maker));
+			body = QJsonDocument(list).toJson();
 		} else if (query.queryItemValue(QStringLiteral("foto")) == QLatin1String("acme-ps-30")) {
 			body = m_photo;
 			type = "image/png";
@@ -394,6 +400,67 @@ private slots:
 		lists = m_asked.mid(before).filter(QStringLiteral("lista"));
 		QCOMPARE(lists.size(), 1);
 		QVERIFY(!lists.first().contains(QStringLiteral("categoria")));
+	}
+
+		/// With a manufacturer chosen, only the categories it has parts in
+		/// are left in the tree
+	void theCategoriesAreThoseOfTheManufacturer()
+	{
+		m_categories = QJsonArray{QStringLiteral("Breakers › 1 Pole"), QStringLiteral("Breakers › 2 Poles"),
+								  QStringLiteral("Relays")};
+		m_maker_categories = QJsonObject{
+			{QStringLiteral("Acme"), QJsonArray{QStringLiteral("Breakers › 1 Pole")}},
+			{QStringLiteral("R&D + Co"), QJsonArray{QStringLiteral("Relays")}}};
+		PartsCatalogDialog dialog;
+		QSignalSpy listed(&dialog, &PartsCatalogDialog::listShown);
+		QVERIFY(listed.wait(10000));
+		auto *maker = dialog.findChild<QComboBox *>(QStringLiteral("catalog_manufacturer"));
+		auto *tree = dialog.findChild<QTreeWidget *>(QStringLiteral("catalog_category"));
+		QVERIFY(maker && tree);
+		const auto shown = [tree]() {
+			QStringList names;
+			for (QTreeWidgetItemIterator it(tree) ; *it ; ++it) names << (*it)->text(0);
+			return names;
+		};
+		const auto item = [tree](const QString &name) {
+			return tree->findItems(name, Qt::MatchExactly | Qt::MatchRecursive).value(0);
+		};
+		const QStringList every = shown();
+		QVERIFY(every.contains(QStringLiteral("2 Poles")) && every.contains(QStringLiteral("Relays")));
+		item(QStringLiteral("Breakers"))->setExpanded(false);
+
+			//The category it is in is kept with it
+		maker->setCurrentIndex(maker->findText(QStringLiteral("Acme")));
+		dialog.search();
+		QVERIFY(listed.wait(10000));
+		QCOMPARE(shown(), QStringList({QStringLiteral("Every category"), QStringLiteral("Breakers"),
+									   QStringLiteral("1 Pole")}));
+
+			//The chosen one is still there: it stays chosen
+		tree->setCurrentItem(item(QStringLiteral("Breakers")));
+		QVERIFY(listed.wait(10000));
+		QCOMPARE(tree->currentItem()->text(0), QStringLiteral("Breakers"));
+
+			//The other manufacturer has nothing in it: all its parts
+		const qsizetype before = m_asked.size();
+		maker->setCurrentIndex(maker->findText(QStringLiteral("R&D + Co")));
+		dialog.search();
+		QVERIFY(listed.wait(10000));
+		QCOMPARE(shown(), QStringList({QStringLiteral("Every category"), QStringLiteral("Relays")}));
+		QCOMPARE(tree->currentItem()->text(0), QStringLiteral("Every category"));
+		const QStringList lists = m_asked.mid(before).filter(QStringLiteral("lista"));
+		QCOMPARE(lists.size(), 2);
+		QVERIFY(!lists.last().contains(QStringLiteral("categoria")));
+		QVERIFY(lists.last().contains(QStringLiteral("fabricante")));
+
+			//Every manufacturer: all of them again, as they were
+		maker->setCurrentIndex(0);
+		dialog.search();
+		QVERIFY(listed.wait(10000));
+		QCOMPARE(shown(), every);
+		QVERIFY(!item(QStringLiteral("Breakers"))->isExpanded());
+		m_categories = QJsonArray{QStringLiteral("Power supplies")};
+		m_maker_categories = {};
 	}
 
 		/// The manufacturer and the article are filters of their own

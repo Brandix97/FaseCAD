@@ -200,7 +200,7 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	m_category = new QTreeWidget(splitter);
 	m_category->setObjectName(QStringLiteral("catalog_category"));
 	m_category->setHeaderHidden(true);
-	fillCategories({});
+	fillCategories({}, false, {});
 	m_table = new QTableWidget(0, Columns, splitter);
 	m_table->setObjectName(QStringLiteral("catalog_table"));
 	m_table->setHorizontalHeaderLabels({QString(), tr("Manufacturer"), tr("Order number"),
@@ -613,8 +613,12 @@ QString PartsCatalogDialog::refusal(QNetworkReply *reply, const QString &name)
 	database of the user calls them and in the language in use, and those
 	of @p catalog (which has each in one language only). One without parts
 	in the catalog is grey. The chosen one stays chosen
+	@param catalog every category of the catalog
+	@param only_used true to leave only the categories of @p used and those
+	they are in: the ones the chosen manufacturer has parts in
+	@param used
 */
-void PartsCatalogDialog::fillCategories(const QStringList &catalog)
+void PartsCatalogDialog::fillCategories(const QStringList &catalog, bool only_used, const QStringList &used)
 {
 	PartsDatabase database;
 	const bool known = PartsDatabase::isEnabled() && database.open(PartsDatabase::path());
@@ -639,14 +643,24 @@ void PartsCatalogDialog::fillCategories(const QStringList &catalog)
 		for (QString up = path ; !up.isEmpty() ; up = PartCategoryPath::parent(up))
 			if (!paths.contains(up, Qt::CaseInsensitive)) paths << up;
 	}
+	const auto holds = [this](const QStringList &names, const QString &path) {
+		return std::any_of(names.constBegin(), names.constEnd(), [this, &path](const QString &name) {
+			return PartCategoryPath::isWithin(m_called.value(name), path);
+		});
+	};
+	if (only_used)
+		paths.removeIf([&](const QString &path) {return !holds(used, path);});
 	std::sort(paths.begin(), paths.end(), &PartCategoryPath::less);
 
 	const QTreeWidgetItem *current = m_category->currentItem();
 	const QString chosen = current ? current->data(0, path_role).toString() : QString();
-	QSet<QString> closed;
-	for (QTreeWidgetItemIterator it(m_category) ; *it ; ++it)
-		if ((*it)->childCount() && !(*it)->isExpanded())
-			closed.insert((*it)->data(0, path_role).toString());
+		//Kept for the ones not shown now
+	for (QTreeWidgetItemIterator it(m_category) ; *it ; ++it) {
+		if (!(*it)->childCount()) continue;
+		const QString path = (*it)->data(0, path_role).toString();
+		if ((*it)->isExpanded()) m_closed.remove(path);
+		else m_closed.insert(path);
+	}
 
 	const QSignalBlocker blocker(m_category);
 	m_category->clear();
@@ -659,16 +673,12 @@ void PartsCatalogDialog::fillCategories(const QStringList &catalog)
 				known ? database.categoryLabel(path) : path)});
 		item->setData(0, path_role, path);
 		item->setIcon(0, PartCategoryIcons::icon(icons.value(path.toLower())));
-		const bool any = std::any_of(m_called.constBegin(), m_called.constEnd(),
-									 [&path](const QString &called) {
-			return PartCategoryPath::isWithin(called, path);
-		});
-		if (!any) item->setForeground(0, palette().brush(QPalette::Disabled, QPalette::Text));
+		if (!holds(catalog, path)) item->setForeground(0, palette().brush(QPalette::Disabled, QPalette::Text));
 		items.insert(path.toLower(), item);
 		if (path == chosen) to_select = item;
 	}
 	for (QTreeWidgetItemIterator it(m_category) ; *it ; ++it)
-		(*it)->setExpanded(!closed.contains((*it)->data(0, path_role).toString()));
+		(*it)->setExpanded(!m_closed.contains((*it)->data(0, path_role).toString()));
 	m_category->setCurrentItem(to_select);
 }
 
@@ -681,10 +691,24 @@ void PartsCatalogDialog::showList(const QByteArray &data)
 		return;
 	}
 	showCatalog();
-	QStringList categories;
-	for (const QJsonValue &category : answer.value(QStringLiteral("categorias")).toArray())
-		categories << category.toString();
-	fillCategories(categories);
+	const auto names = [&answer](const QString &key) {
+		QStringList list;
+		for (const QJsonValue &name : answer.value(key).toArray()) list << name.toString();
+		return list;
+	};
+	const auto chosen = [this]() {
+		const QTreeWidgetItem *item = m_category->currentItem();
+		return item ? item->data(0, path_role).toString() : QString();
+	};
+	const QString category = chosen();
+		//Told by the server when a manufacturer is asked for
+	const QString of_maker = QStringLiteral("categorias_fabricante");
+	fillCategories(names(QStringLiteral("categorias")), answer.contains(of_maker), names(of_maker));
+	if (chosen() != category) {
+			//The manufacturer has nothing in it: all its parts instead
+		search(1);
+		return;
+	}
 		//The manufacturers, the chosen one kept
 	const QString maker = m_manufacturer->currentData().toString();
 	{

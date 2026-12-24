@@ -22,6 +22,7 @@
 #include <QHash>
 #include <QJsonObject>
 #include <QPixmap>
+#include <QSet>
 #include <QStringList>
 #include <QUrl>
 
@@ -118,7 +119,7 @@ class PartsCatalogDialog : public QDialog
 		void showGate(Gate gate);
 		void showCatalog();
 		void enter();
-		void fillCategories(const QStringList &catalog);
+		void fillCategories(const QStringList &catalog, bool only_used, const QStringList &used);
 		void askPhoto(int row, const QString &id);
 		void signIn();
 		void showAccount();
@@ -143,6 +144,8 @@ class PartsCatalogDialog : public QDialog
 		QLineEdit *m_search = nullptr;
 		SearchComboBox *m_manufacturer = nullptr;
 		QTreeWidget *m_category = nullptr;
+			/// The categories the user has collapsed
+		QSet<QString> m_closed;
 			/// The categories which come with FaseCAD (path, icon)
 		QList<QPair<QString, QByteArray>> m_defaults;
 			/// Each category of the catalog, as the parts database of the
