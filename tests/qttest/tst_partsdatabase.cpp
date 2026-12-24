@@ -1230,6 +1230,10 @@ private slots:
 				 QStringLiteral("PLC › Nueva"));
 		QCOMPARE(here.categoryCalledHere(QStringLiteral("Otra › CPU")),
 				 QStringLiteral("Otra › CPU"));
+			//A section, with the decimal sign of another language
+		QVERIFY(here.addCategory(QStringLiteral("Bornas › 2,5 mm²"), &error));
+		QCOMPARE(here.categoryCalledHere(QStringLiteral("Bornas › 2.5 mm²")),
+				 QStringLiteral("Bornas › 2,5 mm²"));
 
 			//A database made in Spanish
 		PartsDatabase there;

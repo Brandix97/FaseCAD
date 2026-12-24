@@ -795,26 +795,31 @@ void PartsDatabase::setUseServer(bool use)
 	@brief PartsDatabase::categoryCalledHere
 	@return @p path as this database calls it: each level is the category
 	here whose name or one of whose texts, in any language, is the same
-	(any case); the levels it has not stay as they are
+	(any case, "2.5 mm²" the same as "2,5 mm²"); the levels it has not
+	stay as they are
 */
 QString PartsDatabase::categoryCalledHere(const QString &path) const
 {
 	if (path.isEmpty()) return path;
+	static const QRegularExpression decimal_comma(QStringLiteral("(?<=\\d),(?=\\d)"));
+	const auto comparable = [](const QString &name) {
+		return name.trimmed().toLower().replace(decimal_comma, QStringLiteral("."));
+	};
 	const QString sep = PartCategoryPath::separator();
 	const QList<PartCategory> here = categoryList();
 	QString result;
 	bool matching = true;
 	for (const QString &level : path.split(sep)) {
-		const QString wanted = level.trimmed().toLower();
+		const QString wanted = comparable(level);
 		QString found;
 		if (matching)
 			for (const PartCategory &mine : here) {
 				const QString parent = mine.name.contains(sep)
 						? mine.name.section(sep, 0, -2) : QString();
 				if (parent.compare(result, Qt::CaseInsensitive) != 0) continue;
-				QSet<QString> names {mine.name.section(sep, -1).trimmed().toLower()};
+				QSet<QString> names {comparable(mine.name.section(sep, -1))};
 				for (const QString &text : categoryTexts(mine.name))
-					names.insert(text.trimmed().toLower());
+					names.insert(comparable(text));
 				if (names.contains(wanted)) {
 					found = mine.name.section(sep, -1);
 					break;
@@ -2187,6 +2192,9 @@ QList<PartCategory> PartsDatabase::categoryList() const
 		PartCategory category;
 		category.name = name;
 		category.icon = icon;
+			//A category is found by its icon: an SVG is the same one
+			//whichever line endings the build it came from had
+		if (icon.startsWith('<')) category.icon.replace("\r\n", "\n");
 		result << category;
 	};
 	QSqlQuery query(m_db);

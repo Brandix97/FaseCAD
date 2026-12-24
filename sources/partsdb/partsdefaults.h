@@ -39,8 +39,10 @@ namespace PartsDefaults
 		/// The categories @p database has not, in the language in use
 	void addCategories(PartsDatabase &database);
 		/// The names of those categories in the languages of FaseCAD, for
-		/// the categories with their icons; what is translated stays
-	void translateCategories(PartsDatabase &database, const QString &folder);
+		/// the categories with their icons; what is translated stays.
+		/// False when @p folder has none of the languages, or @p database
+		/// none of the categories
+	bool translateCategories(PartsDatabase &database, const QString &folder);
 		/// The subcategories of the circuit breakers, by their poles,
 		/// under the category with the circuit breaker icon
 	void addSubcategories(PartsDatabase &database);

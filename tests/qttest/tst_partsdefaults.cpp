@@ -208,12 +208,32 @@ class tst_partsdefaults : public QObject
 
 				//Those which come with FaseCAD are translated already
 			PartsDefaults::addCategories(database);
+			PartsDefaults::addSubcategories(database);
+			PartsDefaults::addPlcKinds(database);
+			PartsDefaults::addSensorKinds(database);
 			PartsDefaults::translateCategories(database, QETApp::languagesPath());
 			bool translated = false;
 			for (const PartCategory &category : database.categoryList())
 				translated = translated || database.categoryTexts(category.name).value(QStringLiteral("en"))
 						== QLatin1String("Contactors");
 			QVERIFY(translated);
+				//The subcategories too (2026-12-24)
+			QStringList subcategories;
+			for (const PartCategory &category : database.categoryList())
+				subcategories << database.categoryTexts(category.name).value(QStringLiteral("en"));
+			for (const char *name : {"1 Pole", "CPU", "Limit switches"})
+				QVERIFY2(subcategories.contains(QLatin1String(name)), name);
+				//Its icon with the line endings of another build
+			const QByteArray icon = PartCategoryIcons::builtinData(QStringLiteral("relay"));
+			QVERIFY(!icon.contains("\r\n"));
+			for (const PartCategory &category : database.categoryList())
+				if (category.icon == icon) {
+					QVERIFY(database.setCategoryIcon(category.name, QByteArray(icon).replace("\n", "\r\n")));
+					QVERIFY(PartsDefaults::isBuiltinCategory(database, category.name));
+				}
+				//Without the files of the languages, to be done again
+			QTemporaryDir empty;
+			QVERIFY(!PartsDefaults::translateCategories(database, empty.path()));
 			PartsDatabase::setDisplayLanguage(QString());
 		}
 

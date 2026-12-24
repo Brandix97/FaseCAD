@@ -755,9 +755,11 @@ void PartsDefaults::atStart()
 		database.setMetaValue(QStringLiteral("copied_linked_symbols"), QStringLiteral("1"));
 		changed = true;
 	}
-	if (database.metaValue(QStringLiteral("default_category_texts")).isEmpty()) {
-		translateCategories(database, QETApp::languagesPath());
-		database.setMetaValue(QStringLiteral("default_category_texts"), QStringLiteral("1"));
+		//Again for the subcategories, which had none (2026-12-24); not
+		//done until the files of the languages are there
+	if (database.metaValue(QStringLiteral("default_category_texts_2")).isEmpty()) {
+		if (translateCategories(database, QETApp::languagesPath()))
+			database.setMetaValue(QStringLiteral("default_category_texts_2"), QStringLiteral("1"));
 		changed = true;
 	}
 	if (changed) emit PartsDatabaseChanges::instance()->changed();
@@ -1199,17 +1201,22 @@ void PartsDefaults::poseTerminalBlocks(PartsDatabase &database)
 	}
 }
 
-void PartsDefaults::translateCategories(PartsDatabase &database, const QString &folder)
+bool PartsDefaults::translateCategories(PartsDatabase &database, const QString &folder)
 {
 	const QStringList languages{"es", "en", "de", "fr", "it", "pt", "tr", "zh", "ru", "uk", "pl", "cs"};
 	QHash<QString, QMap<QString, QString>> found;
+	bool any = false;
 	for (const QString &language : languages)
 	{
 		QTranslator translator;
 		const bool loaded = translator.load(QStringLiteral("qet_") + language, folder);
 		if (!loaded && language != QLatin1String("en")) continue;
+		any = any || (loaded && language != QLatin1String("en"));
 		QList<Default> all(std::begin(categories), std::end(categories));
 		all << terminal_levels[0] << terminal_levels[1] << terminal_levels[2];
+		for (const Default &each : breaker_poles) all << each;
+		for (const Default &each : plc_kinds) all << each;
+		for (const Default &each : sensor_kinds) all << each;
 		for (const Default &each : std::as_const(all))
 		{
 			const QString text = language == QLatin1String("en") ? QString::fromLatin1(each.name)
@@ -1227,6 +1234,7 @@ void PartsDefaults::translateCategories(PartsDatabase &database, const QString &
 			texts.insert(kept.key(), kept.value());
 		database.setCategoryTexts(it.key(), texts);
 	}
+	return any && !found.isEmpty();
 }
 
 bool PartsDefaults::addEnclosure(PartsDatabase &database)
