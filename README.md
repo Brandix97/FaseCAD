@@ -15,12 +15,13 @@ CAD tools.
 Website: [fasecad.com](https://fasecad.com/) ·
 Downloads: [Releases](https://github.com/Brandix97/FaseCAD/releases)
 
-> **Status:** 0.10 is the first preview. Keep a copy of important projects.
+> **Status:** stable since version 1.0 (November 2026). Keep a copy of important
+> projects.
 
 ### What it does
 
 * Electrical schematics over several folios, with cross references between
-  coils and contacts, and a symbol library of more than 8,000 elements
+  coils and contacts, and a symbol library of more than 4,000 elements
   (electrical, pneumatic, hydraulic…), plus an editor for your own symbols.
 * Terminal strips: a terminal device in the toolbar (strip, number, colour,
   type, cross-section, levels), bridges with up to two bars per terminal,
@@ -48,7 +49,9 @@ Downloads: [Releases](https://github.com/Brandix97/FaseCAD/releases)
 
 ### Principles
 
-- Free software under the GPL, forever, with no paid tier.
+- Free software under the GPL, forever, with every feature of the program
+  included. FaseCAD Pro, planned as an optional subscription, will only add
+  separate services.
 - Projects stay in an open XML format.
 - Improvements that fit QElectroTech are offered back to it.
 
