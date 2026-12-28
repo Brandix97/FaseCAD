@@ -17,21 +17,30 @@
 */
 #include "accountbuttons.h"
 
+#include "../projectview.h"
+#include "../qetdiagrameditor.h"
+#include "../qetproject.h"
+#include "../qetresult.h"
 #include "../utils/fasecadaccount.h"
 
+#include <QDesktopServices>
 #include <QDialogButtonBox>
 #include <QEventLoop>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QLocale>
 #include <QMessageBox>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSignalBlocker>
 #include <QStyle>
 #include <QToolButton>
+#include <QUrl>
 #include <QVBoxLayout>
 
 namespace {
@@ -71,12 +80,13 @@ AccountButtons::AccountButtons(QWidget *parent) :
 	auto *layout = new QHBoxLayout(this);
 	layout->setContentsMargins(0, 0, 0, 0);
 	layout->setSpacing(2);
-	m_bug = button(QStringLiteral("account_report_bug"), tr("Report a bug"),
-				   style()->standardIcon(QStyle::SP_MessageBoxWarning), this);
+	m_bug_icon = style()->standardIcon(QStyle::SP_MessageBoxWarning);
+	m_support_icon = style()->standardIcon(QStyle::SP_DialogHelpButton);
+	m_bug = button(QStringLiteral("account_report_bug"), tr("Report a bug"), m_bug_icon, this);
 	m_sign_in = button(QStringLiteral("account_sign_in"), tr("Sign in"),
 					   personIcon(palette().color(QPalette::ButtonText)), this);
 	m_support = button(QStringLiteral("account_request_support"), tr("Request support"),
-					   style()->standardIcon(QStyle::SP_DialogHelpButton), this);
+					   m_support_icon, this);
 	layout->addWidget(m_bug);
 	layout->addWidget(m_sign_in);
 	layout->addWidget(m_support);
@@ -103,10 +113,14 @@ AccountButtons::AccountButtons(QWidget *parent) :
 void AccountButtons::update()
 {
 	FaseCadServices *services = FaseCadServices::instance();
-	m_sign_in->setEnabled(services->serviceOn());
+		//Before the service opens too: the server lets the
+		//administrators in, to try it
+	m_sign_in->setEnabled(services->canSignIn());
 	if (!services->serviceOn()) {
 		m_sign_in->setText(tr("Sign in"));
-		m_sign_in->setToolTip(tr("The services of fasecad.com are not open yet"));
+		m_sign_in->setToolTip(services->canSignIn()
+			? tr("The services of fasecad.com are not open yet: only administrators can sign in")
+			: tr("The services of fasecad.com are not open yet"));
 	} else if (services->signedIn()) {
 		m_sign_in->setText(FaseCadAccount::user());
 		m_sign_in->setToolTip(services->subscribed() && services->subscribedUntil().isValid()
@@ -118,15 +132,90 @@ void AccountButtons::update()
 		m_sign_in->setText(tr("Sign in"));
 		m_sign_in->setToolTip(tr("Sign in to your fasecad.com account"));
 	}
-	const bool open = services->serviceOn() && services->signedIn() && services->subscribed();
-	const QString closed = !services->serviceOn() || !services->signedIn()
-			? tr("Sign in with an account with a subscription to use it")
-			: tr("Your account has no subscription running");
-	m_bug->setEnabled(open);
+		//Not signed in yet: "Sign in" stands out
+	const bool attention = services->serviceOn() && !services->signedIn();
+	m_sign_in->setProperty("attention", attention);
+	m_sign_in->setIcon(personIcon(attention ? palette().color(QPalette::Highlight)
+											: palette().color(QPalette::ButtonText)));
+	QFont font = m_sign_in->font();
+	font.setBold(attention);
+	m_sign_in->setFont(font);
+		//Reporting a bug and asking for support: for an account signed
+		//in. Before, they look off but say how to sign in when pressed
+		//Support: for FaseCAD Pro only
+	const bool open = services->serviceOn() && services->signedIn();
+	const bool pro = open && services->subscribed();
+	const QString closed = !services->serviceOn()
+			? tr("The services of fasecad.com are not open yet")
+			: tr("Sign in to your fasecad.com account to use it");
+	m_bug->setEnabled(services->serviceOn());
 	m_bug->setToolTip(open ? tr("Tell the FaseCAD team about something that does not work") : closed);
-	m_support->setEnabled(open);
-	m_support->setToolTip(open ? tr("Ask the FaseCAD team for help") : closed);
+	showSignedIn(m_bug, m_bug_icon, open);
+	m_support->setEnabled(services->serviceOn());
+	m_support->setToolTip(pro ? tr("Ask the FaseCAD team for help")
+						  : open ? tr("Support is part of FaseCAD Pro") : closed);
+	showSignedIn(m_support, m_support_icon, pro);
 }
+
+void AccountButtons::showSignedIn(QToolButton *button, const QIcon &icon, bool on)
+{
+	button->setProperty("needs_sign_in", !on);
+	if (on) {
+		button->setIcon(icon);
+		button->setPalette(QPalette());
+		return;
+	}
+	const QSize size = button->iconSize();
+	button->setIcon(QIcon(icon.pixmap(size, QIcon::Disabled)));
+	QPalette off = palette();
+	off.setColor(QPalette::ButtonText, off.color(QPalette::Disabled, QPalette::ButtonText));
+	off.setColor(QPalette::WindowText, off.color(QPalette::Disabled, QPalette::WindowText));
+	button->setPalette(off);
+}
+
+std::function<bool(QWidget *)> AccountButtons::askSignInFirst = [](QWidget *parent) {
+		//The links open in the browser: an account, the customer area
+	const QString links = QStringLiteral("<a href=\"%1\">%2</a> · <a href=\"%3\">%4</a>")
+			.arg(QStringLiteral("https://my.fasecad.com/registro.php"), tr("Create an account"),
+				 QStringLiteral("https://my.fasecad.com/"), tr("My FaseCAD"));
+	QMessageBox box(QMessageBox::Information, tr("Sign in"),
+					QStringLiteral("<p>%1</p><p>%2</p>")
+					.arg(tr("To report a bug or to ask for support, sign in with your fasecad.com "
+							"account. No account yet? Create one, it is free.").toHtmlEscaped(), links),
+					QMessageBox::NoButton, parent);
+	box.setObjectName(QStringLiteral("account_sign_in_first"));
+	box.setTextFormat(Qt::RichText);
+	box.setTextInteractionFlags(Qt::TextBrowserInteraction);
+	QPushButton *sign_in = box.addButton(tr("Sign in..."), QMessageBox::AcceptRole);
+	QPushButton *create = box.addButton(tr("Create an account"), QMessageBox::ActionRole);
+	box.addButton(QMessageBox::Cancel);
+	box.setDefaultButton(sign_in);
+	box.exec();
+	if (box.clickedButton() == create) {
+		QDesktopServices::openUrl(QUrl(QStringLiteral("https://my.fasecad.com/registro.php")));
+		return false;
+	}
+	return box.clickedButton() == sign_in;
+};
+
+std::function<void(QWidget *)> AccountButtons::tellProNeeded = [](QWidget *parent) {
+	QMessageBox box(QMessageBox::Information, tr("Request support"),
+					QStringLiteral("<p>%1</p><p><a href=\"%2\">%3</a> · <a href=\"%4\">%5</a></p>")
+					.arg(tr("Support from the FaseCAD team is part of FaseCAD Pro. Subscribe to "
+							"ask for help; reporting a bug stays open to every account.").toHtmlEscaped(),
+						 QStringLiteral("https://fasecad.com/pro"), tr("About FaseCAD Pro"),
+						 QStringLiteral("https://my.fasecad.com/"), tr("My FaseCAD")),
+					QMessageBox::NoButton, parent);
+	box.setObjectName(QStringLiteral("account_pro_needed"));
+	box.setTextFormat(Qt::RichText);
+	box.setTextInteractionFlags(Qt::TextBrowserInteraction);
+	QPushButton *subscribe = box.addButton(tr("Subscribe..."), QMessageBox::AcceptRole);
+	box.addButton(QMessageBox::Close);
+	box.setDefaultButton(subscribe);
+	box.exec();
+	if (box.clickedButton() == subscribe)
+		QDesktopServices::openUrl(QUrl(QStringLiteral("https://fasecad.com/pro")));
+};
 
 std::function<bool(QWidget *, const QString &, const QDateTime &)> AccountButtons::askTakeOver =
 		[](QWidget *parent, const QString &computer, const QDateTime &since) {
@@ -181,13 +270,25 @@ bool AccountButtons::signIn(QWidget *parent)
 
 void AccountButtons::write(FaseCadServices::Kind kind)
 {
-	SupportDialog dialog(kind, window());
+		//Signed in first; then straight on to the message
+	if (!FaseCadServices::instance()->signedIn()) {
+		if (!askSignInFirst(window())) return;
+		signIn(window());
+		if (!FaseCadServices::instance()->signedIn()) return;
+	}
+	if (kind == FaseCadServices::Kind::Support && !FaseCadServices::instance()->subscribed()) {
+		tellProNeeded(window());
+		return;
+	}
+	auto *editor = qobject_cast<QETDiagramEditor *>(window());
+	SupportDialog dialog(kind, editor ? editor->currentProjectView() : nullptr, window());
 	dialog.exec();
 }
 
-SupportDialog::SupportDialog(FaseCadServices::Kind kind, QWidget *parent) :
+SupportDialog::SupportDialog(FaseCadServices::Kind kind, ProjectView *project, QWidget *parent) :
 	QDialog(parent),
-	m_kind(kind)
+	m_kind(kind),
+	m_project(project)
 {
 	setObjectName(QStringLiteral("support_dialog"));
 	const bool bug = kind == FaseCadServices::Kind::Bug;
@@ -209,6 +310,30 @@ SupportDialog::SupportDialog(FaseCadServices::Kind kind, QWidget *parent) :
 	m_text = new QPlainTextEdit(this);
 	m_text->setObjectName(QStringLiteral("support_text"));
 	layout->addWidget(m_text, 1);
+		//The project, saved and sent with the message
+	auto *project_row = new QHBoxLayout();
+	m_attach = new QPushButton(tr("Send the project"), this);
+	m_attach->setObjectName(QStringLiteral("support_attach_project"));
+	m_attach->setCheckable(true);
+	m_attach->setEnabled(m_project && m_project->project());
+	m_attach->setToolTip(m_attach->isEnabled()
+		? tr("Saves the project and sends it with the message, so the FaseCAD team "
+			 "can see the problem")
+		: tr("Open the project first"));
+	project_row->addWidget(m_attach);
+	m_attached_label = new QLabel(this);
+	m_attached_label->setObjectName(QStringLiteral("support_attached_project"));
+	project_row->addWidget(m_attached_label, 1);
+	layout->addLayout(project_row);
+	connect(m_attach, &QPushButton::toggled, this, [this](bool on) {
+		if (on && !attachProject()) {
+			const QSignalBlocker blocker(m_attach);
+			m_attach->setChecked(false);
+		} else if (!on) {
+			m_attached.clear();
+		}
+		showAttached();
+	});
 	m_status = new QLabel(this);
 	m_status->setWordWrap(true);
 	layout->addWidget(m_status);
@@ -240,5 +365,40 @@ void SupportDialog::send()
 	if (m_subject->text().trimmed().isEmpty() || m_text->toPlainText().trimmed().isEmpty()) return;
 	m_send->setEnabled(false);
 	m_status->setText(tr("Sending..."));
-	FaseCadServices::instance()->send(m_kind, m_subject->text(), m_text->toPlainText());
+	if (!m_attached.isEmpty())
+		m_status->setText(tr("Sending the message and the project..."));
+	FaseCadServices::instance()->send(m_kind, m_subject->text(), m_text->toPlainText(), m_attached);
+}
+
+bool SupportDialog::attachProject()
+{
+	if (!m_project || !m_project->project()) return false;
+	m_status->clear();
+	const QETResult saved = m_project->save();
+	if (!saved.isOk()) {
+		m_status->setText(tr("The project could not be saved: %1").arg(saved.errorMessage()));
+		return false;
+	}
+		//A new project whose "Save as" was cancelled has no file yet
+	const QString path = m_project->project()->filePath();
+	const QFileInfo file(path);
+	if (path.isEmpty() || !file.isFile()) return false;
+	if (file.size() > FaseCadServices::maxProjectBytes()) {
+		m_status->setText(tr("The project is too large to send (at most %n MB).", nullptr,
+							 int(FaseCadServices::maxProjectBytes() / (1024 * 1024))));
+		return false;
+	}
+	m_attached = file.absoluteFilePath();
+	return true;
+}
+
+void SupportDialog::showAttached()
+{
+	if (m_attached.isEmpty()) {
+		m_attached_label->clear();
+		return;
+	}
+	const QFileInfo file(m_attached);
+	m_attached_label->setText(tr("%1 (%2), saved now")
+							  .arg(file.fileName(), QLocale().formattedDataSize(file.size())));
 }

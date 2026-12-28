@@ -16,7 +16,9 @@
 	along with FaseCAD.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetapptest.h"
+#include "projectview.h"
 #include "qetdiagrameditor.h"
+#include "qetproject.h"
 #include "ui/accountbuttons.h"
 #include "utils/fasecadaccount.h"
 #include "utils/fasecadservices.h"
@@ -24,6 +26,10 @@
 
 #include <QApplication>
 #include <QDialogButtonBox>
+#include <QFile>
+#include <QFileInfo>
+#include <QLabel>
+#include <QTemporaryDir>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLineEdit>
@@ -39,10 +45,11 @@
 
 /**
 	The buttons of the account by the command tabs (Brandon, 2026-11-26):
-	"Sign in" grey while the web service is off, "Report a bug" and
-	"Request support" only for an account with a subscription, one computer
-	at a time for each account, and the message sent. The server here
-	answers as cuenta.php of the site does.
+	"Sign in" standing out once the web service is open and until signed
+	in, before that for administrators only, "Report a bug" for any account signed in and "Request
+	support" for FaseCAD Pro (2026-12-27), one computer at a time for each
+	account, and the message sent, with the project or without. The server
+	here answers as cuenta.php of the site does.
 */
 class tst_accountbuttons : public QObject
 {
@@ -50,6 +57,8 @@ class tst_accountbuttons : public QObject
 
 	QTcpServer m_server;
 	bool m_service = false;
+		/// The account is an administrator's: in before the service opens
+	bool m_admin = false;
 	bool m_subscription = false;
 		/// The session open on the server, and the computer that has it
 	QByteArray m_session;
@@ -57,6 +66,8 @@ class tst_accountbuttons : public QObject
 	QString m_computer_name;
 	QList<QByteArray> m_heads;
 	QList<QJsonObject> m_bodies;
+		/// The whole body of the last request
+	QByteArray m_raw;
 
 	static QByteArray header(const QByteArray &head, const QByteArray &name)
 	{
@@ -75,7 +86,15 @@ class tst_accountbuttons : public QObject
 		const QByteArray head = request.left(head_end);
 		const int length = header(head, "Content-Length").toInt();
 		if (request.size() < head_end + 4 + length) return;
-		const QJsonObject asked = QJsonDocument::fromJson(request.mid(head_end + 4, length)).object();
+		m_raw = request.mid(head_end + 4, length);
+		QByteArray json = m_raw;
+			//A form ("Send the project"): the message is in "datos"
+		if (header(head, "Content-Type").startsWith("multipart/form-data")) {
+			const int part = int(m_raw.indexOf("name=\"datos\""));
+			const int from = int(m_raw.indexOf("\r\n\r\n", part)) + 4;
+			json = m_raw.mid(from, m_raw.indexOf("\r\n--", from) - from);
+		}
+		const QJsonObject asked = QJsonDocument::fromJson(json).object();
 		m_heads << head;
 		m_bodies << asked;
 		const QByteArray first = head.left(head.indexOf('\r'));
@@ -86,7 +105,7 @@ class tst_accountbuttons : public QObject
 		QJsonObject body;
 		if (first.contains("?estado")) {
 			body = {{QStringLiteral("servicio"), m_service}};
-		} else if (!m_service) {
+		} else if (!m_service && !(m_admin && good)) {
 			code = 503;
 		} else if (!good) {
 			code = 401;
@@ -115,7 +134,8 @@ class tst_accountbuttons : public QObject
 					{QStringLiteral("suscripcion"), m_subscription},
 					{QStringLiteral("hasta"), m_subscription ? QStringLiteral("2027-11-26") : QString()}};
 		} else if (first.contains("?soporte")) {
-			if (!m_subscription) code = 402;
+			if (!m_subscription && asked.value(QStringLiteral("tipo")).toString() != QStringLiteral("error"))
+				code = 402;
 			else body = {{QStringLiteral("ok"), true}};
 		}
 		const QByteArray data = QJsonDocument(body).toJson(QJsonDocument::Compact);
@@ -127,6 +147,10 @@ class tst_accountbuttons : public QObject
 	bool waitFor(const std::function<void()> &ask)
 	{
 		QSignalSpy changed(FaseCadServices::instance(), &FaseCadServices::changed);
+			//The buttons ask the server when they are made: those answers
+			//first, not taken for the one of this question
+		while (changed.wait(250)) {}
+		changed.clear();
 		ask();
 		return !changed.isEmpty() || changed.wait(10000);
 	}
@@ -213,14 +237,20 @@ private slots:
 
 		m_service = false;
 		QVERIFY(waitFor([services]() {services->refresh();}));
-		QVERIFY(!sign_in->isEnabled());
+		QVERIFY(sign_in->isEnabled());
+		QVERIFY(!sign_in->property("attention").toBool());
 		QVERIFY(!bug->isEnabled());
 		QVERIFY(!support->isEnabled());
 
+			//On, not signed in: "Sign in" stands out; the other two look
+			//off but can be pressed, to say how to sign in
 		m_service = true;
 		QVERIFY(waitFor([services]() {services->refresh();}));
 		QVERIFY(sign_in->isEnabled());
-		QVERIFY(!bug->isEnabled());
+		QVERIFY(sign_in->property("attention").toBool());
+		QVERIFY(bug->isEnabled());
+		QVERIFY(bug->property("needs_sign_in").toBool());
+		QVERIFY(support->property("needs_sign_in").toBool());
 
 			//Signed in, no subscription: a session for this computer
 		FaseCadAccount::set(QStringLiteral("taller"), QStringLiteral("clave-del-taller"));
@@ -230,22 +260,125 @@ private slots:
 		QCOMPARE(FaseCadAccount::session().toLatin1(), m_session);
 		QCOMPARE(m_computer, FaseCadAccount::computerId());
 		QCOMPARE(sign_in->text(), QStringLiteral("taller"));
-		QVERIFY(!bug->isEnabled());
-		QVERIFY(!support->isEnabled());
+		QVERIFY(!sign_in->property("attention").toBool());
+			//A bug is for every account, support for FaseCAD Pro
+		QVERIFY(!bug->property("needs_sign_in").toBool());
+		QVERIFY(support->property("needs_sign_in").toBool());
 
 			//With a subscription; the session goes with each request
 		m_subscription = true;
 		QVERIFY(waitFor([services]() {services->refresh();}));
 		QCOMPARE(header(m_heads.last(), "X-FaseCAD-Sesion"), m_session);
-		QVERIFY(bug->isEnabled());
-		QVERIFY(support->isEnabled());
+		QVERIFY(!bug->property("needs_sign_in").toBool());
+		QVERIFY(!support->property("needs_sign_in").toBool());
 		QCOMPARE(services->subscribedUntil(), QDate(2027, 11, 26));
 
 			//A wrong password
 		FaseCadAccount::set(QStringLiteral("taller"), QStringLiteral("otra"));
 		QCOMPARE(signIn(), FaseCadServices::SignIn::Wrong);
 		QVERIFY(!services->signedIn());
+		QVERIFY(bug->property("needs_sign_in").toBool());
+		signedOutEverywhere();
+	}
+
+		/// "Send the project" saves the project and keeps its file
+	void sendingTheProjectSavesIt()
+	{
+		QTemporaryDir dir;
+		QETProject project;
+		project.addNewDiagram();
+		const QString path = dir.filePath(QStringLiteral("reporte.edrwz"));
+		project.setFilePath(path);
+		ProjectView view(&project);
+		SupportDialog dialog(FaseCadServices::Kind::Bug, &view);
+		auto *attach = dialog.findChild<QPushButton *>(QStringLiteral("support_attach_project"));
+		QVERIFY(attach->isEnabled());
+		QVERIFY(!QFile::exists(path));
+		attach->click();
+		QVERIFY(attach->isChecked());
+		QVERIFY(QFile::exists(path));
+		QCOMPARE(dialog.attachedProject(), QFileInfo(path).absoluteFilePath());
+		QVERIFY(dialog.findChild<QLabel *>(QStringLiteral("support_attached_project"))
+				->text().contains(QStringLiteral("reporte.edrwz")));
+			//Pressed again: nothing sent with the message
+		attach->click();
+		QVERIFY(dialog.attachedProject().isEmpty());
+	}
+
+		/// Before the service opens: an administrator signs in and has it
+		/// all, also after starting again; nobody else gets in
+	void administratorsGetInBeforeItOpens()
+	{
+		signedOutEverywhere();
+		m_service = m_admin = false;
+		m_subscription = true;
+		AccountButtons buttons;
+		auto *sign_in = buttons.findChild<QToolButton *>(QStringLiteral("account_sign_in"));
+		auto *bug = buttons.findChild<QToolButton *>(QStringLiteral("account_report_bug"));
+		FaseCadServices *services = FaseCadServices::instance();
+		QVERIFY(waitFor([services]() {services->refresh();}));
+		QVERIFY(sign_in->isEnabled());
+		QVERIFY(!services->serviceOn());
+
+		FaseCadAccount::set(QStringLiteral("taller"), QStringLiteral("clave-del-taller"));
+		QCOMPARE(signIn(), FaseCadServices::SignIn::Closed);
+		QVERIFY(!services->serviceOn());
 		QVERIFY(!bug->isEnabled());
+
+		m_admin = true;
+		QCOMPARE(signIn(), FaseCadServices::SignIn::Done);
+		QVERIFY(services->serviceOn());
+		QVERIFY(bug->isEnabled());
+		QVERIFY(waitFor([services]() {services->refresh();}));
+		QVERIFY(services->signedIn());
+		QVERIFY(bug->isEnabled());
+
+			//No administrator any more: out at the next check
+		m_admin = false;
+		QVERIFY(waitFor([services]() {services->refresh();}));
+		QVERIFY(!services->signedIn());
+		QVERIFY(!bug->isEnabled());
+
+			//Signing out: closed again for this computer
+		m_admin = true;
+		QCOMPARE(signIn(), FaseCadServices::SignIn::Done);
+		services->signOut();
+		QVERIFY(!services->serviceOn());
+		QVERIFY(sign_in->isEnabled());
+		m_admin = false;
+		signedOutEverywhere();
+	}
+
+		/// Pressed before signing in: the window to sign in or create an
+		/// account; "Request support" without Pro: the window about Pro
+	void theButtonsSayWhatIsMissing()
+	{
+		signedOutEverywhere();
+		m_service = true;
+		m_subscription = false;
+		AccountButtons buttons;
+		FaseCadServices *services = FaseCadServices::instance();
+		QVERIFY(waitFor([services]() {services->refresh();}));
+		auto *bug = buttons.findChild<QToolButton *>(QStringLiteral("account_report_bug"));
+		auto *support = buttons.findChild<QToolButton *>(QStringLiteral("account_request_support"));
+		const auto ask_was = AccountButtons::askSignInFirst;
+		const auto tell_was = AccountButtons::tellProNeeded;
+		int asked = 0;
+		int told = 0;
+		AccountButtons::askSignInFirst = [&asked](QWidget *) {++asked; return false;};
+		AccountButtons::tellProNeeded = [&told](QWidget *) {++told;};
+		bug->click();
+		support->click();
+		QCOMPARE(asked, 2);
+		QCOMPARE(told, 0);
+			//Signed in without Pro: support says it is part of Pro
+		FaseCadAccount::set(QStringLiteral("taller"), QStringLiteral("clave-del-taller"));
+		QCOMPARE(signIn(), FaseCadServices::SignIn::Done);
+		support->click();
+		QCOMPARE(asked, 2);
+		QCOMPARE(told, 1);
+		AccountButtons::askSignInFirst = ask_was;
+		AccountButtons::tellProNeeded = tell_was;
 		signedOutEverywhere();
 	}
 
@@ -372,9 +505,46 @@ private slots:
 		QCOMPARE(body.value(QStringLiteral("tipo")).toString(), QStringLiteral("error"));
 		QCOMPARE(body.value(QStringLiteral("asunto")).toString(), QStringLiteral("Se cierra"));
 		QVERIFY(!body.value(QStringLiteral("version")).toString().isEmpty());
+		QVERIFY(!header(m_heads.last(), "Content-Type").startsWith("multipart"));
 
-			//Without a subscription the server refuses
+			//"Send the project": grey without a project; the file goes in
+			//the same request as the message
+		{
+			SupportDialog dialog(FaseCadServices::Kind::Bug);
+			QVERIFY(!dialog.findChild<QPushButton *>(QStringLiteral("support_attach_project"))->isEnabled());
+		}
+		QTemporaryDir dir;
+		const QString path = dir.filePath(QStringLiteral("ejemplo.edrwz"));
+		QFile file(path);
+		QVERIFY(file.open(QIODevice::WriteOnly));
+		const QByteArray project = QByteArray("PK proyecto de prueba ").repeated(2000);
+		file.write(project);
+		file.close();
+		sent.clear();
+		services->send(FaseCadServices::Kind::Bug, QStringLiteral("Ruteado"), QStringLiteral("Mira."), path);
+		QVERIFY(sent.wait(10000));
+		QVERIFY(sent.first().first().toBool());
+		QVERIFY(header(m_heads.last(), "Content-Type").startsWith("multipart/form-data"));
+		QCOMPARE(m_bodies.last().value(QStringLiteral("asunto")).toString(), QStringLiteral("Ruteado"));
+		QVERIFY(m_raw.contains("name=\"proyecto\"; filename=\"ejemplo.edrwz\""));
+		QVERIFY(m_raw.contains(project));
+			//A file that is not there: said, nothing sent
+		sent.clear();
+		const int requests = m_heads.size();
+		services->send(FaseCadServices::Kind::Bug, QStringLiteral("a"), QStringLiteral("b"),
+					   dir.filePath(QStringLiteral("no-existe.edrwz")));
+		QCOMPARE(sent.size(), 1);
+		QVERIFY(!sent.first().first().toBool());
+		QCOMPARE(m_heads.size(), requests);
+
+			//A bug without a subscription goes too
 		m_subscription = false;
+		sent.clear();
+		services->send(FaseCadServices::Kind::Bug, QStringLiteral("Sin Pro"), QStringLiteral("Falla."));
+		QVERIFY(sent.wait(10000));
+		QVERIFY(sent.first().first().toBool());
+
+			//Support without a subscription: the server refuses
 		sent.clear();
 		services->send(FaseCadServices::Kind::Support, QStringLiteral("Ayuda"), QStringLiteral("¿Cómo?"));
 		QVERIFY(sent.wait(10000));

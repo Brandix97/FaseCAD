@@ -21,6 +21,9 @@
 #include "../qetversion.h"
 
 #include <QCoreApplication>
+#include <QFile>
+#include <QFileInfo>
+#include <QHttpMultiPart>
 #include <QJsonDocument>
 #include <QLocale>
 #include <QJsonObject>
@@ -101,9 +104,12 @@ void FaseCadServices::refresh()
 		reply->deleteLater();
 		const QJsonObject answer = QJsonDocument::fromJson(reply->readAll()).object();
 			//Off when the server cannot be reached or does not say on
-		m_service_on = reply->error() == QNetworkReply::NoError
-				&& answer.value(QStringLiteral("servicio")).toBool();
-		if (m_service_on && FaseCadAccount::isSet()) {
+		m_reachable = reply->error() == QNetworkReply::NoError
+				&& answer.value(QStringLiteral("servicio")).isBool();
+		m_open = m_reachable && answer.value(QStringLiteral("servicio")).toBool();
+			//Not open yet: only the session of an administrator goes on
+		if (FaseCadAccount::isSet()
+			&& (m_open || (m_reachable && !FaseCadAccount::session().isEmpty()))) {
 				//The session kept from the last time, or a new one when the
 				//account is open nowhere else
 			if (FaseCadAccount::session().isEmpty()) signIn(false);
@@ -117,7 +123,7 @@ void FaseCadServices::refresh()
 
 void FaseCadServices::checkAccount()
 {
-	if (!m_service_on || !FaseCadAccount::isSet() || FaseCadAccount::session().isEmpty()) {
+	if (!m_reachable || !FaseCadAccount::isSet() || FaseCadAccount::session().isEmpty()) {
 		setSignedOut();
 		m_account_error.clear();
 		emit changed();
@@ -141,6 +147,10 @@ void FaseCadServices::checkAccount()
 		} else if (status == 401) {
 			setSignedOut();
 			m_account_error = tr("The user or the password is wrong.");
+		} else if (status == 503 && !m_open) {
+				//Not open yet, and not an administrator
+			setSignedOut();
+			m_account_error = tr("The services of fasecad.com are not open yet.");
 		} else if (!m_signed_in) {
 			m_account_error = tr("fasecad.com cannot be reached: %1").arg(reply->errorString());
 		}
@@ -168,7 +178,7 @@ void FaseCadServices::signIn(bool take)
 		setSignedOut();
 		if (status == 200 && !answer.value(QStringLiteral("sesion")).toString().isEmpty()) {
 			FaseCadAccount::setSession(answer.value(QStringLiteral("sesion")).toString());
-			m_service_on = true;
+			m_reachable = true;
 			m_signed_in = true;
 			m_subscribed = answer.value(QStringLiteral("suscripcion")).toBool();
 			m_until = QDate::fromString(answer.value(QStringLiteral("hasta")).toString(), Qt::ISODate);
@@ -218,7 +228,8 @@ void FaseCadServices::sessionClosed()
 	if (was) emit sessionLost();
 }
 
-void FaseCadServices::send(Kind kind, const QString &subject, const QString &text)
+void FaseCadServices::send(Kind kind, const QString &subject, const QString &text,
+						   const QString &project)
 {
 	const QJsonObject body{
 		{QStringLiteral("tipo"), kind == Kind::Bug ? QStringLiteral("error") : QStringLiteral("soporte")},
@@ -227,7 +238,50 @@ void FaseCadServices::send(Kind kind, const QString &subject, const QString &tex
 		{QStringLiteral("version"), QetVersion::productVersion()},
 		{QStringLiteral("sistema"), QSysInfo::prettyProductName()},
 		{QStringLiteral("idioma"), QLocale().name()}};
-	QNetworkReply *reply = post(QStringLiteral("soporte"), QJsonDocument(body).toJson(QJsonDocument::Compact));
+	const QByteArray json = QJsonDocument(body).toJson(QJsonDocument::Compact);
+	QNetworkReply *reply = nullptr;
+	if (project.isEmpty()) {
+		reply = post(QStringLiteral("soporte"), json);
+	} else {
+			//The message and the project in one form: "datos" and
+			//"proyecto"
+		auto *file = new QFile(project);
+		if (!file->open(QIODevice::ReadOnly)) {
+			delete file;
+			emit sent(false, tr("The project could not be read: %1").arg(project));
+			return;
+		}
+		if (file->size() > maxProjectBytes()) {
+			delete file;
+			emit sent(false, tr("The project is too large to send (at most %n MB).", nullptr,
+								int(maxProjectBytes() / (1024 * 1024))));
+			return;
+		}
+		auto *form = new QHttpMultiPart(QHttpMultiPart::FormDataType);
+		QHttpPart data;
+		data.setHeader(QNetworkRequest::ContentDispositionHeader,
+					   QStringLiteral("form-data; name=\"datos\""));
+		data.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+		data.setBody(json);
+		form->append(data);
+		QHttpPart attached;
+		QString name = QFileInfo(project).fileName();
+		name.remove(QLatin1Char('"')).remove(QLatin1Char('\r')).remove(QLatin1Char('\n'));
+		attached.setHeader(QNetworkRequest::ContentDispositionHeader,
+						   QStringLiteral("form-data; name=\"proyecto\"; filename=\"%1\"").arg(name));
+		attached.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/octet-stream"));
+		attached.setBodyDevice(file);
+		file->setParent(form);
+		form->append(attached);
+		QNetworkRequest request(urlFor(QStringLiteral("soporte")));
+		request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("FaseCAD"));
+		FaseCadAccount::applyTo(request);
+			//Without data moving for this long: a large project on a
+			//slow line still goes
+		request.setTransferTimeout(60000);
+		reply = m_network->post(request, form);
+		form->setParent(reply);
+	}
 	connect(reply, &QNetworkReply::finished, this, [this, reply]() {
 		reply->deleteLater();
 		const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
@@ -245,6 +299,11 @@ void FaseCadServices::send(Kind kind, const QString &subject, const QString &tex
 			message = tr("Your subscription is not running.");
 		else if (status == 429)
 			message = tr("Too many messages today: try again tomorrow.");
+		else if (status == 413)
+			message = tr("The project is too large to send (at most %n MB).", nullptr,
+						 int(maxProjectBytes() / (1024 * 1024)));
+		else if (status == 415)
+			message = tr("The file is not a project FaseCAD can open, so it was not sent.");
 		else
 			message = tr("The message could not be sent: %1").arg(reply->errorString());
 		emit sent(false, message);

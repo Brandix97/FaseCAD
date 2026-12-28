@@ -21,6 +21,7 @@
 #include "../utils/fasecadservices.h"
 
 #include <QDialog>
+#include <QPointer>
 #include <QWidget>
 
 #include <functional>
@@ -30,12 +31,17 @@ class QLineEdit;
 class QPlainTextEdit;
 class QPushButton;
 class QToolButton;
+class ProjectView;
 
 /**
 	The buttons of the account at the right of the command tabs (Brandon,
 	2026-11-26): "Report a bug", "Sign in" and "Request support". Signing
-	in is offered once the web service of fasecad.com is on; the other two
-	once the account signed in has a subscription running.
+	in is offered when the web service of fasecad.com answers; before it
+	opens the server lets only the administrators in (2026-12-27). Then
+	reporting a bug is for any account signed in, asking for support for
+	FaseCAD Pro. Until then "Sign in" stands out and the other two look off;
+	pressing one says to sign in or create an account, and "Request support"
+	without Pro says it is part of FaseCAD Pro.
 */
 class AccountButtons : public QWidget
 {
@@ -53,31 +59,57 @@ class AccountButtons : public QWidget
 			/// The question asked when the account is open on @p computer
 			/// since @p since; true to close it there. The tests change it
 		static std::function<bool(QWidget *, const QString &, const QDateTime &)> askTakeOver;
+			/// "Report a bug" or "Request support" pressed before signing
+			/// in: says to sign in, with the links to sign in and to create
+			/// an account; true to sign in now. The tests change it
+		static std::function<bool(QWidget *)> askSignInFirst;
+			/// "Request support" pressed by an account without FaseCAD
+			/// Pro: says support is part of Pro. The tests change it
+		static std::function<void(QWidget *)> tellProNeeded;
 
 	private:
 		void write(FaseCadServices::Kind kind);
+		void showSignedIn(QToolButton *button, const QIcon &icon, bool on);
 
 		QToolButton *m_bug = nullptr;
 		QToolButton *m_sign_in = nullptr;
 		QToolButton *m_support = nullptr;
+		QIcon m_bug_icon;
+		QIcon m_support_icon;
 };
 
 /**
 	The window to write a bug report or a request for support, sent to
-	fasecad.com with the version of FaseCAD and the system.
+	fasecad.com with the version of FaseCAD and the system. "Send the
+	project" (Brandon, 2026-12-27) saves the project shown and sends its
+	file with the message.
 */
 class SupportDialog : public QDialog
 {
 	Q_OBJECT
 
 	public:
-		SupportDialog(FaseCadServices::Kind kind, QWidget *parent = nullptr);
+			/// @p project: the project "Send the project" saves and sends;
+			/// none, the button is grey
+		SupportDialog(FaseCadServices::Kind kind, ProjectView *project = nullptr,
+					  QWidget *parent = nullptr);
 		void send();
+			/// Save the project and keep its file to send; false when it
+			/// was not saved (cancelled, failed, too large)
+		bool attachProject();
+			/// The file sent with the message, empty for none
+		QString attachedProject() const {return m_attached;}
 
 	private:
+		void showAttached();
+
 		FaseCadServices::Kind m_kind;
+		QPointer<ProjectView> m_project;
+		QString m_attached;
 		QLineEdit *m_subject = nullptr;
 		QPlainTextEdit *m_text = nullptr;
+		QPushButton *m_attach = nullptr;
+		QLabel *m_attached_label = nullptr;
 		QLabel *m_status = nullptr;
 		QPushButton *m_send = nullptr;
 };

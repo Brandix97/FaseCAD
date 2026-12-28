@@ -51,8 +51,12 @@ class FaseCadServices : public QObject
 		static QUrl serverUrl();
 		static void setServerUrl(const QUrl &url);
 
-			/// The web service is on: signing in is offered
-		bool serviceOn() const {return m_service_on;}
+			/// The web service is on for this user: open to everybody, or
+			/// signed in as an administrator before it opens
+		bool serviceOn() const {return m_open || m_signed_in;}
+			/// Signing in is offered: the server answers, open or not.
+			/// Before it opens, it lets only the administrators in
+		bool canSignIn() const {return m_reachable;}
 			/// The account signed in is known to the server
 		bool signedIn() const {return m_signed_in;}
 			/// ... and has a subscription running
@@ -83,8 +87,14 @@ class FaseCadServices : public QObject
 		static int keepAliveInterval() {return 5 * 60 * 1000;}
 
 		enum class Kind {Bug, Support};
-			/// Send a bug report or a request for support; sent() when done
-		void send(Kind kind, const QString &subject, const QString &text);
+			/// Send a bug report or a request for support; sent() when done.
+			/// @p project: the file of a saved project sent with it, or
+			/// empty
+		void send(Kind kind, const QString &subject, const QString &text,
+				  const QString &project = QString());
+			/// The largest project sent with a message (the server says
+			/// the same)
+		static qint64 maxProjectBytes() {return 50 * 1024 * 1024;}
 
 	signals:
 		void changed();
@@ -106,7 +116,9 @@ class FaseCadServices : public QObject
 
 		QNetworkAccessManager *m_network = nullptr;
 		QTimer *m_keep_alive = nullptr;
-		bool m_service_on = false;
+			/// What the server said: it answers, it is open to everybody
+		bool m_reachable = false;
+		bool m_open = false;
 		bool m_signed_in = false;
 		bool m_subscribed = false;
 		QDate m_until;
