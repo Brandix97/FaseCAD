@@ -438,6 +438,58 @@
         <source>Account in use</source>
         <translation type="unfinished">Hesap kullanımda</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="122"/>
+        <source>The services of fasecad.com are not open yet: only administrators can sign in</source>
+        <translation type="unfinished">fasecad.com hizmetleri henüz açık değil: yalnızca yöneticiler oturum açabilir</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="150"/>
+        <source>Sign in to your fasecad.com account to use it</source>
+        <translation type="unfinished">Kullanmak için fasecad.com hesabınızla oturum açın</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="156"/>
+        <source>Support is part of FaseCAD Pro</source>
+        <translation type="unfinished">Destek, FaseCAD Pro&apos;nun parçasıdır</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="179"/>
+        <location filename="../sources/ui/accountbuttons.cpp" line="190"/>
+        <source>Create an account</source>
+        <translation type="unfinished">Hesap oluştur</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="180"/>
+        <location filename="../sources/ui/accountbuttons.cpp" line="207"/>
+        <source>My FaseCAD</source>
+        <translation type="unfinished">FaseCAD&apos;im</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="183"/>
+        <source>To report a bug or to ask for support, sign in with your fasecad.com account. No account yet? Create one, it is free.</source>
+        <translation type="unfinished">Hata bildirmek veya destek istemek için fasecad.com hesabınızla oturum açın. Henüz hesabınız yok mu? Bir tane oluşturun, ücretsizdir.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="189"/>
+        <source>Sign in...</source>
+        <translation type="unfinished">Oturum aç...</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="204"/>
+        <source>Support from the FaseCAD team is part of FaseCAD Pro. Subscribe to ask for help; reporting a bug stays open to every account.</source>
+        <translation type="unfinished">FaseCAD ekibinin desteği FaseCAD Pro&apos;nun parçasıdır. Yardım istemek için abone olun; hata bildirmek her hesaba açık kalır.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="206"/>
+        <source>About FaseCAD Pro</source>
+        <translation type="unfinished">FaseCAD Pro hakkında</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="212"/>
+        <source>Subscribe...</source>
+        <translation type="unfinished">Abone ol...</translation>
+    </message>
 </context>
 <context>
     <name>AddLinkDialog</name>
@@ -11084,6 +11136,11 @@ Devam edilsin mi?</translation>
         <source>Y:</source>
         <translation type="unfinished">Y:</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="537"/>
+        <source>Move %1</source>
+        <translation type="unfinished">%1 taşı</translation>
+    </message>
 </context>
 <context>
     <name>ElementQueryWidget</name>
@@ -12446,6 +12503,24 @@ Bu dosyayı içe aktararak şunları onaylarsınız:
         <location filename="../sources/utils/fasecadservices.cpp" line="249"/>
         <source>The message could not be sent: %1</source>
         <translation type="unfinished">Mesaj gönderilemedi: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/utils/fasecadservices.cpp" line="251"/>
+        <source>The project could not be read: %1</source>
+        <translation type="unfinished">Proje okunamadı: %1</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/utils/fasecadservices.cpp" line="256"/>
+        <location filename="../sources/utils/fasecadservices.cpp" line="303"/>
+        <source>The project is too large to send (at most %n MB).</source>
+        <translation type="unfinished">
+            <numerusform>Proje gönderilemeyecek kadar büyük (en fazla %n MB).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/utils/fasecadservices.cpp" line="306"/>
+        <source>The file is not a project FaseCAD can open, so it was not sent.</source>
+        <translation type="unfinished">Dosya FaseCAD&apos;in açabileceği bir proje değil, bu yüzden gönderilmedi.</translation>
     </message>
 </context>
 <context>
@@ -14218,6 +14293,12 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <source>Makes the whole window bigger or smaller than the scale Windows gives the screen: below 100 % more of the drawing fits on a high resolution screen.</source>
         <translation type="unfinished">Tüm pencereyi Windows'un ekrana verdiği ölçekten daha büyük veya küçük yapar: %100'ün altında yüksek çözünürlüklü bir ekrana çizimin daha fazlası sığar.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="148"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="152"/>
+        <source>%1 %</source>
+        <translation type="unfinished">%1 %</translation>
     </message>
 </context>
 <context>
@@ -17317,6 +17398,11 @@ Yine de bu bağımlı kontağı bağlamak istiyor musunuz?</translation>
         <source>Part data</source>
         <translation type="unfinished">Parça verileri</translation>
     </message>
+    <message>
+        <location filename="../sources/editor/graphicspart/partdynamictextfield.cpp" line="465"/>
+        <source>Element information</source>
+        <translation type="unfinished">Öğe bilgisi</translation>
+    </message>
 </context>
 <context>
     <name>PartEllipse</name>
@@ -17513,6 +17599,11 @@ Yine de bu bağımlı kontağı bağlamak istiyor musunuz?</translation>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="186"/>
         <source>All</source>
         <translation type="unfinished">Tümü</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partpickerdialog.cpp" line="164"/>
+        <source>Choose parts</source>
+        <translation type="unfinished">Parça seç</translation>
     </message>
 </context>
 <context>
@@ -18078,6 +18169,240 @@ Yine de bu bağımlı kontağı bağlamak istiyor musunuz?</translation>
         <location filename="../sources/partsdb/partscatalogdialog.cpp" line="395"/>
         <source>Sign in to fasecad.com to download the parts</source>
         <translation type="unfinished">Parçaları indirmek için fasecad.com&apos;da oturum açın</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="191"/>
+        <source>Article</source>
+        <translation type="unfinished">Parça</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="238"/>
+        <source>Upload parts...</source>
+        <translation type="unfinished">Parça yükle...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="240"/>
+        <source>Send parts to the official catalog. A part with the same manufacturer and order number is replaced.</source>
+        <translation type="unfinished">Parçaları resmi kataloğa gönderir. Aynı üreticiye ve sipariş numarasına sahip parça değiştirilir.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="243"/>
+        <source>From my parts database...</source>
+        <translation type="unfinished">Parça veritabanımdan...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="245"/>
+        <source>From .faspart files...</source>
+        <translation type="unfinished">.faspart dosyalarından...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="248"/>
+        <source>Edit...</source>
+        <translation type="unfinished">Düzenle...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="252"/>
+        <source>Administrator:</source>
+        <translation type="unfinished">Yönetici:</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="477"/>
+        <source>User or email</source>
+        <translation type="unfinished">Kullanıcı veya e-posta</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="478"/>
+        <source>Password</source>
+        <translation type="unfinished">Parola</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="479"/>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="569"/>
+        <source>Sign in</source>
+        <translation type="unfinished">Oturum aç</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="485"/>
+        <source>Create an account</source>
+        <translation type="unfinished">Hesap oluştur</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="485"/>
+        <source>Forgot the password?</source>
+        <translation type="unfinished">Parolayı mı unuttunuz?</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="492"/>
+        <source>Subscribe to FaseCAD Pro</source>
+        <translation type="unfinished">FaseCAD Pro&apos;ya abone ol</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="496"/>
+        <source>Use another account</source>
+        <translation type="unfinished">Başka bir hesap kullan</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="514"/>
+        <source>Sign in to use the catalog</source>
+        <translation type="unfinished">Kataloğu kullanmak için oturum açın</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="515"/>
+        <source>The official parts catalog is part of FaseCAD Pro. Sign in with your fasecad.com account to search it and add its parts to your database.</source>
+        <translation type="unfinished">Resmi parça kataloğu FaseCAD Pro&apos;nun parçasıdır. Katalogda arama yapmak ve parçalarını veritabanınıza eklemek için fasecad.com hesabınızla oturum açın.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="519"/>
+        <source>This account has no FaseCAD Pro</source>
+        <translation type="unfinished">Bu hesapta FaseCAD Pro yok</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="520"/>
+        <source>You are signed in as %1. The official parts catalog needs a FaseCAD Pro subscription running.</source>
+        <translation type="unfinished">%1 olarak oturum açtınız. Resmi parça kataloğu için etkin bir FaseCAD Pro aboneliği gerekir.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="523"/>
+        <source>The user or the password is wrong.</source>
+        <translation type="unfinished">Kullanıcı veya parola yanlış.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="525"/>
+        <source>Your session was closed: the account is open on another computer.</source>
+        <translation type="unfinished">Oturumunuz kapatıldı: hesap başka bir bilgisayarda açık.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="563"/>
+        <source>Signing in...</source>
+        <translation type="unfinished">Oturum açılıyor...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="590"/>
+        <source>Your session was closed: the account is open on another computer (Sign in...)</source>
+        <translation type="unfinished">Oturumunuz kapatıldı: hesap başka bir bilgisayarda açık (Oturum aç...)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="593"/>
+        <source>The official parts catalog is part of FaseCAD Pro: subscribe at %1</source>
+        <translation type="unfinished">Resmi parça kataloğu FaseCAD Pro&apos;nun parçasıdır: abonelik için %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="597"/>
+        <source>The catalog does not accept this user and password (Sign in...)</source>
+        <translation type="unfinished">Katalog bu kullanıcıyı ve parolayı kabul etmiyor (Oturum aç...)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="598"/>
+        <source>Sign in with a FaseCAD Pro account to use the official catalog (Sign in...)</source>
+        <translation type="unfinished">Resmi kataloğu kullanmak için bir FaseCAD Pro hesabıyla oturum açın (Oturum aç...)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="600"/>
+        <source>Only the administrators of fasecad.com can change the catalog.</source>
+        <translation type="unfinished">Kataloğu yalnızca fasecad.com yöneticileri değiştirebilir.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="602"/>
+        <source>The catalog refused it: %1</source>
+        <translation type="unfinished">Katalog reddetti: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="884"/>
+        <source>Sign in to fasecad.com with a FaseCAD Pro account to use the catalog</source>
+        <translation type="unfinished">Kataloğu kullanmak için fasecad.com&apos;da bir FaseCAD Pro hesabıyla oturum açın</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="899"/>
+        <source>Upload parts to the official catalog</source>
+        <translation type="unfinished">Parçaları resmi kataloğa yükle</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="900"/>
+        <source>FaseCAD parts (*.%1)</source>
+        <translation type="unfinished">FaseCAD parçaları (*.%1)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="928"/>
+        <source>the file cannot be read</source>
+        <translation type="unfinished">dosya okunamıyor</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="973"/>
+        <source>%n part(s) uploaded to the catalog.</source>
+        <translation type="unfinished">
+            <numerusform>Kataloğa %n parça yüklendi.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="975"/>
+        <source>Not uploaded: %1</source>
+        <translation type="unfinished">Yüklenmeyen: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="993"/>
+        <source>Uploading %1...</source>
+        <translation type="unfinished">%1 yükleniyor...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="1028"/>
+        <source>Opening %1...</source>
+        <translation type="unfinished">%1 açılıyor...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="1071"/>
+        <source>%1 is saved in the catalog.</source>
+        <translation type="unfinished">%1 kataloğa kaydedildi.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="1110"/>
+        <source>%n part(s) removed from the catalog.</source>
+        <translation type="unfinished">
+            <numerusform>Katalogdan %n parça kaldırıldı.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="1112"/>
+        <source>Not removed: %1</source>
+        <translation type="unfinished">Kaldırılmayan: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="100"/>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="250"/>
+        <source>Remove from the catalog</source>
+        <translation type="unfinished">Katalogdan kaldır</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="101"/>
+        <source>Remove %n part(s) from the official catalog?</source>
+        <translation type="unfinished">
+            <numerusform>%n parça resmi katalogdan kaldırılsın mı?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="104"/>
+        <source>Every user stops seeing them. The server keeps them in its bin, from where they can be put back.</source>
+        <translation type="unfinished">Artık hiçbir kullanıcı bunları görmez. Sunucu bunları çöp kutusunda saklar, oradan geri konabilirler.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="171"/>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="716"/>
+        <source>Every manufacturer</source>
+        <translation type="unfinished">Tüm üreticiler</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="173"/>
+        <source>Search a manufacturer</source>
+        <translation type="unfinished">Bir üretici ara</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="176"/>
+        <source>Order number, article number, description...</source>
+        <translation type="unfinished">Sipariş numarası, ürün numarası, açıklama...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="181"/>
+        <source>Clear filters</source>
+        <translation type="unfinished">Filtreleri temizle</translation>
     </message>
 </context>
 <context>
@@ -19538,6 +19863,27 @@ Dosyadaki parçayla değiştirilsin mi?</translation>
     <message>
         <source>Type</source>
         <translation type="unfinished">Tür</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="288"/>
+        <source>Part of the official catalog</source>
+        <translation type="unfinished">Resmi katalog parçası</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="290"/>
+        <source>What is saved here changes the part for every user of the official catalog. Your parts database stays as it is.</source>
+        <translation type="unfinished">Burada kaydedilenler parçayı resmi kataloğun tüm kullanıcıları için değiştirir. Parça veritabanınız olduğu gibi kalır.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="293"/>
+        <source>Save to the catalog</source>
+        <translation type="unfinished">Kataloğa kaydet</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="400"/>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="1605"/>
+        <source>%1 cannot be read.</source>
+        <translation type="unfinished">%1 okunamıyor.</translation>
     </message>
 </context>
 <context>
@@ -25897,6 +26243,11 @@ Bundan bir betik yapmak için yapay zekâ asistanınıza sorun: aşağıdaki dü
             <numerusform>Farklı yapı kutuları arasındaki %n çapraz referans kaldırıldı. Bu şekilde kalması için projeyi kaydedin.</numerusform>
         </translation>
     </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1481"/>
+        <source>the part is no longer open</source>
+        <translation type="unfinished">parça artık açık değil</translation>
+    </message>
 </context>
 <context>
     <name>QETElementEditor</name>
@@ -30896,6 +31247,14 @@ Etkinleştirmek için: QElectroTech&apos;i yapılandır &gt; Genel &gt; Projeler
         <source>Reorder levels by position</source>
         <translation type="unfinished">Seviyeleri konuma göre yeniden sırala</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../sources/cabinet/cabinetcommands.cpp" line="62"/>
+        <source>Rotate %n part(s)</source>
+        <comment>undo caption</comment>
+        <translation type="unfinished">
+            <numerusform>%n parçayı döndür</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>QTextOrientationWidget</name>
@@ -35659,6 +36018,43 @@ Diğer alanlar kullanılmaz.</translation>
         <source>Sending...</source>
         <translation type="unfinished">Gönderiliyor...</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="326"/>
+        <source>Send the project</source>
+        <translation type="unfinished">Projeyi gönder</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="331"/>
+        <source>Saves the project and sends it with the message, so the FaseCAD team can see the problem</source>
+        <translation type="unfinished">FaseCAD ekibinin sorunu görebilmesi için projeyi kaydeder ve mesajla birlikte gönderir</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="333"/>
+        <source>Open the project first</source>
+        <translation type="unfinished">Önce projeyi açın</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="380"/>
+        <source>Sending the message and the project...</source>
+        <translation type="unfinished">Mesaj ve proje gönderiliyor...</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="390"/>
+        <source>The project could not be saved: %1</source>
+        <translation type="unfinished">Proje kaydedilemedi: %1</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/ui/accountbuttons.cpp" line="398"/>
+        <source>The project is too large to send (at most %n MB).</source>
+        <translation type="unfinished">
+            <numerusform>Proje gönderilemeyecek kadar büyük (en fazla %n MB).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="413"/>
+        <source>%1 (%2), saved now</source>
+        <translation type="unfinished">%1 (%2), şimdi kaydedildi</translation>
+    </message>
 </context>
 <context>
     <name>SymbolTextPlacement</name>
@@ -40093,12 +40489,22 @@ Aşağıdaki değişkenler kullanılabilir:
         <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the device manager.</source>
         <translation type="unfinished">Bu pano sayfasının plakalarındaki hiçbir cihazın kesim çizimi yok: cihaz yöneticisinde parçasına bir tane ekleyin.</translation>
     </message>
+    <message>
+        <location filename="../sources/cabinet/cabinetcutout.cpp" line="530"/>
+        <source>DXF drawings (*.dxf)</source>
+        <translation type="unfinished">DXF çizimleri (*.dxf)</translation>
+    </message>
 </context>
 <context>
     <name>CutoutBackdrop</name>
     <message>
         <source>The mounting plate of this cut-out sheet is no longer on its cabinet sheet.</source>
         <translation type="unfinished">Bu kesim sayfasının montaj plakası artık pano sayfasında değil.</translation>
+    </message>
+    <message>
+        <location filename="../sources/cabinet/cabinetcutout.cpp" line="228"/>
+        <source>%1 × %2 mm</source>
+        <translation type="unfinished">%1 × %2 mm</translation>
     </message>
 </context>
 </TS>

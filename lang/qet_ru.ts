@@ -438,6 +438,58 @@
         <source>Account in use</source>
         <translation type="unfinished">Учётная запись используется</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="122"/>
+        <source>The services of fasecad.com are not open yet: only administrators can sign in</source>
+        <translation type="unfinished">Сервисы fasecad.com ещё не открыты: войти могут только администраторы</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="150"/>
+        <source>Sign in to your fasecad.com account to use it</source>
+        <translation type="unfinished">Войдите в свою учётную запись fasecad.com, чтобы использовать это</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="156"/>
+        <source>Support is part of FaseCAD Pro</source>
+        <translation type="unfinished">Поддержка входит в FaseCAD Pro</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="179"/>
+        <location filename="../sources/ui/accountbuttons.cpp" line="190"/>
+        <source>Create an account</source>
+        <translation type="unfinished">Создать учётную запись</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="180"/>
+        <location filename="../sources/ui/accountbuttons.cpp" line="207"/>
+        <source>My FaseCAD</source>
+        <translation type="unfinished">Мой FaseCAD</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="183"/>
+        <source>To report a bug or to ask for support, sign in with your fasecad.com account. No account yet? Create one, it is free.</source>
+        <translation type="unfinished">Чтобы сообщить об ошибке или запросить поддержку, войдите в свою учётную запись fasecad.com. Ещё нет учётной записи? Создайте её, это бесплатно.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="189"/>
+        <source>Sign in...</source>
+        <translation type="unfinished">Войти...</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="204"/>
+        <source>Support from the FaseCAD team is part of FaseCAD Pro. Subscribe to ask for help; reporting a bug stays open to every account.</source>
+        <translation type="unfinished">Поддержка команды FaseCAD входит в FaseCAD Pro. Оформите подписку, чтобы попросить о помощи; сообщить об ошибке по-прежнему можно с любой учётной записью.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="206"/>
+        <source>About FaseCAD Pro</source>
+        <translation type="unfinished">О FaseCAD Pro</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="212"/>
+        <source>Subscribe...</source>
+        <translation type="unfinished">Подписаться...</translation>
+    </message>
 </context>
 <context>
     <name>AddLinkDialog</name>
@@ -11245,6 +11297,11 @@ Continue?</source>
         <source>Y:</source>
         <translation type="unfinished">Y:</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="537"/>
+        <source>Move %1</source>
+        <translation type="unfinished">Переместить %1</translation>
+    </message>
 </context>
 <context>
     <name>ElementQueryWidget</name>
@@ -12615,6 +12672,26 @@ QElectroTech не может автоматически определить п�
         <location filename="../sources/utils/fasecadservices.cpp" line="249"/>
         <source>The message could not be sent: %1</source>
         <translation type="unfinished">Не удалось отправить сообщение: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/utils/fasecadservices.cpp" line="251"/>
+        <source>The project could not be read: %1</source>
+        <translation type="unfinished">Не удалось прочитать проект: %1</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/utils/fasecadservices.cpp" line="256"/>
+        <location filename="../sources/utils/fasecadservices.cpp" line="303"/>
+        <source>The project is too large to send (at most %n MB).</source>
+        <translation type="unfinished">
+            <numerusform>Проект слишком большой для отправки (не более %n МБ).</numerusform>
+            <numerusform>Проект слишком большой для отправки (не более %n МБ).</numerusform>
+            <numerusform>Проект слишком большой для отправки (не более %n МБ).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/utils/fasecadservices.cpp" line="306"/>
+        <source>The file is not a project FaseCAD can open, so it was not sent.</source>
+        <translation type="unfinished">Файл не является проектом, который FaseCAD может открыть, поэтому он не был отправлен.</translation>
     </message>
 </context>
 <context>
@@ -14394,6 +14471,12 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <source>Makes the whole window bigger or smaller than the scale Windows gives the screen: below 100 % more of the drawing fits on a high resolution screen.</source>
         <translation type="unfinished">Делает всё окно больше или меньше масштаба, который Windows задаёт экрану: ниже 100 % на экране высокого разрешения помещается больше чертежа.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="148"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="152"/>
+        <source>%1 %</source>
+        <translation type="unfinished">%1 %</translation>
     </message>
 </context>
 <context>
@@ -17511,6 +17594,11 @@ Do you still want to link this slave contact?</source>
         <source>Part data</source>
         <translation type="unfinished">Данные детали</translation>
     </message>
+    <message>
+        <location filename="../sources/editor/graphicspart/partdynamictextfield.cpp" line="465"/>
+        <source>Element information</source>
+        <translation type="unfinished">Информация об элементе</translation>
+    </message>
 </context>
 <context>
     <name>PartEllipse</name>
@@ -17709,6 +17797,11 @@ Do you still want to link this slave contact?</source>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="186"/>
         <source>All</source>
         <translation type="unfinished">Все</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partpickerdialog.cpp" line="164"/>
+        <source>Choose parts</source>
+        <translation type="unfinished">Выбрать детали</translation>
     </message>
 </context>
 <context>
@@ -18278,6 +18371,246 @@ Do you still want to link this slave contact?</source>
         <location filename="../sources/partsdb/partscatalogdialog.cpp" line="395"/>
         <source>Sign in to fasecad.com to download the parts</source>
         <translation type="unfinished">Войдите на fasecad.com, чтобы скачивать детали</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="191"/>
+        <source>Article</source>
+        <translation type="unfinished">Артикул</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="238"/>
+        <source>Upload parts...</source>
+        <translation type="unfinished">Загрузить детали...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="240"/>
+        <source>Send parts to the official catalog. A part with the same manufacturer and order number is replaced.</source>
+        <translation type="unfinished">Отправить детали в официальный каталог. Деталь с тем же производителем и номером заказа заменяется.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="243"/>
+        <source>From my parts database...</source>
+        <translation type="unfinished">Из моей базы деталей...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="245"/>
+        <source>From .faspart files...</source>
+        <translation type="unfinished">Из файлов .faspart...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="248"/>
+        <source>Edit...</source>
+        <translation type="unfinished">Изменить...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="252"/>
+        <source>Administrator:</source>
+        <translation type="unfinished">Администратор:</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="477"/>
+        <source>User or email</source>
+        <translation type="unfinished">Пользователь или e-mail</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="478"/>
+        <source>Password</source>
+        <translation type="unfinished">Пароль</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="479"/>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="569"/>
+        <source>Sign in</source>
+        <translation type="unfinished">Войти</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="485"/>
+        <source>Create an account</source>
+        <translation type="unfinished">Создать учётную запись</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="485"/>
+        <source>Forgot the password?</source>
+        <translation type="unfinished">Забыли пароль?</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="492"/>
+        <source>Subscribe to FaseCAD Pro</source>
+        <translation type="unfinished">Подписаться на FaseCAD Pro</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="496"/>
+        <source>Use another account</source>
+        <translation type="unfinished">Использовать другую учётную запись</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="514"/>
+        <source>Sign in to use the catalog</source>
+        <translation type="unfinished">Войдите, чтобы пользоваться каталогом</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="515"/>
+        <source>The official parts catalog is part of FaseCAD Pro. Sign in with your fasecad.com account to search it and add its parts to your database.</source>
+        <translation type="unfinished">Официальный каталог деталей входит в FaseCAD Pro. Войдите в свою учётную запись fasecad.com, чтобы искать в нём и добавлять его детали в свою базу.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="519"/>
+        <source>This account has no FaseCAD Pro</source>
+        <translation type="unfinished">У этой учётной записи нет FaseCAD Pro</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="520"/>
+        <source>You are signed in as %1. The official parts catalog needs a FaseCAD Pro subscription running.</source>
+        <translation type="unfinished">Вход выполнен как %1. Для официального каталога деталей нужна действующая подписка FaseCAD Pro.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="523"/>
+        <source>The user or the password is wrong.</source>
+        <translation type="unfinished">Неверное имя пользователя или пароль.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="525"/>
+        <source>Your session was closed: the account is open on another computer.</source>
+        <translation type="unfinished">Ваш сеанс закрыт: учётная запись открыта на другом компьютере.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="563"/>
+        <source>Signing in...</source>
+        <translation type="unfinished">Выполняется вход...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="590"/>
+        <source>Your session was closed: the account is open on another computer (Sign in...)</source>
+        <translation type="unfinished">Ваш сеанс закрыт: учётная запись открыта на другом компьютере (Войти...)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="593"/>
+        <source>The official parts catalog is part of FaseCAD Pro: subscribe at %1</source>
+        <translation type="unfinished">Официальный каталог деталей входит в FaseCAD Pro: оформите подписку на %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="597"/>
+        <source>The catalog does not accept this user and password (Sign in...)</source>
+        <translation type="unfinished">Каталог не принимает это имя пользователя и пароль (Войти...)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="598"/>
+        <source>Sign in with a FaseCAD Pro account to use the official catalog (Sign in...)</source>
+        <translation type="unfinished">Войдите с учётной записью FaseCAD Pro, чтобы пользоваться официальным каталогом (Войти...)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="600"/>
+        <source>Only the administrators of fasecad.com can change the catalog.</source>
+        <translation type="unfinished">Изменять каталог могут только администраторы fasecad.com.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="602"/>
+        <source>The catalog refused it: %1</source>
+        <translation type="unfinished">Каталог отклонил запрос: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="884"/>
+        <source>Sign in to fasecad.com with a FaseCAD Pro account to use the catalog</source>
+        <translation type="unfinished">Войдите на fasecad.com с учётной записью FaseCAD Pro, чтобы пользоваться каталогом</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="899"/>
+        <source>Upload parts to the official catalog</source>
+        <translation type="unfinished">Загрузить детали в официальный каталог</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="900"/>
+        <source>FaseCAD parts (*.%1)</source>
+        <translation type="unfinished">Детали FaseCAD (*.%1)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="928"/>
+        <source>the file cannot be read</source>
+        <translation type="unfinished">не удаётся прочитать файл</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="973"/>
+        <source>%n part(s) uploaded to the catalog.</source>
+        <translation type="unfinished">
+            <numerusform>В каталог загружена %n деталь.</numerusform>
+            <numerusform>В каталог загружено %n детали.</numerusform>
+            <numerusform>В каталог загружено %n деталей.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="975"/>
+        <source>Not uploaded: %1</source>
+        <translation type="unfinished">Не загружено: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="993"/>
+        <source>Uploading %1...</source>
+        <translation type="unfinished">Загрузка %1...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="1028"/>
+        <source>Opening %1...</source>
+        <translation type="unfinished">Открытие %1...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="1071"/>
+        <source>%1 is saved in the catalog.</source>
+        <translation type="unfinished">%1: сохранено в каталоге.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="1110"/>
+        <source>%n part(s) removed from the catalog.</source>
+        <translation type="unfinished">
+            <numerusform>Из каталога удалена %n деталь.</numerusform>
+            <numerusform>Из каталога удалено %n детали.</numerusform>
+            <numerusform>Из каталога удалено %n деталей.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="1112"/>
+        <source>Not removed: %1</source>
+        <translation type="unfinished">Не удалено: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="100"/>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="250"/>
+        <source>Remove from the catalog</source>
+        <translation type="unfinished">Удалить из каталога</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="101"/>
+        <source>Remove %n part(s) from the official catalog?</source>
+        <translation type="unfinished">
+            <numerusform>Удалить %n деталь из официального каталога?</numerusform>
+            <numerusform>Удалить %n детали из официального каталога?</numerusform>
+            <numerusform>Удалить %n деталей из официального каталога?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="104"/>
+        <source>Every user stops seeing them. The server keeps them in its bin, from where they can be put back.</source>
+        <translation type="unfinished">Все пользователи перестанут их видеть. Сервер хранит их в своей корзине, откуда их можно вернуть.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="171"/>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="716"/>
+        <source>Every manufacturer</source>
+        <translation type="unfinished">Все производители</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="173"/>
+        <source>Search a manufacturer</source>
+        <translation type="unfinished">Поиск производителя</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="176"/>
+        <source>Order number, article number, description...</source>
+        <translation type="unfinished">Номер заказа, номер артикула, описание...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="181"/>
+        <source>Clear filters</source>
+        <translation type="unfinished">Очистить фильтры</translation>
     </message>
 </context>
 <context>
@@ -19744,6 +20077,32 @@ Replace it with the part of the file?</source>
     <message>
         <source>Add a cut-out drawing</source>
         <translation type="unfinished">Добавить чертёж выреза</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="288"/>
+        <source>Part of the official catalog</source>
+        <translation type="unfinished">Деталь официального каталога</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="290"/>
+        <source>What is saved here changes the part for every user of the official catalog. Your parts database stays as it is.</source>
+        <translation type="unfinished">То, что сохраняется здесь, изменяет деталь для всех пользователей официального каталога. Ваша база деталей остаётся без изменений.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="293"/>
+        <source>Save to the catalog</source>
+        <translation type="unfinished">Сохранить в каталог</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="400"/>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="1605"/>
+        <source>%1 cannot be read.</source>
+        <translation type="unfinished">Не удаётся прочитать %1.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="866"/>
+        <source>Type</source>
+        <translation type="unfinished">Тип</translation>
     </message>
 </context>
 <context>
@@ -26259,6 +26618,11 @@ To make a script of it, ask your AI assistant: the button below copies the reque
             <numerusform>Удалено %n перекрёстных ссылок между разными структурными рамками. Сохраните проект, чтобы так и осталось.</numerusform>
         </translation>
     </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1481"/>
+        <source>the part is no longer open</source>
+        <translation type="unfinished">деталь больше не открыта</translation>
+    </message>
 </context>
 <context>
     <name>QETElementEditor</name>
@@ -31334,6 +31698,16 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
         <source>Reorder levels by position</source>
         <translation type="unfinished">Упорядочить уровни по положению</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../sources/cabinet/cabinetcommands.cpp" line="62"/>
+        <source>Rotate %n part(s)</source>
+        <comment>undo caption</comment>
+        <translation type="unfinished">
+            <numerusform>Повернуть %n деталь</numerusform>
+            <numerusform>Повернуть %n детали</numerusform>
+            <numerusform>Повернуть %n деталей</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>QTextOrientationWidget</name>
@@ -36113,6 +36487,45 @@ The other fields are not used.</source>
         <source>Sending...</source>
         <translation type="unfinished">Отправка...</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="326"/>
+        <source>Send the project</source>
+        <translation type="unfinished">Отправить проект</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="331"/>
+        <source>Saves the project and sends it with the message, so the FaseCAD team can see the problem</source>
+        <translation type="unfinished">Сохраняет проект и отправляет его вместе с сообщением, чтобы команда FaseCAD могла увидеть проблему</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="333"/>
+        <source>Open the project first</source>
+        <translation type="unfinished">Сначала откройте проект</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="380"/>
+        <source>Sending the message and the project...</source>
+        <translation type="unfinished">Отправка сообщения и проекта...</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="390"/>
+        <source>The project could not be saved: %1</source>
+        <translation type="unfinished">Не удалось сохранить проект: %1</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/ui/accountbuttons.cpp" line="398"/>
+        <source>The project is too large to send (at most %n MB).</source>
+        <translation type="unfinished">
+            <numerusform>Проект слишком большой для отправки (не более %n МБ).</numerusform>
+            <numerusform>Проект слишком большой для отправки (не более %n МБ).</numerusform>
+            <numerusform>Проект слишком большой для отправки (не более %n МБ).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="413"/>
+        <source>%1 (%2), saved now</source>
+        <translation type="unfinished">%1 (%2), сохранено сейчас</translation>
+    </message>
 </context>
 <context>
     <name>SymbolTextPlacement</name>
@@ -40574,12 +40987,22 @@ The following variables can be used:
         <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the device manager.</source>
         <translation type="unfinished">Ни у одного устройства на панелях этого листа шкафа нет чертежа выреза: добавьте его к изделию в менеджере устройств.</translation>
     </message>
+    <message>
+        <location filename="../sources/cabinet/cabinetcutout.cpp" line="530"/>
+        <source>DXF drawings (*.dxf)</source>
+        <translation type="unfinished">Чертежи DXF (*.dxf)</translation>
+    </message>
 </context>
 <context>
     <name>CutoutBackdrop</name>
     <message>
         <source>The mounting plate of this cut-out sheet is no longer on its cabinet sheet.</source>
         <translation type="unfinished">Монтажной панели этого листа вырезов больше нет на её листе шкафа.</translation>
+    </message>
+    <message>
+        <location filename="../sources/cabinet/cabinetcutout.cpp" line="228"/>
+        <source>%1 × %2 mm</source>
+        <translation type="unfinished">%1 × %2 мм</translation>
     </message>
 </context>
 </TS>

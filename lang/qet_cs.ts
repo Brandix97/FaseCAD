@@ -438,6 +438,58 @@
         <source>Account in use</source>
         <translation type="unfinished">Účet se používá</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="122"/>
+        <source>The services of fasecad.com are not open yet: only administrators can sign in</source>
+        <translation type="unfinished">Služby fasecad.com ještě nejsou otevřeny: přihlásit se mohou jen správci</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="150"/>
+        <source>Sign in to your fasecad.com account to use it</source>
+        <translation type="unfinished">Pro použití se přihlaste ke svému účtu fasecad.com</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="156"/>
+        <source>Support is part of FaseCAD Pro</source>
+        <translation type="unfinished">Podpora je součástí FaseCAD Pro</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="179"/>
+        <location filename="../sources/ui/accountbuttons.cpp" line="190"/>
+        <source>Create an account</source>
+        <translation type="unfinished">Vytvořit účet</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="180"/>
+        <location filename="../sources/ui/accountbuttons.cpp" line="207"/>
+        <source>My FaseCAD</source>
+        <translation type="unfinished">Můj FaseCAD</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="183"/>
+        <source>To report a bug or to ask for support, sign in with your fasecad.com account. No account yet? Create one, it is free.</source>
+        <translation type="unfinished">Chcete-li nahlásit chybu nebo požádat o podporu, přihlaste se ke svému účtu fasecad.com. Ještě nemáte účet? Vytvořte si ho, je zdarma.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="189"/>
+        <source>Sign in...</source>
+        <translation type="unfinished">Přihlásit se...</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="204"/>
+        <source>Support from the FaseCAD team is part of FaseCAD Pro. Subscribe to ask for help; reporting a bug stays open to every account.</source>
+        <translation type="unfinished">Podpora od týmu FaseCAD je součástí FaseCAD Pro. Chcete-li požádat o pomoc, pořiďte si předplatné; nahlásit chybu může nadále každý účet.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="206"/>
+        <source>About FaseCAD Pro</source>
+        <translation type="unfinished">O FaseCAD Pro</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="212"/>
+        <source>Subscribe...</source>
+        <translation type="unfinished">Předplatit...</translation>
+    </message>
 </context>
 <context>
     <name>AddLinkDialog</name>
@@ -11225,6 +11277,11 @@ Pokračovat?</translation>
         <source>Y:</source>
         <translation type="unfinished">Y:</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="537"/>
+        <source>Move %1</source>
+        <translation type="unfinished">Přesunout %1</translation>
+    </message>
 </context>
 <context>
     <name>ElementQueryWidget</name>
@@ -12589,6 +12646,26 @@ Importem tohoto souboru potvrzujete, že:
         <location filename="../sources/utils/fasecadservices.cpp" line="249"/>
         <source>The message could not be sent: %1</source>
         <translation type="unfinished">Zprávu nelze odeslat: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/utils/fasecadservices.cpp" line="251"/>
+        <source>The project could not be read: %1</source>
+        <translation type="unfinished">Projekt nelze načíst: %1</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/utils/fasecadservices.cpp" line="256"/>
+        <location filename="../sources/utils/fasecadservices.cpp" line="303"/>
+        <source>The project is too large to send (at most %n MB).</source>
+        <translation type="unfinished">
+            <numerusform>Projekt je příliš velký k odeslání (nejvýše %n MB).</numerusform>
+            <numerusform>Projekt je příliš velký k odeslání (nejvýše %n MB).</numerusform>
+            <numerusform>Projekt je příliš velký k odeslání (nejvýše %n MB).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/utils/fasecadservices.cpp" line="306"/>
+        <source>The file is not a project FaseCAD can open, so it was not sent.</source>
+        <translation type="unfinished">Soubor není projekt, který FaseCAD dokáže otevřít, proto nebyl odeslán.</translation>
     </message>
 </context>
 <context>
@@ -14361,6 +14438,12 @@ Jakékoli jiné nastavení než „Bez zaokrouhlení“ může způsobit chyby v
     <message>
         <source>Makes the whole window bigger or smaller than the scale Windows gives the screen: below 100 % more of the drawing fits on a high resolution screen.</source>
         <translation type="unfinished">Zvětší nebo zmenší celé okno oproti měřítku, které Windows dává obrazovce: pod 100 % se na obrazovku s vysokým rozlišením vejde víc výkresu.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="148"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="152"/>
+        <source>%1 %</source>
+        <translation type="unfinished">%1 %</translation>
     </message>
 </context>
 <context>
@@ -17475,6 +17558,11 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
         <source>Part data</source>
         <translation type="unfinished">Data dílu</translation>
     </message>
+    <message>
+        <location filename="../sources/editor/graphicspart/partdynamictextfield.cpp" line="465"/>
+        <source>Element information</source>
+        <translation type="unfinished">Informace o prvku</translation>
+    </message>
 </context>
 <context>
     <name>PartEllipse</name>
@@ -17673,6 +17761,11 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="186"/>
         <source>All</source>
         <translation type="unfinished">Vše</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partpickerdialog.cpp" line="164"/>
+        <source>Choose parts</source>
+        <translation type="unfinished">Vybrat díly</translation>
     </message>
 </context>
 <context>
@@ -18242,6 +18335,246 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
         <location filename="../sources/partsdb/partscatalogdialog.cpp" line="395"/>
         <source>Sign in to fasecad.com to download the parts</source>
         <translation type="unfinished">Pro stahování dílů se přihlaste na fasecad.com</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="191"/>
+        <source>Article</source>
+        <translation type="unfinished">Artikl</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="238"/>
+        <source>Upload parts...</source>
+        <translation type="unfinished">Nahrát díly...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="240"/>
+        <source>Send parts to the official catalog. A part with the same manufacturer and order number is replaced.</source>
+        <translation type="unfinished">Odeslat díly do oficiálního katalogu. Díl se stejným výrobcem a objednacím číslem se nahradí.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="243"/>
+        <source>From my parts database...</source>
+        <translation type="unfinished">Z mé databáze dílů...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="245"/>
+        <source>From .faspart files...</source>
+        <translation type="unfinished">Ze souborů .faspart...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="248"/>
+        <source>Edit...</source>
+        <translation type="unfinished">Upravit...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="252"/>
+        <source>Administrator:</source>
+        <translation type="unfinished">Správce:</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="477"/>
+        <source>User or email</source>
+        <translation type="unfinished">Uživatel nebo e-mail</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="478"/>
+        <source>Password</source>
+        <translation type="unfinished">Heslo</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="479"/>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="569"/>
+        <source>Sign in</source>
+        <translation type="unfinished">Přihlásit se</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="485"/>
+        <source>Create an account</source>
+        <translation type="unfinished">Vytvořit účet</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="485"/>
+        <source>Forgot the password?</source>
+        <translation type="unfinished">Zapomněli jste heslo?</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="492"/>
+        <source>Subscribe to FaseCAD Pro</source>
+        <translation type="unfinished">Předplatit si FaseCAD Pro</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="496"/>
+        <source>Use another account</source>
+        <translation type="unfinished">Použít jiný účet</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="514"/>
+        <source>Sign in to use the catalog</source>
+        <translation type="unfinished">Pro použití katalogu se přihlaste</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="515"/>
+        <source>The official parts catalog is part of FaseCAD Pro. Sign in with your fasecad.com account to search it and add its parts to your database.</source>
+        <translation type="unfinished">Oficiální katalog dílů je součástí FaseCAD Pro. Přihlaste se ke svému účtu fasecad.com, abyste v něm mohli hledat a přidávat jeho díly do své databáze.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="519"/>
+        <source>This account has no FaseCAD Pro</source>
+        <translation type="unfinished">Tento účet nemá FaseCAD Pro</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="520"/>
+        <source>You are signed in as %1. The official parts catalog needs a FaseCAD Pro subscription running.</source>
+        <translation type="unfinished">Jste přihlášeni jako %1. Oficiální katalog dílů vyžaduje aktivní předplatné FaseCAD Pro.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="523"/>
+        <source>The user or the password is wrong.</source>
+        <translation type="unfinished">Uživatel nebo heslo je chybné.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="525"/>
+        <source>Your session was closed: the account is open on another computer.</source>
+        <translation type="unfinished">Vaše relace byla ukončena: účet je otevřen na jiném počítači.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="563"/>
+        <source>Signing in...</source>
+        <translation type="unfinished">Přihlašování...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="590"/>
+        <source>Your session was closed: the account is open on another computer (Sign in...)</source>
+        <translation type="unfinished">Vaše relace byla ukončena: účet je otevřen na jiném počítači (Přihlásit se...)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="593"/>
+        <source>The official parts catalog is part of FaseCAD Pro: subscribe at %1</source>
+        <translation type="unfinished">Oficiální katalog dílů je součástí FaseCAD Pro: předplatné na %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="597"/>
+        <source>The catalog does not accept this user and password (Sign in...)</source>
+        <translation type="unfinished">Katalog nepřijímá toto uživatelské jméno a heslo (Přihlásit se...)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="598"/>
+        <source>Sign in with a FaseCAD Pro account to use the official catalog (Sign in...)</source>
+        <translation type="unfinished">Pro použití oficiálního katalogu se přihlaste účtem FaseCAD Pro (Přihlásit se...)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="600"/>
+        <source>Only the administrators of fasecad.com can change the catalog.</source>
+        <translation type="unfinished">Katalog mohou měnit jen správci fasecad.com.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="602"/>
+        <source>The catalog refused it: %1</source>
+        <translation type="unfinished">Katalog to odmítl: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="884"/>
+        <source>Sign in to fasecad.com with a FaseCAD Pro account to use the catalog</source>
+        <translation type="unfinished">Pro použití katalogu se přihlaste na fasecad.com účtem FaseCAD Pro</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="899"/>
+        <source>Upload parts to the official catalog</source>
+        <translation type="unfinished">Nahrát díly do oficiálního katalogu</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="900"/>
+        <source>FaseCAD parts (*.%1)</source>
+        <translation type="unfinished">Díly FaseCAD (*.%1)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="928"/>
+        <source>the file cannot be read</source>
+        <translation type="unfinished">soubor nelze načíst</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="973"/>
+        <source>%n part(s) uploaded to the catalog.</source>
+        <translation type="unfinished">
+            <numerusform>Do katalogu nahrán %n díl.</numerusform>
+            <numerusform>Do katalogu nahrány %n díly.</numerusform>
+            <numerusform>Do katalogu nahráno %n dílů.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="975"/>
+        <source>Not uploaded: %1</source>
+        <translation type="unfinished">Nenahráno: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="993"/>
+        <source>Uploading %1...</source>
+        <translation type="unfinished">Nahrává se %1...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="1028"/>
+        <source>Opening %1...</source>
+        <translation type="unfinished">Otevírá se %1...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="1071"/>
+        <source>%1 is saved in the catalog.</source>
+        <translation type="unfinished">%1 je uloženo v katalogu.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="1110"/>
+        <source>%n part(s) removed from the catalog.</source>
+        <translation type="unfinished">
+            <numerusform>Z katalogu odebrán %n díl.</numerusform>
+            <numerusform>Z katalogu odebrány %n díly.</numerusform>
+            <numerusform>Z katalogu odebráno %n dílů.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="1112"/>
+        <source>Not removed: %1</source>
+        <translation type="unfinished">Neodebráno: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="100"/>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="250"/>
+        <source>Remove from the catalog</source>
+        <translation type="unfinished">Odebrat z katalogu</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="101"/>
+        <source>Remove %n part(s) from the official catalog?</source>
+        <translation type="unfinished">
+            <numerusform>Odebrat %n díl z oficiálního katalogu?</numerusform>
+            <numerusform>Odebrat %n díly z oficiálního katalogu?</numerusform>
+            <numerusform>Odebrat %n dílů z oficiálního katalogu?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="104"/>
+        <source>Every user stops seeing them. The server keeps them in its bin, from where they can be put back.</source>
+        <translation type="unfinished">Všichni uživatelé je přestanou vidět. Server je uchová ve svém koši, odkud je lze vrátit zpět.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="171"/>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="716"/>
+        <source>Every manufacturer</source>
+        <translation type="unfinished">Všichni výrobci</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="173"/>
+        <source>Search a manufacturer</source>
+        <translation type="unfinished">Hledat výrobce</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="176"/>
+        <source>Order number, article number, description...</source>
+        <translation type="unfinished">Objednací číslo, číslo artiklu, popis...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="181"/>
+        <source>Clear filters</source>
+        <translation type="unfinished">Vymazat filtry</translation>
     </message>
 </context>
 <context>
@@ -19708,6 +20041,32 @@ Nahradit ho dílem ze souboru?</translation>
     <message>
         <source>Add a cut-out drawing</source>
         <translation type="unfinished">Přidat výkres výřezu</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="288"/>
+        <source>Part of the official catalog</source>
+        <translation type="unfinished">Díl oficiálního katalogu</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="290"/>
+        <source>What is saved here changes the part for every user of the official catalog. Your parts database stays as it is.</source>
+        <translation type="unfinished">Co se zde uloží, změní díl pro všechny uživatele oficiálního katalogu. Vaše databáze dílů zůstane beze změny.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="293"/>
+        <source>Save to the catalog</source>
+        <translation type="unfinished">Uložit do katalogu</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="400"/>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="1605"/>
+        <source>%1 cannot be read.</source>
+        <translation type="unfinished">%1 nelze načíst.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="866"/>
+        <source>Type</source>
+        <translation type="unfinished">Typ</translation>
     </message>
 </context>
 <context>
@@ -26147,6 +26506,11 @@ Chcete-li z něj vytvořit skript, požádejte svého asistenta AI: tlačítko n
             <numerusform>Bylo odstraněno %n křížových odkazů mezi různými rámečky struktury. Uložte projekt, aby to tak zůstalo.</numerusform>
         </translation>
     </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1481"/>
+        <source>the part is no longer open</source>
+        <translation type="unfinished">díl už není otevřen</translation>
+    </message>
 </context>
 <context>
     <name>QETElementEditor</name>
@@ -31207,6 +31571,16 @@ Pro její zapnutí: Konfigurovat QElectroTech &gt; Obecné &gt; Projekty, nebo n
         <source>Reorder levels by position</source>
         <translation type="unfinished">Přeřadit úrovně podle polohy</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../sources/cabinet/cabinetcommands.cpp" line="62"/>
+        <source>Rotate %n part(s)</source>
+        <comment>undo caption</comment>
+        <translation type="unfinished">
+            <numerusform>Otočit %n díl</numerusform>
+            <numerusform>Otočit %n díly</numerusform>
+            <numerusform>Otočit %n dílů</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>QTextOrientationWidget</name>
@@ -35983,6 +36357,45 @@ Ostatní pole se nepoužívají.</translation>
         <source>Sending...</source>
         <translation type="unfinished">Odesílání...</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="326"/>
+        <source>Send the project</source>
+        <translation type="unfinished">Odeslat projekt</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="331"/>
+        <source>Saves the project and sends it with the message, so the FaseCAD team can see the problem</source>
+        <translation type="unfinished">Uloží projekt a odešle ho se zprávou, aby tým FaseCAD mohl problém vidět</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="333"/>
+        <source>Open the project first</source>
+        <translation type="unfinished">Nejprve otevřete projekt</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="380"/>
+        <source>Sending the message and the project...</source>
+        <translation type="unfinished">Odesílání zprávy a projektu...</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="390"/>
+        <source>The project could not be saved: %1</source>
+        <translation type="unfinished">Projekt nelze uložit: %1</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/ui/accountbuttons.cpp" line="398"/>
+        <source>The project is too large to send (at most %n MB).</source>
+        <translation type="unfinished">
+            <numerusform>Projekt je příliš velký k odeslání (nejvýše %n MB).</numerusform>
+            <numerusform>Projekt je příliš velký k odeslání (nejvýše %n MB).</numerusform>
+            <numerusform>Projekt je příliš velký k odeslání (nejvýše %n MB).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="413"/>
+        <source>%1 (%2), saved now</source>
+        <translation type="unfinished">%1 (%2), právě uloženo</translation>
+    </message>
 </context>
 <context>
     <name>SymbolTextPlacement</name>
@@ -40400,12 +40813,22 @@ Přiřazení názvu &quot;volta&quot; a hodnoty &quot;1745&quot; v záhlaví vý
         <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the device manager.</source>
         <translation type="unfinished">Žádné zařízení na deskách tohoto listu rozváděče nemá výkres výřezu: přidejte ho k jeho dílu ve správci zařízení.</translation>
     </message>
+    <message>
+        <location filename="../sources/cabinet/cabinetcutout.cpp" line="530"/>
+        <source>DXF drawings (*.dxf)</source>
+        <translation type="unfinished">Výkresy DXF (*.dxf)</translation>
+    </message>
 </context>
 <context>
     <name>CutoutBackdrop</name>
     <message>
         <source>The mounting plate of this cut-out sheet is no longer on its cabinet sheet.</source>
         <translation type="unfinished">Montážní deska tohoto listu výřezů už není na svém listu rozváděče.</translation>
+    </message>
+    <message>
+        <location filename="../sources/cabinet/cabinetcutout.cpp" line="228"/>
+        <source>%1 × %2 mm</source>
+        <translation type="unfinished">%1 × %2 mm</translation>
     </message>
 </context>
 </TS>

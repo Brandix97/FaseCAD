@@ -438,6 +438,58 @@
         <source>Account in use</source>
         <translation type="unfinished">Conta em uso</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="122"/>
+        <source>The services of fasecad.com are not open yet: only administrators can sign in</source>
+        <translation type="unfinished">Os serviços de fasecad.com ainda não estão abertos: só os administradores podem iniciar sessão</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="150"/>
+        <source>Sign in to your fasecad.com account to use it</source>
+        <translation type="unfinished">Inicie sessão com a sua conta fasecad.com para o usar</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="156"/>
+        <source>Support is part of FaseCAD Pro</source>
+        <translation type="unfinished">O suporte faz parte do FaseCAD Pro</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="179"/>
+        <location filename="../sources/ui/accountbuttons.cpp" line="190"/>
+        <source>Create an account</source>
+        <translation type="unfinished">Criar uma conta</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="180"/>
+        <location filename="../sources/ui/accountbuttons.cpp" line="207"/>
+        <source>My FaseCAD</source>
+        <translation type="unfinished">O meu FaseCAD</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="183"/>
+        <source>To report a bug or to ask for support, sign in with your fasecad.com account. No account yet? Create one, it is free.</source>
+        <translation type="unfinished">Para comunicar um erro ou pedir suporte, inicie sessão com a sua conta fasecad.com. Ainda não tem conta? Crie uma, é grátis.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="189"/>
+        <source>Sign in...</source>
+        <translation type="unfinished">Iniciar sessão...</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="204"/>
+        <source>Support from the FaseCAD team is part of FaseCAD Pro. Subscribe to ask for help; reporting a bug stays open to every account.</source>
+        <translation type="unfinished">O suporte da equipe FaseCAD faz parte do FaseCAD Pro. Subscreva para pedir ajuda; comunicar um erro continua aberto a todas as contas.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="206"/>
+        <source>About FaseCAD Pro</source>
+        <translation type="unfinished">Sobre o FaseCAD Pro</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="212"/>
+        <source>Subscribe...</source>
+        <translation type="unfinished">Subscrever...</translation>
+    </message>
 </context>
 <context>
     <name>AddLinkDialog</name>
@@ -11157,6 +11209,11 @@ Continuar?</translation>
         <source>Y:</source>
         <translation type="unfinished">Y:</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/elementpropertieswidget.cpp" line="537"/>
+        <source>Move %1</source>
+        <translation type="unfinished">Mover %1</translation>
+    </message>
 </context>
 <context>
     <name>ElementQueryWidget</name>
@@ -12524,6 +12581,25 @@ Ao importar este arquivo, você confirma que:
         <location filename="../sources/utils/fasecadservices.cpp" line="249"/>
         <source>The message could not be sent: %1</source>
         <translation type="unfinished">Não foi possível enviar a mensagem: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/utils/fasecadservices.cpp" line="251"/>
+        <source>The project could not be read: %1</source>
+        <translation type="unfinished">Não foi possível ler o projeto: %1</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/utils/fasecadservices.cpp" line="256"/>
+        <location filename="../sources/utils/fasecadservices.cpp" line="303"/>
+        <source>The project is too large to send (at most %n MB).</source>
+        <translation type="unfinished">
+            <numerusform>O projeto é grande demais para ser enviado (no máximo %n MB).</numerusform>
+            <numerusform>O projeto é grande demais para ser enviado (no máximo %n MB).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/utils/fasecadservices.cpp" line="306"/>
+        <source>The file is not a project FaseCAD can open, so it was not sent.</source>
+        <translation type="unfinished">O arquivo não é um projeto que o FaseCAD possa abrir, por isso não foi enviado.</translation>
     </message>
 </context>
 <context>
@@ -14297,6 +14373,12 @@ Qualquer valor diferente de ‘Sem arredondamento’ pode causar erros na render
     <message>
         <source>Makes the whole window bigger or smaller than the scale Windows gives the screen: below 100 % more of the drawing fits on a high resolution screen.</source>
         <translation type="unfinished">Deixa a janela inteira maior ou menor que a escala que o Windows dá à tela: abaixo de 100 % cabe mais do desenho em uma tela de alta resolução.</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="148"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="152"/>
+        <source>%1 %</source>
+        <translation type="unfinished">%1 %</translation>
     </message>
 </context>
 <context>
@@ -17400,6 +17482,11 @@ Deseja vincular este contato escravo mesmo assim?</translation>
         <source>Part data</source>
         <translation type="unfinished">Dados do artigo</translation>
     </message>
+    <message>
+        <location filename="../sources/editor/graphicspart/partdynamictextfield.cpp" line="465"/>
+        <source>Element information</source>
+        <translation type="unfinished">Informação do elemento</translation>
+    </message>
 </context>
 <context>
     <name>PartEllipse</name>
@@ -17597,6 +17684,11 @@ Deseja vincular este contato escravo mesmo assim?</translation>
         <location filename="../sources/partsdb/partpickerdialog.cpp" line="186"/>
         <source>All</source>
         <translation type="unfinished">Todos</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partpickerdialog.cpp" line="164"/>
+        <source>Choose parts</source>
+        <translation type="unfinished">Escolher artigos</translation>
     </message>
 </context>
 <context>
@@ -18164,6 +18256,243 @@ Deseja vincular este contato escravo mesmo assim?</translation>
         <location filename="../sources/partsdb/partscatalogdialog.cpp" line="395"/>
         <source>Sign in to fasecad.com to download the parts</source>
         <translation type="unfinished">Inicie sessão em fasecad.com para descarregar os artigos</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="191"/>
+        <source>Article</source>
+        <translation type="unfinished">Artigo</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="238"/>
+        <source>Upload parts...</source>
+        <translation type="unfinished">Carregar artigos...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="240"/>
+        <source>Send parts to the official catalog. A part with the same manufacturer and order number is replaced.</source>
+        <translation type="unfinished">Enviar artigos para o catálogo oficial. Um artigo com o mesmo fabricante e a mesma referência é substituído.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="243"/>
+        <source>From my parts database...</source>
+        <translation type="unfinished">Da minha base de artigos...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="245"/>
+        <source>From .faspart files...</source>
+        <translation type="unfinished">De arquivos .faspart...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="248"/>
+        <source>Edit...</source>
+        <translation type="unfinished">Editar...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="252"/>
+        <source>Administrator:</source>
+        <translation type="unfinished">Administrador:</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="477"/>
+        <source>User or email</source>
+        <translation type="unfinished">Utilizador ou e-mail</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="478"/>
+        <source>Password</source>
+        <translation type="unfinished">Palavra-passe</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="479"/>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="569"/>
+        <source>Sign in</source>
+        <translation type="unfinished">Iniciar sessão</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="485"/>
+        <source>Create an account</source>
+        <translation type="unfinished">Criar uma conta</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="485"/>
+        <source>Forgot the password?</source>
+        <translation type="unfinished">Esqueceu-se da palavra-passe?</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="492"/>
+        <source>Subscribe to FaseCAD Pro</source>
+        <translation type="unfinished">Subscrever o FaseCAD Pro</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="496"/>
+        <source>Use another account</source>
+        <translation type="unfinished">Usar outra conta</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="514"/>
+        <source>Sign in to use the catalog</source>
+        <translation type="unfinished">Inicie sessão para usar o catálogo</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="515"/>
+        <source>The official parts catalog is part of FaseCAD Pro. Sign in with your fasecad.com account to search it and add its parts to your database.</source>
+        <translation type="unfinished">O catálogo oficial de artigos faz parte do FaseCAD Pro. Inicie sessão com a sua conta fasecad.com para procurar nele e adicionar os artigos dele à sua base.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="519"/>
+        <source>This account has no FaseCAD Pro</source>
+        <translation type="unfinished">Esta conta não tem o FaseCAD Pro</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="520"/>
+        <source>You are signed in as %1. The official parts catalog needs a FaseCAD Pro subscription running.</source>
+        <translation type="unfinished">A sessão está iniciada como %1. O catálogo oficial de artigos precisa de uma subscrição FaseCAD Pro ativa.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="523"/>
+        <source>The user or the password is wrong.</source>
+        <translation type="unfinished">O utilizador ou a palavra-passe estão errados.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="525"/>
+        <source>Your session was closed: the account is open on another computer.</source>
+        <translation type="unfinished">A sua sessão foi terminada: a conta está aberta em outro computador.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="563"/>
+        <source>Signing in...</source>
+        <translation type="unfinished">Iniciando sessão...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="590"/>
+        <source>Your session was closed: the account is open on another computer (Sign in...)</source>
+        <translation type="unfinished">A sua sessão foi terminada: a conta está aberta em outro computador (Iniciar sessão...)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="593"/>
+        <source>The official parts catalog is part of FaseCAD Pro: subscribe at %1</source>
+        <translation type="unfinished">O catálogo oficial de artigos faz parte do FaseCAD Pro: subscreva em %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="597"/>
+        <source>The catalog does not accept this user and password (Sign in...)</source>
+        <translation type="unfinished">O catálogo não aceita este utilizador e esta palavra-passe (Iniciar sessão...)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="598"/>
+        <source>Sign in with a FaseCAD Pro account to use the official catalog (Sign in...)</source>
+        <translation type="unfinished">Inicie sessão com uma conta FaseCAD Pro para usar o catálogo oficial (Iniciar sessão...)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="600"/>
+        <source>Only the administrators of fasecad.com can change the catalog.</source>
+        <translation type="unfinished">Só os administradores de fasecad.com podem alterar o catálogo.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="602"/>
+        <source>The catalog refused it: %1</source>
+        <translation type="unfinished">O catálogo recusou: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="884"/>
+        <source>Sign in to fasecad.com with a FaseCAD Pro account to use the catalog</source>
+        <translation type="unfinished">Inicie sessão em fasecad.com com uma conta FaseCAD Pro para usar o catálogo</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="899"/>
+        <source>Upload parts to the official catalog</source>
+        <translation type="unfinished">Carregar artigos para o catálogo oficial</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="900"/>
+        <source>FaseCAD parts (*.%1)</source>
+        <translation type="unfinished">Artigos FaseCAD (*.%1)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="928"/>
+        <source>the file cannot be read</source>
+        <translation type="unfinished">não é possível ler o arquivo</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="973"/>
+        <source>%n part(s) uploaded to the catalog.</source>
+        <translation type="unfinished">
+            <numerusform>%n artigo carregado para o catálogo.</numerusform>
+            <numerusform>%n artigos carregados para o catálogo.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="975"/>
+        <source>Not uploaded: %1</source>
+        <translation type="unfinished">Não carregados: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="993"/>
+        <source>Uploading %1...</source>
+        <translation type="unfinished">Carregando %1...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="1028"/>
+        <source>Opening %1...</source>
+        <translation type="unfinished">Abrindo %1...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="1071"/>
+        <source>%1 is saved in the catalog.</source>
+        <translation type="unfinished">%1 está salvo no catálogo.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="1110"/>
+        <source>%n part(s) removed from the catalog.</source>
+        <translation type="unfinished">
+            <numerusform>%n artigo removido do catálogo.</numerusform>
+            <numerusform>%n artigos removidos do catálogo.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="1112"/>
+        <source>Not removed: %1</source>
+        <translation type="unfinished">Não removidos: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="100"/>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="250"/>
+        <source>Remove from the catalog</source>
+        <translation type="unfinished">Remover do catálogo</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="101"/>
+        <source>Remove %n part(s) from the official catalog?</source>
+        <translation type="unfinished">
+            <numerusform>Remover %n artigo do catálogo oficial?</numerusform>
+            <numerusform>Remover %n artigos do catálogo oficial?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="104"/>
+        <source>Every user stops seeing them. The server keeps them in its bin, from where they can be put back.</source>
+        <translation type="unfinished">Todos os utilizadores deixam de vê-los. O servidor os guarda na sua lixeira, de onde podem ser restaurados.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="171"/>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="716"/>
+        <source>Every manufacturer</source>
+        <translation type="unfinished">Todos os fabricantes</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="173"/>
+        <source>Search a manufacturer</source>
+        <translation type="unfinished">Procurar um fabricante</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="176"/>
+        <source>Order number, article number, description...</source>
+        <translation type="unfinished">Referência, número de artigo, descrição...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="181"/>
+        <source>Clear filters</source>
+        <translation type="unfinished">Limpar filtros</translation>
     </message>
 </context>
 <context>
@@ -19625,6 +19954,32 @@ Substituí-lo pelo artigo do ficheiro?</translation>
     <message>
         <source>Add a cut-out drawing</source>
         <translation type="unfinished">Adicionar um desenho de recorte</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="288"/>
+        <source>Part of the official catalog</source>
+        <translation type="unfinished">Artigo do catálogo oficial</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="290"/>
+        <source>What is saved here changes the part for every user of the official catalog. Your parts database stays as it is.</source>
+        <translation type="unfinished">O que é salvo aqui altera o artigo para todos os utilizadores do catálogo oficial. A sua base de artigos fica como está.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="293"/>
+        <source>Save to the catalog</source>
+        <translation type="unfinished">Salvar no catálogo</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="400"/>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="1605"/>
+        <source>%1 cannot be read.</source>
+        <translation type="unfinished">Não é possível ler %1.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partsmanagerdialog.cpp" line="866"/>
+        <source>Type</source>
+        <translation type="unfinished">Tipo</translation>
     </message>
 </context>
 <context>
@@ -26043,6 +26398,11 @@ Remova as pontes e/ou exclua os níveis dos terminais envolvidos para poder excl
             <numerusform>%n referências cruzadas entre caixas de estrutura diferentes foram removidas. Salve o projeto para mantê-lo assim.</numerusform>
         </translation>
     </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1481"/>
+        <source>the part is no longer open</source>
+        <translation type="unfinished">o artigo não está mais aberto</translation>
+    </message>
 </context>
 <context>
     <name>QETElementEditor</name>
@@ -31068,6 +31428,15 @@ Para ativá-la: Configurar o QElectroTech &gt; Geral &gt; Projetos, ou defina a 
         <source>Reorder levels by position</source>
         <translation type="unfinished">Reordenar os níveis por posição</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../sources/cabinet/cabinetcommands.cpp" line="62"/>
+        <source>Rotate %n part(s)</source>
+        <comment>undo caption</comment>
+        <translation type="unfinished">
+            <numerusform>Girar %n peça</numerusform>
+            <numerusform>Girar %n peças</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>QTextOrientationWidget</name>
@@ -35839,6 +36208,44 @@ Os outros campos não são usados.</translation>
         <source>Sending...</source>
         <translation type="unfinished">A enviar...</translation>
     </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="326"/>
+        <source>Send the project</source>
+        <translation type="unfinished">Enviar o projeto</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="331"/>
+        <source>Saves the project and sends it with the message, so the FaseCAD team can see the problem</source>
+        <translation type="unfinished">Salva o projeto e o envia com a mensagem, para que a equipe FaseCAD possa ver o problema</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="333"/>
+        <source>Open the project first</source>
+        <translation type="unfinished">Abra primeiro o projeto</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="380"/>
+        <source>Sending the message and the project...</source>
+        <translation type="unfinished">Enviando a mensagem e o projeto...</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="390"/>
+        <source>The project could not be saved: %1</source>
+        <translation type="unfinished">Não foi possível salvar o projeto: %1</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/ui/accountbuttons.cpp" line="398"/>
+        <source>The project is too large to send (at most %n MB).</source>
+        <translation type="unfinished">
+            <numerusform>O projeto é grande demais para ser enviado (no máximo %n MB).</numerusform>
+            <numerusform>O projeto é grande demais para ser enviado (no máximo %n MB).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/accountbuttons.cpp" line="413"/>
+        <source>%1 (%2), saved now</source>
+        <translation type="unfinished">%1 (%2), salvo agora</translation>
+    </message>
 </context>
 <context>
     <name>SymbolTextPlacement</name>
@@ -40289,12 +40696,22 @@ associar o nome &quot;variável_personalizada&quot; e o valor &quot;1745&quot; v
         <source>No device on the plates of this cabinet sheet has a cut-out drawing: add one to its part in the device manager.</source>
         <translation type="unfinished">Nenhum dispositivo das placas desta folha de painel tem um desenho de recorte: adicione um à sua peça no gerenciador de dispositivos.</translation>
     </message>
+    <message>
+        <location filename="../sources/cabinet/cabinetcutout.cpp" line="530"/>
+        <source>DXF drawings (*.dxf)</source>
+        <translation type="unfinished">Desenhos DXF (*.dxf)</translation>
+    </message>
 </context>
 <context>
     <name>CutoutBackdrop</name>
     <message>
         <source>The mounting plate of this cut-out sheet is no longer on its cabinet sheet.</source>
         <translation type="unfinished">A placa de montagem desta folha de recortes não está mais na sua folha de painel.</translation>
+    </message>
+    <message>
+        <location filename="../sources/cabinet/cabinetcutout.cpp" line="228"/>
+        <source>%1 × %2 mm</source>
+        <translation type="unfinished">%1 × %2 mm</translation>
     </message>
 </context>
 </TS>
