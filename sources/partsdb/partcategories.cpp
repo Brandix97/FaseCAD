@@ -160,7 +160,9 @@ QByteArray PartCategoryIcons::builtinData(const QString &id)
 	if (id.isEmpty() || !file.open(QIODevice::ReadOnly)) {
 		return QByteArray();
 	}
-	return file.readAll();
+		//The same bytes on every build: a checkout on Windows may give the
+		//files CRLF, and the categories are found by their icon
+	return file.readAll().replace("\r\n", "\n");
 }
 
 bool PartCategoryIcons::isBusbarCategory(const PartsDatabase &database, const QString &path)

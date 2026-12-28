@@ -1423,7 +1423,7 @@ void QETDiagramEditor::setUpActions()
 		const QString copy = PartsSymbolFiles::write(symbol, Part());
 		return copy.isEmpty() ? location.toString() : copy;
 	});
-	PartsManagerDialog::setSymbolDescriber([](const QString &location) {
+	PartsManagerDialog::setSymbolDescriber([](const QString &location, const QString &path) {
 			//A symbol kept in the parts database, through its copy in
 			//the collection
 		QString resolved = location;
@@ -1432,7 +1432,7 @@ void QETDiagramEditor::setUpActions()
 			if (!twin.isEmpty()) resolved = twin;
 		} else if (PartsDbSymbols::isStored(location)) {
 			PartsDatabase database;
-			resolved = database.open(PartsDatabase::path())
+			resolved = database.open(path)
 					? PartsDbSymbols::resolve(database, location) : QString();
 			if (resolved.isEmpty())
 				return qMakePair(QIcon(), PartsDbSymbols::fileName(location));
@@ -1443,14 +1443,14 @@ void QETDiagramEditor::setUpActions()
 	});
 		//A symbol of a part opened in the symbol editor: the one of the
 		//collection it stands for
-	PartsManagerDialog::setSymbolEditor([](const QString &location) {
+	PartsManagerDialog::setSymbolEditor([](const QString &location, const QString &path) {
 		QString resolved = location;
 		if (PartsSymbolFiles::isProjectSymbol(location)) {
 			const QString twin = PartsSymbolFiles::collectionTwin(location);
 			if (!twin.isEmpty()) resolved = twin;
 		} else if (PartsDbSymbols::isStored(location)) {
 			PartsDatabase database;
-			resolved = database.open(PartsDatabase::path())
+			resolved = database.open(path)
 					? PartsDbSymbols::resolve(database, location) : QString();
 		}
 		const ElementsLocation symbol(resolved);
@@ -1461,18 +1461,25 @@ void QETDiagramEditor::setUpActions()
 			//2026-12-18)
 		if (!PartsDbSymbols::isStored(location)) return;
 		for (QETElementEditor *editor : QETApp::elementEditors()) {
-			if (!editor->isEditing(symbol)
-				|| editor->property("partsdb_symbol").toString() == location) continue;
+			if (!editor->isEditing(symbol)) continue;
+				//The parts database it goes back to: the one of the user,
+				//or the one of a part of the official catalog being edited
+			editor->setProperty("partsdb_path", path);
+			const bool connected = editor->property("partsdb_symbol").isValid();
 			editor->setProperty("partsdb_symbol", location);
+			if (connected) continue;
 			connect(editor, &QETElementEditor::saveToLocation, editor,
 					[editor, symbol](const ElementsLocation &saved) {
 				const QString stored = editor->property("partsdb_symbol").toString();
 				if (stored.isEmpty() || saved != symbol) return;
 				QFile file(saved.fileSystemPath());
 				if (!file.open(QIODevice::ReadOnly)) return;
+				const QString kept_in = editor->property("partsdb_path").toString();
 				PartsDatabase database;
 				QString error;
-				if (!database.open(PartsDatabase::path(), &error)
+				if (!PartsDatabase::isServerPath(kept_in) && !QFile::exists(kept_in))
+					error = tr("the part is no longer open");
+				if (!error.isEmpty() || !database.open(kept_in, &error)
 					|| !PartsDbSymbols::replace(database, stored, file.readAll(), &error)) {
 					QMessageBox::warning(editor, tr("Symbol of the part"),
 						tr("The symbol was saved in the collection, but not in the parts database: %1").arg(error));
@@ -1507,8 +1514,16 @@ void QETDiagramEditor::setUpActions()
 	m_parts_catalog->setStatusTip(tr("Searches the official FaseCAD parts catalog and adds the parts chosen to your parts database"));
 	ShortcutManager::instance().registerAction(m_parts_catalog, "diagrameditor.parts_catalog", tr("Diagram editors"), QKeySequence());
 	connect(m_parts_catalog, &QAction::triggered, this, [this]() {
-		PartsCatalogDialog dialog(this);
-		dialog.exec();
+			//Not modal: a symbol of a part being edited is opened in the
+			//symbol editor
+		static QPointer<PartsCatalogDialog> catalog;
+		if (!catalog) {
+			catalog = new PartsCatalogDialog(this);
+			catalog->setAttribute(Qt::WA_DeleteOnClose);
+		}
+		catalog->show();
+		catalog->raise();
+		catalog->activateWindow();
 	});
 		//Where the parts database is, from the Master data tab (Brandon,
 		//2026-12-13)

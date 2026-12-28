@@ -25,8 +25,10 @@
 #include <QIcon>
 #include <QList>
 #include <QPair>
+#include <QTemporaryDir>
 
 #include <functional>
+#include <memory>
 
 class PartThumbnails;
 class QComboBox;
@@ -79,6 +81,18 @@ class PartsManagerDialog : public QDialog
 	public:
 			/// The parts manager, part @p part_id shown when it is given
 		static void showManager(QWidget *parent, qint64 part_id = 0);
+			/// Sends a .faspart somewhere, then calls done with what went
+			/// wrong, empty when it is saved
+		using ArchiveSaver = std::function<void(
+				const QByteArray &faspart,
+				const std::function<void(const QString &error)> &done)>;
+			/// The form of the parts manager for one part which is not in
+			/// the parts database: @p content, of the official catalog.
+			/// It is kept in a database of its own while it is edited, and
+			/// given to @p saver when saved. nullptr when it cannot be
+		static PartsManagerDialog *editArchive(const PartsArchive::Content &content,
+											   const ArchiveSaver &saver,
+											   QWidget *parent, QString *error = nullptr);
 			/// Show the part @p id: every part listed, it picked
 		void goToPart(qint64 id);
 			/// The window asking for the symbol of a part, which gives
@@ -86,15 +100,16 @@ class PartsManagerDialog : public QDialog
 			/// Without one, the symbol is typed.
 		static void setSymbolChooser(
 				std::function<QString(QWidget *parent)> chooser);
-			/// The name and icon a symbol is shown with in the Symbols
-			/// tab, from its ElementsLocation string. Without one, the
-			/// string itself is shown.
 			/// How a symbol is opened in the symbol editor, from its
-			/// ElementsLocation string. Without one, it cannot be edited.
+			/// ElementsLocation string and the parts database it may be
+			/// kept in. Without one, it cannot be edited.
 		static void setSymbolEditor(
-				std::function<void(const QString &location)> editor);
+				std::function<void(const QString &location, const QString &database)> editor);
+			/// The name and icon a symbol is shown with in the Symbols
+			/// tab, from the same. Without one, the string itself is shown.
 		static void setSymbolDescriber(
-				std::function<QPair<QIcon, QString>(const QString &location)> describer);
+				std::function<QPair<QIcon, QString>(const QString &location,
+													const QString &database)> describer);
 			/// How the symbols of a part are read for its .faspart, and
 			/// put in the collection when one is imported. Without them a
 			/// .faspart goes without symbols.
@@ -110,6 +125,16 @@ class PartsManagerDialog : public QDialog
 
 	private:
 		explicit PartsManagerDialog(QWidget *parent = nullptr);
+			/// The one of editArchive()
+		PartsManagerDialog(const ArchiveSaver &saver, QWidget *parent);
+		bool loadArchive(const PartsArchive::Content &content, QString *error);
+		void saveArchive();
+		void archiveSaved(const PartsArchive::Content &content, const QString &error);
+			/// The symbols kept with the part, to see one was edited
+		QList<QByteArray> storedSymbols() const;
+			/// The files of the part were written: told to what shows the
+			/// parts, or still to be saved for editArchive()
+		void databaseWritten();
 
 		void buildUi();
 		QWidget *buildGeneralTab();
@@ -202,6 +227,18 @@ class PartsManagerDialog : public QDialog
 													bool *ok);
 		static QString nextText(const QString &text);
 
+			/// editArchive(): the folder of its database, removed after it
+			/// is closed; the part as it was last saved, and its category
+			/// as that database calls it
+		std::unique_ptr<QTemporaryDir> m_archive_dir;
+		ArchiveSaver m_archive_saver;
+		PartsArchive::Content m_archive;
+		QString m_archive_category;
+		QList<QByteArray> m_archive_symbols;
+		bool m_saving = false;
+		bool m_close_when_saved = false;
+			/// The path of the database shown
+		QString m_db_path;
 		PartsDatabase m_db;
 		bool m_db_ok = false;
 		Part m_current;

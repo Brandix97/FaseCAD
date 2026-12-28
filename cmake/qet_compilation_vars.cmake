@@ -1343,6 +1343,8 @@ list(APPEND QET_SRC_FILES
   ${QET_DIR}/sources/utils/fasecadservices.h
   ${QET_DIR}/sources/ui/accountbuttons.cpp
   ${QET_DIR}/sources/ui/accountbuttons.h
+  ${QET_DIR}/sources/ui/searchcombobox.cpp
+  ${QET_DIR}/sources/ui/searchcombobox.h
 )
 
 if(QET_SPACEMOUSE_ENABLED)

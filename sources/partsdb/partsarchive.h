@@ -85,6 +85,9 @@ namespace PartsArchive
 											   const Part &part)>;
 
 	QString fileNameFor(const Part &part);
+		/// Take out of @p part what is only its owner's (internal number,
+		/// supplier, price): it goes to the official catalog, seen by all
+	void clearOwnData(Part &part);
 	std::optional<Content> contentOf(const PartsDatabase &database, qint64 id,
 									 const SymbolReader &reader,
 									 QString *error = nullptr,

@@ -240,6 +240,16 @@ bool AccountButtons::signIn(QWidget *parent)
 		services->signOut();
 		return true;
 	}
+	QString error;
+	if (!openSession(parent, &error) && !error.isEmpty())
+		QMessageBox::warning(parent, tr("Sign in"), error);
+	return true;
+}
+
+bool AccountButtons::openSession(QWidget *parent, QString *error)
+{
+	FaseCadServices *services = FaseCadServices::instance();
+	error->clear();
 	bool take = false;
 	for (;;) {
 		QEventLoop wait;
@@ -259,12 +269,13 @@ bool AccountButtons::signIn(QWidget *parent)
 		QObject::disconnect(done);
 		if (result == FaseCadServices::SignIn::Done) return true;
 		if (result == FaseCadServices::SignIn::Busy && !take) {
-			if (!askTakeOver(parent, computer, since)) return true;
+				//Not wanted: nothing went wrong
+			if (!askTakeOver(parent, computer, since)) return false;
 			take = true;
 			continue;
 		}
-		QMessageBox::warning(parent, tr("Sign in"), services->accountError());
-		return true;
+		*error = services->accountError();
+		return false;
 	}
 }
 
