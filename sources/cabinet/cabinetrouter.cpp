@@ -229,19 +229,40 @@ CabinetRouter::Route CabinetRouter::route(const QPointF &from, const QPointF &to
 		return false;
 	};
 		//Where a device goes into the ducts: square into the horizontal
-		//ducts right above or below it, else into the vertical ones beside
-		//it, else to the nearest end of each duct
+		//duct right above it and the one right below it, else into the
+		//vertical ones right beside it, else to the nearest end of each
+		//duct. Only the nearest duct on each side: the way never jumps over
+		//a duct into the next one
 	auto entriesOf = [&](const QPointF &centre, const QRectF &own) {
 		QVector<QPair<int, qreal>> entries;
 		for (const Qt::Orientation wanted : {Qt::Horizontal, Qt::Vertical}) {
+				//The nearest duct before the centre (above or to the left)
+				//and after it
+			int nearest[2] = {-1, -1};
 			for (int i = 0 ; i < m_lines.size() ; ++i) {
 				const Line &line = m_lines.at(i);
 				if (line.orientation != wanted) {
 					continue;
 				}
 				const qreal t = line.along(centre);
-				if (t < line.from - epsilon || t > line.to + epsilon
-					|| blocked(centre, line.at(t), own)) {
+				if (t < line.from - epsilon || t > line.to + epsilon) {
+					continue;
+				}
+				const qreal across = wanted == Qt::Horizontal ? centre.y() : centre.x();
+				const int side = line.level <= across ? 0 : 1;
+				const int other = nearest[side];
+				if (other < 0 || std::abs(line.level - across)
+						< std::abs(m_lines.at(other).level - across)) {
+					nearest[side] = i;
+				}
+			}
+			for (const int i : nearest) {
+				if (i < 0) {
+					continue;
+				}
+				const Line &line = m_lines.at(i);
+				const qreal t = line.along(centre);
+				if (blocked(centre, line.at(t), own)) {
 					continue;
 				}
 				entries << qMakePair(i, line.clampAlong(t));

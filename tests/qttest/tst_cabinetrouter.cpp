@@ -113,6 +113,28 @@ private slots:
 		QCOMPARE(route.points.at(1), QPointF(300, 20));
 	}
 
+		/// A drive above a rail, a terminal under the rail (Brandon,
+		/// 2026-12-26): the terminal goes up into the duct right above it
+		/// only, not across the rail into the next duct, so the way runs
+		/// along the ducts round the rail
+	void theNearestDuctOnly()
+	{
+		const QRectF drive(96, 47.5, 170, 320);
+		const QRectF terminal(274, 632, 5.15, 48.6);
+		const CabinetRouter router({horizontal(0, 0, 945), vertical(0, 40, 695),
+									vertical(905, 40, 695), horizontal(40, 375, 865),
+									horizontal(40, 555, 865)},
+								   {drive, terminal});
+		const CabinetRouter::Route route = router.route(drive.center(), terminal.center(),
+													   drive, terminal);
+		QVERIFY(route.through_ducts);
+		const qreal x = terminal.center().x();
+		const QVector<QPointF> expected{drive.center(), {181, 395}, {20, 395}, {20, 575},
+										{x, 575}, terminal.center()};
+		QCOMPARE(route.points, expected);
+		QCOMPARE(route.length, 187.5 + 161 + 180 + (x - 20) + (terminal.center().y() - 575));
+	}
+
 		/// Two terminals of one device (a PLC's output to its own input,
 		/// Brandon 2026-11-28): out into the duct and back in
 	void outAndBackIntoTheSameDevice()
