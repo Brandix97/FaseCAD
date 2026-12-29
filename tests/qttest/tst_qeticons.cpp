@@ -73,6 +73,7 @@ class tst_qeticons : public QObject
 		void menuIconReadsOnHighlight();
 		void panelProjectIconStaysSmall();
 		void configPageIconsComeAtPageSize();
+		void fasecadIconsServeBothThemes();
 };
 
 namespace {
@@ -191,6 +192,43 @@ void tst_qeticons::initTestCase()
 	QIcon::setThemeSearchPaths(paths);
 	QIcon::setThemeName(QStringLiteral("qet"));
 	QVERIFY2(!iconNames("qet").isEmpty(), "light theme has no icons: is ico/icon-themes.qrc compiled in?");
+}
+
+/**
+	FaseCAD's own themes (misc/make_fasecad_icons.py): each icon is drawn
+	in every size, reads on the window of its theme, its lines on whole
+	pixels at the sizes of the menus and the tabs, and an icon they lack
+	comes from QET's themes.
+*/
+void tst_qeticons::fasecadIconsServeBothThemes()
+{
+	const QStringList names = iconNames("fasecad");
+	QVERIFY(names.size() > 300);
+	QCOMPARE(iconNames("fasecad-dark"), names);
+	for (const auto &[theme, window] : {
+			qMakePair(QStringLiteral("fasecad"), QET::Palette::fusionLight().color(QPalette::Window)),
+			qMakePair(QStringLiteral("fasecad-dark"), QET::Palette::fusionDark().color(QPalette::Window))})
+	{
+		QIcon::setThemeName(theme);
+		for (const QString &name : names)
+			for (const int size : {16, 22, 24, 32, 48, 64})
+			{
+				const QImage image = QIcon::fromTheme(name).pixmap(QSize(size, size), 1.0).toImage();
+				const QString where = QString("%1 in %2 at %3 px").arg(name, theme).arg(size);
+				QCOMPARE(image.width(), size);
+				const QString folder = size == 24 ? QStringLiteral("24x24") : QString("%1x%1").arg(size);
+				const QString path = QString(":/ico/themes/%1/%2/%3.svg").arg(theme, folder, name);
+				QVERIFY2(QFile::exists(path), qPrintable(where));
+				const QColor ink = meanInkColor(image);
+				QVERIFY2(ink.isValid() && QET::Palette::contrastRatio(ink, window) >= kIconRatio, qPrintable(where));
+			}
+		for (const QString &name : iconNames("qet"))
+			QVERIFY2(!QIcon::fromTheme(name).isNull(), qPrintable(name));
+		QVERIFY(!QIcon::fromTheme("qt").isNull());
+		for (const QString &command : {"add_cable", "align_left", "split_view"})
+			QVERIFY2(QIcon::hasThemeIcon("ribbon-" + command), qPrintable(command));
+	}
+	QIcon::setThemeName("qet");
 }
 
 void tst_qeticons::everyIconResolvesInBothThemes()

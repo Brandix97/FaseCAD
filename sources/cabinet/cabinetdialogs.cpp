@@ -111,7 +111,6 @@ QComboBox *orientationCombo(Qt::Orientation orientation, QWidget *parent)
 
 	/// The colour the icons of the cabinet are drawn in: read on a light
 	/// and on a dark theme alike
-const QColor icon_color(86, 132, 190);
 
 } // namespace
 
@@ -591,99 +590,29 @@ bool CabinetDialogs::editItem(CabinetItem::Properties &properties, QWidget *pare
 
 /**
 	@brief CabinetDialogs::folioIcon
-	@return the icon of a cabinet folio and of the commands of the cabinet:
-	a cabinet with three rails, two devices on each, drawn in @p color, or
-	in the colour of the text if @p color is not valid
+	@return the icon of a cabinet folio and of the commands of the cabinet
 */
-QIcon CabinetDialogs::folioIcon(const QColor &color)
+QIcon CabinetDialogs::folioIcon()
 {
-	const QColor ink = color.isValid()
-			? color : QGuiApplication::palette().color(QPalette::Text);
-	QIcon icon;
-	for (int size : {16, 32}) {
-		QPixmap pixmap(size, size);
-		pixmap.fill(Qt::transparent);
-		QPainter painter(&pixmap);
-		painter.setRenderHint(QPainter::Antialiasing, true);
-		const qreal unit = size / 32.0;
-		painter.scale(unit, unit);
-		painter.setPen(QPen(ink, size < 32 ? 2.4 : 2.0));
-		painter.drawRect(QRectF(5, 3, 22, 26));
-		painter.setPen(QPen(ink, size < 32 ? 1.8 : 1.5));
-		for (int y : {10, 17, 24}) {
-			painter.drawLine(QPointF(8, y), QPointF(24, y));
-			painter.drawRect(QRectF(10, y - 4, 4, 4));
-			painter.drawRect(QRectF(17, y - 4, 4, 4));
-		}
-		painter.end();
-		icon.addPixmap(pixmap);
-	}
-	return icon;
+	return QIcon::fromTheme(QStringLiteral("cabinet-folio"));
 }
 
 /**
 	@brief CabinetDialogs::routingIcon
-	@return the icon of a routing sheet: a plate with two devices and the
-	way of a wire between them, along a duct
+	@return the icon of a routing sheet
 */
-QIcon CabinetDialogs::routingIcon(const QColor &color)
+QIcon CabinetDialogs::routingIcon()
 {
-	const QColor ink = color.isValid()
-			? color : QGuiApplication::palette().color(QPalette::Text);
-	QIcon icon;
-	for (int size : {16, 32}) {
-		QPixmap pixmap(size, size);
-		pixmap.fill(Qt::transparent);
-		QPainter painter(&pixmap);
-		painter.setRenderHint(QPainter::Antialiasing, true);
-		const qreal unit = size / 32.0;
-		painter.scale(unit, unit);
-		painter.setPen(QPen(ink, size < 32 ? 2.4 : 2.0));
-		painter.drawRect(QRectF(3, 3, 26, 26));
-			//The duct along the top, two devices under it
-		painter.setPen(QPen(ink, size < 32 ? 1.8 : 1.5));
-		painter.drawRect(QRectF(6, 6, 20, 5));
-		painter.drawRect(QRectF(7, 17, 6, 8));
-		painter.drawRect(QRectF(19, 17, 6, 8));
-			//The way of the wire
-		painter.setPen(QPen(QColor(30, 110, 200), size < 32 ? 2.6 : 2.2));
-		painter.drawPolyline(QPolygonF({QPointF(10, 21), QPointF(10, 8.5),
-										QPointF(22, 8.5), QPointF(22, 21)}));
-		painter.end();
-		icon.addPixmap(pixmap);
-	}
-	return icon;
+	return QIcon::fromTheme(QStringLiteral("cabinet-routing"));
 }
 
 /**
 	@brief CabinetDialogs::dxfIcon
-	@return the icon of the command inserting a DXF drawing: a sheet with
-	its corner folded and the front of a device on it, in black, for the
-	command tabs to give it the colour of the text on a dark theme
+	@return the icon of the command inserting a DXF drawing
 */
 QIcon CabinetDialogs::dxfIcon()
 {
-	QIcon icon;
-	for (int size : {16, 32}) {
-		QPixmap pixmap(size, size);
-		pixmap.fill(Qt::transparent);
-		QPainter painter(&pixmap);
-		painter.setRenderHint(QPainter::Antialiasing, true);
-		const qreal unit = size / 32.0;
-		painter.scale(unit, unit);
-		painter.setPen(QPen(Qt::black, size < 32 ? 2.4 : 2.0, Qt::SolidLine,
-							Qt::RoundCap, Qt::RoundJoin));
-		painter.drawPolyline(QPolygonF({QPointF(20, 3), QPointF(6, 3), QPointF(6, 29),
-										QPointF(26, 29), QPointF(26, 9), QPointF(20, 3),
-										QPointF(20, 9), QPointF(26, 9)}));
-		painter.setPen(QPen(Qt::black, size < 32 ? 1.8 : 1.4));
-		painter.drawRect(QRectF(11, 12, 10, 13));
-		painter.drawEllipse(QPointF(16, 16.5), 2.2, 2.2);
-		painter.drawLine(QPointF(13, 22), QPointF(19, 22));
-		painter.end();
-		icon.addPixmap(pixmap);
-	}
-	return icon;
+	return QIcon::fromTheme(QStringLiteral("run-dxf"));
 }
 
 /**
@@ -692,49 +621,14 @@ QIcon CabinetDialogs::dxfIcon()
 */
 QIcon CabinetDialogs::icon(CabinetItem::Kind kind)
 {
-	QIcon icon;
-	for (int size : {16, 32}) {
-		QPixmap pixmap(size, size);
-		pixmap.fill(Qt::transparent);
-		QPainter painter(&pixmap);
-		painter.setRenderHint(QPainter::Antialiasing, true);
-		const qreal unit = size / 32.0;
-		painter.scale(unit, unit);
-		painter.setPen(QPen(icon_color, 2.2));
-		switch (kind) {
-			case CabinetItem::Kind::MountingPlate:
-				painter.drawRect(QRectF(6, 4, 20, 24));
-				for (const QPointF &hole : {QPointF(10, 8), QPointF(22, 8),
-											QPointF(10, 24), QPointF(22, 24)})
-					painter.drawPoint(hole);
-				break;
-			case CabinetItem::Kind::DinRail:
-				painter.drawRect(QRectF(3, 10, 26, 12));
-				painter.setPen(QPen(icon_color, 1.6));
-				for (int x : {8, 16, 24})
-					painter.drawLine(QPointF(x - 2, 16), QPointF(x + 2, 16));
-				break;
-			case CabinetItem::Kind::WireDuct:
-				painter.drawRect(QRectF(3, 9, 26, 14));
-				painter.setPen(QPen(icon_color, 1.4));
-				for (int x : {8, 13, 18, 23}) {
-					painter.drawLine(QPointF(x, 9), QPointF(x, 13));
-					painter.drawLine(QPointF(x, 19), QPointF(x, 23));
-				}
-				break;
-			case CabinetItem::Kind::Busbar:
-				painter.setPen(QPen(icon_color, 1.4));
-				painter.setBrush(QColor(184, 115, 51));
-				for (int y : {7, 14, 21})
-					painter.drawRect(QRectF(3, y, 26, 4));
-				break;
-			case CabinetItem::Kind::Drawing:
-				return dxfIcon();
-		}
-		painter.end();
-		icon.addPixmap(pixmap);
+	switch (kind) {
+		case CabinetItem::Kind::MountingPlate: return QIcon::fromTheme(QStringLiteral("cabinet-plate"));
+		case CabinetItem::Kind::DinRail: return QIcon::fromTheme(QStringLiteral("cabinet-rail"));
+		case CabinetItem::Kind::WireDuct: return QIcon::fromTheme(QStringLiteral("cabinet-duct"));
+		case CabinetItem::Kind::Busbar: return QIcon::fromTheme(QStringLiteral("cabinet-busbar"));
+		case CabinetItem::Kind::Drawing: return QIcon::fromTheme(QStringLiteral("cabinet-drawing"));
 	}
-	return icon;
+	return QIcon();
 }
 
 /**

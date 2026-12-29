@@ -44,24 +44,6 @@
 #include <QVBoxLayout>
 
 namespace {
-		/// A person, head and shoulders, in @p color
-	QIcon personIcon(const QColor &color)
-	{
-		QPixmap pixmap(64, 64);
-		pixmap.fill(Qt::transparent);
-		QPainter painter(&pixmap);
-		painter.setRenderHint(QPainter::Antialiasing);
-		painter.setPen(Qt::NoPen);
-		painter.setBrush(color);
-		painter.drawEllipse(QRectF(20, 6, 24, 24));
-		QPainterPath body;
-		body.moveTo(8, 60);
-		body.cubicTo(8, 38, 56, 38, 56, 60);
-		body.closeSubpath();
-		painter.drawPath(body);
-		return QIcon(pixmap);
-	}
-
 	QToolButton *button(const QString &name, const QString &text, const QIcon &icon, QWidget *parent)
 	{
 		auto *each = new QToolButton(parent);
@@ -80,11 +62,11 @@ AccountButtons::AccountButtons(QWidget *parent) :
 	auto *layout = new QHBoxLayout(this);
 	layout->setContentsMargins(0, 0, 0, 0);
 	layout->setSpacing(2);
-	m_bug_icon = style()->standardIcon(QStyle::SP_MessageBoxWarning);
-	m_support_icon = style()->standardIcon(QStyle::SP_DialogHelpButton);
+	m_bug_icon = QIcon::fromTheme(QStringLiteral("account-bug"));
+	m_support_icon = QIcon::fromTheme(QStringLiteral("account-support"));
 	m_bug = button(QStringLiteral("account_report_bug"), tr("Report a bug"), m_bug_icon, this);
 	m_sign_in = button(QStringLiteral("account_sign_in"), tr("Sign in"),
-					   personIcon(palette().color(QPalette::ButtonText)), this);
+					   QIcon::fromTheme(QStringLiteral("account")), this);
 	m_support = button(QStringLiteral("account_request_support"), tr("Request support"),
 					   m_support_icon, this);
 	layout->addWidget(m_bug);
@@ -135,8 +117,6 @@ void AccountButtons::update()
 		//Not signed in yet: "Sign in" stands out
 	const bool attention = services->serviceOn() && !services->signedIn();
 	m_sign_in->setProperty("attention", attention);
-	m_sign_in->setIcon(personIcon(attention ? palette().color(QPalette::Highlight)
-											: palette().color(QPalette::ButtonText)));
 	QFont font = m_sign_in->font();
 	font.setBold(attention);
 	m_sign_in->setFont(font);

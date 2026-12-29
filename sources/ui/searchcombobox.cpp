@@ -55,7 +55,7 @@ SearchComboBox::SearchComboBox(QWidget *parent) :
 	m_search = new QLineEdit(m_popup);
 	m_search->setObjectName(QStringLiteral("search_le"));
 	m_search->setClearButtonEnabled(true);
-	m_search->addAction(QIcon(QStringLiteral(":/ico/ribbon/find.svg")), QLineEdit::LeadingPosition);
+	m_search->addAction(QIcon::fromTheme(QStringLiteral("find")), QLineEdit::LeadingPosition);
 	m_search->installEventFilter(this);
 	layout->addWidget(m_search);
 

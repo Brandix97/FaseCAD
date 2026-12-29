@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 The FaseCAD Team. This file is part of FaseCAD (GPL-2.0-or-later). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+<g fill="none" stroke="#15171A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(4 0)"><path d="M0.5 4.5H3.5Q4.5 4.5 4.5 5.5V18.5Q4.5 19.5 3.5 19.5H0.5Q-0.5 19.5 -0.5 18.5V5.5Q-0.5 4.5 0.5 4.5Z" stroke="#15171A" stroke-width="1"/>
+<circle cx="2" cy="8" r="0.8" fill="#15171A" stroke="none"/>
+<circle cx="2" cy="16" r="0.8" fill="#15171A" stroke="none"/>
+</g><g transform="translate(9 0)"><path d="M0.5 4.5H3.5Q4.5 4.5 4.5 5.5V18.5Q4.5 19.5 3.5 19.5H0.5Q-0.5 19.5 -0.5 18.5V5.5Q-0.5 4.5 0.5 4.5Z" stroke="#15171A" stroke-width="1"/>
+<circle cx="2" cy="8" r="0.8" fill="#15171A" stroke="none"/>
+<circle cx="2" cy="16" r="0.8" fill="#15171A" stroke="none"/>
+</g><g transform="translate(16 0)"><path d="M0.5 4.5H3.5Q4.5 4.5 4.5 5.5V11.5Q4.5 12.5 3.5 12.5H0.5Q-0.5 12.5 -0.5 11.5V5.5Q-0.5 4.5 0.5 4.5Z" stroke="#15171A" stroke-width="1"/>
+<circle cx="2" cy="8" r="0.8" fill="#15171A" stroke="none"/>
+</g><path d="M21.08 18.024L21.051 18.422L21.929 18.75L21.308 20.248L20.456 19.859L20.195 20.161L20.161 20.195L19.859 20.456L20.248 21.308L18.75 21.929L18.422 21.051L18.024 21.08L17.976 21.08L17.578 21.051L17.25 21.929L15.752 21.308L16.141 20.456L15.839 20.195L15.805 20.161L15.544 19.859L14.692 20.248L14.071 18.75L14.949 18.422L14.92 18.024L14.92 17.976L14.949 17.578L14.071 17.25L14.692 15.752L15.544 16.141L15.805 15.839L15.839 15.805L16.141 15.544L15.752 14.692L17.25 14.071L17.578 14.949L17.976 14.92L18.024 14.92L18.422 14.949L18.75 14.071L20.248 14.692L19.859 15.544L20.161 15.805L20.195 15.839L20.456 16.141L21.308 15.752L21.929 17.25L21.051 17.578L21.08 17.976Z M16.65 18a1.35 1.35 0 1 0 2.7 0a1.35 1.35 0 1 0 -2.7 0Z" fill="#FA130C" fill-rule="evenodd" stroke="none"/>
+</g>
+</svg>

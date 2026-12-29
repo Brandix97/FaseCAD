@@ -2598,3 +2598,17 @@ offer to add one at the end; one commit with the 2026-11-17 change.
 - AI live mode starts again; every change asks the engineer first.
 - The parts database moves to schema 7: 1.5.1 and older do not open it.
 - Busbars in the cabinet and 3D (phase 4) are on branch embarrados, for 1.7.
+
+## New icons (2026-12-29)
+
+- Drawings in ico/fasecad: 24/ and 16/ by hand (ink #15171A, red
+  #FA130C), categories/ and files/. misc/make_fasecad_icons.py writes
+  22/, dark/, turned/ and ico/fasecad-icons.qrc: run it after changing
+  a drawing. Themes "fasecad" and "fasecad-dark" inherit "qet" and
+  "qet-dark", which serve what they lack. "ribbon-<command>" is the icon
+  of a command in the tabs. Test: tst_qeticons.
+- ico/categories must NOT change: the default categories of a parts
+  database are found by the bytes of those icons. PartCategoryIcons
+  shows the drawing of ico/fasecad/categories in their place.
+- Still painted in code: the snap magnet of the status bar (its colour
+  says on or off) and the green tick of the devices placed in a cabinet.

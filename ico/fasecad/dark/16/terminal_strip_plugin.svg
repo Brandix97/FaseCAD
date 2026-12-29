@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 The FaseCAD Team. This file is part of FaseCAD (GPL-2.0-or-later). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+<g fill="none" stroke="#E8EAED" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(1 0)"><rect x="0.5" y="2.5" width="3" height="11" rx="1"/>
+<circle cx="2" cy="5" r="0.65" fill="#E8EAED" stroke="none"/>
+<circle cx="2" cy="11" r="0.65" fill="#E8EAED" stroke="none"/>
+</g><g transform="translate(6 0)"><rect x="0.5" y="2.5" width="3" height="11" rx="1"/>
+<circle cx="2" cy="5" r="0.65" fill="#E8EAED" stroke="none"/>
+<circle cx="2" cy="11" r="0.65" fill="#E8EAED" stroke="none"/>
+</g><g transform="translate(11 0)"><rect x="0.5" y="2.5" width="3" height="7" rx="1"/>
+<circle cx="2" cy="5" r="0.65" fill="#E8EAED" stroke="none"/>
+</g><path d="M10.5 14.5V11.5H11.5V10.5H13.5V11.5H14.5V14.5Z" stroke="#FF4A3F"/>
+</g>
+</svg>

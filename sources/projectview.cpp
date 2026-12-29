@@ -1032,7 +1032,7 @@ void ProjectView::initActions()
 void ProjectView::initWidgets()
 {
 	setObjectName("ProjectView");
-	setWindowIcon(QET::Icons::ProjectFileGP);
+	setWindowIcon(QET::Icons::Projects);
 
 	// initialize the "fallback" widget
 	fallback_widget_ = new QWidget();

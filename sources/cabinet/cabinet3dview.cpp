@@ -1728,7 +1728,7 @@ void Cabinet3dWindow::fillNavigator()
 		QString name = solids.at(i).name + QStringLiteral("  ·  ") + tr("in 3D");
 		if (!solids.at(i).part.isEmpty()) name += QStringLiteral("  ·  ") + solids.at(i).part;
 		auto *item = row(holder, name, Cabinet3dView::key(solids.at(i)), i, -1);
-		item->setIcon(0, icon(palette().color(QPalette::Text)));
+		item->setIcon(0, icon());
 		holder->setExpanded(true);
 	}
 
@@ -2409,26 +2409,9 @@ void Cabinet3dWindow::enterMeasures()
 	setEnclosure(enclosure);
 }
 
-QIcon Cabinet3dWindow::icon(const QColor &color)
+QIcon Cabinet3dWindow::icon()
 {
-	QPixmap pixmap(32, 32);
-	pixmap.fill(Qt::transparent);
-	QPainter painter(&pixmap);
-	painter.setRenderHint(QPainter::Antialiasing);
-	painter.setPen(QPen(color, 1.6, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-	const QPointF top(16, 4), left(4, 10), right(28, 10), middle(16, 16);
-	const QPointF bottom_left(4, 23), bottom_right(28, 23), bottom(16, 29);
-	QColor side = color;
-	side.setAlpha(60);
-	painter.setBrush(side);
-	painter.drawPolygon(QPolygonF({left, middle, bottom, bottom_left}));
-	side.setAlpha(110);
-	painter.setBrush(side);
-	painter.drawPolygon(QPolygonF({middle, right, bottom_right, bottom}));
-	painter.setBrush(Qt::NoBrush);
-	painter.drawPolygon(QPolygonF({top, right, middle, left}));
-	painter.end();
-	return QIcon(pixmap);
+	return QIcon::fromTheme(QStringLiteral("cabinet-3d"));
 }
 
 bool Cabinet3dWindow::exportStep(const QString &path, QString *error) const

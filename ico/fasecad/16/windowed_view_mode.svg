@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 The FaseCAD Team. This file is part of FaseCAD (GPL-2.0-or-later). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+<g fill="none" stroke="#15171A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+<path d="M1.5 10.5V3.5Q1.5 2.5 2.5 2.5H10.5V4.5 M1.5 5.5H8.5"/>
+<rect x="5.5" y="6.5" width="9" height="8" rx="1"/>
+<path d="M5.5 9.5H14.5"/>
+</g>
+</svg>

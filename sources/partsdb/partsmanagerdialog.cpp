@@ -737,7 +737,7 @@ QWidget *PartsManagerDialog::buildGeneralTab()
 		if (field.member == &Part::description || field.member == &Part::model) {
 			const int column = field.member == &Part::description ? 1 : 2;
 			const QString label = field.label;
-			QAction *translate = edit->addAction(QIcon(QStringLiteral(":/ico/translate.svg")),
+			QAction *translate = edit->addAction(QIcon::fromTheme(QStringLiteral("translate")),
 												 QLineEdit::TrailingPosition);
 			translate->setToolTip(tr("%1 in other languages").arg(label));
 			connect(translate, &QAction::triggered, this,

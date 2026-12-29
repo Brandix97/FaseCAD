@@ -202,7 +202,7 @@ class CabinetThermalDialog : public QDialog
 	public:
 		explicit CabinetThermalDialog(Diagram *folio, QWidget *parent = nullptr);
 			/// A thermometer, drawn in @p color
-		static QIcon icon(const QColor &color);
+		static QIcon icon();
 
 		CabinetThermal::Inputs inputs() const;
 		void setInputs(const CabinetThermal::Inputs &inputs);

@@ -1387,8 +1387,8 @@ void QETElementEditor::setupActions()
 		{"align_top",     QET::Icons::AlignTop,     tr("Align top"),           tr("Aligns the top edges of the selected parts"), PartsLayout::Mode::AlignTop},
 		{"align_vcenter", QET::Icons::AlignVCenter, tr("Centre vertically"),   tr("Puts the selected parts on one horizontal line, by their centres"), PartsLayout::Mode::AlignVCenter},
 		{"align_bottom",  QET::Icons::AlignBottom,  tr("Align bottom"),        tr("Aligns the bottom edges of the selected parts"), PartsLayout::Mode::AlignBottom},
-		{"distribute_horizontally", QIcon(QStringLiteral(":/ico/distribute-horizontal.svg")), tr("Distribute horizontally"), tr("Leaves the first and the last part in place and puts the same gap between each selected part and the next, along a row (3 parts or more)"), PartsLayout::Mode::DistributeHorizontally},
-		{"distribute_vertically",   QIcon(QStringLiteral(":/ico/distribute-vertical.svg")),   tr("Distribute vertically"),   tr("Leaves the first and the last part in place and puts the same gap between each selected part and the next, down a column (3 parts or more)"), PartsLayout::Mode::DistributeVertically}
+		{"distribute_horizontally", QIcon::fromTheme(QStringLiteral("distribute-horizontal")), tr("Distribute horizontally"), tr("Leaves the first and the last part in place and puts the same gap between each selected part and the next, along a row (3 parts or more)"), PartsLayout::Mode::DistributeHorizontally},
+		{"distribute_vertically",   QIcon::fromTheme(QStringLiteral("distribute-vertical")),   tr("Distribute vertically"),   tr("Leaves the first and the last part in place and puts the same gap between each selected part and the next, down a column (3 parts or more)"), PartsLayout::Mode::DistributeVertically}
 	};
 	auto *layout_menu = new QMenu(tr("Align and distribute"), this);
 	auto *layout_toolbar = new QToolBar(tr("Align and distribute"), this);

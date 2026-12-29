@@ -832,7 +832,8 @@ add_executable(
   ${QET_DIR}/sources/qetpalette.cpp
   ${QET_DIR}/sources/qetstyle.cpp
   ${QET_DIR}/sources/qetpalette.h
-  ${QET_DIR}/ico/icon-themes.qrc)
+  ${QET_DIR}/ico/icon-themes.qrc
+  ${QET_DIR}/ico/fasecad-icons.qrc)
 add_test(NAME tst_qeticons COMMAND tst_qeticons)
 target_include_directories(tst_qeticons PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_qeticons PRIVATE Qt::Test Qt::Widgets Qt::Svg)

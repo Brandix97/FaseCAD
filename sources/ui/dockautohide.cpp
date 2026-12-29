@@ -56,28 +56,9 @@ namespace
 			A pushpin: upright for a panel pinned where it stands, lying
 			for a panel which folds by itself.
 		*/
-	QIcon pinIcon(bool pinned, const QColor &color)
+	QIcon pinIcon(bool pinned)
 	{
-		QIcon icon;
-		for (const int size : {16, 32})
-		{
-			QPixmap pixmap(size, size);
-			pixmap.fill(Qt::transparent);
-			QPainter painter(&pixmap);
-			painter.setRenderHint(QPainter::Antialiasing);
-			painter.scale(size / 16.0, size / 16.0);
-			if (!pinned) {
-				painter.translate(16, 0);
-				painter.rotate(90);
-			}
-			painter.setPen(QPen(color, 1.3));
-			painter.setBrush(Qt::NoBrush);
-			painter.drawRect(QRectF(5.5, 1.5, 5, 6));
-			painter.drawLine(QPointF(3.5, 7.5), QPointF(12.5, 7.5));
-			painter.drawLine(QPointF(8, 7.5), QPointF(8, 14.5));
-			icon.addPixmap(pixmap);
-		}
-		return icon;
+		return QIcon::fromTheme(pinned ? QStringLiteral("pin") : QStringLiteral("pin-off"));
 	}
 
 		/// The tab of a folded panel, its name read along the edge
@@ -142,7 +123,7 @@ namespace
 		auto *pin = new QToolButton(bar);
 		pin->setObjectName(QStringLiteral("autohide_pin"));
 		pin->setAutoRaise(true);
-		pin->setIcon(pinIcon(true, bar->palette().color(QPalette::WindowText)));
+		pin->setIcon(pinIcon(true));
 		pin->setToolTip(DockAutoHide::tr("Hide this panel automatically"));
 		QObject::connect(pin, &QToolButton::clicked, auto_hide, [auto_hide, dock]() {
 			auto_hide->setPinned(dock, false);
@@ -753,7 +734,7 @@ void DockAutoHide::buildOverlay()
 	m_overlay_pin = new QToolButton(m_overlay);
 	m_overlay_pin->setObjectName(QStringLiteral("autohide_overlay_pin"));
 	m_overlay_pin->setAutoRaise(true);
-	m_overlay_pin->setIcon(pinIcon(false, m_overlay->palette().color(QPalette::WindowText)));
+	m_overlay_pin->setIcon(pinIcon(false));
 	m_overlay_pin->setToolTip(tr("Keep this panel open"));
 	connect(m_overlay_pin, &QToolButton::clicked, this, [this]() {
 		if (m_open) {

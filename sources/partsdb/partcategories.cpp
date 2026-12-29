@@ -46,10 +46,33 @@ namespace {
 		///An icon of a file larger than this is refused: it is kept in
 		///the database, read for every category shown
 	const qint64 largest_icon_file = 512 * 1024;
+
+		/**
+			The drawing shown for the icon @p data of a category. The
+			database keeps the icons of FaseCAD as they were first drawn:
+			the default categories are found by those bytes, so they never
+			change. What is shown is the drawing of today.
+		*/
+	QByteArray shownDrawing(const QByteArray &data)
+	{
+		static const QHash<QByteArray, QString> ids = []() {
+			QHash<QByteArray, QString> found;
+			for (const PartCategoryIcons::Builtin &each : PartCategoryIcons::builtins()) {
+				const QByteArray stored = PartCategoryIcons::builtinData(each.id);
+				if (!stored.isEmpty()) found.insert(stored, each.id);
+			}
+			return found;
+		}();
+		const auto id = ids.constFind(data);
+		if (id == ids.constEnd()) return data;
+		QFile file(QStringLiteral(":/ico/fasecad/categories/%1.svg").arg(*id));
+		return file.open(QIODevice::ReadOnly) ? file.readAll() : data;
+	}
 }
 
-QIcon PartCategoryIcons::icon(const QByteArray &data)
+QIcon PartCategoryIcons::icon(const QByteArray &stored)
 {
+	const QByteArray data = shownDrawing(stored);
 	if (data.isEmpty()) {
 		return QIcon();
 	}
@@ -61,8 +84,9 @@ QIcon PartCategoryIcons::icon(const QByteArray &data)
 	return QIcon(pixmap);
 }
 
-QIcon PartCategoryIcons::smallIcon(const QByteArray &data, int side)
+QIcon PartCategoryIcons::smallIcon(const QByteArray &stored, int side)
 {
+	const QByteArray data = shownDrawing(stored);
 	QImage image;
 	if (data.isEmpty() || !image.loadFromData(data, data.contains("<svg") ? "SVG" : nullptr)) {
 		return QIcon();
@@ -225,7 +249,7 @@ PartCategoriesDialog::PartCategoriesDialog(PartsDatabase &database, QWidget *par
 	icon_pb->setMenu(icon_menu);
 	auto *remove_pb = new QPushButton(tr("Remove"), this);
 	remove_pb->setObjectName(QStringLiteral("remove_category_pb"));
-	auto *translate_pb = new QPushButton(QIcon(QStringLiteral(":/ico/translate.svg")), tr("Translate..."), this);
+	auto *translate_pb = new QPushButton(QIcon::fromTheme(QStringLiteral("translate")), tr("Translate..."), this);
 	translate_pb->setObjectName(QStringLiteral("translate_category_pb"));
 	translate_pb->setToolTip(tr("The name of the category in other languages"));
 	connect(translate_pb, &QPushButton::clicked, this, &PartCategoriesDialog::translate);

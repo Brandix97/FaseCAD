@@ -245,7 +245,7 @@ void XmlProjectElementCollectionItem::setUpIcon()
 		return;
 
 	if (isCollectionRoot())
-		setIcon(QET::Icons::ProjectFileGP);
+		setIcon(QET::Icons::Projects);
 	else if (isDir())
 		setIcon(QET::Icons::Folder);
 	else {

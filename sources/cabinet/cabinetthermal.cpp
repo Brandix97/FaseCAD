@@ -470,30 +470,9 @@ bool CabinetThermal::enclosureSize(Diagram *folio, double *width, double *height
 	return false;
 }
 
-QIcon CabinetThermalDialog::icon(const QColor &color)
+QIcon CabinetThermalDialog::icon()
 {
-	QPixmap pixmap(32, 32);
-	pixmap.fill(Qt::transparent);
-	QPainter painter(&pixmap);
-	painter.setRenderHint(QPainter::Antialiasing);
-	QPen pen(color, 2.2);
-	painter.setPen(pen);
-	painter.setBrush(Qt::NoBrush);
-		//The tube and its bulb
-	QPainterPath tube;
-	tube.addRoundedRect(QRectF(12, 3, 8, 19), 4, 4);
-	QPainterPath bulb;
-	bulb.addEllipse(QPointF(16, 24), 5.5, 5.5);
-	painter.drawPath(tube.united(bulb));
-	painter.setPen(Qt::NoPen);
-	painter.setBrush(QColor(220, 40, 30));
-	painter.drawEllipse(QPointF(16, 24), 3.3, 3.3);
-	painter.drawRect(QRectF(14.6, 11, 2.8, 12));
-		//The marks of the scale
-	painter.setPen(QPen(color, 1.4));
-	for (int y : {7, 11, 15}) painter.drawLine(QLineF(22, y, 26, y));
-	painter.end();
-	return QIcon(pixmap);
+	return QIcon::fromTheme(QStringLiteral("cabinet-thermal"));
 }
 
 bool CabinetThermal::plateOf(Diagram *folio, QRectF *area, qreal *per_mm,

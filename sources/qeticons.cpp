@@ -472,10 +472,10 @@ void QET::Icons::initIcons()
 	EditDelete          = QIcon::fromTheme("edit-delete");
 	EditOpacity         = QIcon::fromTheme("edit-opacity");
 	EditPaste           = QIcon::fromTheme("edit-paste");
-	CopyElementTextFormat = QIcon(":/ico/format-copy.svg");
-	ApplyElementTextFormat = QIcon(":/ico/format-apply.svg");
-	DimensionLinear = QIcon(":/ico/dimension-linear.svg");
-	DimensionChain = QIcon(":/ico/dimension-chain.svg");
+	CopyElementTextFormat = QIcon::fromTheme("format-copy");
+	ApplyElementTextFormat = QIcon::fromTheme("format-apply");
+	DimensionLinear = QIcon::fromTheme("dimension-linear");
+	DimensionChain = QIcon::fromTheme("dimension-chain");
 	if (rtl) {
 		EditRedo.addPixmap(QIcon::fromTheme("edit-redo").pixmap(16).transformed(reverse));
 		EditRedo.addPixmap(QIcon::fromTheme("edit-redo").pixmap(22).transformed(reverse));
@@ -500,9 +500,9 @@ void QET::Icons::initIcons()
 	} else {
 		EditUndo            = QIcon::fromTheme("edit-undo");
 	}
-	Element.addFile(":/ico/breeze-icons/16x16/mimetypes/application-x-qet-element.png");
-	Element.addFile(":/ico/breeze-icons/22x22/mimetypes/application-x-qet-element.png");
-	Element.addFile(":/ico/breeze-icons/32x32/mimetypes/application-x-qet-element.png");
+	Element.addFile(":/ico/fasecad/files/application-x-qet-element-16.svg", QSize(16, 16));
+	Element.addFile(":/ico/fasecad/files/application-x-qet-element-32.svg", QSize(32, 32));
+	Element.addFile(":/ico/fasecad/files/application-x-qet-element.svg", QSize(256, 256));
 	ElementDelete       = QIcon::fromTheme("element-delete");
 	ElementEdit         = QIcon::fromTheme("element-edit");
 	ElementNew          = QIcon::fromTheme("element-new");
@@ -572,9 +572,9 @@ void QET::Icons::initIcons()
 	Projects            = QIcon::fromTheme("project");
 	ProjectClose        = QIcon::fromTheme("project-close");
 	ProjectNew          = QIcon::fromTheme("project-new");
-	ProjectFile.addFile(":/ico/breeze-icons/16x16/mimetypes/application-x-qet-project.png");
-	ProjectFile.addFile(":/ico/breeze-icons/22x22/mimetypes/application-x-qet-project.png");
-	ProjectFile.addFile(":/ico/breeze-icons/32x32/mimetypes/application-x-qet-project.png");
+	ProjectFile.addFile(":/ico/fasecad/files/application-x-qet-project-16.svg", QSize(16, 16));
+	ProjectFile.addFile(":/ico/fasecad/files/application-x-qet-project-32.svg", QSize(32, 32));
+	ProjectFile.addFile(":/ico/fasecad/files/application-x-qet-project.svg", QSize(256, 256));
 	ProjectProperties   = QIcon::fromTheme("project-properties");
 	QETDonate           = QIcon::fromTheme("help-donate");
 	QETDownload         = QIcon::fromTheme("edit-download");

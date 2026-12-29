@@ -236,39 +236,6 @@ namespace {
 	}
 
 	/**
-		The icon of View > Snap to the grid: a grid of dots and a pointer
-		whose tip sits on the middle one, in the palette's text color.
-	*/
-	QIcon gridSnapIcon()
-	{
-		QIcon icon;
-		const QColor ink = QApplication::palette().color(QPalette::WindowText);
-		for (int size : {16, 22, 32, 48})
-		{
-			QPixmap pixmap(size, size);
-			pixmap.fill(Qt::transparent);
-			QPainter painter(&pixmap);
-			painter.setRenderHint(QPainter::Antialiasing);
-			painter.scale(size / 24.0, size / 24.0);
-			painter.setPen(Qt::NoPen);
-			painter.setBrush(ink);
-			for (int x : {4, 12, 20})
-				for (int y : {4, 12, 20})
-					painter.drawEllipse(QPointF(x, y), 1.4, 1.4);
-				//The pointer, its tip on the middle dot
-			painter.setPen(QPen(ink, 1.2));
-			painter.setBrush(QApplication::palette().color(QPalette::Window));
-			painter.drawPolygon(QPolygonF({{12, 12}, {12, 23}, {14.8, 20.3}, {16.8, 24}, {18.6, 23.1}, {16.6, 19.4}, {20.5, 19.4}}));
-			painter.setPen(Qt::NoPen);
-			painter.setBrush(ink);
-			painter.drawEllipse(QPointF(12, 12), 2.4, 2.4);
-			painter.end();
-			icon.addPixmap(pixmap);
-		}
-		return icon;
-	}
-
-	/**
 		A horseshoe magnet, for snapping to the grid: red with its poles
 		when on, a grey outline when off
 	*/
@@ -992,7 +959,7 @@ void QETDiagramEditor::setUpActions()
 
 		//Snap to the grid, on or off: off, the pointer and whatever is
 		//moved or placed go to the nearest point, as with Ctrl held
-	m_grid_snap = new QAction(gridSnapIcon(), tr("Snap to the grid"), this);
+	m_grid_snap = new QAction(QET::Icons::SnapToGrid, tr("Snap to the grid"), this);
 	ShortcutManager::instance().registerAction(m_grid_snap, "diagrameditor.grid_snap", tr("Diagram editors"),
 						   QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_G));
 	m_grid_snap->setStatusTip(tr("Snap the pointer and what is moved or placed to the grid; off, they go to the nearest point"));
@@ -1244,7 +1211,7 @@ void QETDiagramEditor::setUpActions()
 		}
 	});
 		//The texts of the project in other languages
-	m_project_languages = new QAction(QIcon(QStringLiteral(":/ico/translate.svg")),
+	m_project_languages = new QAction(QIcon::fromTheme(QStringLiteral("translate")),
 									  tr("Project languages..."), this);
 	m_project_languages->setStatusTip(tr("Show the texts of the project in another language"));
 	ShortcutManager::instance().registerAction(m_project_languages, "diagrameditor.project_languages", tr("Diagram editors"), QKeySequence());
@@ -1331,7 +1298,7 @@ void QETDiagramEditor::setUpActions()
 	});
 
 		//The busbars as the terminals (Brandon, 2026-12-08)
-	m_add_busbar_tap = new QAction(QIcon(QStringLiteral(":/ico/busbar-tap.svg")), tr("Busbar tap"), this);
+	m_add_busbar_tap = new QAction(QIcon::fromTheme(QStringLiteral("busbar-tap")), tr("Busbar tap"), this);
 	m_add_busbar_tap->setStatusTip(tr("Places taps of a busbar: its busbar and phase asked once, a tap at each click"));
 	ShortcutManager::instance().registerAction(m_add_busbar_tap, "diagrameditor.add_busbar_tap", tr("Diagram editors"), QKeySequence());
 	connect(m_add_busbar_tap, &QAction::triggered, this, [this]() {
@@ -1339,7 +1306,7 @@ void QETDiagramEditor::setUpActions()
 			view->addBusbarTap();
 		}
 	});
-	m_busbar_dialog = new QAction(QIcon(QStringLiteral(":/ico/busbar-navigator.svg")), tr("Busbar navigator"), this);
+	m_busbar_dialog = new QAction(QIcon::fromTheme(QStringLiteral("busbar-navigator")), tr("Busbar navigator"), this);
 	m_busbar_dialog->setStatusTip(tr("The busbars of the project, their phases, taps and part"));
 	ShortcutManager::instance().registerAction(m_busbar_dialog, "diagrameditor.busbar_dialog", tr("Diagram editors"), QKeySequence());
 	connect(m_busbar_dialog, &QAction::triggered, this, [this]() {
@@ -1350,14 +1317,14 @@ void QETDiagramEditor::setUpActions()
 			navigator->raise();
 		}
 	});
-	m_add_busbar = new QAction(QIcon(QStringLiteral(":/ico/busbar.svg")), tr("New busbar"), this);
+	m_add_busbar = new QAction(QIcon::fromTheme(QStringLiteral("busbar")), tr("New busbar"), this);
 	m_add_busbar->setStatusTip(tr("A new busbar: its name, phases and part, then a tap of each phase placed"));
 	ShortcutManager::instance().registerAction(m_add_busbar, "diagrameditor.add_busbar", tr("Diagram editors"), QKeySequence());
 	connect(m_add_busbar, &QAction::triggered, this, [this]() {
 		BusbarCreation::newBusbar(currentDiagramView(), this);
 	});
 
-	m_add_busbar_summary = new QAction(QIcon(QStringLiteral(":/ico/busbar.svg")), tr("Busbar summary"), this);
+	m_add_busbar_summary = new QAction(QIcon::fromTheme(QStringLiteral("busbar")), tr("Busbar summary"), this);
 	ShortcutManager::instance().registerAction(m_add_busbar_summary, "diagrameditor.add_busbar_summary", tr("Diagram editors"), QKeySequence());
 	m_add_busbar_summary->setStatusTip(tr("Adds a folio at the end of the project with every tap of every busbar, as a table or drawn, kept up to date"));
 	connect(m_add_busbar_summary, &QAction::triggered, this, [this]() {
@@ -1371,7 +1338,7 @@ void QETDiagramEditor::setUpActions()
 	});
 
 		//A structure box: its plant and location for what it holds (2026-11-28)
-	m_add_structure_box = new QAction(QIcon(QStringLiteral(":/ico/structure-box.svg")), tr("Structure box"), this);
+	m_add_structure_box = new QAction(QIcon::fromTheme(QStringLiteral("structure-box")), tr("Structure box"), this);
 	m_add_structure_box->setStatusTip(tr("Adds a dash-dotted box: the symbols in it take its plant (=) and location (+)"));
 	ShortcutManager::instance().registerAction(m_add_structure_box, "diagrameditor.add_structure_box", tr("Diagram editors"), QKeySequence());
 	connect(m_add_structure_box, &QAction::triggered, this, [this]() {
@@ -1492,7 +1459,7 @@ void QETDiagramEditor::setUpActions()
 		//The symbols of a .faspart, from and to the collection
 	PartsManagerDialog::setSymbolArchiver(&PartsSymbolFiles::read,
 										  &PartsSymbolFiles::write);
-	m_parts_manager = new QAction(QIcon(QStringLiteral(":/ico/parts_manager.svg")), tr("Device manager..."), this);
+	m_parts_manager = new QAction(QIcon::fromTheme(QStringLiteral("parts_manager")), tr("Device manager..."), this);
 	m_parts_manager->setStatusTip(tr("Manage the parts database: parts, technical data, accessories, images and DXF drawings"));
 	ShortcutManager::instance().registerAction(m_parts_manager, "diagrameditor.parts_manager", tr("Diagram editors"), QKeySequence());
 	connect(m_parts_manager, &QAction::triggered, this, [this]() {
@@ -1816,7 +1783,7 @@ void QETDiagramEditor::setUpActions()
 	});
 
 		//Plugins: commands made for a customer, installed as .fasplugin
-	m_manage_plugins = new QAction(QIcon(QStringLiteral(":/ico/plugin.svg")), tr("Plugins…"), this);
+	m_manage_plugins = new QAction(QIcon::fromTheme(QStringLiteral("plugin")), tr("Plugins…"), this);
 	m_manage_plugins->setStatusTip(tr("Install, switch on or off and remove the plugins"));
 	ShortcutManager::instance().registerAction(m_manage_plugins, "diagrameditor.manage_plugins", tr("Diagram editors"), QKeySequence());
 	connect(m_manage_plugins, &QAction::triggered, this, [this]() {
@@ -1862,7 +1829,7 @@ void QETDiagramEditor::setUpActions()
 	connect(m_cascade_window, &QAction::triggered, &m_workspace, &QMdiArea::cascadeSubWindows);
 
 		//Two folios of one project side by side (Brandon, 2026-12-22)
-	m_split_view = new QAction(QIcon(QStringLiteral(":/ico/ribbon/split_view.svg")), tr("Split view"), this);
+	m_split_view = new QAction(QIcon::fromTheme(QStringLiteral("split_view")), tr("Split view"), this);
 	m_split_view->setCheckable(true);
 	m_split_view->setData(QStringLiteral("split_view"));
 	ShortcutManager::instance().registerAction(m_split_view, "diagrameditor.split_view", tr("Diagram editors"), QKeySequence());
@@ -2415,7 +2382,7 @@ void QETDiagramEditor::setUpActions()
 	connect(m_cabinet_scale, &QAction::triggered, this, &QETDiagramEditor::changeCabinetScale);
 
 		//The routing of the wires on a plate (Brandon, 2026-11-19)
-	m_routing_sheet = new QAction(CabinetDialogs::routingIcon(Qt::black), tr("Routing sheet of a cabinet sheet…"), this);
+	m_routing_sheet = new QAction(CabinetDialogs::routingIcon(), tr("Routing sheet of a cabinet sheet…"), this);
 	m_routing_sheet->setStatusTip(tr("Adds after a cabinet sheet a sheet routing the wires of its mounting plates through their ducts"));
 	ShortcutManager::instance().registerAction(m_routing_sheet, "diagrameditor.routing_sheet", tr("Diagram editors"), QKeySequence());
 	connect(m_routing_sheet, &QAction::triggered, this, [this]() {
@@ -2426,7 +2393,7 @@ void QETDiagramEditor::setUpActions()
 			}
 		}
 	});
-	m_routing_calculate = new QAction(CabinetDialogs::routingIcon(Qt::black), tr("Calculate the routing"), this);
+	m_routing_calculate = new QAction(CabinetDialogs::routingIcon(), tr("Calculate the routing"), this);
 	m_routing_calculate->setStatusTip(tr("Gives each wire of the schematic the shortest way through the ducts between the drawings of its devices"));
 	ShortcutManager::instance().registerAction(m_routing_calculate, "diagrameditor.routing_calculate", tr("Diagram editors"), QKeySequence());
 	connect(m_routing_calculate, &QAction::triggered, this, [this]() {
@@ -2465,7 +2432,7 @@ void QETDiagramEditor::setUpActions()
 		}
 	});
 		//The cabinet of the folio in 3D, its devices from their STEP models
-	m_cabinet_3d = new QAction(Cabinet3dWindow::icon(Qt::black), tr("Cabinet in 3D…"), this);
+	m_cabinet_3d = new QAction(Cabinet3dWindow::icon(), tr("Cabinet in 3D…"), this);
 	m_cabinet_3d->setStatusTip(tr("Shows the cabinet of this sheet in 3D, the devices from the STEP models of their parts, and exports it as STEP"));
 	ShortcutManager::instance().registerAction(m_cabinet_3d, "diagrameditor.cabinet_3d", tr("Diagram editors"), QKeySequence());
 	connect(m_cabinet_3d, &QAction::triggered, this, [this]() {
@@ -2488,7 +2455,7 @@ void QETDiagramEditor::setUpActions()
 		loading.close();
 	});
 		//The heat of the cabinet (Brandon, 2026-11-25)
-	m_cabinet_thermal = new QAction(CabinetThermalDialog::icon(Qt::black), tr("Thermal analysis of the cabinet…"), this);
+	m_cabinet_thermal = new QAction(CabinetThermalDialog::icon(), tr("Thermal analysis of the cabinet…"), this);
 	m_cabinet_thermal->setStatusTip(tr("Adds up the power loss of the devices of this cabinet, from their parts, "
 									   "and says how hot it gets inside and what cooling it needs"));
 	ShortcutManager::instance().registerAction(m_cabinet_thermal, "diagrameditor.cabinet_thermal", tr("Diagram editors"), QKeySequence());
@@ -2518,7 +2485,7 @@ void QETDiagramEditor::setUpActions()
 
 			//Drawn in black: the command tabs give it the colour of the
 			//text on a dark theme, as they do the symbols
-		m_cabinet_menu_action = new QAction(CabinetDialogs::folioIcon(Qt::black), tr("Cabinet construction 2D"), this);
+		m_cabinet_menu_action = new QAction(CabinetDialogs::folioIcon(), tr("Cabinet construction 2D"), this);
 		m_cabinet_menu_action->setMenu(cabinet_menu);
 		m_cabinet_menu_action->setToolTip(tr("Cabinet construction 2D: on a cabinet construction sheet, adds wire ducts, DIN rails and mounting plates"));
 	}
@@ -2774,8 +2741,8 @@ void QETDiagramEditor::updateCommandTabs()
 		//The icons drawn for the command tabs (Brandon, 2026-12-21)
 	for (const auto &info : ShortcutManager::instance().allShortcuts()) {
 		if (!info.action || !info.id.startsWith(QLatin1String("diagrameditor."))) continue;
-		const QString file = QStringLiteral(":/ico/ribbon/%1.svg").arg(info.id.mid(14));
-		if (QFile::exists(file)) info.action->setIcon(QIcon(file));
+		const QString icon = QStringLiteral("ribbon-") + info.id.mid(14);
+		if (QIcon::hasThemeIcon(icon)) info.action->setIcon(QIcon::fromTheme(icon));
 	}
 	auto *tabs = new CommandTabs([this](const QString &id) {
 		return commandTabsAction(id);

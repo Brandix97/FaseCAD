@@ -62,7 +62,7 @@ PartsCollectionItem::PartsCollectionItem() :
 	PartsCollectionItem(Root)
 {
 	setText(tr("Parts collection"));
-	setIcon(QET::Icons::DocumentSpreadsheet);
+	setIcon(QIcon::fromTheme(QStringLiteral("parts_manager")));
 	setToolTip(tr("The parts of the parts database. Drag one onto the"
 				  " folio to place its symbol with the part, or onto a"
 				  " symbol to add the part to it."));
@@ -158,6 +158,9 @@ void PartsCollectionItem::reload()
 		folder->m_category = category;
 		folder->setText(title);
 		folder->setIcon(category_icons.value(category.toLower(), QET::Icons::Folder));
+			//A coloured tile reads on any palette: not inverted
+		if (category_icons.contains(category.toLower()))
+			folder->setData(true, ElementPreviewDelegate::KeepIconRole);
 		folder->setData(title);
 		return folder;
 	};

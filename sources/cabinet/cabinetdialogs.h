@@ -58,8 +58,8 @@ class CabinetDialogs
 		static QString scaleText(qreal scale);
 			/// A routing sheet: a plate with two devices and the way of a
 			/// wire between them through a duct
-		static QIcon routingIcon(const QColor &color = QColor());
-		static QIcon folioIcon(const QColor &color = QColor());
+		static QIcon routingIcon();
+		static QIcon folioIcon();
 		static QIcon icon(CabinetItem::Kind kind);
 		static QIcon dxfIcon();
 		static QIcon placedIcon(bool blank = false);

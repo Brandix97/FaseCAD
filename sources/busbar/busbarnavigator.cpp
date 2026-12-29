@@ -259,7 +259,7 @@ void BusbarNavigator::refresh()
 	for (const QString &busbar : std::as_const(busbars)) {
 		auto *busbar_item = new QTreeWidgetItem(m_tree, {busbar});
 		busbar_item->setData(0, Qt::UserRole, busbar);
-		busbar_item->setIcon(0, QIcon(QStringLiteral(":/ico/busbar.svg")));
+		busbar_item->setIcon(0, QIcon::fromTheme(QStringLiteral("busbar")));
 		QFont bold = busbar_item->font(0);
 		bold.setBold(true);
 		busbar_item->setFont(0, bold);

@@ -37,7 +37,10 @@ void ElementPreviewDelegate::initStyleOption(QStyleOptionViewItem *option,
 	// (a folder, a collection root) would scale up to fill it, so those
 	// stay at 16 px.
 	if (!option->icon.name().isEmpty())
+	{
 		option->decorationSize = QSize(16, 16);
+		return;   // It follows the palette through the icon theme
+	}
 
 	if (option->icon.isNull() || !QET::Palette::isDark(option->palette)
 			|| index.data(KeepIconRole).toBool())

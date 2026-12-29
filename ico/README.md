@@ -8,6 +8,7 @@ has two themes, `qet` for light windows and `qet-dark` for dark ones.
 
 | Folder | Contents | Source | Built by a script | License |
 |---|---|---|---|---|
+| `fasecad/` | FaseCAD's icons: `24/`, `16/`, `categories/` and `files/` are drawn, `22/`, `dark/` and `turned/` are built | Drawn for FaseCAD | `misc/make_fasecad_icons.py` | GPL-2.0-or-later |
 | `qet/traced/` | QET's icons as SVG, at 16 and 22 px, with smooth versions for larger sizes | Traced from QET's former PNG icons, or drawn by contributors | No | GPL-2.0-or-later |
 | `qet/scalable/` | QET's SVG icons drawn on a 24 px canvas; `16/` holds 16 px versions | Drawn by contributors | No | GPL-2.0-or-later |
 | `qet/pages/` | Settings page icons | Drawn by contributors | No | GPL-2.0-or-later |
@@ -18,11 +19,16 @@ has two themes, `qet` for light windows and `qet-dark` for dark ones.
 | `themes/` | The `qet` and `qet-dark` themes; `generated/` holds intermediate files | Built from the folders above | `misc/make_icon_themes.py` | Same as the source file |
 | `breeze-icons/` | App and file-type icons in the Breeze style | Nuri | No | CC-BY-ND-3.0 |
 | `256x256/` | QET logo for windows, the tray and the About menu; app icon | Nuri | No | CC-BY-ND-3.0 |
-| `mac_icon/`, `windows_icon/` | App and file-type icons for macOS and Windows | Nuri | No | CC-BY-ND-3.0 |
+| `windows_icon/application-x-qet-{element,project,titleblock}.ico` | File-type icons for Windows, from `fasecad/files/` | Drawn for FaseCAD | No | GPL-2.0-or-later |
+| `mac_icon/`, `windows_icon/` | App and file-type icons for macOS and Windows (the others) | Nuri | No | CC-BY-ND-3.0 |
 | `splash.png` | Splash screen | Nuri | No | CC-BY-ND-3.0 |
 
 `icon-themes.qrc` lists the theme files for the Qt resource system and
 is written by `misc/make_icon_themes.py`. Do not edit it by hand.
+
+The `fasecad` and `fasecad-dark` themes come first and take from `qet`
+and `qet-dark` what they lack. `fasecad-icons.qrc` is written by
+`misc/make_fasecad_icons.py`.
 
 `copyright` is the Debian copyright file for the whole project. It
 holds the full license and credit for each icon.

@@ -398,7 +398,7 @@ void TitleBlockPropertiesWidget::initDialog(
 		//it, as the parts manager does (Brandon, 2026-11-29)
 	m_project = project;
 	if (project) {
-		QAction *translate = ui->m_title_le->addAction(QIcon(QStringLiteral(":/ico/translate.svg")),
+		QAction *translate = ui->m_title_le->addAction(QIcon::fromTheme(QStringLiteral("translate")),
 													   QLineEdit::TrailingPosition);
 		translate->setToolTip(tr("The title in other languages"));
 		connect(translate, &QAction::triggered, this, &TitleBlockPropertiesWidget::editTitleTranslations);

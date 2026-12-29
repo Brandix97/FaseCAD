@@ -249,7 +249,7 @@ class Cabinet3dWindow : public QDialog
 		QTreeWidget *navigator() const {return m_navigator;}
 		bool exportStep(const QString &path, QString *error = nullptr) const;
 			/// A box seen from above at an angle, in @p color
-		static QIcon icon(const QColor &color = Qt::black);
+		static QIcon icon();
 
 			/// Give the folio's plate @p enclosure; false when the folio
 			/// has no plate

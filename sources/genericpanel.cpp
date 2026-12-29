@@ -893,11 +893,11 @@ QIcon GenericPanel::defaultIcon(QET::ItemType type) {
 	if (type & QET::ElementsContainer) {
 		return(QET::Icons::Folder);
 	} else if (type & QET::TitleBlockTemplatesCollectionItem) {
-		return(QIcon(QET::Icons::TitleBlock.pixmap(QSize(16, 16))));
+		return(QET::Icons::TitleBlock);
 	} else if (type == QET::Diagram) {
 		return(QET::Icons::Diagram);
 	} else if (type == QET::Project) {
-		return(QIcon(QET::Icons::ProjectFileGP.pixmap(QSize(16, 16))));
+		return(QET::Icons::Projects);
 	}
 	return(QIcon());
 }

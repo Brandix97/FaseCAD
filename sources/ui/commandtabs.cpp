@@ -96,26 +96,6 @@ QIcon recolored(const QIcon &icon, const QSize &size, const QColor &color)
 	return QIcon(QPixmap::fromImage(image));
 }
 
-	///The icon of a feature still to come : a cabinet with its rails,
-	///drawn in the colour of the text so it reads in both themes
-QIcon cabinetIcon(const QColor &color)
-{
-	QPixmap pixmap(32, 32);
-	pixmap.fill(Qt::transparent);
-	QPainter painter(&pixmap);
-	painter.setRenderHint(QPainter::Antialiasing, true);
-	painter.setPen(QPen(color, 2));
-	painter.drawRect(QRectF(5, 3, 22, 26));
-	painter.setPen(QPen(color, 1.5));
-	for (int y : {10, 17, 24}) {
-		painter.drawLine(QPointF(8, y), QPointF(24, y));
-		painter.drawRect(QRectF(10, y - 4, 4, 4));
-		painter.drawRect(QRectF(17, y - 4, 4, 4));
-	}
-	painter.end();
-	return QIcon(pixmap);
-}
-
 } // namespace
 
 QString CommandTabs::searchCommandId()
@@ -263,10 +243,10 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 				small(editor("add_busbar_summary"), tr("Summary"))}}}},
 		{tr("Cabinet"), {
 			{tr("Cabinet construction"), {
-				symbol(large(QStringLiteral("menu.cabinet"),
-							 tr("Cabinet\nconstruction 2D"))),
-				symbol(large(editor("cabinet_3d"), tr("Cabinet\nin 3D"))),
-				symbol(large(editor("cabinet_thermal"), tr("Thermal\nanalysis")))}},
+				large(QStringLiteral("menu.cabinet"),
+					  tr("Cabinet\nconstruction 2D")),
+				large(editor("cabinet_3d"), tr("Cabinet\nin 3D")),
+				large(editor("cabinet_thermal"), tr("Thermal\nanalysis"))}},
 			{tr("Dimension"), {
 				large(editor("add_dimension_linear"), tr("Linear")),
 				small(editor("add_dimension_chain"), tr("Chain")),
@@ -403,8 +383,7 @@ void CommandTabs::buildCorner(const Resolver &resolver)
 	if (QAction *search = resolver(searchCommandId())) {
 		auto *search_button = new QToolButton(corner);
 		search_button->setText(tr("Search command"));
-		search_button->setIcon(style()->standardIcon(
-								   QStyle::SP_FileDialogContentsView));
+		search_button->setIcon(QIcon::fromTheme(QStringLiteral("find")));
 		search_button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
 		search_button->setAutoRaise(false);
 		search_button->setMinimumWidth(220);
@@ -483,8 +462,7 @@ QWidget *CommandTabs::buildTab(const Tab &tab, const Resolver &resolver)
 			if (command.placeholder) {
 					//Stands for a feature still to come: a disabled
 					//action of the strip's own
-				action = new QAction(cabinetIcon(palette().color(
-								QPalette::Disabled, QPalette::Text)),
+				action = new QAction(QIcon::fromTheme(QStringLiteral("cabinet-folio")),
 									 command.label, this);
 				action->setToolTip(tr("%1: coming soon")
 								   .arg(QString(command.label)

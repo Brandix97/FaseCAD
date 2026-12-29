@@ -97,9 +97,9 @@ QString PluginLibrary::actionId(const QString &plugin_id, const QString &command
 
 QIcon PluginLibrary::icon(const Plugin &plugin, const PluginManifest::Command &command)
 {
-	if (command.icon.isEmpty()) return QIcon(QStringLiteral(":/ico/plugin.svg"));
+	if (command.icon.isEmpty()) return QIcon::fromTheme(QStringLiteral("plugin"));
 	const QString file = QDir(plugin.path).filePath(command.icon);
-	return QFileInfo::exists(file) ? QIcon(file) : QIcon(QStringLiteral(":/ico/plugin.svg"));
+	return QFileInfo::exists(file) ? QIcon(file) : QIcon::fromTheme(QStringLiteral("plugin"));
 }
 
 const PluginLibrary::Plugin *PluginLibrary::find(const QString &id) const

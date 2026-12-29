@@ -228,6 +228,15 @@ License: Qt-trademark
 License: unknown
  The author has not stated a license.
 
+Files: ico/fasecad/*
+       ico/themes/fasecad/*
+       ico/themes/fasecad-dark/*
+       ico/windows_icon/application-x-qet-element.ico
+       ico/windows_icon/application-x-qet-project.ico
+       ico/windows_icon/application-x-qet-titleblock.ico
+Copyright: 2026 The FaseCAD Team
+License: GPL-2+
+
 Files: debian/*
 Copyright: 2011-2017, Laurent Trinques <scorpio@qelectrotech.org>
            2011-2015, Denis Briand <debian@denis-briand.fr>

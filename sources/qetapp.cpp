@@ -3112,15 +3112,17 @@ void QETApp::initIconTheme()
 
 /**
 	@brief QETApp::applyIconTheme
-	Select "qet-dark" for a dark palette, "qet" otherwise. Icons created
+	Select "fasecad-dark" for a dark palette, "fasecad" otherwise (see
+	misc/make_fasecad_icons.py; they inherit "qet-dark" and "qet", which
+	serve the icons they lack). Icons created
 	with QIcon::fromTheme() re-resolve on their next paint, so this can be
 	called again whenever the palette changes.
 */
 void QETApp::applyIconTheme(const QPalette &palette)
 {
 	QIcon::setThemeName(QET::Palette::isDark(palette)
-	                    ? QStringLiteral("qet-dark")
-	                    : QStringLiteral("qet"));
+	                    ? QStringLiteral("fasecad-dark")
+	                    : QStringLiteral("fasecad"));
 }
 
 /**

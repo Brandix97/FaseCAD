@@ -124,22 +124,7 @@ void PartsCatalogDialog::setServerUrl(const QUrl &url)
 
 QIcon PartsCatalogDialog::icon()
 {
-		//A mark till the catalog has an icon of its own
-	QPixmap pixmap(32, 32);
-	pixmap.fill(Qt::transparent);
-	QPainter painter(&pixmap);
-	painter.setRenderHint(QPainter::Antialiasing);
-	painter.setPen(QPen(QColor(250, 19, 12), 2, Qt::DashLine));
-	painter.setBrush(Qt::NoBrush);
-	painter.drawRoundedRect(QRectF(3, 3, 26, 26), 5, 5);
-	QFont font = painter.font();
-	font.setPixelSize(12);
-	font.setBold(true);
-	painter.setFont(font);
-	painter.setPen(QColor(250, 19, 12));
-	painter.drawText(QRectF(3, 3, 26, 26), Qt::AlignCenter, QStringLiteral("FC"));
-	painter.end();
-	return QIcon(pixmap);
+	return QIcon::fromTheme(QStringLiteral("official-catalog"));
 }
 
 PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :

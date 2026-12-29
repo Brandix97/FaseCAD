@@ -61,7 +61,7 @@ IndiTextPropertiesWidget::IndiTextPropertiesWidget(IndependentTextItem *text, QW
 	ui->setupUi(this);
 		//A function text: its translations written from its own field,
 		//as in the parts manager (Brandon, 2026-12-07)
-	m_translate = ui->m_line_edit->addAction(QIcon(QStringLiteral(":/ico/translate.svg")),
+	m_translate = ui->m_line_edit->addAction(QIcon::fromTheme(QStringLiteral("translate")),
 											 QLineEdit::TrailingPosition);
 	m_translate->setObjectName(QStringLiteral("function_text_translations"));
 	m_translate->setToolTip(tr("%1 in other languages").arg(tr("Function text")));
