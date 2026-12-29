@@ -17948,12 +17948,12 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/partsdb/partrequestdialog.cpp" line="35"/>
         <source>Request a device</source>
-        <translation type="unfinished">Solicitar un aparato</translation>
+        <translation type="unfinished">Solicitar dispositivo</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partrequestdialog.cpp" line="38"/>
         <source>Tell the FaseCAD team which device is missing from the official catalog. They get your request by email.</source>
-        <translation type="unfinished">Dile al equipo de FaseCAD qué aparato falta en el catálogo oficial. Recibirá tu solicitud por correo.</translation>
+        <translation type="unfinished">Dile al equipo de FaseCAD qué dispositivo falta en el catálogo oficial. Recibirá tu solicitud por correo.</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partrequestdialog.cpp" line="47"/>
@@ -17968,7 +17968,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/partsdb/partrequestdialog.cpp" line="55"/>
         <source>The page or the data sheet of the device (optional)</source>
-        <translation type="unfinished">La página o la hoja de datos del aparato (opcional)</translation>
+        <translation type="unfinished">La página o la hoja de datos del dispositivo (opcional)</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partrequestdialog.cpp" line="56"/>
@@ -18719,12 +18719,12 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/partsdb/partscatalogdialog.cpp" line="255"/>
         <source>Request a device...</source>
-        <translation type="unfinished">Solicitar un aparato...</translation>
+        <translation type="unfinished">Solicitar dispositivo...</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partscatalogdialog.cpp" line="257"/>
         <source>Is a device missing? Ask the FaseCAD team to add it to the catalog</source>
-        <translation type="unfinished">¿Falta un aparato? Pide al equipo de FaseCAD que lo añada al catálogo</translation>
+        <translation type="unfinished">¿Falta un dispositivo? Pide al equipo de FaseCAD que lo añada al catálogo</translation>
     </message>
     <message>
         <location filename="../sources/partsdb/partscatalogdialog.cpp" line="553"/>

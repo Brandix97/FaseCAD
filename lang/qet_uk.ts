@@ -506,7 +506,7 @@
     <message>
         <location filename="../sources/richtext/addlinkdialog.ui" line="36"/>
         <source>URL:</source>
-        <translation>Посилання:=Link:</translation>
+        <translation>Посилання:</translation>
     </message>
 </context>
 <context>
