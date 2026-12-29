@@ -914,6 +914,11 @@
         <source>You:</source>
         <translation type="unfinished">你：</translation>
     </message>
+    <message>
+        <location filename="../sources/scripting/assistantpanel.cpp" line="208"/>
+        <source>%1 added to your parts database</source>
+        <translation type="unfinished">%1 已添加到您的零件資料庫</translation>
+    </message>
 </context>
 <context>
     <name>AssistantSession</name>
@@ -992,6 +997,56 @@
         <location filename="../sources/scripting/assistantsession.cpp" line="451"/>
         <source>AI: %1</source>
         <translation type="unfinished">AI：%1</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="433"/>
+        <source>The AI included this month is used up.</source>
+        <translation type="unfinished">本月包含的 AI 額度已用完。</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="434"/>
+        <source>Too many requests to the AI in the last hour: try again in a while.</source>
+        <translation type="unfinished">最近一小時內對 AI 的請求過多：請稍後再試。</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="435"/>
+        <source>The AI service is not open yet.</source>
+        <translation type="unfinished">AI 服務尚未開放。</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="436"/>
+        <source>This conversation is from an earlier version of the AI: start a new one.</source>
+        <translation type="unfinished">此對話來自較早版本的 AI：請開始新對話。</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="437"/>
+        <source>This conversation is too long for the AI: start a new one.</source>
+        <translation type="unfinished">此對話對 AI 來說過長：請開始新對話。</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="438"/>
+        <source>The AI is busy right now: try again in a while.</source>
+        <translation type="unfinished">AI 目前正忙：請稍後再試。</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="439"/>
+        <source>The AI did not accept the request.</source>
+        <translation type="unfinished">AI 未接受該請求。</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="440"/>
+        <source>The AI failed: try again in a while.</source>
+        <translation type="unfinished">AI 出錯：請稍後再試。</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="441"/>
+        <source>The AI service cannot reach the AI: try again in a while.</source>
+        <translation type="unfinished">AI 服務無法連線到 AI：請稍後再試。</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="494"/>
+        <source>Looking for articles...</source>
+        <translation type="unfinished">正在尋找物料...</translation>
     </message>
 </context>
 <context>
@@ -17700,6 +17755,59 @@ Do you still want to link this slave contact?</source>
     </message>
 </context>
 <context>
+    <name>PartRequestDialog</name>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="35"/>
+        <source>Request a device</source>
+        <translation type="unfinished">請求添加設備</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="38"/>
+        <source>Tell the FaseCAD team which device is missing from the official catalog. They get your request by email.</source>
+        <translation type="unfinished">告訴 FaseCAD 團隊官方目錄中缺少哪個設備。團隊會通過電子郵件收到您的請求。</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="47"/>
+        <source>Manufacturer:</source>
+        <translation type="unfinished">製造商：</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="51"/>
+        <source>Order number:</source>
+        <translation type="unfinished">訂貨號：</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="55"/>
+        <source>The page or the data sheet of the device (optional)</source>
+        <translation type="unfinished">設備的網頁或資料表（可選）</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="56"/>
+        <source>Link:</source>
+        <translation type="unfinished">連結：</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="59"/>
+        <source>Anything else that helps (optional)</source>
+        <translation type="unfinished">其他有幫助的資訊（可選）</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="61"/>
+        <source>Comments:</source>
+        <translation type="unfinished">備註：</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="69"/>
+        <source>Send</source>
+        <translation type="unfinished">發送</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="104"/>
+        <source>Sending...</source>
+        <translation type="unfinished">正在發送...</translation>
+    </message>
+</context>
+<context>
     <name>PartTerminal</name>
     <message>
         <location filename="../sources/editor/graphicspart/partterminal.cpp" line="597"/>
@@ -18389,6 +18497,21 @@ Do you still want to link this slave contact?</source>
         <location filename="../sources/partsdb/partscatalogdialog.cpp" line="181"/>
         <source>Clear filters</source>
         <translation type="unfinished">清除篩選</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="255"/>
+        <source>Request a device...</source>
+        <translation type="unfinished">請求添加設備...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="257"/>
+        <source>Is a device missing? Ask the FaseCAD team to add it to the catalog</source>
+        <translation type="unfinished">缺少設備？請 FaseCAD 團隊將其添加到目錄</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="553"/>
+        <source>Request sent. The FaseCAD team will answer you by email.</source>
+        <translation type="unfinished">請求已發送。FaseCAD 團隊會通過電子郵件回覆您。</translation>
     </message>
 </context>
 <context>

@@ -916,6 +916,11 @@
         <source>You:</source>
         <translation type="unfinished">Sie:</translation>
     </message>
+    <message>
+        <location filename="../sources/scripting/assistantpanel.cpp" line="208"/>
+        <source>%1 added to your parts database</source>
+        <translation type="unfinished">%1 zu Ihrer Artikeldatenbank hinzugefügt</translation>
+    </message>
 </context>
 <context>
     <name>AssistantSession</name>
@@ -994,6 +999,56 @@
         <location filename="../sources/scripting/assistantsession.cpp" line="451"/>
         <source>AI: %1</source>
         <translation type="unfinished">KI: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="433"/>
+        <source>The AI included this month is used up.</source>
+        <translation type="unfinished">Das in diesem Monat enthaltene KI-Budget ist aufgebraucht.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="434"/>
+        <source>Too many requests to the AI in the last hour: try again in a while.</source>
+        <translation type="unfinished">Zu viele Anfragen an die KI in der letzten Stunde: versuchen Sie es später erneut.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="435"/>
+        <source>The AI service is not open yet.</source>
+        <translation type="unfinished">Der KI-Dienst ist noch nicht verfügbar.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="436"/>
+        <source>This conversation is from an earlier version of the AI: start a new one.</source>
+        <translation type="unfinished">Dieses Gespräch stammt aus einer früheren Version der KI: beginnen Sie ein neues.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="437"/>
+        <source>This conversation is too long for the AI: start a new one.</source>
+        <translation type="unfinished">Dieses Gespräch ist zu lang für die KI: beginnen Sie ein neues.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="438"/>
+        <source>The AI is busy right now: try again in a while.</source>
+        <translation type="unfinished">Die KI ist gerade ausgelastet: versuchen Sie es später erneut.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="439"/>
+        <source>The AI did not accept the request.</source>
+        <translation type="unfinished">Die KI hat die Anfrage nicht angenommen.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="440"/>
+        <source>The AI failed: try again in a while.</source>
+        <translation type="unfinished">Die KI ist ausgefallen: versuchen Sie es später erneut.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="441"/>
+        <source>The AI service cannot reach the AI: try again in a while.</source>
+        <translation type="unfinished">Der KI-Dienst kann die KI nicht erreichen: versuchen Sie es später erneut.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="494"/>
+        <source>Looking for articles...</source>
+        <translation type="unfinished">Artikel werden gesucht...</translation>
     </message>
 </context>
 <context>
@@ -17847,6 +17902,59 @@ Möchten Sie diesen Slave-Kontakt trotzdem verbinden?</translation>
     </message>
 </context>
 <context>
+    <name>PartRequestDialog</name>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="35"/>
+        <source>Request a device</source>
+        <translation type="unfinished">Gerät anfragen</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="38"/>
+        <source>Tell the FaseCAD team which device is missing from the official catalog. They get your request by email.</source>
+        <translation type="unfinished">Teilen Sie dem FaseCAD-Team mit, welches Gerät im offiziellen Katalog fehlt. Es erhält Ihre Anfrage per E-Mail.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="47"/>
+        <source>Manufacturer:</source>
+        <translation type="unfinished">Hersteller:</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="51"/>
+        <source>Order number:</source>
+        <translation type="unfinished">Bestellnummer:</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="55"/>
+        <source>The page or the data sheet of the device (optional)</source>
+        <translation type="unfinished">Die Webseite oder das Datenblatt des Geräts (optional)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="56"/>
+        <source>Link:</source>
+        <translation type="unfinished">Link:</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="59"/>
+        <source>Anything else that helps (optional)</source>
+        <translation type="unfinished">Weitere hilfreiche Angaben (optional)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="61"/>
+        <source>Comments:</source>
+        <translation type="unfinished">Kommentare:</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="69"/>
+        <source>Send</source>
+        <translation type="unfinished">Senden</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="104"/>
+        <source>Sending...</source>
+        <translation type="unfinished">Wird gesendet...</translation>
+    </message>
+</context>
+<context>
     <name>PartTerminal</name>
     <message>
         <location filename="../sources/editor/graphicspart/partterminal.cpp" line="597"/>
@@ -18541,6 +18649,21 @@ Möchten Sie diesen Slave-Kontakt trotzdem verbinden?</translation>
         <location filename="../sources/partsdb/partscatalogdialog.cpp" line="181"/>
         <source>Clear filters</source>
         <translation type="unfinished">Filter zurücksetzen</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="255"/>
+        <source>Request a device...</source>
+        <translation type="unfinished">Gerät anfragen...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="257"/>
+        <source>Is a device missing? Ask the FaseCAD team to add it to the catalog</source>
+        <translation type="unfinished">Fehlt ein Gerät? Bitten Sie das FaseCAD-Team, es in den Katalog aufzunehmen</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="553"/>
+        <source>Request sent. The FaseCAD team will answer you by email.</source>
+        <translation type="unfinished">Anfrage gesendet. Das FaseCAD-Team antwortet Ihnen per E-Mail.</translation>
     </message>
 </context>
 <context>

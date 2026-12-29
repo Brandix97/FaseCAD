@@ -914,6 +914,11 @@
         <source>You:</source>
         <translation type="unfinished">Siz:</translation>
     </message>
+    <message>
+        <location filename="../sources/scripting/assistantpanel.cpp" line="208"/>
+        <source>%1 added to your parts database</source>
+        <translation type="unfinished">%1 parça veritabanınıza eklendi</translation>
+    </message>
 </context>
 <context>
     <name>AssistantSession</name>
@@ -992,6 +997,56 @@
         <location filename="../sources/scripting/assistantsession.cpp" line="451"/>
         <source>AI: %1</source>
         <translation type="unfinished">YZ: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="433"/>
+        <source>The AI included this month is used up.</source>
+        <translation type="unfinished">Bu ay dahil olan YZ kullanımı bitti.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="434"/>
+        <source>Too many requests to the AI in the last hour: try again in a while.</source>
+        <translation type="unfinished">Son bir saatte YZ&apos;ye çok fazla istek gönderildi: bir süre sonra yeniden deneyin.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="435"/>
+        <source>The AI service is not open yet.</source>
+        <translation type="unfinished">YZ hizmeti henüz açık değil.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="436"/>
+        <source>This conversation is from an earlier version of the AI: start a new one.</source>
+        <translation type="unfinished">Bu sohbet YZ&apos;nin önceki bir sürümünden: yeni bir sohbet başlatın.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="437"/>
+        <source>This conversation is too long for the AI: start a new one.</source>
+        <translation type="unfinished">Bu sohbet YZ için çok uzun: yeni bir sohbet başlatın.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="438"/>
+        <source>The AI is busy right now: try again in a while.</source>
+        <translation type="unfinished">YZ şu anda meşgul: bir süre sonra yeniden deneyin.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="439"/>
+        <source>The AI did not accept the request.</source>
+        <translation type="unfinished">YZ isteği kabul etmedi.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="440"/>
+        <source>The AI failed: try again in a while.</source>
+        <translation type="unfinished">YZ başarısız oldu: bir süre sonra yeniden deneyin.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="441"/>
+        <source>The AI service cannot reach the AI: try again in a while.</source>
+        <translation type="unfinished">YZ hizmeti YZ&apos;ye ulaşamıyor: bir süre sonra yeniden deneyin.</translation>
+    </message>
+    <message>
+        <location filename="../sources/scripting/assistantsession.cpp" line="494"/>
+        <source>Looking for articles...</source>
+        <translation type="unfinished">Ürünler aranıyor...</translation>
     </message>
 </context>
 <context>
@@ -17714,6 +17769,59 @@ Yine de bu bağımlı kontağı bağlamak istiyor musunuz?</translation>
     </message>
 </context>
 <context>
+    <name>PartRequestDialog</name>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="35"/>
+        <source>Request a device</source>
+        <translation type="unfinished">Cihaz iste</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="38"/>
+        <source>Tell the FaseCAD team which device is missing from the official catalog. They get your request by email.</source>
+        <translation type="unfinished">Resmi katalogda hangi cihazın eksik olduğunu FaseCAD ekibine bildirin. İsteğiniz ekibe e-postayla ulaşır.</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="47"/>
+        <source>Manufacturer:</source>
+        <translation type="unfinished">Üretici:</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="51"/>
+        <source>Order number:</source>
+        <translation type="unfinished">Sipariş numarası:</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="55"/>
+        <source>The page or the data sheet of the device (optional)</source>
+        <translation type="unfinished">Cihazın web sayfası veya veri sayfası (isteğe bağlı)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="56"/>
+        <source>Link:</source>
+        <translation type="unfinished">Bağlantı:</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="59"/>
+        <source>Anything else that helps (optional)</source>
+        <translation type="unfinished">Yardımcı olacak diğer bilgiler (isteğe bağlı)</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="61"/>
+        <source>Comments:</source>
+        <translation type="unfinished">Yorumlar:</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="69"/>
+        <source>Send</source>
+        <translation type="unfinished">Gönder</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partrequestdialog.cpp" line="104"/>
+        <source>Sending...</source>
+        <translation type="unfinished">Gönderiliyor...</translation>
+    </message>
+</context>
+<context>
     <name>PartTerminal</name>
     <message>
         <location filename="../sources/editor/graphicspart/partterminal.cpp" line="597"/>
@@ -18403,6 +18511,21 @@ Yine de bu bağımlı kontağı bağlamak istiyor musunuz?</translation>
         <location filename="../sources/partsdb/partscatalogdialog.cpp" line="181"/>
         <source>Clear filters</source>
         <translation type="unfinished">Filtreleri temizle</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="255"/>
+        <source>Request a device...</source>
+        <translation type="unfinished">Cihaz iste...</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="257"/>
+        <source>Is a device missing? Ask the FaseCAD team to add it to the catalog</source>
+        <translation type="unfinished">Eksik bir cihaz mı var? FaseCAD ekibinden kataloğa eklemesini isteyin</translation>
+    </message>
+    <message>
+        <location filename="../sources/partsdb/partscatalogdialog.cpp" line="553"/>
+        <source>Request sent. The FaseCAD team will answer you by email.</source>
+        <translation type="unfinished">İstek gönderildi. FaseCAD ekibi size e-postayla yanıt verecek.</translation>
     </message>
 </context>
 <context>
