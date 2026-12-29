@@ -86,8 +86,9 @@ class FaseCadServices : public QObject
 			/// Every how long the session is kept alive, ms
 		static int keepAliveInterval() {return 5 * 60 * 1000;}
 
-		enum class Kind {Bug, Support};
-			/// Send a bug report or a request for support; sent() when done.
+			/// Device: a device missing from the official catalog
+		enum class Kind {Bug, Support, Device};
+			/// Send a bug report, a request for support or for a device; sent() when done.
 			/// @p project: the file of a saved project sent with it, or
 			/// empty
 		void send(Kind kind, const QString &subject, const QString &text,

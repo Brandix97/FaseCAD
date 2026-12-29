@@ -17,10 +17,15 @@
 */
 #include "assistantsession.h"
 
+#include "assistantparts.h"
+
 #include "qetscriptapi.h"
 #include "qetscripting.h"
 #include "../diagram.h"
+#include "../partsdb/partsdatabase.h"
+#include "../partsdb/partsmanagerdialog.h"
 #include "../diagramview.h"
+#include "../projectview.h"
 #include "../qetapp.h"
 #include "../qetdiagrameditor.h"
 #include "../qetgraphicsitem/conductor.h"
@@ -44,6 +49,8 @@
 namespace {
 	const QString url_key = QStringLiteral("assistant/url");
 	const QString default_url = QStringLiteral("https://api.fasecad.com/ia.php");
+		/// The name the service gives a conversation, both ways
+	const QByteArray conversation_header = "X-FaseCAD-Conversacion";
 		/// The fallback of the API on a declined request (beta)
 	const QByteArray fallback_beta = "server-side-fallback-2026-07-01";
 	const QString panel_symbols = QStringLiteral("common://10_electric/05_iec_60617_cuadros");
@@ -62,7 +69,13 @@ AssistantSession::AssistantSession(QETDiagramEditor *editor, QObject *parent) :
 	QObject(parent),
 	m_editor(editor),
 	m_network(new QNetworkAccessManager(this))
-{}
+{
+	m_parts = new AssistantParts(m_network, this);
+	connect(m_parts, &AssistantParts::added, this, [this](const QString &name) {
+		emit PartsDatabaseChanges::instance()->changed();
+		emit partAdded(name);
+	});
+}
 
 QUrl AssistantSession::serverUrl()
 {
@@ -155,7 +168,9 @@ QJsonArray AssistantSession::tools()
 					{QStringLiteral("description"), QStringLiteral("e.g. common://10_electric/05_iec_60617_cuadros")}}}}},
 			{QStringLiteral("required"), QJsonArray{QStringLiteral("folder")}},
 			{QStringLiteral("additionalProperties"), false}}}};
-	return {run_script, list_symbols};
+	QJsonArray all{run_script, list_symbols};
+	for (const QJsonValue &tool : AssistantParts::tools()) all.append(tool);
+	return all;
 }
 
 void AssistantSession::ask(const QString &instruction)
@@ -163,6 +178,9 @@ void AssistantSession::ask(const QString &instruction)
 	if (m_running || instruction.trimmed().isEmpty()) return;
 	m_running = true;
 	m_steps = 0;
+	m_project = m_editor ? m_editor->currentProject() : nullptr;
+	if (!m_project && m_editor && m_editor->openedProjects().size() == 1)
+		m_project = m_editor->openedProjects().first()->project();
 	m_messages.append(QJsonObject{
 		{QStringLiteral("role"), QStringLiteral("user")},
 		{QStringLiteral("content"), QJsonArray{
@@ -182,12 +200,22 @@ void AssistantSession::stop()
 		reply->abort();
 		reply->deleteLater();
 	}
+	m_parts->abort();
+		//A call without its result spoils the conversation: those left
+		//are told as not run
+	if (m_waiting) {
+		m_waiting = false;
+		m_running = false;
+		toolDone(m_use, {{QStringLiteral("error"), QStringLiteral("Not run: the user stopped it.")}});
+		m_running = true;
+	}
 	finish(QStringLiteral("stopped"));
 }
 
 void AssistantSession::clear()
 {
 	stop();
+	m_conversation.clear();
 	m_messages = QJsonArray();
 }
 
@@ -229,6 +257,7 @@ void AssistantSession::post()
 	request.setRawHeader("Accept", "text/event-stream");
 		//The fasecad.com account of the user
 	FaseCadAccount::applyTo(request);
+	if (!m_conversation.isEmpty()) request.setRawHeader(conversation_header, m_conversation);
 		//A long silence while the model thinks is not an end: only five
 		//minutes without a byte is
 	request.setTransferTimeout(300000);
@@ -243,6 +272,8 @@ void AssistantSession::readEvents()
 	if (!m_reply) return;
 	const int status = m_reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 	if (status && status != 200) return;   //An error: read whole at the end
+	if (status && m_reply->hasRawHeader(conversation_header))
+		m_conversation = m_reply->rawHeader(conversation_header);
 	m_buffer += m_reply->readAll();
 	m_buffer.replace("\r\n", "\n");
 	int end;
@@ -316,8 +347,7 @@ void AssistantSession::handleEvent(const QString &event, const QJsonObject &data
 	} else if (event == QLatin1String("message_stop")) {
 		m_message_done = true;
 	} else if (event == QLatin1String("error")) {
-		m_stream_error = data.value(QStringLiteral("error")).toObject()
-				.value(QStringLiteral("message")).toString();
+		m_stream_error = errorText(data.value(QStringLiteral("error")).toObject(), 200);
 	}
 }
 
@@ -330,10 +360,9 @@ void AssistantSession::replyDone()
 	const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 	if (status != 200) {
 		const QByteArray body = reply->readAll();
-		QString message = QJsonDocument::fromJson(body).object().value(QStringLiteral("error"))
-				.toObject().value(QStringLiteral("message")).toString();
-		if (message.isEmpty())
-			message = QJsonDocument::fromJson(body).object().value(QStringLiteral("error")).toString();
+		const QJsonValue error = QJsonDocument::fromJson(body).object().value(QStringLiteral("error"));
+		const bool has_code = !error.toObject().value(QStringLiteral("code")).toString().isEmpty();
+		QString message = error.isString() ? error.toString() : errorText(error.toObject(), status);
 		if (status == 409) {
 			message = tr("Your session was closed: the account is open on another computer (Sign in...).");
 			FaseCadServices::instance()->sessionClosed();
@@ -343,7 +372,7 @@ void AssistantSession::replyDone()
 					: tr("The AI service asks for your user and password (Sign in...).");
 		else if (status == 402)
 			message = tr("The AI is part of FaseCAD Pro: subscribe at my.fasecad.com, then sign in again.");
-		else if (status == 429)
+		else if (status == 429 && !has_code)
 			message = tr("The AI is busy, or the AI included this month is used up: try again in a while.");
 		if (message.isEmpty())
 			message = status ? tr("The AI service answered %1.").arg(status) : reply->errorString();
@@ -372,29 +401,14 @@ void AssistantSession::messageDone()
 								  {QStringLiteral("content"), content}});
 
 	if (m_stop_reason == QLatin1String("tool_use")) {
-		QJsonArray results;
-		const bool too_many = ++m_steps > m_max_steps;
+		m_uses.clear();
+		m_results = QJsonArray();
 		for (const QJsonValue &value : std::as_const(content)) {
 			const QJsonObject block = value.toObject();
-			if (block.value(QStringLiteral("type")).toString() != QLatin1String("tool_use")) continue;
-			QJsonObject result = too_many
-					? QJsonObject{{QStringLiteral("content"), QStringLiteral("Not run: the limit of steps for one instruction is reached.")},
-								  {QStringLiteral("is_error"), true}}
-					: runTool(block);
-			result.insert(QStringLiteral("type"), QStringLiteral("tool_result"));
-			result.insert(QStringLiteral("tool_use_id"), block.value(QStringLiteral("id")));
-			results.append(result);
+			if (block.value(QStringLiteral("type")).toString() == QLatin1String("tool_use")) m_uses << block;
 		}
-			//Every result of the turn in one message, so the history
-			//stays whole whatever comes next
-		m_messages.append(QJsonObject{{QStringLiteral("role"), QStringLiteral("user")},
-									  {QStringLiteral("content"), results}});
-		if (too_many) {
-			finish(QStringLiteral("steps"), tr("Stopped after %1 steps: say how to go on.").arg(m_max_steps));
-			return;
-		}
-		if (!m_running) return;   //Stopped while a script ran
-		post();
+		++m_steps;
+		runNext();
 		return;
 	}
 	if (m_stop_reason == QLatin1String("pause_turn")) {
@@ -412,6 +426,36 @@ void AssistantSession::messageDone()
 	finish(QStringLiteral("end_turn"));
 }
 
+QString AssistantSession::errorText(const QJsonObject &error, int status)
+{
+	const QString code = error.value(QStringLiteral("code")).toString();
+	QString text;
+	if (code == QLatin1String("limite_mes")) text = tr("The AI included this month is used up.");
+	else if (code == QLatin1String("limite_hora")) text = tr("Too many requests to the AI in the last hour: try again in a while.");
+	else if (code == QLatin1String("sin_configurar")) text = tr("The AI service is not open yet.");
+	else if (code == QLatin1String("conversacion_antigua")) text = tr("This conversation is from an earlier version of the AI: start a new one.");
+	else if (code == QLatin1String("ia_demasiado_larga")) text = tr("This conversation is too long for the AI: start a new one.");
+	else if (code == QLatin1String("ia_ocupada")) text = tr("The AI is busy right now: try again in a while.");
+	else if (code == QLatin1String("ia_rechazada")) text = tr("The AI did not accept the request.");
+	else if (code == QLatin1String("ia_fallo")) text = tr("The AI failed: try again in a while.");
+	else if (code == QLatin1String("ia_sin_conexion")) text = tr("The AI service cannot reach the AI: try again in a while.");
+	else text = error.value(QStringLiteral("message")).toString();
+	if (text.isEmpty()) {
+		if (!status) return QString();   //Not reached: the network says why
+		text = tr("The AI service answered %1.").arg(status);
+	}
+
+		//What to quote when asking for help
+	QStringList details;
+	const int api_status = error.value(QStringLiteral("api_status")).toInt();
+	if (api_status && api_status != 200) details << QString::number(api_status);
+	for (const char *key : {"api_type", "request_id"}) {
+		const QString value = error.value(QLatin1String(key)).toString();
+		if (!value.isEmpty()) details << value;
+	}
+	return details.isEmpty() ? text : QStringLiteral("%1 (%2)").arg(text, details.join(QStringLiteral(", ")));
+}
+
 void AssistantSession::finish(const QString &reason, const QString &message)
 {
 	if (!m_running) return;
@@ -420,25 +464,61 @@ void AssistantSession::finish(const QString &reason, const QString &message)
 	emit finished(reason, message);
 }
 
-QJsonObject AssistantSession::runTool(const QJsonObject &use)
+void AssistantSession::runNext()
 {
+	const bool too_many = m_steps > m_max_steps;
+	if (m_uses.isEmpty()) {
+			//Every result of the turn in one message, so the history
+			//stays whole whatever comes next
+		m_messages.append(QJsonObject{{QStringLiteral("role"), QStringLiteral("user")},
+									  {QStringLiteral("content"), m_results}});
+		if (!m_running) return;   //Stopped while a tool ran
+		if (too_many)
+			finish(QStringLiteral("steps"), tr("Stopped after %1 steps: say how to go on.").arg(m_max_steps));
+		else
+			post();
+		return;
+	}
+	const QJsonObject use = m_uses.takeFirst();
 	const QString name = use.value(QStringLiteral("name")).toString();
 	const QJsonObject input = use.value(QStringLiteral("input")).toObject();
-	QJsonObject answer;
-	if (name == QLatin1String("run_script")) answer = runScript(input);
-	else if (name == QLatin1String("list_symbols")) answer = listSymbols(input);
-	else answer = QJsonObject{{QStringLiteral("error"), QStringLiteral("no such tool")}};
-	QJsonObject result{{QStringLiteral("content"), compact(answer)}};
+	if (too_many)
+		toolDone(use, {{QStringLiteral("error"), QStringLiteral("Not run: the limit of steps for one instruction is reached.")}});
+	else if (!m_running)
+		toolDone(use, {{QStringLiteral("error"), QStringLiteral("Not run: the user stopped it.")}});
+	else if (name == QLatin1String("run_script"))
+		toolDone(use, runScript(input));
+	else if (name == QLatin1String("list_symbols"))
+		toolDone(use, listSymbols(input));
+	else if (AssistantParts::handles(name)) {
+		emit statusChanged(tr("Looking for articles..."));
+		m_waiting = true;
+		m_use = use;
+		m_parts->run(name, input, [this, use](const QJsonObject &answer) {
+			m_waiting = false;
+			toolDone(use, answer);
+		});
+	} else
+		toolDone(use, {{QStringLiteral("error"), QStringLiteral("no such tool")}});
+}
+
+void AssistantSession::toolDone(const QJsonObject &use, const QJsonObject &answer)
+{
+	QJsonObject result{{QStringLiteral("type"), QStringLiteral("tool_result")},
+					   {QStringLiteral("tool_use_id"), use.value(QStringLiteral("id"))},
+					   {QStringLiteral("content"), compact(answer)}};
 	if (answer.contains(QStringLiteral("error")) && !answer.value(QStringLiteral("ok")).toBool())
 		result.insert(QStringLiteral("is_error"), true);
-	return result;
+	m_results.append(result);
+	runNext();
 }
 
 QJsonObject AssistantSession::runScript(const QJsonObject &input)
 {
 	const QString title = input.value(QStringLiteral("title")).toString().trimmed();
 	const QString code = input.value(QStringLiteral("code")).toString();
-	QETProject *project = m_editor ? m_editor->currentProject() : nullptr;
+	ProjectView *project_view = projectView();
+	QETProject *project = project_view ? project_view->project() : nullptr;
 	if (!project) {
 		emit scriptRan(title, false, QString(), tr("No project is open."));
 		return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("no project is open in FaseCAD")}};
@@ -450,7 +530,7 @@ QJsonObject AssistantSession::runScript(const QJsonObject &input)
 	run.no_files = true;
 	const QString step = title.isEmpty() ? tr("AI") : tr("AI: %1").arg(title);
 	const bool ok = QetScripting::runSource(code, QStringLiteral("ia:") + title, step,
-											project, m_editor->currentDiagramView(), &run);
+											project, project_view->currentDiagram(), &run);
 	QJsonObject answer{{QStringLiteral("ok"), ok},
 					   {QStringLiteral("log"), QJsonArray::fromStringList(run.log)},
 					   {QStringLiteral("undo"), run.undoText}};
@@ -511,15 +591,34 @@ QJsonObject AssistantSession::listSymbols(const QJsonObject &input) const
 			{QStringLiteral("symbols"), symbols}};
 }
 
+/**
+	@brief AssistantSession::projectView
+	The project the instruction was given on, whatever window has the focus
+	by now: while another window, or none, is active the editor has no
+	current project, and the first script of an instruction was refused
+	(Brandon, 2026-12-29). Another project shown meanwhile is not touched.
+	@return its view, nullptr once it is closed
+*/
+ProjectView *AssistantSession::projectView() const
+{
+	if (!m_editor || !m_project) return nullptr;
+	for (ProjectView *view : m_editor->openedProjects())
+		if (view->project() == m_project) return view;
+	return nullptr;
+}
+
 QString AssistantSession::context() const
 {
 	QJsonObject state;
-	QETProject *project = m_editor ? m_editor->currentProject() : nullptr;
+	state.insert(QStringLiteral("parts_database"), PartsDatabase::isEnabled());
+	state.insert(QStringLiteral("signed_in"), FaseCadAccount::isSet());
+	ProjectView *project_view = projectView();
+	QETProject *project = project_view ? project_view->project() : nullptr;
 	if (!project) {
 		state.insert(QStringLiteral("project"), QJsonValue::Null);
 		return compact(state);
 	}
-	DiagramView *view = m_editor->currentDiagramView();
+	DiagramView *view = project_view->currentDiagram();
 	Diagram *shown = view ? view->diagram() : nullptr;
 	const QList<Diagram *> folios = project->diagrams();
 	QJsonArray titles;

@@ -853,6 +853,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/partsdb/partsdbsettingsdialog.h
   ${QET_DIR}/sources/partsdb/partsserverdialog.cpp
   ${QET_DIR}/sources/partsdb/partsserverdialog.h
+  ${QET_DIR}/sources/partsdb/partrequestdialog.cpp
+  ${QET_DIR}/sources/partsdb/partrequestdialog.h
   ${QET_DIR}/sources/partsdb/partscatalogdialog.cpp
   ${QET_DIR}/sources/partsdb/partscatalogdialog.h
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/changeterminallevel.cpp
@@ -1332,6 +1334,8 @@ list(APPEND QET_SRC_FILES
   ${QET_DIR}/sources/scripting/macrorecorder.h
   ${QET_DIR}/sources/scripting/assistantinfo.cpp
   ${QET_DIR}/sources/scripting/assistantinfo.h
+  ${QET_DIR}/sources/scripting/assistantparts.cpp
+  ${QET_DIR}/sources/scripting/assistantparts.h
   ${QET_DIR}/sources/scripting/assistantsession.cpp
   ${QET_DIR}/sources/scripting/assistantsession.h
   ${QET_DIR}/sources/scripting/assistantpanel.cpp

@@ -2488,6 +2488,8 @@ qet_add_app_test(tst_partscatalog tst_partscatalog.cpp)
 
 # The IA panel: an instruction carried out on the open project through the AI service.
 qet_add_app_test(tst_assistant tst_assistant.cpp)
+target_compile_definitions(tst_assistant PRIVATE
+  QET_ELEMENTS_DIR="${QET_DIR}/elements")
 # The account buttons by the command tabs: sign in, report a bug,
 # request support, against a server answering as cuenta.php.
 qet_add_app_test(tst_accountbuttons tst_accountbuttons.cpp)

@@ -431,6 +431,9 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE QString elementLabel(int folioIndex, const QString &elementUuid) const;
 		Q_INVOKABLE bool setElementLabel(int folioIndex, const QString &elementUuid, const QString &label);
 
+		// -- the real article of an element, from the parts database --
+		Q_INVOKABLE bool setElementPart(int folioIndex, const QString &elementUuid,
+										const QString &manufacturer, const QString &orderNumber);
 		// -- wire two terminals together --
 		Q_INVOKABLE bool addConductor(int folioIndex,
 									  const QString &elementUuidA, int terminalIndexA,
@@ -549,6 +552,10 @@ class QetScriptApi : public QObject
 								 const QString &query);
 		Q_INVOKABLE bool deleteTable(int folioIndex, int tableIndex);
 		Q_INVOKABLE bool setTablePosition(int folioIndex, int tableIndex, double x, double y);
+
+		// -- what a folio holds besides elements, wires, texts, shapes,
+		//    tables and images; read only --
+		Q_INVOKABLE QStringList otherItems(int folioIndex) const;
 
 		// -- texts that sit on a wire --
 		Q_INVOKABLE int clearTextsFromWires(int folioIndex, double distance = 4, double maxMove = 30);

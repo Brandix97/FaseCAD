@@ -25,9 +25,12 @@
 #include <QPointer>
 #include <QUrl>
 
+class AssistantParts;
 class QETDiagramEditor;
 class QNetworkAccessManager;
 class QNetworkReply;
+class ProjectView;
+class QETProject;
 
 /**
 	A conversation with the AI of the "IA" panel (Brandon, 2026-11-25): the
@@ -37,7 +40,8 @@ class QNetworkReply;
 	the key and passes it to the Claude API (Messages API, streamed). The
 	loop of tool calls runs here: the model writes scripts (run_script) that
 	act on the open project through the scripting API, each script one
-	undo step, and looks up symbols of the collection (list_symbols). No
+	undo step, looks up symbols of the collection (list_symbols) and real
+	articles (AssistantParts). No
 	script writes a file: saving and exporting stay the user's.
 
 	The conversation is only ever added to, its answers kept as they came
@@ -78,6 +82,9 @@ class AssistantSession : public QObject
 			/// A script it ran: its title, whether it worked, the undo
 			/// step it left, what it logged or the error
 		void scriptRan(const QString &title, bool ok, const QString &undo, const QString &details);
+			/// An article of the official catalog it put into the parts
+			/// database of the user
+		void partAdded(const QString &name);
 		void statusChanged(const QString &status);
 			/// The instruction is done: "end_turn", "stopped", "refusal",
 			/// "max_tokens", "steps", or "error" with @p message
@@ -89,15 +96,32 @@ class AssistantSession : public QObject
 		void handleEvent(const QString &event, const QJsonObject &data);
 		void replyDone();
 		void messageDone();
+			/// The next tool call of the answer, then its results sent back
+		void runNext();
+		void toolDone(const QJsonObject &use, const QJsonObject &answer);
 		void finish(const QString &reason, const QString &message = QString());
-		QJsonObject runTool(const QJsonObject &use);
+			/// What to tell the user of the @p error the service answered
+		static QString errorText(const QJsonObject &error, int status);
 		QJsonObject runScript(const QJsonObject &input);
 		QJsonObject listSymbols(const QJsonObject &input) const;
 		QString context() const;
+		ProjectView *projectView() const;
 
 		QETDiagramEditor *m_editor = nullptr;
 		QNetworkAccessManager *m_network = nullptr;
 		QPointer<QNetworkReply> m_reply;
+			/// The project the instruction was given on
+		QPointer<QETProject> m_project;
+			/// The tool calls of the answer still to run, the results so far
+		QList<QJsonObject> m_uses;
+		QJsonArray m_results;
+		AssistantParts *m_parts = nullptr;
+			/// The call waiting for the official catalog
+		QJsonObject m_use;
+		bool m_waiting = false;
+			/// What the service calls this conversation: sent back with each
+			/// request, so that it is served the same way to its end
+		QByteArray m_conversation;
 		QJsonArray m_messages;
 		QJsonObject m_last_request;
 		QByteArray m_buffer;

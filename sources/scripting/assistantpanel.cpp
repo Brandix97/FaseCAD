@@ -203,6 +203,10 @@ AssistantPanel::AssistantPanel(QETDiagramEditor *editor, QWidget *area) :
 			line += QStringLiteral("<br><small>%1</small>").arg(details.left(300).toHtmlEscaped());
 		add(line + QStringLiteral("</p>"));
 	});
+	connect(m_session, &AssistantSession::partAdded, this, [this](const QString &name) {
+		add(QStringLiteral("<p style=\"color:gray\"><span style=\"color:#1a7f37\">✓</span> %1</p>")
+			.arg(tr("%1 added to your parts database").arg(name).toHtmlEscaped()));
+	});
 	connect(m_session, &AssistantSession::statusChanged, m_status, &QLabel::setText);
 	connect(m_session, &AssistantSession::finished, this,
 			[this](const QString &reason, const QString &message) {

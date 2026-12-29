@@ -232,7 +232,9 @@ void FaseCadServices::send(Kind kind, const QString &subject, const QString &tex
 						   const QString &project)
 {
 	const QJsonObject body{
-		{QStringLiteral("tipo"), kind == Kind::Bug ? QStringLiteral("error") : QStringLiteral("soporte")},
+		{QStringLiteral("tipo"), kind == Kind::Bug ? QStringLiteral("error")
+							  : kind == Kind::Device ? QStringLiteral("dispositivo")
+													 : QStringLiteral("soporte")},
 		{QStringLiteral("asunto"), subject.trimmed()},
 		{QStringLiteral("texto"), text.trimmed()},
 		{QStringLiteral("version"), QetVersion::productVersion()},

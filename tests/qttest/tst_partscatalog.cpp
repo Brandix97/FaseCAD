@@ -75,6 +75,8 @@ class tst_partscatalog : public QObject
 	bool m_wants_key = false;
 	bool m_pro = true;
 	bool m_admin = false;
+	QList<QJsonObject> m_requests;	///< what cuenta.php?soporte was sent
+	int m_request_code = 200;
 	QStringList m_asked;
 	bool m_gate = false;
 	QJsonArray m_makers{QStringLiteral("Acme"), QStringLiteral("R&D + Co")};
@@ -133,6 +135,10 @@ class tst_partscatalog : public QObject
 		} else if (m_gate && !(keyed && request.toLower().contains("x-fasecad-sesion: "))) {
 			code = 401;
 			body = "{\"error\":\"Hace falta una cuenta.\"}";
+		} else if (query.hasQueryItem(QStringLiteral("soporte"))) {
+			m_requests << QJsonDocument::fromJson(sent).object();
+			code = m_request_code;
+			body = code == 200 ? "{\"ok\":true}" : "{\"error\":\"No.\"}";
 		} else if (changing && !m_admin) {
 			code = 403;
 			body = "{\"error\":\"Solo los administradores pueden cambiar el catálogo.\"}";
@@ -606,11 +612,14 @@ private slots:
 		auto *error = dialog.findChild<QLabel *>(QStringLiteral("catalog_gate_error"));
 		auto *subscribe = dialog.findChild<QWidget *>(QStringLiteral("catalog_subscribe_pb"));
 		auto *add = dialog.findChild<QWidget *>(QStringLiteral("catalog_add_pb"));
-		QVERIFY(gate && table && user && password && error && subscribe && add);
+		auto *request = dialog.findChild<QWidget *>(QStringLiteral("catalog_request_pb"));
+		QVERIFY(gate && table && user && password && error && subscribe && add && request);
 			//From the start, before the server says anything
 		QVERIFY(gate->isVisible());
 		QVERIFY(!table->isVisible());
 		QVERIFY(!add->isVisible());
+			//A device is asked for from an account: nobody to answer yet
+		QVERIFY(!request->isVisible());
 		QSignalSpy listed(&dialog, &PartsCatalogDialog::listShown);
 		QVERIFY(listed.wait(10000));
 		QVERIFY(gate->isVisible());
@@ -633,6 +642,7 @@ private slots:
 		QVERIFY(table->isVisible());
 		QVERIFY(!gate->isVisible());
 		QVERIFY(add->isVisible());
+		QVERIFY(request->isVisible());
 		QCOMPARE(dialog.listed().size(), 1);
 
 			//Without FaseCAD Pro, what is offered is subscribing
@@ -655,6 +665,53 @@ private slots:
 
 		FaseCadAccount::set(QString(), QString());
 		m_gate = false;
+	}
+
+		//A device the catalog has not is asked for (Brandon, 2026-12-29)
+	void aDeviceIsRequested()
+	{
+		PartsCatalogDialog dialog;
+		QSignalSpy listed(&dialog, &PartsCatalogDialog::listShown);
+		QVERIFY(listed.wait(10000));
+		auto *button = dialog.findChild<QPushButton *>(QStringLiteral("catalog_request_pb"));
+		QVERIFY(button);
+		QVERIFY(!button->isHidden());
+		dialog.findChild<QLineEdit *>(QStringLiteral("catalog_search"))->setText(QStringLiteral("XY-99"));
+		button->click();
+		QPointer<QDialog> request = dialog.findChild<QDialog *>(QStringLiteral("part_request_dialog"));
+		QVERIFY(request);
+			//The article searched is there; it waits for the manufacturer
+		QCOMPARE(request->findChild<QLineEdit *>(QStringLiteral("request_article"))->text(),
+				 QStringLiteral("XY-99"));
+		auto *send = request->findChild<QPushButton *>(QStringLiteral("request_send_pb"));
+		QVERIFY(!send->isEnabled());
+		request->findChild<QLineEdit *>(QStringLiteral("request_manufacturer"))->setText(QStringLiteral("Acme"));
+		request->findChild<QLineEdit *>(QStringLiteral("request_link"))->setText(QStringLiteral("https://example.com/xy"));
+		QVERIFY(send->isEnabled());
+
+			//Refused: said, and what was written stays
+		m_requests.clear();
+		m_request_code = 429;
+		QSignalSpy sent(FaseCadServices::instance(), &FaseCadServices::sent);
+		send->click();
+		QVERIFY(!send->isEnabled());
+		QVERIFY(sent.wait(10000));
+		m_request_code = 200;
+		QVERIFY(request && request->isVisible());
+		QVERIFY(!request->findChild<QLabel *>(QStringLiteral("request_status"))->text().isEmpty());
+		QVERIFY(send->isEnabled());
+
+			//Taken: closed, and the catalog says so
+		send->click();
+		QVERIFY(sent.wait(10000));
+		QCOMPARE(m_requests.size(), 2);
+		const QJsonObject message = m_requests.last();
+		QCOMPARE(message.value(QStringLiteral("tipo")).toString(), QStringLiteral("dispositivo"));
+		QCOMPARE(message.value(QStringLiteral("asunto")).toString(), QStringLiteral("Acme XY-99"));
+		QCOMPARE(message.value(QStringLiteral("texto")).toString(),
+				 QStringLiteral("Manufacturer: Acme\nOrder number: XY-99\nLink: https://example.com/xy"));
+		QTRY_VERIFY(!request);
+		QVERIFY(!dialog.status().isEmpty());
 	}
 
 	void theAdministratorButtonsAreForAdministrators()

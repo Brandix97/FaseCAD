@@ -19,6 +19,7 @@
 
 #include "partcategories.h"
 #include "partpickerdialog.h"
+#include "partrequestdialog.h"
 #include "partsarchive.h"
 #include "partsdatabase.h"
 #include "partsdefaults.h"
@@ -266,6 +267,10 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	auto *bottom = new QHBoxLayout();
 	bottom->addWidget(m_replace);
 	bottom->addStretch();
+	m_request = new QPushButton(QIcon::fromTheme(QStringLiteral("request-device")), tr("Request a device..."), this);
+	m_request->setObjectName(QStringLiteral("catalog_request_pb"));
+	m_request->setToolTip(tr("Is a device missing? Ask the FaseCAD team to add it to the catalog"));
+	bottom->addWidget(m_request);
 	bottom->addWidget(buttons);
 	root->addLayout(bottom);
 
@@ -300,6 +305,7 @@ PartsCatalogDialog::PartsCatalogDialog(QWidget *parent) :
 	connect(m_edit, &QPushButton::clicked, this, &PartsCatalogDialog::editSelected);
 	connect(m_remove, &QPushButton::clicked, this, &PartsCatalogDialog::removeSelected);
 	connect(m_account, &QPushButton::clicked, this, &PartsCatalogDialog::signIn);
+	connect(m_request, &QPushButton::clicked, this, &PartsCatalogDialog::requestDevice);
 	connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
 	setProperty("replace", false);
 	connect(m_replace, &QCheckBox::toggled, this, [this](bool on) {setProperty("replace", on);});
@@ -536,6 +542,7 @@ void PartsCatalogDialog::showGate(Gate gate)
 	m_stack->setCurrentWidget(m_gate);
 	m_add->hide();
 	m_replace->hide();
+	m_request->hide();
 	(m_user->text().isEmpty() ? m_user : m_password)->setFocus();
 }
 
@@ -545,6 +552,22 @@ void PartsCatalogDialog::showCatalog()
 	m_stack->setCurrentWidget(m_catalog);
 	m_add->show();
 	m_replace->show();
+	m_request->show();
+}
+
+/**
+	@brief PartsCatalogDialog::requestDevice
+	The request begins with the manufacturer and the article searched
+*/
+void PartsCatalogDialog::requestDevice()
+{
+	auto *dialog = new PartRequestDialog(m_manufacturer->currentData().toString(),
+										 m_search->text().trimmed(), this);
+	dialog->setAttribute(Qt::WA_DeleteOnClose);
+	connect(dialog, &PartRequestDialog::requested, this, [this]() {
+		m_status->setText(tr("Request sent. The FaseCAD team will answer you by email."));
+	});
+	dialog->open();
 }
 
 /**
@@ -816,7 +839,7 @@ void PartsCatalogDialog::addSelected()
 				state->second << QStringLiteral("%1: %2").arg(name, reply->errorString());
 			} else {
 				QString error;
-				const int added = addPart(reply->readAll(), listed, &error);
+				const int added = store(reply->readAll(), property("replace").toBool(), &error);
 				if (added > 0) ++state->first;
 				else if (added < 0) state->second << QStringLiteral("%1: %2").arg(name, error);
 				else state->second << tr("%1: your database has it already").arg(name);
@@ -833,9 +856,8 @@ void PartsCatalogDialog::addSelected()
 	}
 }
 
-int PartsCatalogDialog::addPart(const QByteArray &faspart, const QJsonObject &listed, QString *error)
+int PartsCatalogDialog::store(const QByteArray &faspart, bool replace, QString *error, Part *stored)
 {
-	Q_UNUSED(listed)
 	QTemporaryDir dir;
 	if (!dir.isValid()) {
 		if (error) *error = tr("No folder for the downloaded file.");
@@ -854,9 +876,10 @@ int PartsCatalogDialog::addPart(const QByteArray &faspart, const QJsonObject &li
 	PartsDatabase database;
 	if (!database.open(PartsDatabase::path(), error)) return -1;
 	const Part &part = content->part;
+	if (stored) *stored = part;
 	const qint64 existing = part.order_number.isEmpty()
 			? 0 : database.findPart(part.manufacturer, part.order_number);
-	if (existing && !property("replace").toBool()) return 0;
+	if (existing && !replace) return 0;
 	const qint64 id = PartsArchive::store(database, *content, existing, &PartsSymbolFiles::write, error);
 	return id > 0 ? 1 : -1;
 }

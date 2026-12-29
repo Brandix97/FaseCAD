@@ -20,12 +20,16 @@
 #include <QRegularExpression>
 #include <optional>
 
+#include "../partsdb/partsdatabase.h"
+#include "../partsdb/partsplacement.h"
 #include "../ElementsCollection/elementslocation.h"
 #include "../QPropertyUndoCommand/qpropertyundocommand.h"
 #include "../cli_export.h"
 #include "../dataBase/qetdbfile.h"
 #include "../diagram.h"
 #include "../bomexport.h"
+#include "../cabinet/cabinetitem.h"
+#include "../cabinet/cabinetrouting.h"
 #include "../cablelist/cablelistrows.h"
 #include "../cablelist/cablequerywidget.h"
 #include "../dataBase/ui/elementquerywidget.h"
@@ -51,6 +55,9 @@
 #include "../conductorsegment.h"
 #include "../conductorrouter.h"
 #include "../qetgraphicsitem/diagramimageitem.h"
+#include "../qetgraphicsitem/dimensionitem.h"
+#include "../TerminalStrip/GraphicsItem/terminalstripitem.h"
+#include "../TerminalStrip/terminalstrip.h"
 #include "../utils/qetsettings.h"
 #include "assistantinfo.h"
 #include "scriptdialog.h"
@@ -790,6 +797,42 @@ bool QetScriptApi::setInfoKey(int folioIndex, const QString &elementUuid,
 
 	auto *cmd = new ChangeElementInformationCommand(element, old_info, new_info);
 	m_project->undoStack()->push(cmd);
+	return true;
+}
+
+/**
+	@brief QetScriptApi::setElementPart
+	Make the element the article @p orderNumber of @p manufacturer of the
+	parts database, in the place of any it has: its Parts tab, and its
+	information (description, article number, manufacturer...) written as
+	when the part is dragged onto the folio. One undo step.
+	@return false, the reason logged, when the database has no such article
+*/
+bool QetScriptApi::setElementPart(int folioIndex, const QString &elementUuid,
+								  const QString &manufacturer, const QString &orderNumber)
+{
+	if (!m_project) return false;
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.setElementPart: project is read-only"));
+		return false;
+	}
+	Element *element = findElement(folioIndex, elementUuid);
+	if (!element) return false;
+	PartsDatabase database;
+	QString error;
+	if (!PartsDatabase::isEnabled()) error = QStringLiteral("the parts database is turned off");
+	else if (!database.open(PartsDatabase::path(), &error)) {
+		if (error.isEmpty()) error = QStringLiteral("the parts database cannot be opened");
+	} else if (!database.findPart(manufacturer, orderNumber))
+		error = QStringLiteral("the parts database has no article '%1' of '%2'").arg(orderNumber, manufacturer);
+	if (!error.isEmpty()) {
+		log(QStringLiteral("qet.setElementPart: %1").arg(error));
+		return false;
+	}
+	const DiagramContext before = element->elementInformations();
+	const DiagramContext after = PartsPlacement::withPart(before, {manufacturer, orderNumber, {}}, true, true);
+	if (after != before)
+		m_project->undoStack()->push(new ChangeElementInformationCommand(element, before, after));
 	return true;
 }
 
@@ -3404,6 +3447,60 @@ QStringList QetScriptApi::tables(int folioIndex) const
 		list << QStringLiteral("%1: '%2' at (%3, %4), %5 row(s)")
 				.arg(i).arg(t->tableName()).arg(t->pos().x()).arg(t->pos().y())
 				.arg(t->model() ? t->model()->rowCount() : 0);
+	}
+	return list;
+}
+
+/**
+	@brief QetScriptApi::otherItems
+	One line for each thing on the folio no other call lists: the summaries
+	of terminal strips, the parts of a cabinet sheet, the ways of the wires
+	of a routing sheet, the dimensions. Without it a script, and the AI,
+	took a cabinet sheet for an empty folio (Brandon, 2026-12-29).
+	Positions are those of the folio, sizes in millimetres.
+*/
+QStringList QetScriptApi::otherItems(int folioIndex) const
+{
+	if (!m_project) return {};
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return {};
+	Diagram *diagram = built(diagrams.at(folioIndex));
+	DiagramContent content(diagram, false);
+	QStringList list;
+	auto at = [](const QGraphicsItem *item) {
+		const QPointF p = item->sceneBoundingRect().topLeft();
+		return QStringLiteral("at (%1, %2)").arg(qRound(p.x())).arg(qRound(p.y()));
+	};
+	for (TerminalStripItem *item : sortedByPosition(content.m_terminal_strip)) {
+		TerminalStrip *strip = item->terminalStrip();
+		list << QStringLiteral("terminal_strip_summary: '%1' %2, %3 terminal(s)")
+				.arg(strip ? strip->name() : QString(), at(item))
+				.arg(item->terminalCount());
+	}
+	for (CabinetItem *item : sortedByPosition(content.m_cabinet_items)) {
+		const CabinetItem::Properties p = item->properties();
+		QString what = !p.device_label.isEmpty() ? p.device_label
+					 : !p.row.isEmpty() ? p.row
+					 : !p.busbar.isEmpty() ? p.busbar
+					 : !p.profile.isEmpty() ? p.profile
+					 : !p.plate_label.isEmpty() ? p.plate_label : p.source;
+		const QSizeF size = item->sizeMm();
+		list << QStringLiteral("cabinet_%1: '%2' %3, %4 x %5 mm")
+				.arg(CabinetItem::kindToString(p.kind), what, at(item))
+				.arg(size.width(), 0, 'f', 1).arg(size.height(), 0, 'f', 1);
+	}
+	if (diagram->isRoutingFolio()) {
+		for (const CabinetRouting::Route &route : CabinetRouting::routesOf(diagram)) {
+			list << QStringLiteral("cabinet_route: wire '%1' from %2:%3 to %4:%5, %6 mm%7")
+					.arg(route.number, route.from_label, route.from_terminal,
+						 route.to_label, route.to_terminal,
+						 QString::number(qRound(route.length())),
+						 route.through_ducts ? QString() : QStringLiteral(", outside the ducts"));
+		}
+	}
+	for (DimensionItem *item : sortedByPosition(content.m_dimensions)) {
+		list << QStringLiteral("dimension: %1 mm %2")
+				.arg(item->dimensionValueMM(), 0, 'f', 1).arg(at(item));
 	}
 	return list;
 }

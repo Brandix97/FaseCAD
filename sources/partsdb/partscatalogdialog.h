@@ -40,6 +40,7 @@ class QTimer;
 class QStackedWidget;
 class QTreeWidget;
 class PartsManagerDialog;
+struct Part;
 class SearchComboBox;
 
 /**
@@ -95,9 +96,18 @@ class PartsCatalogDialog : public QDialog
 			/// the catalog, once askRemove() agrees
 		void removeSelected();
 
+			/// Ask the FaseCAD team for a device the catalog has not
+		void requestDevice();
+
 			/// The question asked before removing @p names from the
 			/// catalog; true to remove them. The tests change it
 		static std::function<bool(QWidget *, const QStringList &)> askRemove;
+
+			/// Put @p faspart, as the server gave it, into the parts
+			/// database in use: 1 when it is there now, 0 when it was
+			/// already and @p replace is not asked, -1 with @p error.
+			/// @p stored gets the data of the part
+		static int store(const QByteArray &faspart, bool replace, QString *error, Part *stored = nullptr);
 
 	public slots:
 		void reject() override;
@@ -145,7 +155,6 @@ class PartsCatalogDialog : public QDialog
 		QNetworkReply *post(const QUrl &url, const QByteArray &body, const QByteArray &type);
 		QUrl urlFor(const QString &query) const;
 		QStringList selectedNames() const;
-		int addPart(const QByteArray &faspart, const QJsonObject &listed, QString *error);
 
 		QNetworkAccessManager *m_network = nullptr;
 		QLineEdit *m_search = nullptr;
@@ -181,6 +190,7 @@ class PartsCatalogDialog : public QDialog
 		QPushButton *m_subscribe = nullptr;
 		QPushButton *m_other_account = nullptr;
 		QCheckBox *m_replace = nullptr;
+		QPushButton *m_request = nullptr;
 		QWidget *m_admin_bar = nullptr;
 		QPushButton *m_upload = nullptr;
 		QPushButton *m_edit = nullptr;
