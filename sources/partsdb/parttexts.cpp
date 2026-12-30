@@ -19,6 +19,7 @@
 
 #include "partsdatabase.h"
 #include "partslinks.h"
+#include "partsplacement.h"
 #include "../qetgraphicsitem/dynamicelementtextitem.h"
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/elementtextitemgroup.h"
@@ -219,7 +220,11 @@ QString PartTexts::valueOf(const Part &part, const QString &id)
 		return QString();
 	}
 
-	if (id == QLatin1String("description")) return part.description;
+		//In the language of the program when the part has it, as the
+		//information of the element and the parts collection show it
+	if (PartTranslations::fields().contains(id)) {
+		return PartTranslations::text(part, id, PartsPlacement::shownLanguage());
+	}
 	if (id == QLatin1String("designation")) return part.designation;
 	if (id == QLatin1String("manufacturer")) return part.manufacturer;
 	if (id == QLatin1String("order_number")) return part.order_number;
@@ -227,7 +232,6 @@ QString PartTexts::valueOf(const Part &part, const QString &id)
 	if (id == QLatin1String("supplier")) return part.supplier;
 	if (id == QLatin1String("supplier_reference")) return part.supplier_reference;
 	if (id == QLatin1String("category")) return part.category;
-	if (id == QLatin1String("model")) return part.model;
 	if (id == QLatin1String("voltage")) return part.voltage;
 	if (id == QLatin1String("current")) return part.current;
 	if (id == QLatin1String("unit")) return part.unit;

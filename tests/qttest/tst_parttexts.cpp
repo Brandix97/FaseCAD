@@ -25,6 +25,7 @@
 #include "partsdb/partfielddialog.h"
 #include "partsdb/partsdatabase.h"
 #include "partsdb/partslinks.h"
+#include "partsdb/partsplacement.h"
 #include "partsdb/parttexts.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/element.h"
@@ -276,6 +277,22 @@ private slots:
 		QVERIFY(ids.contains(PartTexts::firstImageId()));
 		QVERIFY(ids.contains(QStringLiteral("data:Coil voltage")));
 		QCOMPARE(PartTexts::fieldName(PartTexts::firstImageId()), QStringLiteral("Image"));
+	}
+
+		/// The description of a part goes out in the language of the
+		/// program, its own text when it has none in that language
+	void theDescriptionIsTheTranslatedOne()
+	{
+		Part part = relay();
+		part.description = QStringLiteral("Own description");
+		part.model = QStringLiteral("Own model");
+		QCOMPARE(PartTexts::valueOf(part, QStringLiteral("description")), part.description);
+		PartTranslations::setTranslation(part, QStringLiteral("description"),
+										 PartsPlacement::shownLanguage(), QStringLiteral("Translated"));
+		PartTranslations::setTranslation(part, QStringLiteral("model"),
+										 QStringLiteral("xx"), QStringLiteral("Another language"));
+		QCOMPARE(PartTexts::valueOf(part, QStringLiteral("description")), QStringLiteral("Translated"));
+		QCOMPARE(PartTexts::valueOf(part, QStringLiteral("model")), part.model);
 	}
 
 	void theDatabaseRefreshesTheText()
