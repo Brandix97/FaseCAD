@@ -220,8 +220,8 @@ QList<CommandTabs::Tab> CommandTabs::layout()
 				small(editor("wire_sections"), tr("Calculate sections")),
 				small(editor("wiring_list_view"), tr("Wiring list"))}},
 			{tr("Cables"), {
-				large(editor("cable_manager"), tr("Navigator")),
-				small(editor("add_cable"), tr("Cable")),
+				large(editor("add_cable"), tr("Cable")),
+				small(editor("cable_manager"), tr("Navigator")),
 				small(editor("cable_numbering"), tr("Number"))}}}},
 		{tr("Devices"), {
 			{tr("Terminals"), {
