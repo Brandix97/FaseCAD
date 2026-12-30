@@ -123,7 +123,9 @@ void StructureBoxes::apply(Diagram *folio, QUndoCommand *parent, const QList<Ele
 			continue;
 		}
 		QetShapeItem *box = boxAt(folio, element->sceneBoundingRect().center());
-		const DiagramContext before = element->elementInformations();
+			//With what @p parent already gives it: a part placed in a box
+			//has its article there, not in the symbol yet
+		const DiagramContext before = ChangeElementInformationCommand::pending(parent, element);
 		DiagramContext after = before;
 		if (!box) {
 				//Taken out of a box (Brandon, 2026-12-22): what a box of

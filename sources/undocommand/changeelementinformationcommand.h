@@ -43,6 +43,11 @@ class ChangeElementInformationCommand : public QUndoCommand
 		ChangeElementInformationCommand(QMap<QPointer<Element>, QPair<DiagramContext, DiagramContext>> map,
 										QUndoCommand *parent = nullptr);
 
+			/// The information @p element has once every change held by
+			/// @p command and its children, not pushed yet, is done; what
+			/// it has now when none is about it
+		static DiagramContext pending(const QUndoCommand *command, Element *element);
+
 		int id() const override {return 1;}
 		bool mergeWith(const QUndoCommand *other) override;
 		void undo() override;

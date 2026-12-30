@@ -28,6 +28,8 @@
 #include "qetresult.h"
 #include "summarysymbols.h"
 #include "structureboxes.h"
+#include "partsdb/partslinks.h"
+#include "partsdb/partsplacement.h"
 #include "qetgraphicsitem/qetshapeitem.h"
 
 #include <QDomDocument>
@@ -281,6 +283,37 @@ private slots:
 				 QStringLiteral("A1"));
 		QCOMPARE(inside->elementInformations().value(QETInformation::ELMT_LOCATION).toString(),
 				 QStringLiteral("S1"));
+	}
+
+		/// A part placed in a structure box keeps the part, given in the
+		/// same step of undo just before the box gives its location
+	void aPartPlacedInAStructureBoxKeepsIt()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Element *placed = device(folio, QPointF(200, 200));
+		QVERIFY(placed);
+		auto *box = new QetShapeItem(QPointF(0, 0), QPointF(600, 500), QetShapeItem::Rectangle);
+		box->setStructureBox(true);
+		box->setStructureLocation(QStringLiteral("DRUM1"));
+		folio->addItem(box);
+		box->setPos(50, 50);
+
+		auto *undo = new QUndoCommand(QStringLiteral("insert"));
+		PartsPlacement::addPart(placed, {QStringLiteral("FaseCAD"), QStringLiteral("EX-1"), {}},
+								false, undo);
+		StructureBoxes::apply(folio, undo, {placed});
+		project.undoStack()->push(undo);
+		const QList<PartsLinks::Link> links = PartsLinks::decode(
+					placed->elementInformations().value(PartsLinks::infoKey()).toString());
+		QCOMPARE(links.size(), 1);
+		QCOMPARE(links.first().order_number, QStringLiteral("EX-1"));
+		QCOMPARE(placed->elementInformations().value(QETInformation::ELMT_LOCATION).toString(),
+				 QStringLiteral("DRUM1"));
+
+		project.undoStack()->undo();
+		QVERIFY(placed->elementInformations().value(PartsLinks::infoKey()).toString().isEmpty());
+		QVERIFY(placed->elementInformations().value(QETInformation::ELMT_LOCATION).toString().isEmpty());
 	}
 };
 

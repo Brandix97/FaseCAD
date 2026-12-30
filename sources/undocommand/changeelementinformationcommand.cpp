@@ -22,6 +22,8 @@
 
 #include <QObject>
 
+#include <functional>
+
 /**
 	@brief ChangeElementInformationCommand::ChangeElementInformationCommand
 	Default constructor
@@ -48,6 +50,27 @@ ChangeElementInformationCommand::ChangeElementInformationCommand(QMap<QPointer<E
 	m_map(map)
 {
 	setText(QObject::tr("Edit information for multiple items"));
+}
+
+DiagramContext ChangeElementInformationCommand::pending(const QUndoCommand *command,
+														Element *element)
+{
+	DiagramContext information = element->elementInformations();
+	const QPointer<Element> key(element);
+		//Children are done in order: the last one about the element counts
+	std::function<void(const QUndoCommand *)> read = [&](const QUndoCommand *from) {
+		if (!from)
+			return;
+		if (auto *change = dynamic_cast<const ChangeElementInformationCommand *>(from)) {
+			const auto it = change->m_map.constFind(key);
+			if (it != change->m_map.cend())
+				information = it.value().second;
+		}
+		for (int i = 0 ; i < from->childCount() ; ++i)
+			read(from->child(i));
+	};
+	read(command);
+	return information;
 }
 
 bool ChangeElementInformationCommand::mergeWith(const QUndoCommand *other)
