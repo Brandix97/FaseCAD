@@ -30,14 +30,17 @@
 #include <QTransform>
 
 #include <QApplication>
+#include <QCache>
 #include <QDomDocument>
 #include <QDomElement>
 #include <QGraphicsScene>
 #include <QGraphicsView>
+#include <QImage>
 #include <QPainter>
 #include <QPainterPath>
 #include <QSqlQuery>
 #include <QStyleOptionGraphicsItem>
+#include <QtMath>
 
 #include <cmath>
 
@@ -69,6 +72,45 @@ qreal levelOfDetail(const QPainter *painter, const QStyleOptionGraphicsItem *opt
 	Q_UNUSED(option)
 	return QStyleOptionGraphicsItem::levelOfDetailFromTransform(painter->worldTransform());
 }
+
+	/// The image of a drawing: which drawing, at which scale of the view
+	/// and of its folio, and where its corner falls inside a pixel, in quarters
+struct DrawingImageKey
+{
+	quint64 drawing;
+	qreal scale;
+	qreal pixels_per_mm;
+	qreal ratio;
+	int part_x;
+	int part_y;
+
+	bool operator==(const DrawingImageKey &other) const
+	{
+		return drawing == other.drawing && scale == other.scale
+				&& pixels_per_mm == other.pixels_per_mm
+				&& ratio == other.ratio && part_x == other.part_x
+				&& part_y == other.part_y;
+	}
+};
+
+size_t qHash(const DrawingImageKey &key, size_t seed = 0)
+{
+	return qHashMulti(seed, key.drawing, key.scale, key.pixels_per_mm,
+					  key.ratio, key.part_x, key.part_y);
+}
+
+	/// The images of the drawings on the screen, all folios together: at
+	/// most 128 MB, the ones not seen for longest leave first. Its costs
+	/// are in kB.
+QCache<DrawingImageKey, QImage> &drawingImages()
+{
+	static QCache<DrawingImageKey, QImage> images(128 * 1024);
+	return images;
+}
+
+	/// The biggest image of one drawing, in pixels. Beyond it, seen from
+	/// very near, only the lines in sight are drawn.
+constexpr qreal max_image_pixels = 4.0 * 1024 * 1024;
 
 } // namespace
 
@@ -141,6 +183,7 @@ CabinetItem::CabinetItem(const Properties &properties, QGraphicsItem *parent) :
 	setFlags(ItemIsSelectable | ItemIsMovable);
 	setAcceptHoverEvents(true);
 	setZValue(defaultZValue(m_properties.kind));
+	drawingChanged();
 }
 
 CabinetItem::~CabinetItem()
@@ -178,6 +221,7 @@ void CabinetItem::setProperties(const Properties &properties)
 	if (m_properties == properties) return;
 	prepareGeometryChange();
 	m_properties = properties;
+	drawingChanged();
 	watchDevice();
 	emit propertiesChanged();
 	update();
@@ -428,6 +472,7 @@ bool CabinetItem::fromXml(const QDomElement &element)
 
 	prepareGeometryChange();
 	m_properties = properties;
+	drawingChanged();
 	watchDevice();
 	const QUuid uuid(element.attribute(QStringLiteral("uuid")));
 	if (!uuid.isNull()) m_uuid = uuid;
@@ -475,7 +520,6 @@ QPainterPath CabinetItem::shape() const
 void CabinetItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
 						QWidget *widget)
 {
-	Q_UNUSED(widget)
 	painter->save();
 	painter->setRenderHint(QPainter::Antialiasing, true);
 	const QRectF outline = rect();
@@ -493,7 +537,7 @@ void CabinetItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *optio
 		case Kind::MountingPlate: paintPlate(painter, outline); break;
 		case Kind::DinRail:       paintRail(painter, outline);  break;
 		case Kind::WireDuct:      paintDuct(painter, outline);  break;
-		case Kind::Drawing:       paintDrawing(painter);        break;
+		case Kind::Drawing:       paintDrawing(painter, widget); break;
 		case Kind::Busbar:        paintBusbar(painter, outline); break;
 	}
 		//A terminal of a row: the strip is written once on the row
@@ -592,21 +636,162 @@ QPainterPath CabinetItem::hiddenByDrawings() const
 
 /**
 	@brief CabinetItem::paintDrawing
-	The lines of a device read from a DXF file, at the scale of the folio
+	The lines of a device read from a DXF file, at the scale of the folio.
+	A drawing has thousands of lines, and stroking them again each time
+	the folio scrolls is slow: on the screen (@p widget is given) an image
+	of them is kept. Printed or exported, the lines themselves are drawn.
 */
-void CabinetItem::paintDrawing(QPainter *painter) const
+void CabinetItem::paintDrawing(QPainter *painter, const QWidget *widget) const
 {
+	if (widget && paintDrawingImage(painter)) return;
 	const qreal pixels = pixelsPerMm();
 	painter->save();
 	painter->scale(pixels, pixels);
-		//About a third of a millimetre of sheet, whatever the scale
-	QPen pen(QColor(30, 34, 40), 0.7 / pixels);
+	painter->setPen(drawingPen());
+	painter->setBrush(Qt::NoBrush);
+	if (widget)
+		strokeDrawing(painter, painter->worldTransform().inverted()
+					  .mapRect(QRectF(widget->rect())));
+	else
+		painter->drawPath(m_properties.drawing);
+	painter->restore();
+}
+
+/**
+	@brief CabinetItem::paintDrawingImage
+	Paint the drawing from its image at the scale of @p painter, made now
+	if there is none yet.
+	@return false if it cannot be painted that way: turned, or so near
+	that its image would be too big
+*/
+bool CabinetItem::paintDrawingImage(QPainter *painter) const
+{
+	const QTransform world = painter->worldTransform();
+	if (world.type() > QTransform::TxScale || world.m11() <= 0
+			|| !qFuzzyCompare(world.m11(), world.m22()))
+		return false;
+	const qreal ratio = painter->device()->devicePixelRatioF();
+	const qreal scale = world.m11() * ratio;
+		//Room for half the width of the lines on its edges
+	const qreal margin = std::ceil(scale) + 1.0;
+	const QSizeF size = rect().size() * scale
+			+ QSizeF(2 * margin + 1, 2 * margin + 1);
+	if (size.width() * size.height() > max_image_pixels) return false;
+
+		//In quarters of a pixel: scrolling moves by whole pixels and
+		//keeps the image, and no line is off by more than an eighth
+	const QPointF corner = world.map(QPointF(0, 0)) * ratio;
+	const qint64 quarters_x = qRound64(corner.x() * 4.0);
+	const qint64 quarters_y = qRound64(corner.y() * 4.0);
+	const qint64 pixel_x = qFloor(quarters_x / 4.0);
+	const qint64 pixel_y = qFloor(quarters_y / 4.0);
+	const DrawingImageKey key{m_drawing_id, scale, pixelsPerMm(), ratio,
+							  int(quarters_x - pixel_x * 4),
+							  int(quarters_y - pixel_y * 4)};
+
+	QImage image;
+	if (const QImage *kept = drawingImages().object(key)) {
+		image = *kept;
+	} else {
+		image = QImage(qCeil(size.width()), qCeil(size.height()),
+					   QImage::Format_ARGB32_Premultiplied);
+		if (image.isNull()) return false;
+		image.fill(Qt::transparent);
+		QPainter lines(&image);
+		lines.setRenderHint(QPainter::Antialiasing, true);
+		lines.translate(margin + key.part_x / 4.0, margin + key.part_y / 4.0);
+		lines.scale(scale * pixelsPerMm(), scale * pixelsPerMm());
+		lines.setPen(drawingPen());
+		strokeDrawing(&lines, QRectF());
+		lines.end();
+		image.setDevicePixelRatio(ratio);
+		drawingImages().insert(key, new QImage(image),
+							   int(image.sizeInBytes() / 1024) + 1);
+	}
+	painter->save();
+	painter->resetTransform();
+	painter->drawImage(QPointF(pixel_x - margin, pixel_y - margin) / ratio, image);
+	painter->restore();
+	return true;
+}
+
+/**
+	@brief CabinetItem::strokeDrawing
+	Draw the lines of the drawing with the pen of @p painter, which is in
+	millimetres; only those in @p visible unless it is null. One by one
+	when they are wider than a pixel: the stroke of all of them at once is
+	a single outline, many times slower to fill.
+*/
+void CabinetItem::strokeDrawing(QPainter *painter, const QRectF &visible) const
+{
+	const qreal width = painter->pen().widthF();
+	if (visible.isNull() && width * painter->worldTransform().m11() <= 1.0) {
+		painter->drawPath(m_properties.drawing);
+		return;
+	}
+	for (const QPainterPath &line : drawingLines()) {
+			//Widened: the box of a straight line may have no height
+		if (visible.isNull() || visible.intersects(
+					line.controlPointRect().adjusted(-width, -width, width, width)))
+			painter->drawPath(line);
+	}
+}
+
+/**
+	@brief CabinetItem::drawingPen
+	@return the pen of the lines of a drawing, in millimetres: about a
+	third of a millimetre of sheet, whatever the scale
+*/
+QPen CabinetItem::drawingPen() const
+{
+	QPen pen(QColor(30, 34, 40), 0.7 / pixelsPerMm());
 	pen.setCapStyle(Qt::RoundCap);
 	pen.setJoinStyle(Qt::RoundJoin);
-	painter->setPen(pen);
-	painter->setBrush(Qt::NoBrush);
-	painter->drawPath(m_properties.drawing);
-	painter->restore();
+	return pen;
+}
+
+/**
+	@brief CabinetItem::drawingLines
+	@return the drawing cut in its separate lines
+*/
+const QVector<QPainterPath> &CabinetItem::drawingLines() const
+{
+	if (!m_drawing_lines.isEmpty()) return m_drawing_lines;
+	const QPainterPath &drawing = m_properties.drawing;
+	QPainterPath line;
+	for (int i = 0 ; i < drawing.elementCount() ; ++i) {
+		const QPainterPath::Element element = drawing.elementAt(i);
+		switch (element.type) {
+			case QPainterPath::MoveToElement:
+				if (line.elementCount() > 1) m_drawing_lines << line;
+				line = QPainterPath(element);
+				break;
+			case QPainterPath::LineToElement:
+				line.lineTo(element);
+				break;
+			case QPainterPath::CurveToElement:
+				line.cubicTo(element, drawing.elementAt(i + 1),
+							 drawing.elementAt(i + 2));
+				i += 2;
+				break;
+			default:
+				break;
+		}
+	}
+	if (line.elementCount() > 1) m_drawing_lines << line;
+	return m_drawing_lines;
+}
+
+/**
+	@brief CabinetItem::drawingChanged
+	The lines of the drawing may be others: what was made from them is
+	made again. Its old images leave the cache by themselves.
+*/
+void CabinetItem::drawingChanged()
+{
+	static quint64 last_id = 0;
+	m_drawing_id = ++last_id;
+	m_drawing_lines.clear();
 }
 
 /**

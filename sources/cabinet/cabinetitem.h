@@ -24,6 +24,7 @@
 #include <QList>
 #include <QMarginsF>
 #include <QPainterPath>
+#include <QPen>
 #include <QSet>
 #include <QUuid>
 #include <QVector>
@@ -211,7 +212,12 @@ class CabinetItem : public QetGraphicsItem
 		void paintRail(QPainter *painter, const QRectF &rect) const;
 		void paintDuct(QPainter *painter, const QRectF &rect) const;
 		void paintBusbar(QPainter *painter, const QRectF &rect) const;
-		void paintDrawing(QPainter *painter) const;
+		void paintDrawing(QPainter *painter, const QWidget *widget) const;
+		bool paintDrawingImage(QPainter *painter) const;
+		void strokeDrawing(QPainter *painter, const QRectF &visible) const;
+		QPen drawingPen() const;
+		const QVector<QPainterPath> &drawingLines() const;
+		void drawingChanged();
 		QPainterPath hiddenByDrawings() const;
 		void paintCaption(QPainter *painter, const QRectF &rect) const;
 		QFont captionFont(const QFont &base) const;
@@ -223,6 +229,10 @@ class CabinetItem : public QetGraphicsItem
 		Properties m_properties;
 		QUuid m_uuid;
 		QMarginsF m_clearance;
+			/// The lines of the drawing one by one, made when first
+			/// painted, and the number its images are kept under
+		mutable QVector<QPainterPath> m_drawing_lines;
+		quint64 m_drawing_id = 0;
 		static bool s_clearances_shown;
 		static bool s_placing_shown;
 			/// Follows the labels of the project, for a device's drawing

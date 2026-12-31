@@ -34,6 +34,8 @@
 	  millimetres otherwise, and a marker shows what it caught; the
 	  magnet off, nothing catches; the ends of a duct and the points of a
 	  dimension catch the same way;
+	* a device's drawing, painted on the screen from an image it keeps,
+	  looks as its lines do, at any scale and after it changed;
 	* a dimension on a cabinet folio says the real measure.
 */
 
@@ -54,7 +56,9 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QStyleOptionGraphicsItem>
 #include <QUndoStack>
+#include <QWidget>
 #include <QtTest>
 
 class TstCabinetFolio : public QObject
@@ -69,6 +73,7 @@ class TstCabinetFolio : public QObject
 		void scaleChangeIsUndone();
 		void partsAreSavedWithTheirFolio();
 		void deviceDrawingIsSaved();
+		void drawingOnScreenIsTheDrawing();
 		void unknownPartIsLeftOut();
 		void projectFileKeepsTheCabinet();
 		void toolDrawsADuctBetweenTwoClicks();
@@ -359,6 +364,74 @@ void TstCabinetFolio::deviceDrawingIsSaved()
 	QVERIFY(device->deviceLabelRect(QFont()).width() <= device->rect().width());
 		//What the box under the mouse says while it is placed
 	QVERIFY(device->description().startsWith(long_label.device_label));
+}
+
+/**
+	Scrolling a cabinet must not stroke its thousands of lines again: they
+	are painted from an image, which has to look as the lines.
+*/
+void TstCabinetFolio::drawingOnScreenIsTheDrawing()
+{
+	CabinetItem::Properties drawing;
+	drawing.kind = CabinetItem::Kind::Drawing;
+	drawing.length = 60;
+	drawing.width = 40;
+	drawing.drawing.addRect(0, 0, 60, 40);
+	drawing.drawing.addEllipse(10, 10, 20, 20);
+	drawing.drawing.moveTo(35, 20);
+	drawing.drawing.lineTo(55, 20);
+	CabinetItem item(drawing);
+	QWidget screen;
+	screen.resize(900, 700);
+
+		//How much two paintings differ, over the darkest of them
+	const auto painted = [&](const QTransform &view, QWidget *widget) {
+		QImage image(900, 700, QImage::Format_ARGB32_Premultiplied);
+		image.fill(Qt::white);
+		QPainter painter(&image);
+		painter.setWorldTransform(view);
+		QStyleOptionGraphicsItem option;
+		item.paint(&painter, &option, widget);
+		return image;
+	};
+	const auto ink = [](const QImage &image) {
+		qint64 sum = 0;
+		for (int y = 0 ; y < image.height() ; ++y)
+			for (int x = 0 ; x < image.width() ; ++x)
+				sum += 255 - qGray(image.pixel(x, y));
+		return sum;
+	};
+	const auto difference = [](const QImage &a, const QImage &b) {
+		qint64 sum = 0;
+		for (int y = 0 ; y < a.height() ; ++y)
+			for (int x = 0 ; x < a.width() ; ++x)
+				sum += qAbs(qGray(a.pixel(x, y)) - qGray(b.pixel(x, y)));
+		return sum;
+	};
+	const auto same = [&](const QTransform &view) {
+		const QImage lines = painted(view, nullptr);
+		return ink(lines) > 0
+				&& difference(lines, painted(view, &screen)) * 5 < ink(lines);
+	};
+
+		//From far, near, and so near that it has no image any more
+	for (const qreal scale : {0.8, 2.0, 7.0, 90.0}) {
+		QTransform view = QTransform::fromTranslate(20, 30).scale(scale, scale);
+		QVERIFY2(same(view), qPrintable(QString::number(scale)));
+			//Scrolled by whole pixels and by a part of one
+		view = QTransform::fromTranslate(57, 41.5).scale(scale, scale);
+		QVERIFY2(same(view), qPrintable(QString::number(scale)));
+	}
+
+		//Other lines: not the image of the old ones
+	const QTransform view = QTransform::fromScale(2, 2);
+	const QImage before = painted(view, &screen);
+	drawing.drawing = QPainterPath();
+	drawing.drawing.moveTo(0, 0);
+	drawing.drawing.lineTo(60, 40);
+	item.setProperties(drawing);
+	QVERIFY(painted(view, &screen) != before);
+	QVERIFY(same(view));
 }
 
 void TstCabinetFolio::unknownPartIsLeftOut()
