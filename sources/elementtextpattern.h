@@ -27,6 +27,7 @@
 #include <QList>
 #include <QUndoCommand>
 #include <QPointer>
+#include "properties/elementdata.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 
 class Element;
@@ -111,7 +112,7 @@ struct TextGroupFormatItem {
 
 /**
  * @brief Stores the formatting pattern (font, size, style, colors, alignment, positions, offsets, frame)
- * captured from a source Element. Acts as the Format Painter template clipboard.
+ * captured from a source Element, and the contact mirror of a master. Acts as the Format Painter template clipboard.
  */
 class ElementTextFormatPattern
 {
@@ -124,12 +125,17 @@ class ElementTextFormatPattern
 		static void setCurrentPattern(const ElementTextFormatPattern &pattern);
 		static bool isTerminalTextItem(const DynamicElementTextItem *deti, const Element *element);
 
-		bool isValid() const { return !m_text_items.isEmpty(); }
+		bool isValid() const { return !m_text_items.isEmpty() || m_has_mirror; }
 		QTransform sourceTransform() const { return m_source_transform; }
 		QString sourceElementName() const { return m_source_element_name; }
 
 		const QList<DynamicTextFormatItem> &textItems() const { return m_text_items; }
 		const QList<TextGroupFormatItem> &groups() const { return m_groups; }
+
+			/// The source shows its contacts: it has a contact mirror
+		bool hasMirror() const { return m_has_mirror; }
+		static bool hasMirror(const Element *element);
+		ElementData::XRefDisplay mirrorFor(const Element *element) const;
 
 		bool hasTerminalTextFormat() const;
 		DynamicTextFormatItem terminalTextFormat() const;
@@ -140,6 +146,10 @@ class ElementTextFormatPattern
 		QTransform m_source_transform;
 		QList<DynamicTextFormatItem> m_text_items;
 		QList<TextGroupFormatItem> m_groups;
+			// The contact mirror of the source, and where the source stood
+		bool m_has_mirror = false;
+		ElementData::XRefDisplay m_mirror;
+		QPointF m_source_pos;
 
 		static ElementTextFormatPattern s_current_pattern;
 		static bool s_has_pattern;

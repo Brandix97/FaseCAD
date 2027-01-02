@@ -18,6 +18,7 @@
 #include "qetapptest.h"
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
+#include "elementtextpattern.h"
 #include "factory/elementfactory.h"
 #include "properties/xrefproperties.h"
 #include "qetgraphicsitem/crossrefitem.h"
@@ -41,7 +42,9 @@
 	   upright, a contact takes three rows;
 	 - both are saved with the master only when used;
 	 - the properties of the master have a "Contact mirror" tab, applied
-	   as it is changed.
+	   as it is changed;
+	 - "Copy text format" takes the mirror of a master to another one
+	   (Brandon, 2027-01-02).
 */
 class tst_contactmirror : public QObject
 {
@@ -220,6 +223,54 @@ private slots:
 		xref = mirrorOf(coil);
 		QVERIFY(xref);
 		QCOMPARE(topLeftOf(xref), coil->scenePos() + QPointF(10, 30));
+	}
+
+	void theFormatTakesTheMirrorToAnotherMaster()
+	{
+		Element *source = relay();
+		Element *target = relay();
+		Element *contact = place(QStringLiteral("slave"),
+								 QStringLiteral("<kindInformation name=\"type\">simple</kindInformation>"
+												"<kindInformation name=\"state\">NO</kindInformation>"));
+		QVERIFY(source && target && contact);
+		ElementData::XRefDisplay display = manualDisplay(QPointF(10, 30), false);
+		display.angle = 90;
+		display.gap = 25;
+		display.width = 1.5;
+		display.showUnlinked = true;
+		show(source, display);
+		const ElementData::XRefDisplay before = target->elementData().m_xref_display;
+		QVERIFY(!before.enabled);
+
+			//The symbol has no text: its mirror alone is a format
+		const auto relative = ElementTextFormatPattern::fromElement(source);
+		QVERIFY(relative.isValid());
+		QVERIFY(!ElementTextFormatPattern::fromElement(contact).isValid());
+		const ElementData contact_data = contact->elementData();
+		ApplyElementTextFormatCommand command({target, contact}, relative);
+		command.redo();
+		QVERIFY(target->elementData().m_xref_display == display);
+		QVERIFY(contact->elementData() == contact_data);
+		QCoreApplication::processEvents();
+		CrossRefItem *xref = mirrorOf(target);
+		QVERIFY(xref);
+		QCOMPARE(topLeftOf(xref), target->scenePos() + QPointF(10, 30));
+		command.undo();
+		QVERIFY(target->elementData().m_xref_display == before);
+
+			//Fixed on the folio: as far from the other, not over the first
+		show(source, manualDisplay(source->scenePos() + QPointF(40, 50), true));
+		ApplyElementTextFormatCommand fixed({target}, ElementTextFormatPattern::fromElement(source));
+		fixed.redo();
+		QVERIFY(target->elementData().m_xref_display.absolute);
+		QCOMPARE(target->elementData().m_xref_display.manual,
+				 target->scenePos() + QPointF(40, 50));
+
+			//One which follows the project makes the other follow it
+		show(source, ElementData::XRefDisplay());
+		ApplyElementTextFormatCommand follow({target}, ElementTextFormatPattern::fromElement(source));
+		follow.redo();
+		QVERIFY(!target->elementData().m_xref_display.enabled);
 	}
 
 	void aTurnedContactStandsUpright()

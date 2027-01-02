@@ -25,6 +25,7 @@
 #include "qetgraphicsitem/elementtextitemgroup.h"
 #include "ui/importelementtextpatterndialog.h"
 #include "undocommand/addelementtextcommand.h"
+#include "undocommand/changeelementdatacommand.h"
 #include "undocommand/deleteqgraphicsitemcommand.h"
 #include "shownkinds.h"
 #include "partsdb/partsdatabase.h"
@@ -315,6 +316,11 @@ ElementTextFormatPattern ElementTextFormatPattern::fromElement(Element *element)
 	pattern.m_source_element_name = element->name();
 	pattern.m_source_transform = QTransform(element->sceneTransform().m11(), element->sceneTransform().m12(),
 			element->sceneTransform().m21(), element->sceneTransform().m22(), 0, 0);
+	pattern.m_has_mirror = hasMirror(element);
+	if (pattern.m_has_mirror) {
+		pattern.m_mirror = element->elementData().m_xref_display;
+		pattern.m_source_pos = element->scenePos();
+	}
 
 	// 1. Capture groups
 	for (ElementTextItemGroup *group : element->textGroups()) {
@@ -390,6 +396,31 @@ ElementTextFormatPattern ElementTextFormatPattern::fromElement(Element *element)
 	}
 
 	return pattern;
+}
+
+/**
+	@brief ElementTextFormatPattern::hasMirror
+	@return true if @p element shows its contacts beside it: a master, but
+	a PLC, which places its own table instead
+*/
+bool ElementTextFormatPattern::hasMirror(const Element *element)
+{
+	return element && element->linkType() == Element::Master
+			&& element->elementData().m_master_type != ElementData::PLC;
+}
+
+/**
+	@brief ElementTextFormatPattern::mirrorFor
+	@return the contact mirror of the source, for @p element. One fixed at
+	a point of the folio stands as far from @p element as it stood from
+	the source: at the same point, one would hide the other.
+*/
+ElementData::XRefDisplay ElementTextFormatPattern::mirrorFor(const Element *element) const
+{
+	ElementData::XRefDisplay mirror = m_mirror;
+	if (mirror.enabled && mirror.absolute)
+		mirror.manual += element->scenePos() - m_source_pos;
+	return mirror;
 }
 
 bool ElementTextFormatPattern::hasTerminalTextFormat() const
@@ -929,6 +960,14 @@ ApplyElementTextFormatCommand::ApplyElementTextFormatCommand(
 		// are never hidden and retain their exact positions and visibilities!
 
 		m_changes.append(elChange);
+
+			//The contact mirror of a master, as a command of this one
+		if (pattern.hasMirror() && ElementTextFormatPattern::hasMirror(element)) {
+			ElementData data = element->elementData();
+			data.m_xref_display = pattern.mirrorFor(element);
+			if (data != element->elementData())
+				new ChangeElementDataCommand(element, data, this);
+		}
 	}
 }
 
@@ -960,6 +999,7 @@ ApplyElementTextFormatCommand::~ApplyElementTextFormatCommand()
 
 void ApplyElementTextFormatCommand::redo()
 {
+	QUndoCommand::redo();
 	for (ElementFormatChange &elChange : m_changes) {
 		Element *element = elChange.element.data();
 		if (!element) continue;
@@ -1067,6 +1107,7 @@ void ApplyElementTextFormatCommand::redo()
 
 void ApplyElementTextFormatCommand::undo()
 {
+	QUndoCommand::undo();
 	for (ElementFormatChange &elChange : m_changes) {
 		Element *element = elChange.element.data();
 		if (!element) continue;
