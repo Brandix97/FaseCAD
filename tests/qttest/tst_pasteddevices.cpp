@@ -252,8 +252,11 @@ class tst_pasteddevices : public QObject
 			QETProject project;
 			Diagram *first = project.addNewDiagram();
 			Diagram *second = project.addNewDiagram();
-			ProjectView view(&project);
-			auto *tabs = view.findChild<QTabWidget *>();
+			ProjectView view(&project, QetAppTest::editor());
+				//Not the tabs of the second pane, empty until the view is split
+			QTabWidget *tabs = nullptr;
+			for (QTabWidget *pane : view.findChildren<QTabWidget *>())
+				if (pane->count()) tabs = pane;
 			QVERIFY(tabs);
 			QCOMPARE(tabs->count(), 2);
 			view.putAwayTab(1);
